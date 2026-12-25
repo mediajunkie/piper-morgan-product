@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import (  # noqa: E402
     create_async_engine,
 )
 
-from services.database.models import ArtifactDB  # noqa: E402
+from services.database.models import ArtifactDB, DocumentDB  # noqa: E402
 from services.database.repositories import ArtifactRepository  # noqa: E402
 from services.domain.models import (  # noqa: E402
     Artifact,
@@ -34,13 +34,24 @@ async def session():
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     async with engine.begin() as conn:
         await conn.run_sync(lambda sc: ArtifactDB.__table__.create(sc, checkfirst=True))
+        # Issue 2814: a saved output is written with its document record.
+        await conn.run_sync(lambda sc: DocumentDB.__table__.create(sc, checkfirst=True))
     SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     async with SessionLocal() as s:
         yield s
     await engine.dispose()
 
 
-def _generated(owner="user-1", aid="art-1") -> Artifact:
+# Issue 2814: a saved output's owner is a user's id. Its document record's owner column is
+# a UUID, so a made-up name like "user-1" can no longer own one.
+USER_1 = "00000000-0000-4000-8000-000000000001"
+USER_2 = "00000000-0000-4000-8000-000000000002"
+USER_A = "00000000-0000-4000-8000-00000000000a"
+USER_B = "00000000-0000-4000-8000-00000000000b"
+USER_U = "00000000-0000-4000-8000-0000000000ff"
+
+
+def _generated(owner=USER_1, aid="art-1") -> Artifact:
     return Artifact(
         id=aid,
         content="A saved chat summary.",
@@ -66,7 +77,7 @@ class TestArtifactDBRoundTrip:
         assert got.content == "A saved chat summary."
         assert got.source_type == ArtifactSourceType.GENERATED
         assert got.lifecycle_state is LifecycleState.RATIFIED  # str↔enum survives
-        assert got.owner_id == "user-1"
+        assert got.owner_id == USER_1
         assert got.source_conversation_id == "conv-9"
 
     @pytest.mark.asyncio
@@ -83,7 +94,7 @@ class TestArtifactDBRoundTrip:
             updated_at=datetime(2026, 6, 9, 9, 0, 0),
             payload={"title": "t", "last_accessed": datetime(2026, 6, 9, 9, 0, 0)},
         )
-        art.owner_id = "user-2"
+        art.owner_id = USER_2
         repo = ArtifactRepository(session)
         await repo.add(art)
         got = await repo.get_by_id("art-doc")
@@ -98,25 +109,25 @@ class TestArtifactRepositoryCRUD:
     @pytest.mark.asyncio
     async def test_list_for_owner_scoped(self, session):
         repo = ArtifactRepository(session)
-        await repo.add(_generated(owner="user-A", aid="a1"))
-        await repo.add(_generated(owner="user-A", aid="a2"))
-        await repo.add(_generated(owner="user-B", aid="b1"))
+        await repo.add(_generated(owner=USER_A, aid="a1"))
+        await repo.add(_generated(owner=USER_A, aid="a2"))
+        await repo.add(_generated(owner=USER_B, aid="b1"))
 
-        a_list = await repo.list_for_owner("user-A")
+        a_list = await repo.list_for_owner(USER_A)
         assert {a.id for a in a_list} == {"a1", "a2"}
-        b_list = await repo.list_for_owner("user-B")
+        b_list = await repo.list_for_owner(USER_B)
         assert {a.id for a in b_list} == {"b1"}
 
     @pytest.mark.asyncio
     async def test_get_by_id_owner_scope_blocks_cross_owner(self, session):
         repo = ArtifactRepository(session)
-        await repo.add(_generated(owner="user-A", aid="a1"))
+        await repo.add(_generated(owner=USER_A, aid="a1"))
         # wrong owner → None
-        assert await repo.get_by_id("a1", owner_id="user-B") is None
+        assert await repo.get_by_id("a1", owner_id=USER_B) is None
         # right owner → found
-        assert await repo.get_by_id("a1", owner_id="user-A") is not None
+        assert await repo.get_by_id("a1", owner_id=USER_A) is not None
         # admin bypass → found regardless
-        assert await repo.get_by_id("a1", owner_id="user-B", is_admin=True) is not None
+        assert await repo.get_by_id("a1", owner_id=USER_B, is_admin=True) is not None
         # #1252 D3: the owner-scope filter now applies in the SELECT (not post-hoc);
         # behavior preserved — owner_id=None is still an explicit unscoped/internal
         # fetch (existence checks below rely on it). Cross-owner blocking above is
@@ -125,12 +136,12 @@ class TestArtifactRepositoryCRUD:
     @pytest.mark.asyncio
     async def test_delete_owner_scoped(self, session):
         repo = ArtifactRepository(session)
-        await repo.add(_generated(owner="user-A", aid="a1"))
+        await repo.add(_generated(owner=USER_A, aid="a1"))
         # cross-owner delete refused
-        assert await repo.delete("a1", owner_id="user-B") is False
+        assert await repo.delete("a1", owner_id=USER_B) is False
         assert await repo.get_by_id("a1") is not None
         # owner delete succeeds
-        assert await repo.delete("a1", owner_id="user-A") is True
+        assert await repo.delete("a1", owner_id=USER_A) is True
         assert await repo.get_by_id("a1") is None
 
     @pytest.mark.asyncio
@@ -146,8 +157,8 @@ class TestArtifactRename1184:
     @pytest.mark.asyncio
     async def test_update_title_persists_owner_scoped(self, session):
         repo = ArtifactRepository(session)
-        await repo.add(_generated(owner="user-A", aid="a1"))
-        updated = await repo.update_title("a1", "Q3 Planning Notes", owner_id="user-A")
+        await repo.add(_generated(owner=USER_A, aid="a1"))
+        updated = await repo.update_title("a1", "Q3 Planning Notes", owner_id=USER_A)
         assert updated is not None
         assert updated.payload.get("title") == "Q3 Planning Notes"
         # persisted across a fresh read (JSON-column mutation actually flushed)
@@ -157,25 +168,23 @@ class TestArtifactRename1184:
     @pytest.mark.asyncio
     async def test_update_title_blocks_cross_owner(self, session):
         repo = ArtifactRepository(session)
-        await repo.add(_generated(owner="user-A", aid="a1"))
+        await repo.add(_generated(owner=USER_A, aid="a1"))
         # cross-owner rename refused → None, title untouched (no (a,3) leak)
-        assert await repo.update_title("a1", "Hacked", owner_id="user-B") is None
+        assert await repo.update_title("a1", "Hacked", owner_id=USER_B) is None
         got = await repo.get_by_id("a1")
         assert (got.payload or {}).get("title") != "Hacked"
         # admin bypass (the #470 pattern) works
-        assert (
-            await repo.update_title("a1", "AdminSet", owner_id="user-B", is_admin=True) is not None
-        )
+        assert await repo.update_title("a1", "AdminSet", owner_id=USER_B, is_admin=True) is not None
 
     @pytest.mark.asyncio
     async def test_update_title_missing_returns_none(self, session):
         repo = ArtifactRepository(session)
-        assert await repo.update_title("nope", "X", owner_id="user-A") is None
+        assert await repo.update_title("nope", "X", owner_id=USER_A) is None
 
     @pytest.mark.asyncio
     async def test_list_filter_by_source_type(self, session):
         repo = ArtifactRepository(session)
-        await repo.add(_generated(owner="u", aid="g1"))
+        await repo.add(_generated(owner=USER_U, aid="g1"))
         doc_art = Artifact(
             id="d1",
             content="x",
@@ -183,7 +192,7 @@ class TestArtifactRename1184:
             created_at=datetime(2026, 6, 9),
             updated_at=datetime(2026, 6, 9),
         )
-        doc_art.owner_id = "u"
+        doc_art.owner_id = USER_U
         await repo.add(doc_art)
-        gens = await repo.list_for_owner("u", source_type="generated")
+        gens = await repo.list_for_owner(USER_U, source_type="generated")
         assert {a.id for a in gens} == {"g1"}

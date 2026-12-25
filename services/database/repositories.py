@@ -3075,8 +3075,13 @@ class ArtifactRepository(BaseRepository):
 
     async def add(self, artifact: domain.Artifact) -> domain.Artifact:
         from services.database.models import ArtifactDB
+        from services.repositories.document_repository import DocumentRepository
 
         self.session.add(ArtifactDB.from_domain(artifact))
+        # Issue 2814: the saved output's document record, in the same transaction. The
+        # flush puts the saved output's row first; the commit writes both or neither.
+        await self.session.flush()
+        await DocumentRepository(self.session).record_saved_output(artifact.id, artifact.owner_id)
         await self.session.commit()
         return artifact
 
@@ -3129,6 +3134,10 @@ class ArtifactRepository(BaseRepository):
             return False
         if owner_id and not is_admin and str(row.owner_id) != str(owner_id):
             return False  # not the owner → refuse (no cross-owner delete)
+        from services.repositories.document_repository import DocumentRepository
+
+        # Issue 2813: the document record first (its link is RESTRICT), in one commit.
+        await DocumentRepository(self.session).delete_for_saved_output(artifact_id, row.owner_id)
         await self.session.delete(row)
         await self.session.commit()
         return True

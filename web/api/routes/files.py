@@ -8,6 +8,7 @@ Provides file upload endpoint with:
 - Progress indication support
 """
 
+import hashlib
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,6 +40,7 @@ from services.file_context.storage import (  # #1306: the single byte seam
     save_file_to_storage,
     write_file_to_storage,
 )
+from services.repositories.document_repository import DocumentRepository
 
 router = APIRouter(prefix="/api/v1/files", tags=["files"])
 logger = structlog.get_logger(__name__)
@@ -247,6 +249,15 @@ async def upload_file(
                 )
 
                 session.add(uploaded_file)
+                # Issue 2814: the upload's document record, in the same transaction. The
+                # flush puts the upload's row first; the commit below writes both or
+                # neither.
+                await session.flush()
+                await DocumentRepository(session).record_upload(
+                    file_id,
+                    current_user.sub,
+                    content_sha256=hashlib.sha256(file_content).hexdigest(),
+                )
                 await session.commit()
 
             logger.info(
@@ -565,7 +576,9 @@ async def delete_file(
                     )
                     # Continue to delete from database even if file deletion fails
 
-            # Delete from database
+            # Delete from database. Issue 2813: the document record first (its link to
+            # the upload is RESTRICT), then the upload, in one commit.
+            await DocumentRepository(session).delete_for_upload(file_id, file.owner_id)
             await session.delete(file)
             await session.commit()
 

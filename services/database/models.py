@@ -613,6 +613,17 @@ class InsightDB(Base, TimestampMixin):
         )
 
 
+# Issue 2813: the kinds of document record, and the rule tying a kind to its link.
+# The migration (c2813docrec) carries the same text; a test compares the two.
+DOCUMENT_SOURCE_KINDS = ("uploaded", "generated", "federated", "operator")
+DOCUMENT_KIND_LINKS_CHECK = (
+    "(source_kind = 'uploaded' AND uploaded_file_id IS NOT NULL AND artifact_id IS NULL) "
+    "OR (source_kind = 'generated' AND artifact_id IS NOT NULL AND uploaded_file_id IS NULL) "
+    "OR (source_kind IN ('operator', 'federated') "
+    "AND uploaded_file_id IS NULL AND artifact_id IS NULL)"
+)
+
+
 class DocumentDB(Base, TimestampMixin):
     """Relational anchor for knowledge-base documents (ADR-071 P2, #1238).
 
@@ -636,6 +647,15 @@ class DocumentDB(Base, TimestampMixin):
 
     D7 evolution: when multi-tenancy lands, ``owner_id`` + this marker evolve to
     ``tenant_id`` together — the discipline is unchanged, only the principal type.
+
+    Issue 2813 (epic 2553, Arch 2026-12-24): this is now the one record of every
+    document Piper holds, not only of an indexed one. An upload has a row that links
+    to it (``uploaded_file_id``), and so has a saved output (``artifact_id``);
+    ``source_kind`` says which. A row has a ``chromadb_base_id`` only when the
+    document is in the index, so each reader of the index filters to rows that have
+    one. The links are ``ondelete RESTRICT``: a document's row is deleted first, then
+    the upload or the saved output, so a row holding the only handle to a document's
+    chunks cannot vanish under it.
     """
 
     __tablename__ = "documents"
@@ -643,8 +663,9 @@ class DocumentDB(Base, TimestampMixin):
     # Surrogate UUID PK (CrossDialectUUID = native UUID on PG, CHAR(36) on SQLite tests)
     id = Column(CrossDialectUUID(), primary_key=True, default=uuid.uuid4)
 
-    # Link to the ChromaDB document (base of its chunk ids); the natural key
-    chromadb_base_id = Column(String(255), unique=True, nullable=False, index=True)
+    # Link to the ChromaDB document (base of its chunk ids). Null when the document is
+    # not in the index (issue 2813); unique among the rows that have one.
+    chromadb_base_id = Column(String(255), unique=True, nullable=True, index=True)
 
     # Provenance: who ingested/owns. FK → users.id (ADR-071 D2 canonical).
     # 2009: NOT NULL (tier A; owner_id is the scoping column, a NULL is an orphan).
@@ -658,6 +679,32 @@ class DocumentDB(Base, TimestampMixin):
     # Lightweight provenance mirror (rich metadata stays in ChromaDB)
     title = Column(String(500), nullable=True)
     source = Column(String(1000), nullable=True)
+
+    # Issue 2813: where the document came from. One of DOCUMENT_SOURCE_KINDS.
+    source_kind = Column(String(20), nullable=False)
+    # The upload or the saved output this row records. At most one row per upload and
+    # per saved output; RESTRICT, so the row is deleted before what it points to.
+    uploaded_file_id = Column(
+        String,
+        ForeignKey("uploaded_files.id", name="fk_documents_uploaded_file_id", ondelete="RESTRICT"),
+        nullable=True,
+        unique=True,
+    )
+    artifact_id = Column(
+        String,
+        ForeignKey("artifacts.id", name="fk_documents_artifact_id", ondelete="RESTRICT"),
+        nullable=True,
+        unique=True,
+    )
+    # SHA-256 of the bytes as uploaded. Indexed, not unique: one person uploading the
+    # same file twice holds two rows (issue 2465, as re-shaped 2026-12-24).
+    content_sha256 = Column(String(64), nullable=True, index=True)
+    # For a federated document (a connector's item). Unwritten until D4.
+    connector = Column(String(50), nullable=True)
+    external_item_id = Column(String(500), nullable=True)
+    external_version = Column(String(255), nullable=True)
+
+    __table_args__ = (CheckConstraint(DOCUMENT_KIND_LINKS_CHECK, name="ck_documents_kind_links"),)
 
     # created_at / updated_at from TimestampMixin
 
