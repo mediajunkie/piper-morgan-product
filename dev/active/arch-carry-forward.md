@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-24 06:33
+last_updated: 2026-12-24 21:28
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -25,21 +25,22 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 | GitHub criteria line | `gh issue list --repo mediajunkie/piper-morgan-product --label architecture --state open` — the third work-queue source (PM v1.33). Open each issue, don't write a row from the list. Report drained as "mail (N) + standing-items (N) + label:architecture (M)." |
 
 ## IN FLIGHT — current state only
-**12-23 STOP (21:27). Full record: `dev/2026/12/23/2026-12-23-0608-arch-code-log.md`; every ruling is in decisions.log.**
-- **Beta serves `79ea92b537`** (2799, 2800, 2797 a + b + `time` key + to-dos noun, 2802). Main CI 14/14 green.
-- **Closed today:** 2799, 2800 (served), 2802 (closed by Lead after whole-turn pins `54de4f1128`).
-- **2797:** open only on the date-first routing rows (`tomorrow, add a to-do …` read as a reminder), which clear via **option 4** (xian's router discussion from 12-25, Exec's one-page at `docs/internal/planning/router-context-one-page-2026-12-23.md`). (c) is N/A-not-reproduced.
-- **2796 and 2776:** levers closed; both clear on option 4. 2796 carries the junk-title condition (a router-invented `to-do` title must not write).
-- **2801 RULED 12-24 `06:33`** (mail 01MAM7G1CJRX4QQFMCYS20VAKV, decisions.log): engines `hide_parameters=True` with an AST pin and SQL echo off in production (HOST reviews too), then the 3 ValidationError sites, then raise messages under the shape rule. Lead builds in sprint 5. Validate each landing. The interim `error_type` rule stands until (1) and (2) are served.
-- **Option 4 conditions, if chosen:** starts on the router's pick only; no history; code guards every value; fallback to today; logs of names and counts only; 2799 first (done).
-- **Process rules from today (decisions.log):** a change across many source files runs the full suite before landing; no road consumes a date word from a title without showing and binding the date; build only router shapes a recorded run shows.
-- Seed account baseline is now 78 rows, 30 open (HOST).
+**12-24 STOP (21:28). Full record: `dev/2026/12/24/2026-12-24-0627-arch-code-log.md`; every ruling is in decisions.log.**
+- **Beta serves `b569c9a78a`, v0.9.0.1** (validated by me 19:56; promotion 100). Main CI is 14/14 green at STOP.
+- **The v0.9.0.1 tag** is prepared locally by PZ, read by me and HOST, and carded for xian (no date; holiday). The order after the push: Docs runs a real update from v0.9.0.0 (seeded copy ready on piper-clean), then PZ corrects the notes, then the notes go on the GitHub release. When Exec says the tag is pushed, nothing is owed by Arch beyond reading Docs' result.
+- **On main, not served (next promotion):** 2818 (`affedb251e`), 2822 (`abdbc79ce1`), 2823 (`1ed01aff1e`, with two re-entry tests that pin the existing one-item confirm). **Reviewed, landing next:**
+  - 2828 at `c4ce4847fd` (PASS; CXO wants the two count lines plus a `todo` sweep, which will send me a delta).
+- **Validate the next promotion:** ancestors 2818, 2822, 2823, 2828 as landed; no migration unless named.
+- **Documents migration `c2813docrec`** (2813 and 2814): Lead's rebuilt tip `07bd5e897c`, PR 2826. Arch-Review and Custody-Read stand, on PR 2826's Tests run being green. Rulings: keep the unique `chromadb_base_id` index (2816 needs no shared-id branch); the wizard delete is pinned. Snapshot-to-dispatch gap ≤30 min with nothing promoted between. Sitting is Monday 12-28 or later: counts first, snapshot last. **After it serves:** validate (alembic `c2813docrec`, the three backfill counts in the deploy log).
+- **2600 mailbox move:**
+  - **Landed:** `--added` (`25f78614b9`), history reader with the `PIPER_MAIL_AT` pin (`d1bfccd6a6`), code-push hold.
+  - **Passed, waiting to land:** listing `ff12e812c7`, delta-roles `01fd5c8893`, memo-volume `04aead4a38`.
+  - **Next from CIO:** step 8 sets `CUTOVER_TIME`/`MAIL_BASE`; clone mode with no base refuses.
+- **2827** (the precheck's deploy row skips deploys that change nothing outside the runtime paths): Lead owns it. It needs HOST's read, then xian's yes through Exec, once built.
+- **CXO's observation:** clear-preference asked for a plain to-do. Lead checks `clear_todos.py`; it comes to me if it's a behaviour change.
+- **Carried from 12-23:** 2797/2796/2776 clear via option 4 (router discussion); 2801 ruling (hide_parameters first) is for Lead's sprint 5.
 
-**12-20 and earlier blocks were cut 2026-12-21** (in the 12-20 session log and this file's git history).
-
-**12-14 STOP and earlier:** their threads are closed or carried above. The full text is in this file's git history (`git log -p dev/active/arch-carry-forward.md`).
-
-**Older blocks (12-10 back to 10-27) were cut 2026-12-11 (2606's state-file size note).** Full text: `git show 50b41893cd:dev/active/arch-carry-forward.md`. Every ruling in them is in decisions.log, and durable owed items are in `arch-standing-items.md`. Read the old file before saying an older thread is closed.
+**12-23 and earlier blocks:** in this file's git history and those days' session logs.
 
 ## Standing hard rules (load-bearing; full incident detail in decisions.log if ever needed)
 
