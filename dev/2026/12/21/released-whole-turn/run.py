@@ -302,6 +302,40 @@ ROWS = [
     ("fresh-named/clear-buff-the-aurora", "fresh named", "clear buff the aurora"),
     ("fresh-named/delete-buff-the-aurora", "fresh named", "delete buff the aurora"),
     ("fresh-named/clear-my-to-do-buff-the-aurora", "fresh named", "clear my to-do buff the aurora"),
+    # Issues 2835 and 2841, the floor guard's line (CXO, mail 01MAQHWRS13PBHW792K9P2S6EZ):
+    # an example may be in the line only if the form routes today. The noun forms for
+    # each verb and both nouns, and ``remove`` with no noun (is it a clarify too?).
+    (
+        "fresh-named/clear-the-buff-the-aurora-to-do",
+        "fresh named",
+        "clear the buff the aurora to-do",
+    ),
+    (
+        "fresh-named/delete-the-buff-the-aurora-to-do",
+        "fresh named",
+        "delete the buff the aurora to-do",
+    ),
+    (
+        "fresh-named/remove-the-buff-the-aurora-to-do",
+        "fresh named",
+        "remove the buff the aurora to-do",
+    ),
+    (
+        "fresh-named/clear-the-buff-the-aurora-reminder",
+        "fresh named",
+        "clear the buff the aurora reminder",
+    ),
+    (
+        "fresh-named/delete-the-buff-the-aurora-reminder",
+        "fresh named",
+        "delete the buff the aurora reminder",
+    ),
+    (
+        "fresh-named/remove-the-buff-the-aurora-reminder",
+        "fresh named",
+        "remove the buff the aurora reminder",
+    ),
+    ("fresh-named/remove-buff-the-aurora", "fresh named", "remove buff the aurora"),
 ]
 NOT_SAVED_SENTENCE = "I haven't saved that reminder."
 NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
