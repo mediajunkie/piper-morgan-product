@@ -12,7 +12,7 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 - **Code-push hold is off main.** Main is open.
 - **Paid runs:** none pending. The Haiku 5.5 re-recording and the 2835 trace are both closed and matched to the ledger by HOST. Any run needs PLANNED, HOST's GO, then COST in its own mail.
 - **Bare `python3` works again** (issue 2833); no PATH workaround.
-- **2828:** the count lines (`I've added {count} to-dos`) are unread on beta; tell CXO which turn makes one, or that none is reachable.
+- **2828:** closed 2026-12-25. Two count lines (`to {project}`, `without a project`) are unread on beta and named on the issue; not owed.
 - **2806 row 4:** build after sprint 5 work (learn-a-pattern lead line from CXO 01MAQ4G3WCYJDN48235F9MB04F; a draft ask reaches a draft).
 - **The v0.9.0.1 tag push is xian's own hand.** Nothing for Lead.
 - **2764 local Slack read:** blocked, no seat has a test Slack workspace; clears: xian through Exec.
