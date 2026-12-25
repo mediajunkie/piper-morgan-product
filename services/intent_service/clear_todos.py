@@ -327,15 +327,10 @@ NO_TARGETS_OPENING = "I'm not sure which to-do you mean to clear. Here they are:
 _nothing_left_sentence = nothing_left_sentence
 
 
-async def _candidate_pools(todo_handlers, todo_user_id, session_id, principal):
-    due = await todo_handlers._due_reminder_todos(todo_user_id)
-    if due:
-        name_pool, pool_kind = due, "due reminders"
-    else:
-        name_pool = await todo_handlers.todo_service.list_todos(
-            user_id=todo_user_id, include_completed=False
-        )
-        pool_kind = "active todos"
+async def _candidate_pools(todo_handlers, todo_user_id, session_id, principal, tokens=()):
+    # Issue 2823: the same rule complete and delete use (``_name_pools``), so the set
+    # this ask binds is the set the concrete op's re-entry resolves.
+    name_pool, pool_kind, named_in = await todo_handlers._name_pools(todo_user_id, list(tokens))
     numbered = todo_handlers._recall_numbered_list(session_id, principal or todo_user_id)
     ordinal_pool: List[Any] = []
     ordinal_kind = pool_kind
@@ -346,7 +341,7 @@ async def _candidate_pools(todo_handlers, todo_user_id, session_id, principal):
         # rule as todo_handlers._ordinal_pool, which this mirrors.
         ordinal_pool = [by_id.get(i) for i in numbered.ids]
         ordinal_kind = numbered.kind
-    return name_pool, pool_kind, ordinal_pool, ordinal_kind
+    return name_pool, pool_kind, ordinal_pool, ordinal_kind, named_in
 
 
 def _render_unresolved_reply(
@@ -373,7 +368,8 @@ def _render_unresolved_reply(
         head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
     else:
         name = first[5:].strip() if first.lower().startswith("name:") else first
-        head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
+        # Issue 2823: complete's ruled head (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ).
+        head = f'I couldn\'t find a to-do called "{name}". You have:'
     lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
     if len(listing_pool) > 10:
         lines.append(overflow_line(len(listing_pool) - 10))
@@ -445,8 +441,8 @@ async def run_clear_todos(
     original_message = intent.original_message or icx.get("original_message") or ""
 
     todo_handlers = intent_service.todo_handlers
-    name_pool, pool_kind, ordinal_pool, ordinal_kind = await _candidate_pools(
-        todo_handlers, todo_user_id, session_id, principal
+    name_pool, pool_kind, ordinal_pool, ordinal_kind, named_in = await _candidate_pools(
+        todo_handlers, todo_user_id, session_id, principal, list(targets) + list(exclude)
     )
     if not name_pool:
         return IntentProcessingResult(
@@ -491,9 +487,13 @@ async def run_clear_todos(
             requires_clarification=armed,
         )
 
-    picked, unresolved = resolve_router_targets(targets, name_pool, ordinal_candidates=ordinal_pool)
+    picked, unresolved = resolve_router_targets(
+        targets, name_pool, ordinal_candidates=ordinal_pool, name_candidates=named_in
+    )
     excluded, unresolved_ex = (
-        resolve_router_targets(exclude, name_pool, ordinal_candidates=ordinal_pool)
+        resolve_router_targets(
+            exclude, name_pool, ordinal_candidates=ordinal_pool, name_candidates=named_in
+        )
         if exclude
         else ([], [])
     )

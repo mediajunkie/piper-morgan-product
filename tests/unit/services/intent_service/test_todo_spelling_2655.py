@@ -221,7 +221,11 @@ def test_the_clear_replies_show_the_kind_with_the_hyphen():
     from services.intent_service import clear_todos
 
     src = inspect.getsource(clear_todos)
-    assert "in your {kind_words(listing_kind)}." in src
+    # Issue 2823 changed the first check: the clear miss no longer names a pool at all
+    # (it reads ``I couldn't find a to-do called "…". You have:``), so there is no
+    # kind in that line to spell. It was ``"in your {kind_words(listing_kind)}." in src``.
+    assert 'find a to-do called "{name}". You have:' in src
+    assert "in your {kind_words(listing_kind)}." not in src
     assert 'f"You have no {kind_words(pool_kind)} to clear."' in src
     assert "{listing_kind}" not in src and "{pool_kind}" not in src
 
