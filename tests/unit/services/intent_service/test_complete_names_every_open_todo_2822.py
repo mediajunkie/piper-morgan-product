@@ -269,6 +269,37 @@ class TestWhatDoesNotChange:
         assert _names_only(tokens) is expected
 
 
+class TestOneTitleADueReminderAndAnUndatedTodo:
+    @pytest.mark.asyncio
+    async def test_the_pick_dates_the_due_line_and_not_the_other(self, offers):
+        """CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ: a due ``call mom`` and an undated one
+        are two lines a person can tell apart (2794's date words); nothing is
+        completed until they pick."""
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        from services.consciousness.todo_consciousness import set_turn_day
+
+        zone = ZoneInfo("America/Los_Angeles")
+        now = datetime.now(zone)
+        set_turn_day(now.date(), zone)
+        due_mom, plain_mom = _todo(MOM), _todo(MOM)
+        due_mom.due_date = now
+        due_mom.reminder_date = now
+        h = _handlers([_todo(PLINTH), due_mom, plain_mom], due_rows=[due_mom])
+        msg, armed = await h.handle_complete_todo_targets(
+            _intent(f"mark {MOM} as done", [f"name:{MOM}"]), "s1", uuid4(), offers, "u"
+        )
+        assert armed is True and _completed_ids(h) == []
+        assert msg == (
+            "Which to-do should I complete?\n"
+            f"1. {MOM} (due today)\n"
+            f"2. {MOM}\n"
+            "\n"
+            "Say the number, or 'never mind' to leave them alone."
+        )
+
+
 class TestAClearReentryIsUnchanged:
     @pytest.mark.asyncio
     async def test_its_names_stay_in_the_pool_the_clear_ask_bound_them_in(self, offers):
@@ -302,5 +333,27 @@ class TestANameThatMatchesNothing:
             "u",
         )
         assert _completed_ids(h) == []
-        assert "due reminders" not in msg
+        assert "due reminders" not in msg and "active to-dos" not in msg
         assert PLINTH in msg and MOM in msg
+        # CXO's ruled reply, whole (mail 01MANM5RETN6SMCCBMEMZF3PGJ).
+        assert msg == (
+            'I couldn\'t find a to-do called "feed the heron". You have:\n'
+            f"1. {PLINTH}\n"
+            f"2. {MOM}\n"
+            "\n"
+            "Which one should I complete? Say the number or the name, or 'never mind' "
+            "to leave them alone."
+        )
+
+    @pytest.mark.asyncio
+    async def test_the_same_head_when_no_reminder_is_due(self, offers):
+        plinth, mom = _todo(PLINTH), _todo(MOM)
+        h = _handlers([plinth, mom], due_rows=[])
+        msg, _armed = await h.handle_complete_todo_targets(
+            _intent("mark feed the heron as done", ["name:feed the heron"]),
+            "s1",
+            uuid4(),
+            offers,
+            "u",
+        )
+        assert msg.splitlines()[0] == 'I couldn\'t find a to-do called "feed the heron". You have:'

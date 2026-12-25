@@ -1585,7 +1585,9 @@ class TodoIntentHandlers:
                 head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
-                head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
+                # Issue 2822 (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ): the miss names what
+                # the person asked for, never a pool they did not say.
+                head = f'I couldn\'t find a to-do called "{name}". You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
