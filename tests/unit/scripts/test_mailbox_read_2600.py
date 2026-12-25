@@ -1,0 +1,141 @@
+"""scripts/mailbox_root.py --ls/--show: the read API (issue 2600 step 5; HOST 01MANBMQC6)."""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "mailbox_root.py"
+IDENT = {
+    "GIT_AUTHOR_NAME": "t",
+    "GIT_AUTHOR_EMAIL": "t@t",
+    "GIT_COMMITTER_NAME": "t",
+    "GIT_COMMITTER_EMAIL": "t@t",
+}
+
+
+def _g(*args, cwd=None):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(IDENT)
+    return subprocess.run(
+        ["git", *args], cwd=cwd, capture_output=True, text=True, env=env, check=True
+    ).stdout.strip()
+
+
+def _commit_memo(clone: Path, rel: str, text: str) -> None:
+    f = clone / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text)
+    _g("add", rel, cwd=clone)
+    _g("commit", "-qm", "memo", cwd=clone)
+    _g("push", "-q", "origin", "HEAD:main", cwd=clone)
+
+
+@pytest.fixture
+def mail(tmp_path):
+    origin = tmp_path / "mail.git"
+    _g("init", "--bare", "-q", str(origin))
+    seed = tmp_path / "seed"
+    _g("clone", "-q", str(origin), str(seed))
+    _commit_memo(seed, "mailboxes/cio/inbox/a.md", "memo a\n")
+    clone = tmp_path / "mailclone"
+    _g("clone", "-q", str(origin), str(clone))
+    return {"origin": origin, "seed": seed, "clone": clone, "tmp": tmp_path}
+
+
+def run(*args, env_extra=None, cwd=None):
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PIPER_MAILBOX"))}
+    env.update(env_extra or {})
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *args], capture_output=True, text=True, env=env, cwd=cwd
+    )
+
+
+def clone_env(mail):
+    return {"PIPER_MAILBOX_REPO": str(mail["clone"])}
+
+
+def test_clone_ls_reads_origin_after_fetch(mail):
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/b.md", "memo b\n")  # another seat's send
+    r = run("--ls", "mailboxes/cio/inbox", env_extra=clone_env(mail))
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == ["a.md", "b.md"]
+
+
+def test_clone_ls_ignores_the_clone_working_tree(mail):
+    stray = mail["clone"] / "mailboxes" / "cio" / "inbox" / "stray.md"
+    stray.write_text("not committed\n")
+    r = run("--ls", "mailboxes/cio/inbox", env_extra=clone_env(mail))
+    assert "stray.md" not in r.stdout.split()
+
+
+def test_clone_reads_leave_head_and_tree_alone(mail):
+    head = _g("rev-parse", "HEAD", cwd=mail["clone"])
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/c.md", "memo c\n")
+    run("--ls", "mailboxes/cio/inbox", env_extra=clone_env(mail))
+    run("--show", "mailboxes/cio/inbox/c.md", env_extra=clone_env(mail))
+    assert _g("rev-parse", "HEAD", cwd=mail["clone"]) == head
+    assert _g("status", "--porcelain", cwd=mail["clone"]) == ""
+    assert not (mail["clone"] / "mailboxes" / "cio" / "inbox" / "c.md").exists()
+
+
+def test_clone_show_prints_origin_blob(mail):
+    r = run("--show", "mailboxes/cio/inbox/a.md", env_extra=clone_env(mail))
+    assert r.returncode == 0
+    assert r.stdout == "memo a\n"
+
+
+def test_failed_fetch_is_not_measured_never_empty(mail):
+    _g("remote", "set-url", "origin", str(mail["tmp"] / "gone.git"), cwd=mail["clone"])
+    r = run("--ls", "mailboxes/cio/inbox", env_extra=clone_env(mail))
+    assert r.returncode == 4
+    assert "mail not measured" in r.stderr
+    assert r.stdout == ""
+
+
+def test_missing_path_is_exit_5(mail):
+    assert run("--ls", "mailboxes/nobody/inbox", env_extra=clone_env(mail)).returncode == 5
+    assert run("--show", "mailboxes/cio/inbox/zz.md", env_extra=clone_env(mail)).returncode == 5
+
+
+@pytest.mark.parametrize(
+    "bad", ["../x", "/etc/passwd", "mailboxes/../x", "other/x", "mailboxes/./cio", "mailboxes//cio"]
+)
+def test_paths_outside_mailboxes_refused(mail, bad):
+    for verb in ("--ls", "--show"):
+        r = run(verb, bad, env_extra=clone_env(mail))
+        assert r.returncode == 2
+        assert r.stdout == ""
+
+
+def test_inherited_git_dir_does_not_choose_the_repo(mail, tmp_path):
+    other = tmp_path / "other"
+    _g("init", "-q", str(other))
+    env = clone_env(mail) | {"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other)}
+    r = run("--show", "mailboxes/cio/inbox/a.md", env_extra=env)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout == "memo a\n"
+
+
+def test_in_repo_reads_the_worktree(mail):
+    wt = mail["seed"]
+    (wt / "mailboxes" / "cio" / "inbox" / "local.md").write_text("local\n")
+    env = {"PIPER_MAILBOX_MODE": "in-repo"}
+    r = run("--ls", "mailboxes/cio/inbox", env_extra=env, cwd=wt)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == ["a.md", "local.md"]
+    r = run("--show", "mailboxes/cio/inbox/local.md", env_extra=env, cwd=wt)
+    assert r.stdout == "local\n"
+
+
+def test_in_repo_inherited_git_dir_ignored(mail, tmp_path):
+    other = tmp_path / "other2"
+    _g("init", "-q", str(other))
+    env = {"PIPER_MAILBOX_MODE": "in-repo", "GIT_DIR": str(other / ".git")}
+    r = run("--ls", "mailboxes/cio/inbox", env_extra=env, cwd=mail["seed"])
+    assert r.returncode == 0, r.stderr
+    assert "a.md" in r.stdout.split()
