@@ -402,9 +402,7 @@ DARK_TEMPLATE_ALLOWLIST = {
     "404.html",  # no exception handler renders it — app answers JSON
     "500.html",  # same
     "network-error.html",  # same family
-    "documents.html",  # marked dead at #1270 (345fbb7db0); page self-titles elsewhere
     "components/channel_continuity.html",
-    "components/document_window.html",  # included only by dead documents.html
     "components/insight_card.html",
     "components/insight_controls.html",
     "components/lifecycle_detail.html",
