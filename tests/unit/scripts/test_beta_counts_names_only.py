@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+import pytest
+
 from scripts.beta_counts_names_only import (
     CREDENTIAL_NAMES,
     KNOWN_WORDS,
@@ -38,18 +40,134 @@ def test_the_documents_count_is_the_bare_table_count():
     assert dict(QUERIES)["documents.rows"] == "SELECT count(*) FROM documents"
 
 
-def test_the_three_counts_the_documents_backfill_is_read_against():
-    """Exec, Arch and HOST, 12-25 (issues 2813, 2814): bare counts of uploads and saved
-    outputs, and the saved outputs migration c2813docrec skips, by the migration's own
-    condition (its COUNT_SKIPPED_SAVED_OUTPUTS: an owner text that is no user's id). No
-    column but the two ids in the condition is named, and nothing is selected but a count."""
-    queries = dict(QUERIES)
-    assert queries["uploaded_files.rows"] == "SELECT count(*) FROM uploaded_files"
-    assert queries["artifacts.rows"] == "SELECT count(*) FROM artifacts"
-    assert queries["artifacts.owner_not_a_user"] == (
+BACKFILL_COUNTS = {
+    "uploaded_files.rows": "SELECT count(*) FROM uploaded_files",
+    "artifacts.rows": "SELECT count(*) FROM artifacts",
+    "artifacts.owner_not_a_user": (
         "SELECT count(*) FROM artifacts a WHERE NOT EXISTS "
         "(SELECT 1 FROM users u WHERE u.id::text = a.owner_id)"
+    ),
+}
+
+
+@pytest.mark.parametrize("name", sorted(BACKFILL_COUNTS))
+def test_a_count_the_documents_backfill_is_read_against(name):
+    """Exec, Arch and HOST, 12-25 (issues 2813, 2814): bare counts of uploads and saved
+    outputs, and the saved outputs migration c2813docrec skips, by the migration's own
+    condition (its COUNT_SKIPPED_SAVED_OUTPUTS: an owner text that is no user's id). The
+    statement is pinned word for word: it selects a count and names no column but the two
+    ids inside the skipped count's condition."""
+    sql = dict(QUERIES)[name]
+    assert sql == BACKFILL_COUNTS[name]
+    assert sql.split(" FROM ", 1)[0] == "SELECT count(*)"
+    for column in ("filename", "storage_path", "title", "name", "content", "email"):
+        assert column not in sql, (name, column)
+
+
+def test_the_by_kind_statements_select_the_kind_and_a_count_and_nothing_else():
+    """HOST, 12-25: the one column value this count may select is ``source_kind``, a fixed
+    list of labels code writes. No id, owner, name or path."""
+    from scripts.beta_counts_names_only import (
+        DOCUMENT_KINDS,
+        DOCUMENTS_BY_KIND,
+        DOCUMENTS_HAS_KIND,
     )
+
+    assert DOCUMENTS_BY_KIND == "SELECT source_kind, count(*) FROM documents GROUP BY source_kind"
+    assert DOCUMENTS_HAS_KIND.startswith("SELECT count(*) FROM information_schema.columns ")
+    assert DOCUMENT_KINDS == ("uploaded", "generated", "federated", "operator")
+    for sql in (DOCUMENTS_BY_KIND, DOCUMENTS_HAS_KIND):
+        assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", sql.upper())
+        for column in ("owner_id", "title", "filename", "storage_path", "uploaded_file_id"):
+            assert column not in sql, column
+
+
+def test_by_kind_lines_print_known_kinds_and_never_an_unknown_label():
+    from scripts.beta_counts_names_only import by_kind_lines
+
+    rows = [("uploaded", 5), ("operator", 2), ("Marisol Okafor", 3), ("x", 1), (None, 4)]
+    lines = by_kind_lines(rows)
+    assert lines == [
+        "documents.by_kind: uploaded x5",
+        "documents.by_kind: generated x0",
+        "documents.by_kind: federated x0",
+        "documents.by_kind: operator x2",
+        "documents.by_kind: no_value x4",
+        "documents.by_kind: <other> x4",
+    ]
+    assert "Marisol" not in "\n".join(lines)
+    # nothing unusual: the four kinds and no extra line
+    assert len(by_kind_lines([("generated", 1)])) == 4
+
+
+async def test_by_kind_reads_column_absent_before_the_migration_and_never_zero():
+    """HOST, 12-25: not measured is never 0. Before migration c2813docrec the column does
+    not exist; the line says so and the grouped query is not run."""
+    from scripts.beta_counts_names_only import documents_by_kind_lines
+
+    ran = []
+
+    class _Result:
+        def scalar_one(self):
+            return 0
+
+    class _Conn:
+        async def execute(self, sql):
+            ran.append(str(sql))
+            return _Result()
+
+    assert await documents_by_kind_lines(_Conn()) == ["documents.by_kind: column absent"]
+    assert len(ran) == 1 and "information_schema.columns" in ran[0]
+
+
+async def test_by_kind_counts_when_the_column_is_there():
+    from scripts.beta_counts_names_only import documents_by_kind_lines
+
+    class _Result:
+        def __init__(self, value):
+            self.value = value
+
+        def scalar_one(self):
+            return self.value
+
+        def fetchall(self):
+            return self.value
+
+    class _Conn:
+        async def execute(self, sql):
+            if "information_schema" in str(sql):
+                return _Result(1)
+            return _Result([("uploaded", 22), ("operator", 1)])
+
+    assert await documents_by_kind_lines(_Conn()) == [
+        "documents.by_kind: uploaded x22",
+        "documents.by_kind: generated x0",
+        "documents.by_kind: federated x0",
+        "documents.by_kind: operator x1",
+    ]
+
+
+async def test_a_failed_by_kind_query_reads_its_class_only():
+    from scripts.beta_counts_names_only import documents_by_kind_lines
+
+    class _Conn:
+        async def execute(self, _sql):
+            raise RuntimeError("a message that could echo a value")
+
+        async def rollback(self):
+            return None
+
+    assert await documents_by_kind_lines(_Conn()) == ["documents.by_kind: error RuntimeError"]
+
+
+async def test_the_column_check_runs_on_postgres(db_session):
+    """The schema question is valid SQL on the real database and answers 0 or 1."""
+    from sqlalchemy import text
+
+    from scripts.beta_counts_names_only import DOCUMENTS_HAS_KIND
+
+    conn = await db_session.connection()
+    assert (await conn.execute(text(DOCUMENTS_HAS_KIND))).scalar_one() in (0, 1)
 
 
 def test_file_marker_counts_by_stored_path(tmp_path):

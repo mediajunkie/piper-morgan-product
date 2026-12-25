@@ -43,6 +43,13 @@ Counts:
   record per upload and one per saved output whose owner is a user, and logs those numbers;
   these three, taken before the snapshot, are what its log is read against. A table and a
   number; no id, owner, name or path is selected.
+- ``documents.by_kind`` (Arch and HOST, 12-25): the document records grouped by their kind,
+  for the exact check once the migration is served (``uploaded`` equals ``uploaded_files.rows``;
+  ``generated`` equals ``artifacts.rows`` less ``artifacts.owner_not_a_user``). The kind is the
+  one column value selected: a fixed list of labels code writes (``DOCUMENT_KINDS``), never a
+  person's word. Each known kind prints with its number; a label outside the list is counted
+  on one ``<other>`` line and never printed; rows with no kind read ``no_value``. Before the
+  migration the column does not exist and the line reads ``column absent``, which is not a 0.
 - ``account_spend_split.rows`` (HOST, 12-12, issue 2651): how many rows the split of the spend
   count holds. An account keeps the rows of its last day of use only (earlier days go when it
   next spends), one row per provider and model, so this can exceed ``users.rows``. The table
@@ -510,6 +517,50 @@ async def export_group_lines(conn) -> list[str]:
     return lines
 
 
+# Arch and HOST, 12-25 (issues 2813, 2814): the document records by kind, for the exact check
+# after migration c2813docrec is served. The labels are the migration's check constraint's.
+DOCUMENT_KINDS = ("uploaded", "generated", "federated", "operator")
+DOCUMENTS_HAS_KIND = (
+    "SELECT count(*) FROM information_schema.columns WHERE table_schema = current_schema() "
+    "AND table_name = 'documents' AND column_name = 'source_kind'"
+)
+DOCUMENTS_BY_KIND = "SELECT source_kind, count(*) FROM documents GROUP BY source_kind"
+BY_KIND = "documents.by_kind"
+
+
+def by_kind_lines(rows) -> list[str]:
+    """Every known kind with its number (0 when no row has it); any other label counted on
+    one ``<other>`` line and never printed; rows with no kind on a ``no_value`` line."""
+    known = dict.fromkeys(DOCUMENT_KINDS, 0)
+    other = 0
+    no_value = 0
+    for kind, n in rows:
+        if kind is None:
+            no_value += int(n)
+        elif str(kind) in known:
+            known[str(kind)] += int(n)
+        else:
+            other += int(n)
+    lines = [f"{BY_KIND}: {kind} x{n}" for kind, n in known.items()]
+    if no_value:
+        lines.append(f"{BY_KIND}: no_value x{no_value}")
+    if other:
+        lines.append(f"{BY_KIND}: <other> x{other}")
+    return lines
+
+
+async def documents_by_kind_lines(conn) -> list[str]:
+    """The by-kind lines, or ``column absent`` before the migration (not measured, never 0).
+    An error reads as its class only."""
+    try:
+        if not (await conn.execute(text(DOCUMENTS_HAS_KIND))).scalar_one():
+            return [f"{BY_KIND}: column absent"]
+        return by_kind_lines((await conn.execute(text(DOCUMENTS_BY_KIND))).fetchall())
+    except Exception as exc:  # the class only
+        await conn.rollback()
+        return [f"{BY_KIND}: error {type(exc).__name__}"]
+
+
 STORAGE_PATHS = "SELECT storage_path FROM uploaded_files WHERE storage_path IS NOT NULL"
 CLIENT_NAMES = "SELECT client_name FROM mcp_oauth_clients WHERE client_name IS NOT NULL"
 
@@ -625,6 +676,8 @@ async def _main() -> int:
                 print(f"{name}: {n}")
             for name, n in (await oldest_row_ages(conn)).items():
                 print(f"{name}: {n}")
+            for line in await documents_by_kind_lines(conn):
+                print(line)
             for line in await export_group_lines(conn):
                 print(line)
             try:
