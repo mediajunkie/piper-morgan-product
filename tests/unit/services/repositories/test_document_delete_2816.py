@@ -40,6 +40,7 @@ from services.database.repositories import ArtifactRepository  # noqa: E402
 from services.repositories import document_delete  # noqa: E402
 from services.repositories.document_chunk_index import (  # noqa: E402
     COLLECTION,
+    STORE_FILE,
     ChunkIndex,
     base_id_of,
     open_chunk_index,
@@ -496,6 +497,28 @@ def test_a_chunks_base_id_is_what_precedes_its_number():
 
 def test_no_index_folder_is_no_index(tmp_path):
     assert open_chunk_index(tmp_path / "absent") is None
+
+
+def test_an_empty_index_folder_is_no_index_and_nothing_is_written_to_it(tmp_path):
+    """HOST (2026-12-25): opening a chromadb client on an empty folder creates a store
+    there, so a delete must not open one. The folder exists and holds no index."""
+    store = tmp_path / "chromadb"
+    store.mkdir()
+
+    assert open_chunk_index(store) is None
+    assert list(store.iterdir()) == []
+
+
+def test_a_chromadb_client_would_have_written_to_that_folder(tmp_path):
+    """The premise of the test above, so it cannot pass for the wrong reason: this
+    chromadb does write its store file when a client is opened on an empty folder."""
+    chromadb = pytest.importorskip("chromadb")
+    store = tmp_path / "chromadb"
+    store.mkdir()
+    chromadb.PersistentClient(
+        path=str(store), settings=chromadb.config.Settings(anonymized_telemetry=False)
+    )
+    assert (store / STORE_FILE).is_file()
 
 
 def test_opening_never_creates_a_collection(tmp_path):

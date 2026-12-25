@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import List, Optional
 
 COLLECTION = "pm_knowledge"
+# The file chromadb's persistent store keeps its index in. Its absence means no store.
+STORE_FILE = "chroma.sqlite3"
 
 
 def base_id_of(chunk_id: str) -> str:
@@ -42,17 +44,22 @@ class ChunkIndex:
 
 
 def open_chunk_index(path: Optional[Path] = None) -> Optional[ChunkIndex]:
-    """The app's index, or ``None`` when there is none (no folder, or no collection in it).
+    """The app's index, or ``None`` when there is none: no folder, no store in the
+    folder, or no collection in the store.
 
     "There is none" is an answer: nothing was ever indexed, so there are no chunks. A
     store that exists and cannot be opened is not that answer, and the error is raised.
+
+    Opening a chromadb client on a folder with no store creates one, so the store's own
+    file is looked for first and the client is opened only when it is there (HOST,
+    2026-12-25): a delete writes nothing to a folder that held no index.
     """
     if path is None:
         from services.infrastructure.data_paths import document_index_path
 
         path = document_index_path()
     path = Path(path)
-    if not path.is_dir():
+    if not (path / STORE_FILE).is_file():
         return None
     import chromadb  # noqa: PLC0415 - only a process that has an index pays for the import
 

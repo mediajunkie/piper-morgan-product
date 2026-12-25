@@ -16,9 +16,13 @@ What a delete removes, and what is left when a step fails:
 
 So the record's delete is committed only after its chunks are gone: the row, which is
 the only handle to the chunks, never goes while they remain. Any step that fails raises,
-the caller does not commit, and the rows stay. If step 3 or the commit fails after step
-2, the rows stay and the chunks are gone: the document is still listed and can be opened,
-it is no longer found by search, and deleting it again finishes the job.
+the caller does not commit, and the rows stay. Two part-way states a person could meet,
+both finished by deleting the document again (a missing file is not an error):
+
+- step 3 fails after step 2: the rows and the bytes stay and the chunks are gone. The
+  document is still listed and can be opened; search no longer finds it.
+- the commit fails after step 3: the rows stay and the bytes are gone. The document is
+  still listed and cannot be opened or downloaded.
 
 The base id question fails closed (HOST): if "does another row hold this base id" cannot
 be answered, no chunk is deleted and the delete stops with ``DocumentChunksNotDeleted``.

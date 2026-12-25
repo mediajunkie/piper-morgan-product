@@ -128,9 +128,25 @@ class TestTheStoresReadIt:
         erase_user = importlib.import_module("erase_user")
         monkeypatch.setenv("PIPER_DATA_DIR", str(tmp_path / "root"))
         (tmp_path / "root" / "chromadb").mkdir(parents=True)
+        # Issue 2816: the script opens a client only where a store's file already is.
+        (tmp_path / "root" / "chromadb" / "chroma.sqlite3").write_bytes(b"")
         with patch("chromadb.PersistentClient") as client:
             erase_user._chroma_collection()
         assert client.call_args.kwargs["path"] == str(tmp_path / "root" / "chromadb")
+
+    def test_erase_script_writes_nothing_to_an_empty_index_folder(self, monkeypatch, tmp_path):
+        """Issue 2816 (HOST, 2026-12-25): the folder exists and holds no store. The script
+        reports absence and does not open a client, which would create a store there."""
+        import importlib
+        import sys
+
+        sys.path.insert(0, str(REPO / "scripts"))
+        erase_user = importlib.import_module("erase_user")
+        monkeypatch.setenv("PIPER_DATA_DIR", str(tmp_path / "root"))
+        folder = tmp_path / "root" / "chromadb"
+        folder.mkdir(parents=True)
+        assert erase_user._chroma_collection() is None
+        assert list(folder.iterdir()) == []
 
 
 class TestWritableProbe:

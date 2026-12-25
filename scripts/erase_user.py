@@ -468,7 +468,9 @@ def _chroma_collection(path: Optional[Path] = None):
         from services.infrastructure.data_paths import data_root, document_index_path
 
         path = document_index_path() if data_root() is not None else _ROOT / "data" / "chromadb"
-    if not path.is_dir():
+    # Issue 2816 (HOST): a chromadb client opened on a folder with no store creates one,
+    # so look for the store's own file. No file means no store, and nothing is written.
+    if not (path / "chroma.sqlite3").is_file():
         return None
     import chromadb  # noqa: PLC0415
 
