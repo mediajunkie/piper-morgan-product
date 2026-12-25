@@ -17,9 +17,19 @@ Per CIO May 26 design (dev/active/mem-975-delta-generator-design.md):
 Usage:
     python scripts/generate-delta.py --role cio
     python scripts/generate-delta.py --role lead --cutoff 2026-05-26T08:00
+    python scripts/generate-delta.py --roles "cio lead host"   # session-start: one mail read for all
+
+New memos (2600 step 5; Arch 01MANQXKYH, HOST 01MANQVR9W): files added under a role's inbox/ or
+read/ after its cutoff, by commit time on origin/main, from one mailbox_root.py --added read over
+mailboxes/ for every role asked (one fetch; was file mtime, which moves on every checkout and
+merge). A memo added and filed within the window shows once, under read/. Each delta file names its
+source and the sha read; a failed read writes "not measured", never an empty list.
 """
 
 import argparse
+import contextlib
+import importlib.util
+import io
 import re
 import subprocess
 import sys
@@ -115,32 +125,55 @@ def git_commits_since(cutoff: datetime, limit: int = 20) -> list[str]:
     return [line.rstrip() for line in out.splitlines() if line.strip()]
 
 
-def new_memos_since(role: str, cutoff: datetime) -> tuple[list[Path], list[Path]]:
-    """
-    Find memos in role's inbox + read dirs that landed since cutoff.
-    Use file mtime as best-available signal (filename dates don't encode time).
-    Returns (inbox_list, read_list).
-    """
-    inbox_dir = REPO_ROOT / "mailboxes" / role / "inbox"
-    read_dir = REPO_ROOT / "mailboxes" / role / "read"
-    inbox_new: list[Path] = []
-    read_new: list[Path] = []
+Memos = dict[str, tuple[list[str], list[str]]]
 
-    cutoff_ts = cutoff.timestamp()
 
-    for d, accumulator in ((inbox_dir, inbox_new), (read_dir, read_new)):
-        if not d.exists():
+def _mailbox_root():
+    spec = importlib.util.spec_from_file_location(
+        "mailbox_root", Path(__file__).with_name("mailbox_root.py")
+    )
+    mr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mr)
+    return mr
+
+
+def new_memos_since(cutoffs: dict[str, datetime]) -> tuple[Memos | None, str]:
+    """
+    One read for every role: memos added under each role's inbox/ or read/ after its cutoff.
+    Returns ({role: (inbox_names, read_names)}, source line), or (None, reason) when the mail
+    could not be read: the caller writes "not measured", never an empty list.
+    """
+    mr = _mailbox_root()
+    oldest = min(cutoffs.values())
+    err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err):
+            rows = mr.added("mailboxes", oldest.isoformat(), cwd=REPO_ROOT)
+    except (mr.MailNotMeasured, mr.MailboxRootError, mr.NoSuchMailPath, ValueError) as e:
+        return None, f"mail not measured ({e})"
+    m = re.search(r"read at ([0-9a-f]{40})", err.getvalue())
+    source = (
+        f"commit time on {mr.REMOTE}/{mr.BRANCH} ({mr.mode()} mail, read at "
+        f"{m.group(1)[:10] if m else 'unknown'})"
+    )
+    out: Memos = {r: ([], []) for r in cutoffs}
+    for row in rows:
+        when, _, rel = row.partition("\t")
+        parts = rel.split("/")
+        if len(parts) != 3 or parts[0] not in cutoffs or parts[1] not in ("inbox", "read"):
             continue
-        for p in d.iterdir():
-            if p.name == "MANIFEST.md" or not p.is_file() or p.suffix != ".md":
-                continue
-            try:
-                if p.stat().st_mtime >= cutoff_ts:
-                    accumulator.append(p)
-            except OSError:
-                continue
-
-    return inbox_new, read_new
+        name = parts[2]
+        if name == "MANIFEST.md" or not name.endswith(".md"):
+            continue
+        t = datetime.fromisoformat(when.replace("Z", "+00:00"))
+        if t <= cutoffs[parts[0]].astimezone():
+            continue
+        out[parts[0]][0 if parts[1] == "inbox" else 1].append(name)
+    for inbox, read in out.values():
+        filed = set(read)
+        inbox[:] = sorted(set(inbox) - filed)
+        read[:] = sorted(filed)
+    return out, source
 
 
 def omnibus_refs_since(cutoff: datetime) -> list[Path]:
@@ -164,10 +197,11 @@ def write_delta_file(
     cutoff: datetime,
     cutoff_source: str | None,
     commits: list[str],
-    inbox_memos: list[Path],
-    read_memos: list[Path],
+    inbox_memos: list[str] | None,
+    read_memos: list[str] | None,
     omnibus: list[Path],
     out_path: Path,
+    memo_source: str = "",
 ) -> None:
     """Write the delta detail file. Truncates long lists with '+N more' footer."""
     today = datetime.now().strftime("%Y-%m-%d")
@@ -195,20 +229,30 @@ def write_delta_file(
             lines.append(f"- +{len(commits) - 15} more (truncated)")
     lines.append("")
 
-    # Memos
-    total_memos = len(inbox_memos) + len(read_memos)
-    lines.append(f"## New memos ({total_memos})")
-    if not total_memos:
-        lines.append("- (none)")
+    # Memos (None: the mail read failed; never written as an empty list)
+    if inbox_memos is None or read_memos is None:
+        lines.append("## New memos (not measured)")
+        lines.append(f"- {memo_source or 'mail not measured'}: NOT a clear inbox.")
+        lines.append("")
+        inbox_memos, read_memos = [], []
+        total_memos = -1
     else:
-        for p in inbox_memos[:10]:
-            lines.append(f"- inbox: `{p.name}`")
-        for p in read_memos[:10]:
-            lines.append(f"- read: `{p.name}`")
+        total_memos = len(inbox_memos) + len(read_memos)
+        lines.append(f"## New memos ({total_memos})")
+        if memo_source:
+            lines.append(f"*Source: {memo_source}*")
+    if total_memos == 0:
+        lines.append("- (none)")
+    elif total_memos > 0:
+        for n in inbox_memos[:10]:
+            lines.append(f"- inbox: `{n}`")
+        for n in read_memos[:10]:
+            lines.append(f"- read: `{n}`")
         remaining = max(0, (len(inbox_memos) - 10)) + max(0, (len(read_memos) - 10))
         if remaining:
             lines.append(f"- +{remaining} more (truncated)")
-    lines.append("")
+    if total_memos >= 0:
+        lines.append("")
 
     # Omnibus
     lines.append(f"## Omnibus refs ({len(omnibus)})")
@@ -233,15 +277,16 @@ def emit_signal(
     role: str,
     cutoff: datetime,
     commit_count: int,
-    memo_count: int,
+    memo_count: int | None,
     omnibus_count: int,
     out_path: Path,
 ) -> str:
     """Return one-line signal for SessionStart hook consumption."""
     cutoff_str = cutoff.strftime("%Y-%m-%d %H:%M")
     rel = out_path.relative_to(REPO_ROOT) if out_path.is_absolute() else out_path
+    memos = "new memos not measured" if memo_count is None else f"{memo_count} new memos"
     return (
-        f"📋 Delta available: {commit_count} commits, {memo_count} new memos, "
+        f"📋 Delta available: {commit_count} commits, {memos}, "
         f"{omnibus_count} omnibus refs since {cutoff_str} — see {rel}"
     )
 
@@ -250,7 +295,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Generate delta-since-last-session for an agent role"
     )
-    parser.add_argument("--role", required=True, help="Role slug (e.g., cio, lead, host)")
+    who = parser.add_mutually_exclusive_group(required=True)
+    who.add_argument("--role", help="Role slug (e.g., cio, lead, host)")
+    who.add_argument(
+        "--roles",
+        help="Space-separated role slugs: one mail read for all (session-start); prints each "
+        "role whose delta file was written, one per line",
+    )
     parser.add_argument(
         "--cutoff", help="Override cutoff ISO timestamp (default: detect from session log)"
     )
@@ -259,60 +310,72 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    role = args.role.lower()
+    roles = [args.role.lower()] if args.role else args.roles.lower().split()
+    if not roles:
+        print("error: --roles is empty", file=sys.stderr)
+        return 1
 
     # Defense-in-depth (#1153): reject implausible role slugs. The hook is the
     # primary fix, but if a caller ever passes a filename fragment (e.g.
     # "opus-log.md" from a mis-parse), fail loudly instead of writing a malformed
     # delta-opus-log.md-{date}.md file.
-    if not ROLE_SLUG_RE.fullmatch(role):
-        print(
-            f"error: implausible role slug {args.role!r} (looks like a filename fragment, not a role)",
-            file=sys.stderr,
-        )
-        return 1
-
-    if args.cutoff:
-        try:
-            cutoff = datetime.fromisoformat(args.cutoff)
-            cutoff_source = "manual override"
-        except ValueError:
-            print(f"error: invalid --cutoff value: {args.cutoff}", file=sys.stderr)
+    for role in roles:
+        if not ROLE_SLUG_RE.fullmatch(role):
+            print(
+                f"error: implausible role slug {role!r} (looks like a filename fragment, not a role)",
+                file=sys.stderr,
+            )
             return 1
-    else:
-        cutoff, cutoff_source = find_last_session_cutoff(role)
 
-    commits = git_commits_since(cutoff)
-    inbox_memos, read_memos = new_memos_since(role, cutoff)
-    omnibus = omnibus_refs_since(cutoff)
+    cutoffs: dict[str, tuple[datetime, str | None]] = {}
+    for role in roles:
+        if args.cutoff:
+            try:
+                cutoffs[role] = (datetime.fromisoformat(args.cutoff), "manual override")
+            except ValueError:
+                print(f"error: invalid --cutoff value: {args.cutoff}", file=sys.stderr)
+                return 1
+        else:
+            cutoffs[role] = find_last_session_cutoff(role)
+
+    memos, memo_source = new_memos_since({r: c for r, (c, _) in cutoffs.items()})
 
     today = datetime.now().strftime("%Y-%m-%d")
-    out_path = REPO_ROOT / "dev" / "active" / f"delta-{role}-{today}.md"
+    for role in roles:
+        cutoff, cutoff_source = cutoffs[role]
+        commits = git_commits_since(cutoff)
+        inbox_memos, read_memos = memos[role] if memos is not None else (None, None)
+        omnibus = omnibus_refs_since(cutoff)
+        out_path = REPO_ROOT / "dev" / "active" / f"delta-{role}-{today}.md"
 
-    prune_old_deltas(role, out_path.parent)
+        prune_old_deltas(role, out_path.parent)
 
-    write_delta_file(
-        role=role,
-        cutoff=cutoff,
-        cutoff_source=cutoff_source,
-        commits=commits,
-        inbox_memos=inbox_memos,
-        read_memos=read_memos,
-        omnibus=omnibus,
-        out_path=out_path,
-    )
+        write_delta_file(
+            role=role,
+            cutoff=cutoff,
+            cutoff_source=cutoff_source,
+            commits=commits,
+            inbox_memos=inbox_memos,
+            read_memos=read_memos,
+            omnibus=omnibus,
+            out_path=out_path,
+            memo_source=memo_source,
+        )
 
-    signal = emit_signal(
-        role=role,
-        cutoff=cutoff,
-        commit_count=len(commits),
-        memo_count=len(inbox_memos) + len(read_memos),
-        omnibus_count=len(omnibus),
-        out_path=out_path,
-    )
-
-    if not args.quiet:
-        print(signal)
+        if args.roles:
+            if not args.quiet:
+                print(role)
+            continue
+        signal = emit_signal(
+            role=role,
+            cutoff=cutoff,
+            commit_count=len(commits),
+            memo_count=None if memos is None else len(inbox_memos) + len(read_memos),
+            omnibus_count=len(omnibus),
+            out_path=out_path,
+        )
+        if not args.quiet:
+            print(signal)
 
     return 0
 
