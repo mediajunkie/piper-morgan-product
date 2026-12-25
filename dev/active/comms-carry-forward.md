@@ -5,7 +5,7 @@
 - Ship 075 workstream review filed (01MAPKR58Y). Exec's outline landed at 45266ae5df (Tue 12-29, theme "Set the Bar First", xian writes the prose). Fact-check sent to Exec as 01MAQ3JN61: four flags, plus the recommendation that the learning pattern use "A test can pass and still miss", so the 01-09 insight doesn't retell it. Next: fact-check xian's prose when it lands.
 - Ship 075 learning pattern is now "A test can pass and still miss" (xian, via 01MAQ4H69H). New facts checked: 10 of 11 hold, one flag (01MAQ54GFZ). 01-09 pick: "A Bar Set Before the Run Keeps a NO-GO Clean". 01-07: "Naming the Version" (proposal 01MAQ4AETM). No scaffold until Exec sends xian's yes.
 - Sat 01-02 "Nobody Could See the Words We Wrote": scaffold built (f77e7347f6), row drafted. Waiting on xian's prose. Tease target: nothing after 01-02 yet.
-- January dates: latest proposal is 01MAQ4AETM (it replaces 01MAPKXHND and 01MAPM2EZV). Exec is asking xian now.
+- January set by xian 12-25 (Exec 01MAQC9WJS): Thu 01-07 "Naming the Version" and Sat 01-09 "A Bar Set Before the Run Keeps a NO-GO Clean". Both scaffolds built at c43879451f, rows drafted. Tease chain: 01-02 → 01-07 → 01-09. Nothing after 01-09. Next: xian's prose, then review.
 - Everything else as in the 12-24 block below.
 
 ## Previous state — 2026-12-24 close (log `dev/2026/12/24/2026-12-24-0620-comms-code-log.md`)
