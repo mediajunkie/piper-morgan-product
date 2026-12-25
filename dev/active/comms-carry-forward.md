@@ -1,6 +1,12 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-23 close (log `dev/2026/12/23/2026-12-23-0620-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-24 close (log `dev/2026/12/24/2026-12-24-0620-comms-code-log.md`)
+
+- "Second Opinions" (12-23 slot, xian moved it to 12-24): DONE. Fact-check to Exec 01MAMH9BEM, xian's OK in session, 19 replacements at 145c060521, audit 16 of 16, PUBLISH-READY 01MAMN4H4C, live at https://pipermorgan.ai/blog/second-opinions/, served check 27 of 27 new and 0 of 18 old (01MAMNJJWV). Crossposts Medium and LinkedIn relayed (01MAMNRYDJ). Docs marked it distributed (39ff9b2ebb).
+- "What changed" (2439): xian asked for an outline he can write from. Rebuilt in place as a beat outline (941243f5cc): opening line plus Lines 1-9 of fact bullets, notes below the break line. Line 9 keeps "(tested with Anthropic keys so far)" (2760 and 2765 open, re-read 12-24). The served page is a date plus a flat list, no headings and no opening-line field: if xian wants either, he tells Web. Next: his prose, then my line-by-line fact-check, Web loads, CXO reads words, my served check.
+- 12-30 "Tested on the Boss": waiting on xian's prose. Banner (website issue 59), terms-2063-finding3 and the 2532 sentence: unchanged from the 12-21 block.
+
+## Previous state — 2026-12-23 close (log `dev/2026/12/23/2026-12-23-0620-comms-code-log.md`)
 
 - A quiet day: six fires, mail 0 at each, CI green, no draft or comms-planning commits, PM's checkout 0 draft edits.
 - 12-23 "Second Opinions" (the-outside-review.md, row still drafted, pubDate 2026-12-23): xian's prose had not landed by the 21:19 STOP. The pubDate is his. Don't slip it, nudge him or offer a draft. Review, template-audit and PUBLISH-READY when it lands.

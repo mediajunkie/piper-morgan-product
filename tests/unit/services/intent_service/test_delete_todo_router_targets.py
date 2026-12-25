@@ -236,13 +236,14 @@ class TestHandleDeleteTodoTargets:
         offers.set_pending_offer.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_1975_the_same_turn_unconfirmed_still_resolves_against_the_due_pool(
+    async def test_1975_the_same_turn_unconfirmed_finds_the_upcoming_reminder_2823(
         self, handlers, offers, session_ctx
     ):
-        """Boundary: without the gate's binding the handler's own path is
-        unchanged — an upcoming reminder named while another is due is still
-        unresolved against the due pool (that pool rule is #1943's, not this
-        fix's). Pins that #1975 narrowed nothing but the confirmed re-entry."""
+        """Issue 2823 changed this pin. It used to hold that an upcoming reminder
+        named while another is due was "not found in your due reminders" on the
+        unconfirmed turn (the pool rule of #1943). That was the fault: a name is now
+        looked up among every open to-do, so the reminder is found and gets delete's
+        own confirm. Nothing is deleted on this turn, as before."""
         upcoming = Todo(text="web check alpha one", priority="medium")
         upcoming.id = str(uuid4())
         upcoming.reminder_date = _NOW + timedelta(hours=16)
@@ -252,8 +253,8 @@ class TestHandleDeleteTodoTargets:
         )
         intent = _intent('delete the reminder "web check alpha one"', ["name:web check alpha one"])
         msg, armed = await handlers.handle_delete_todo_targets(intent, "s1", uuid4(), offers, "u")
-        assert armed is True  # #2318: the unresolved reply's question is armed
-        assert msg.startswith('I couldn\'t find "web check alpha one" in your due reminders.')
+        assert armed is True
+        assert msg == 'Delete the reminder "web check alpha one"? (yes/no)'
         handlers.todo_service.delete_todo.assert_not_awaited()
 
     @pytest.mark.asyncio
@@ -452,10 +453,12 @@ class TestHandleDeleteTodoTargets:
         intent = _intent("delete 'water the plants'", ["name:water the plants"])
         msg, armed = await handlers.handle_delete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert armed is True  # #2318: armed over the rows shown
+        # Issue 2823: complete's ruled head (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ); the
+        # miss names what was asked for, not a pool. Was: ``… in your due reminders.``
         assert (
-            msg.splitlines()[0]
-            == 'I couldn\'t find "water the plants" in your due reminders. You have:'
+            msg.splitlines()[0] == 'I couldn\'t find a to-do called "water the plants". You have:'
         )
+        assert "due reminders" not in msg
         assert msg.splitlines()[-1] == (
             "Which one should I delete? Say the number or the name, or 'never mind' "
             "to leave them alone."
