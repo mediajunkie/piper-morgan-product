@@ -51,6 +51,12 @@ memo's text: only for the reader that asked. Never log it, never put it in hook 
 see, never cache it outside your own worktree; hooks use --ls and counts. Every git call here runs
 with an inherited GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE cleared, so a hook's GIT_DIR never
 chooses the repo.
+
+PIPER_MAIL_AT=<sha> pins a reader's run to one commit (Arch 01MANQXKYH): every git read uses it
+without fetching (it must be a full 40-hex sha already in the repo, else "mail not measured"), and
+--ls, --tree and --show read that commit in in-repo mode too, not the worktree. A reader that makes
+several calls takes the sha from its first call's "read at <sha>" line and sets it for the rest: one
+fetch per run, and one snapshot. --counts in in-repo mode still reads the worktree.
 """
 
 from __future__ import annotations
@@ -194,8 +200,31 @@ def check_path(path: str) -> str:
     return p
 
 
+def _pinned() -> bool:
+    return bool(os.environ.get("PIPER_MAIL_AT", "").strip())
+
+
+def _pin(repo: Path) -> str:
+    """PIPER_MAIL_AT's commit, checked: a full sha present in repo. No fetch."""
+    sha = os.environ.get("PIPER_MAIL_AT", "").strip()
+    if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
+        raise MailNotMeasured("PIPER_MAIL_AT is not a full 40-hex sha")
+    r = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "-e", f"{sha}^{{commit}}"],
+        capture_output=True,
+        env=_git_env(),
+    )
+    if r.returncode != 0:
+        raise MailNotMeasured(f"PIPER_MAIL_AT {sha[:10]} is not a commit in the mail repo here")
+    print(f"mailbox_root: read at {sha}", file=sys.stderr)
+    return sha
+
+
 def _fetch(repo: Path) -> str:
-    """Fetch, and return the sha read; a clone-mode read names it on stderr (Arch, 01MANBR4XD)."""
+    """Fetch, and return the sha read; a clone-mode read names it on stderr (Arch, 01MANBR4XD).
+    Under PIPER_MAIL_AT, the pinned commit, with no fetch."""
+    if _pinned():
+        return _pin(repo)
     err = ""
     for _ in range(_tries()):
         try:
@@ -238,7 +267,7 @@ def ls(path: str, cwd: Path | None = None) -> list[str]:
     """Names directly under PATH, sorted."""
     p = check_path(path)
     repo = mailbox_repo(cwd)
-    if mode() == "in-repo":
+    if mode() == "in-repo" and not _pinned():
         d = repo / p
         if not d.is_dir():
             raise NoSuchMailPath(p)
@@ -260,7 +289,7 @@ def tree(path: str, cwd: Path | None = None) -> list[str]:
     mode) for a reader that walks a role's folders."""
     p = check_path(path)
     repo = mailbox_repo(cwd)
-    if mode() == "in-repo":
+    if mode() == "in-repo" and not _pinned():
         d = repo / p
         if not d.is_dir():
             raise NoSuchMailPath(p)
@@ -454,7 +483,7 @@ def show(path: str, cwd: Path | None = None) -> bytes:
     """One file's bytes. Only for the reader that asked (HOST 1)."""
     p = check_path(path)
     repo = mailbox_repo(cwd)
-    if mode() == "in-repo":
+    if mode() == "in-repo" and not _pinned():
         f = repo / p
         if not f.is_file():
             raise NoSuchMailPath(p)
