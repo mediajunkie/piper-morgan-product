@@ -85,3 +85,9 @@ MEM-CACHE · ADR-068 prep (gated on PPM naming a live sprint) · m-40/m-30 prove
 - 12-25 05:32 (pre-START): **2831 landed as 1d1aa37640, validated:** an ancestor of main, 0 lines of difference from da3bb4aaa7 over its 2 files, both trailers present. Not served yet (rides today's promotion). **Migration counts:** Lead adds uploaded_files.rows, artifacts.rows and artifacts.owner_not_a_user to beta_counts_names_only.py. I asked for documents.by_kind too, for an exact after-serve match (01MAPPD6QG6AJNQCMJ14P7SGSY). **Review that diff when it comes.** The flake fix's main Tests run 51786055181 is green (per Lead).
 - 12-25 05:44 (pre-START): **Counts diff a7bf39c80a (lead/counts-before-2813): Arch-Review PASS (01MAPQ3RD9NCVVQ7QPZ3MQHC21)**, with one test label to change (a realistic made-up full name becomes a plain stand-in; no re-read needed). Validate the landing when it lands.
 - 12-25 06:08 (pre-START): **Counts landing 8a47e028d5 validated** (ancestor of main, 0 lines from 338209641d, both trailers). **2821 7afd63eaaa: PASS with one condition** (don't print a count read from a capped TodoPage; I read that delta when it comes; 01MAPRDWE5SJDA45YZCM7EJ523). CXO passed the words and asked for the undated delete. Told Lead yes on swapping the older 'Marisol Okafor' test name for stand-ins. **python3 is now 3.15 (Homebrew, 06:04) with no yaml, so mail4 breaks; I use /opt/homebrew/bin/python3.14. Alert to CIO and HOST: 01MAPRCG51VF1ZGBM6AASFSTFX.**
+- 12-25 09:27 WORK:
+  - 2821, 2830 and 2829 PASS (01MAQ48HDA, 01MAQ48SEZ, 01MAQ491QQ).
+  - 2835 read (01MAQ49A6J): the clear reply is model-written, an ADR-080 break.
+  - 2833 design PASS (a) (01MAQ49JHM). Correction: main-ci-status exits 3 under bare 3.15, not 0.
+  - Migration landed as 138264c800, matching the reviewed commit (01MAQ4H2Q0).
+  - Pending: beta reads alembic c2813docrec after served; HOST's counts word; validate the 2821, 2830 and 2829 landings; read 2835's traced path.

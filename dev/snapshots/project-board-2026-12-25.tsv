@@ -2604,3 +2604,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2829	OPEN	Production	PROD-CONVO - Conversation Reliability	Reply words: 'todo' and 'todos' still read by a person outside the project lines (sweep and pin after 2828)	owner:lead		
 2830	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear preference question: the body says 'on a reminder' when the person named a to-do	UX,owner:lead		
 2831	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Key check: a real key whose random body happens to spell 'test' or 'demo' is refused (about 2 in 10,000)	bug,owner:lead		COMPLETED
+2835	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear by name: the reply says a to-do was cleared while the stored row is unchanged (served read, 12-25)	bug,owner:lead		
+2836	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	The chat's save button still says 'Save as artifact' (2818's one-word rule; missed by the census)	UX,owner:lead		
+2833	OPEN	Ongoing		Tools python: bare python3 broke when Homebrew moved it to 3.15; give the cohort's tooling an interpreter it owns	owner:cio		
+2834	OPEN	Ongoing		Tools python: hash-pin the requirements (--require-hashes) and name who watches the PyPI install	owner:cio		
