@@ -1999,6 +1999,7 @@ async def _arm_bound_delete(
     )
 
     copy = "reminder" if noun == "reminder" else copy_noun(original_message)
+    one_row_tag = ""  # issue 2821: "no due date", for the undated line of a shared title
     if copies > 1:
         # #2219 (CXO 11-06 08:30): one copy of a grouped line says the count; the
         # #2019 cap holds, so the confirm deletes exactly this one row.
@@ -2025,11 +2026,23 @@ async def _arm_bound_delete(
             from services.intent_service.todo_handlers import shared_title_one_row_due
 
             due = shared_title_one_row_due(row, todos)
+            if not due:
+                # Issue 2821 (CXO): the undated line of a title a dated line shares.
+                from services.intent_service.todo_handlers import (
+                    shared_title_one_row_undated_tag,
+                )
+
+                one_row_tag = shared_title_one_row_undated_tag(row, todos)
         question = (
-            delete_confirm_question(row.text, copy, due=due)
-            if due
+            delete_confirm_question(row.text, copy, due=due, tag=one_row_tag)
+            if due or one_row_tag
             else _delete_confirm_question([row.text], [], copy)
         )
+        if decline is None and (due or one_row_tag):
+            # Issue 2821 (CXO): the "no" names the line the question named.
+            from services.intent_service.todo_handlers import one_row_delete_decline_line
+
+            decline = one_row_delete_decline_line(row.text, copy, due or one_row_tag)
     summary = delete_summary_phrase(row.text, copy)
     gate = _armed_todo_delete(
         intent, row, position, question=question, summary=summary, noun=copy, decline=decline
@@ -2047,6 +2060,15 @@ async def _arm_bound_delete(
             intent.context[RESOLVED_TODO_CONTEXT_KEY][GROUP_COPY_IDS_KEY] = [
                 str(i) for i in copy_ids
             ]
+    elif due or one_row_tag:
+        # Issue 2821: the one-row question said its date (or "no due date"); the result
+        # says it too.
+        from services.intent_service.destructive_confirm import ONE_ROW_DUE_KEY
+        from services.intent_service.destructive_confirm import (
+            RESOLVED_TODO_CONTEXT_KEY as _RESOLVED_KEY,
+        )
+
+        intent.context[_RESOLVED_KEY][ONE_ROW_DUE_KEY] = due or one_row_tag
     confirmation = gate.offer
     assert confirmation is not None  # _armed_todo_delete always arms (the offer leg)
     intent_service.workflow_offer_service.set_pending_offer(
@@ -2080,7 +2102,6 @@ async def _complete_bound(
     explicit answer). A line with more than one open copy asks the built
     one-or-all question instead (``todo_line_pick``). Rows are re-read first; a
     line gone since the ask is said, never replaced by another row."""
-    from services.intent_service.todo_handlers import format_todo_completed_conscious
 
     data = {"category": "execution", "action": "complete_todo", "complete_todo_pick_bound": True}
     principal = str(user_id) if user_id else payload.get("user_id")
@@ -2156,7 +2177,15 @@ async def _complete_bound(
             "intent_data": {**data, "complete_failed": True},
         }
     logger.info("complete_todo_pick_bound", session_id=session_id, todo_id=str(rows[0].id))
-    return {"message": format_todo_completed_conscious(completed), "intent_data": data}
+    # Issue 2821: say which line it was when another open line shares the title. The
+    # tag is read from the list as it stood before this row was completed.
+    from services.intent_service.todo_handlers import (
+        completed_line_naming_its_line,
+        shared_title_line_tag,
+    )
+
+    tag = shared_title_line_tag(rows[0], todos, [rows[0].id])
+    return {"message": completed_line_naming_its_line(completed, tag), "intent_data": data}
 
 
 async def run_clarify_delete_todo_pick_workflow(
