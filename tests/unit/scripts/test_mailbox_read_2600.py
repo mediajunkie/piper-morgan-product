@@ -38,7 +38,7 @@ def _commit_memo(clone: Path, rel: str, text: str) -> None:
 @pytest.fixture
 def mail(tmp_path):
     origin = tmp_path / "mail.git"
-    _g("init", "--bare", "-q", str(origin))
+    _g("init", "--bare", "-q", "-b", "main", str(origin))
     seed = tmp_path / "seed"
     _g("clone", "-q", str(origin), str(seed))
     _commit_memo(seed, "mailboxes/cio/inbox/a.md", "memo a\n")
