@@ -162,6 +162,8 @@
       }
       const data = await response.json();
       const todos = data.todos || [];
+      // Issue 2844: the Remove question names its row from this list, by id.
+      window._allTodos = todos;
 
       renderTodos(todos);
     } catch (error) {
@@ -502,10 +504,24 @@
     }
   }
 
+  // Issue 2844 (CXO): the Remove question names the to-do, as the Documents one names
+  // its row. The title is found in the loaded list by id (a title never enters an
+  // onclick string) and drawn as text by the dialog. A long title is cut.
+  const REMOVE_TITLE_MAX = 60;
+  function removeTodoHeading(todoId) {
+    const listed = (window._allTodos || []).find(t => String(t.id) === String(todoId)) || {};
+    const text = String(listed.text || '').trim();
+    if (!text) return 'Remove this to-do?';
+    const shown = text.length > REMOVE_TITLE_MAX
+      ? text.slice(0, REMOVE_TITLE_MAX).trimEnd() + '…'
+      : text;
+    return `Remove "${shown}"?`;
+  }
+
   // Delete todo
   function deleteTodo(todoId) {
     Dialog.confirm({
-      title: 'Remove this to-do?',
+      title: removeTodoHeading(todoId),
       message: "I'll remove this from your list. This can't be undone.",
       onConfirm: async () => {
         try {
