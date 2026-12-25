@@ -32,6 +32,12 @@ def test_every_query_selects_a_count_and_writes_nothing():
         assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", sql.upper()), name
 
 
+def test_the_documents_count_is_the_bare_table_count():
+    """HOST, 12-24: a name and a number, with no title, owner, id or path selected and no
+    condition, in the shape of the other ``.rows`` counts."""
+    assert dict(QUERIES)["documents.rows"] == "SELECT count(*) FROM documents"
+
+
 def test_file_marker_counts_by_stored_path(tmp_path):
     enc = tmp_path / "enc.bin"
     enc.write_bytes(MARKER.encode() + b"ciphertext")

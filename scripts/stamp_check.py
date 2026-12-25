@@ -142,9 +142,11 @@ def stamp_now(paths, now) -> int:
     return 0
 
 
-def mail(paths, now) -> int:
+def mail(paths, now, repo=None) -> int:
+    """REPO (mail-send.sh's clone mode, 2600 step 4) names the repo whose origin/main is read; the
+    paths stay under the working directory. Without it, both are the working directory's."""
     on_main = set()
-    r = git("ls-tree", "-r", "origin/main", "mailboxes/")
+    r = git(*(["-C", repo] if repo else []), "ls-tree", "-r", "origin/main", "mailboxes/")
     for line in r.stdout.splitlines():
         on_main.add(line.split()[2])
     soft = os.environ.get("MAIL_STAMP_CHECK") == "warn"
@@ -152,7 +154,7 @@ def mail(paths, now) -> int:
     for p in paths:
         if not os.path.isfile(p):
             continue
-        blob = git("hash-object", p).stdout.strip()
+        blob = git("hash-object", os.path.abspath(p)).stdout.strip()
         if blob in on_main:
             continue
         stamp = front_date(open(p, encoding="utf-8", errors="replace").read())
@@ -290,6 +292,8 @@ def main(argv) -> int:
     if argv[:1] == ["--stamp-now"]:
         return stamp_now(argv[1:], now)
     if argv[:1] == ["--mail"]:
+        if argv[1:2] == ["--repo"] and len(argv) > 2:
+            return mail(argv[3:], now, repo=argv[2])
         return mail(argv[1:], now)
     if argv == ["--log-staged"]:
         try:

@@ -1,194 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 16:32 PST",
+ "as_of": "2026-12-24 17:32 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-2643-job-line-2",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "One log line from beta, while it's fresh (2643)",
-   "hover": "Under a minute. Best soon after 16:23, when beta restarted.",
-   "why": {
-    "reason": "new",
-    "calm": false,
-    "text": "Best this afternoon, Thu 12-24; it fades from the log"
-   },
-   "briefing": "The clean-up of apps that never connected is now live on beta, limited to 20 on its first run. This line shows how many it found and how many it removed. In a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune | tail -4 and paste what it prints here. Exec passes it to HOST only. If it prints nothing, answer 'blank'; the next counts run will show the same thing, so nothing is lost.",
-   "brief": "The clean-up of apps that never connected is now live on beta, limited to 20 on its first run. This shows how many it found and how many it removed. Your answer goes to HOST only. If it prints nothing, answer 'blank'; the next counts run will show the same thing, so nothing is lost.",
-   "steps": [
-    {
-     "text": "In a terminal on Amber:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune | tail -4"
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2643",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "prompt": "What it printed",
-    "placeholder": "Paste the lines, or type 'blank'"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
-  {
-   "id": "pm-2577-rollback-settings",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "Make your click the only way to roll beta back (2577)",
-   "hover": "About 10 minutes. After them, only your click lets a real rollback through.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; the rollback test comes after"
-   },
-   "briefing": "Every seat's GitHub login is yours, so to GitHub a seat looks like you. Two settings and one deny line make sure only you can let a real rollback through. (1) In the beta-rollback environment, turn off 'Allow administrators to bypass configured protection rules', and limit deployments to the branch main. (2) Add the line Bash(gh api *pending_deployments*) to the deny list in ~/.claude-pm/settings.json. Then tell Exec. The deploy token comes later, after HOST says go. The full steps are on Exec's board.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2577",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "done": "Settings saved"
-   },
-   "effort": "sitting",
-   "rank": 2,
-   "sprint": 5,
-   "brief": "Every seat's GitHub login is yours, so to GitHub a seat looks like you. These settings make sure only you can let a real rollback through. The deploy token comes later, after HOST says go.",
-   "steps": [
-    {
-     "text": "Open the environments page and choose beta-rollback.",
-     "url": "https://github.com/mediajunkie/piper-morgan-product/settings/environments"
-    },
-    {
-     "text": "Untick 'Allow administrators to bypass configured protection rules'. Save if it asks."
-    },
-    {
-     "text": "Under 'Deployment branches and tags', choose 'Selected branches and tags' and add this branch only:",
-     "copy": "main"
-    },
-    {
-     "text": "In a terminal on Amber, open the shared settings file:",
-     "copy": "open -e ~/.claude-pm/settings.json"
-    },
-    {
-     "text": "Find the \"deny\" list. Put this on a new line right after its opening bracket, then save:",
-     "copy": "\"Bash(gh api *pending_deployments*)\","
-    }
-   ]
-  },
-  {
-   "id": "pm-router-rewrite-arm",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Arch",
-   "type": "approve",
-   "essence": "Add a third version to the router measurement?",
-   "hover": "Rewrite the follow-up first, then route it. Made-up messages only.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "Asked Thu 12-24; the first two versions go ahead either way"
-   },
-   "briefing": "You approved measuring today's router on made-up follow-ups, with and without the previous exchange. CIO suggests a third version: a small AI call turns 'make it Friday instead' into a full request, and the router sees only that. The earlier words never reach the router, though the small call sees them. It uses the same made-up messages, and HOST approves the cost of each run. Exec recommends it; Arch thinks it's worth running, and CXO and HOST don't object. Yes covers the measurement only, not beta.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2811",
-   "ctxlabel": "The measurement and its plan (GitHub)",
-   "ask": {
-    "what": "Add the rewrite version to the router measurement, on made-up messages only."
-   },
-   "effort": "click",
-   "sprint": 5,
-   "rank": 3
-  },
-  {
-   "id": "pm-invitation-sent",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "Tell Exec when the alpha tester's invitation is sent",
-   "hover": "HOST updates its count of who is in. Your Tuesday email to host@ bounced.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "You promised it Tue 12-22"
-   },
-   "briefing": "There is no host@ address, and HOST and Exec agree not to make one. HOST already has the gist. All that is missing is the word that the invitation went out.",
-   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
-   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
-   "ask": {
-    "done": "Sent"
-   },
-   "effort": "click",
-   "rank": 4
-  },
-  {
-   "id": "pm-slack-secret-names",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "Which Slack secrets does beta have? Names only (2764)",
-   "hover": "One line in a terminal on Amber. It prints names, not values.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date"
-   },
-   "briefing": "Run FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan and say whether SLACK_APP_TOKEN and SLACK_SIGNING_SECRET are in the list. That tells Lead which way beta takes Slack messages. Don't paste the whole list.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2764",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "prompt": "What it printed",
-    "placeholder": "The names it printed, or 'none'"
-   },
-   "effort": "minutes",
-   "rank": 5,
-   "brief": "It tells Lead which way beta takes Slack messages. The list shows names, not the secrets themselves. Don't paste the whole list.",
-   "steps": [
-    {
-     "text": "In a terminal on Amber:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan | grep -o -E 'SLACK_(APP_TOKEN|SIGNING_SECRET)'"
-    },
-    {
-     "text": "It prints whichever of the two names beta has. Paste that here, or type none."
-    }
-   ]
-  },
-  {
-   "id": "pm-mcp-deploy",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PZ",
-   "type": "misc",
-   "essence": "Deploy the MCP app",
-   "hover": "One finished fix (2614) waits on it. Nothing urgent.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "2614 marked Blocked since Thu 12-17"
-   },
-   "briefing": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). Open the workflow, choose 'Run workflow' on main, tick only the MCP box (deploy_mcp), and run it. PZ then checks what your assistant sees.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml",
-   "ctxlabel": "The deploy workflow (GitHub)",
-   "ask": {
-    "done": "The deploy ran"
-   },
-   "effort": "minutes",
-   "rank": 6,
-   "brief": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). PZ then checks what your assistant sees.",
-   "steps": [
-    {
-     "text": "Open the workflow and press 'Run workflow'. Keep the branch on main.",
-     "url": "https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml"
-    },
-    {
-     "text": "Tick only the MCP box (deploy_mcp), then run it."
-    }
-   ]
-  },
   {
    "id": "pm-2572-usage-look",
    "project": "Piper",
@@ -210,7 +25,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 1
   },
   {
    "id": "pm-2683-chat-turn",
@@ -233,7 +48,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 2
   },
   {
    "id": "pm-2473-looks-2",
@@ -256,7 +71,29 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 3
+  },
+  {
+   "id": "pm-vision-talk",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Exec",
+   "type": "read",
+   "essence": "Optional: Piper's vision, in words you've already used",
+   "hover": "Nothing waits on it. Your projects answers from 12-05 are at the top.",
+   "why": {
+    "reason": "chosen",
+    "calm": true,
+    "text": "Optional, no date; you wanted to re-read the prep"
+   },
+   "briefing": "You wanted to re-read the vision prep. The page opens with your 12-05 answers on projects, which settled that question. The rest gathers your own words on the first question, learning, trust and the ethics, beside the two vision documents we have, with four places where they disagree. If you'd enjoy that talk, tell Exec. If not, nothing is held up.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/vision-talk-prep-2026-12-24.md",
+   "ctxlabel": "The prep page (GitHub)",
+   "ask": {
+    "discuss": "Exec"
+   },
+   "effort": "minutes",
+   "rank": 4
   },
   {
    "id": "pm-2533-vpn",
@@ -278,7 +115,29 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 5
+  },
+  {
+   "id": "pm-invitation-sent",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "misc",
+   "essence": "Tell Exec when the alpha tester's invitation is sent",
+   "hover": "You said on 12-24 that it hasn't gone out yet. No rush.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "After the holiday weekend; nobody expects it sooner"
+   },
+   "briefing": "There is no host@ address, and HOST and Exec agree not to make one. HOST already has the gist. All that is missing is the word that the invitation went out.",
+   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
+   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
+   "ask": {
+    "done": "Sent"
+   },
+   "effort": "click",
+   "rank": 6
   },
   {
    "id": "pm-2439-write",
@@ -300,7 +159,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 11
+   "rank": 7
   },
   {
    "id": "pm-openai-sitting",
@@ -322,7 +181,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 8
   },
   {
    "id": "pm-2468-sitting",
@@ -344,7 +203,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 9
   },
   {
    "id": "pm-2703-hand-counts",
@@ -373,7 +232,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 10
   },
   {
    "id": "pm-posture-paper",
@@ -395,7 +254,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 11
   },
   {
    "id": "pm-2608-read",
@@ -417,7 +276,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 16
+   "rank": 12
   },
   {
    "id": "pm-seat-test-key",
@@ -458,7 +317,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 17
+   "rank": 13
   }
  ]
 }
