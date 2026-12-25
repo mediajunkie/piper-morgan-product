@@ -1,39 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 16:32 PST",
+ "as_of": "2026-12-24 17:08 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-2643-job-line-2",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "One log line from beta, while it's fresh (2643)",
-   "hover": "Under a minute. Best soon after 16:23, when beta restarted.",
-   "why": {
-    "reason": "new",
-    "calm": false,
-    "text": "Best this afternoon, Thu 12-24; it fades from the log"
-   },
-   "briefing": "The clean-up of apps that never connected is now live on beta, limited to 20 on its first run. This line shows how many it found and how many it removed. In a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune | tail -4 and paste what it prints here. Exec passes it to HOST only. If it prints nothing, answer 'blank'; the next counts run will show the same thing, so nothing is lost.",
-   "brief": "The clean-up of apps that never connected is now live on beta, limited to 20 on its first run. This shows how many it found and how many it removed. Your answer goes to HOST only. If it prints nothing, answer 'blank'; the next counts run will show the same thing, so nothing is lost.",
-   "steps": [
-    {
-     "text": "In a terminal on Amber:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep mcp_client_prune | tail -4"
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2643",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "prompt": "What it printed",
-    "placeholder": "Paste the lines, or type 'blank'"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
   {
    "id": "pm-2577-rollback-settings",
    "project": "Piper",
@@ -54,7 +24,7 @@
     "done": "Settings saved"
    },
    "effort": "sitting",
-   "rank": 2,
+   "rank": 1,
    "sprint": 5,
    "brief": "Every seat's GitHub login is yours, so to GitHub a seat looks like you. These settings make sure only you can let a real rollback through. The deploy token comes later, after HOST says go.",
    "steps": [
@@ -100,7 +70,7 @@
    },
    "effort": "click",
    "sprint": 5,
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-invitation-sent",
@@ -122,7 +92,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "pm-slack-secret-names",
@@ -145,7 +115,7 @@
     "placeholder": "The names it printed, or 'none'"
    },
    "effort": "minutes",
-   "rank": 5,
+   "rank": 4,
    "brief": "It tells Lead which way beta takes Slack messages. The list shows names, not the secrets themselves. Don't paste the whole list.",
    "steps": [
     {
@@ -177,7 +147,7 @@
     "done": "The deploy ran"
    },
    "effort": "minutes",
-   "rank": 6,
+   "rank": 5,
    "brief": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). PZ then checks what your assistant sees.",
    "steps": [
     {
@@ -210,7 +180,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 6
   },
   {
    "id": "pm-2683-chat-turn",
@@ -233,7 +203,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 7
   },
   {
    "id": "pm-2473-looks-2",
@@ -256,7 +226,7 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "pm-2533-vpn",
@@ -278,7 +248,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "pm-2439-write",
@@ -300,7 +270,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "pm-openai-sitting",
@@ -322,7 +292,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "pm-2468-sitting",
@@ -344,7 +314,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "pm-2703-hand-counts",
@@ -373,7 +343,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "pm-posture-paper",
@@ -395,7 +365,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "pm-2608-read",
@@ -417,7 +387,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "pm-seat-test-key",
@@ -458,7 +428,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 17
+   "rank": 16
   }
  ]
 }
