@@ -1,11 +1,15 @@
 # Docs Carry-Forward
 
-**Updated 2026-12-24 22:12 (12-24 STOP).** 12-24: 12-23 omnibus and 11 rows landed at START. "Second Opinions" published (Comms PUBLISH-READY, 16-check audit, live check) and distributed (Medium and LinkedIn URLs from xian). Built the v0.9.0.0 start copy with data in VM piper-clean for the v0.9.0.1 update test. State below is current.
 
-## NOW (12-24 STOP)
-- **Next START (Fri 12-25 04:12):** produce the 12-24 omnibus (Sonnet subagent draft, verify myself, roster name check, CSV rows with environment `code`, Step 10.6 newest date 2026-12-24), Step 1d marker nudges. No calendar row is waiting. Next publish: "Tested on the Boss" (insight, 12-30 Wednesday): on Comms PUBLISH-READY pass the row's category and log it as xian's one-off move. Its row's altText is empty (Comms' column).
-- **v0.9.0.1 real update test (OWED key v0901-real-update-run; Exec task 01MANR9J9YQ5BSSM212P1Z1WTC):** blocker: xian pushes the v0.9.0.1 label (Exec holds the card, tells me). VM piper-clean is at v0.9.0.0 (c44dd081cb), database at s2014items, server stopped, seeded via API with one account (username updatetest, throwaway password masked upda…2345, the full text is in the VM's seed script under /tmp), a to-do due 2026-12-31, a project, a text file. Same fire the label appears: run scripts/self_host_update.sh from v0.9.0.0 to v0.9.0.1 (b569c9a78a), quote alembic current before and after plus version, sign in and check the three records open, no chat turn and no key. Then mail Exec and PZ, quote on issue 2532's channel, remove the guide's not-yet-tested note, tell CXO and Lead.
-- **2533 reset (OWED key v0901-2533-reset):** after the update test, reset piper-clean to an EMPTY database at v0.9.0.1 with the owner setup line on (v0.9.0.0 has no owner path), mail Exec the same fire. If the label never comes, reset to the newer commit it had before (ask Exec). xian's VPN run follows via Exec; then quote on issue 2474 (issue-say.py) that the first account is shown as admin and the Invites page opens.
+**Updated 2026-12-25 (07:12 fire, after the update test).** 12-24 omnibus and 11 rows landed at START. Ship 075 Docs review sent to Exec. Update test v0.9.0.0 to v0.9.0.1 PASSED and quoted on issue 2532. piper-clean reset for 2533. python3 on this host moved to 3.15 without yaml: use a python3.14 shim on PATH (shim dir in the session scratchpad) until CIO/HOST land the fix.
+
+## NOW (12-25)
+- **OWED v0901-real-update-run: DONE** (mail 01MAQ3QQJF6E5W782SHNMYPVCH, issue 2532 comment 8072215329, guide note replaced). Close with OWED-CLOSED in the log at next fire. PZ posts the release notes (Exec holds the order).
+- **OWED v0901-2533-reset: DONE, ready mail 01MAQ3SDB1YKKT0G2CGMYWADWZ.** VM piper-clean: empty DB, b2651split, v0.9.0.1, server on with PIPER_OWNER_FIRST_SIGNUP=1. Blocker for the next step: xian creates the first account on VPN or second device, Exec tells me. Then quote on issue 2474 via issue-say.py that the first account shows as admin and Invites opens. Do not start a chat turn or add a key.
+- **Heading note (OWED h1-skill-note):** Web has merged its branch with website main and awaits xian approval of the push in Web session. After it is live and Web mails me, add the skill-note line.
+- **Python fix:** HOST/CIO own it (my mail 01MAPW734GKG07EPVTCJRJ713E). Until it lands, read any step 1e result run on bare python3 as unmeasured.
+- **Next publish:** "Tested on the Boss" (insight, 12-30 Wednesday). On Comms PUBLISH-READY pass the row category and log it as xian's one-off move. altText is empty (Comms column).
+- **Mon 12-28:** weekly audit walk (fly-audit issue files about 14:57 PST), CIO numbers trial count at START, six carried depth items (README links, pattern README, CITATIONS, repeated file names, TODO triage of 209, PIPER.user.md goals). Deferral approval flagged to Exec in the Ship 075 review. Fix briefing audit-issue time at next briefing edit.
 
 ## Prior NOW (12-24 START)
 - 12-24 START: 12-23 omnibus (236 lines) and 11 activity rows landed, no nudges, mail 0, CI 14 of 14.
