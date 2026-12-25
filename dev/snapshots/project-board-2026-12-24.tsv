@@ -1086,7 +1086,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 1267	CLOSED	MVP	FLYWHEEL - Process improvement	[BUG] Projects 500 — project_integrations / project_repository_links have no alembic create-migration			COMPLETED
 1268	CLOSED	MVP	D1 - Beta design quality	[D1] Global nav coverage: /lists (and others) not reachable from nav			COMPLETED
 1269	CLOSED	MVP	D1 - Beta design quality	[DESIGN] Re-conceive morning standup as a skill built from connected context (today: one-shot fallback output)			COMPLETED
-1270	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	[D1] Refactor /documents · /files around the Document source-type object model (uploaded/generated/federated)	journey:manage-my-data,owner:ppm,surface:web		
+1270	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	[D1] Refactor /documents · /files around the Document source-type object model (uploaded/generated/federated)	journey:manage-my-data,owner:ppm,surface:web		NOT_PLANNED
 1271	CLOSED	MVP	D1 - Beta design quality	[F3] Extract nav inline <style> → lint-covered nav.css (+ resolve the 10 one-offs)			COMPLETED
 1272	CLOSED	Ongoing	FLYWHEEL - Process improvement	MEM-EVAL corpus analysis — classify context surfaces (load-bearing / dead-weight / gap) for progressive-loading + trust findings	enhancement		COMPLETED
 1273	CLOSED	MVP	RECONNECT - Connector Refactor	create_all-era tables lack create_table migrations (intents/stakeholders/tasks/workflows) — same class as #1267			COMPLETED
@@ -2586,3 +2586,11 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2809	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-2: one small AI call reads the answer to Piper's open reminder question (build and test; xian 12-24)	owner:arch		
 2810	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-4: a second small AI call fills a to-do's title and date from the request (build and test; xian 12-24)	owner:arch		
 2811	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-3-MEASURE: today's router on made-up follow-ups, with and without the previous exchange (xian 12-24; informs choice 3)	owner:arch		
+2812	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Delete TodoKnowledgeService: unreachable, and the only writer of knowledge_edges.node_metadata	owner:lead		
+2819	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	The six /api/v1/documents routes lose their page callers when D1 deletes the documents templates: keep (owner-scoped) or delete, per route	owner:ppm		
+2813	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-RECORD-MIGRATION: documents gains its kind, its upload and saved-output links and the content hash; existing documents backfilled; each reader keeps its population (D1)	owner:lead		
+2814	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-RECORD-WRITE: every new upload and saved output writes its document record in the same transaction (D1)	owner:lead		
+2815	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DEAD-CODE: delete the unreached document code (second chunker, upload_pdf, the unfiltered readers, the domain Document classes, the two dead templates) (D1)	owner:lead		
+2816	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DELETE-FOLLOWS: deleting a file removes its chunks, then its document record, then the file; legacy shared base ids kept while another row holds them (D2)	owner:lead		
+2817	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	artifacts.owner_id has no foreign key to users: count the orphans, then add it	owner:lead		
+2818	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-ONE-WORD: 'document' with one meaning in what a person reads (CXO's census and ruling; D1)	owner:cxo		
