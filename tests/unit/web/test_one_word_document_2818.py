@@ -181,6 +181,8 @@ RETIRED_PAGE_LABELS = (
     ("web/static/js/chat.js", "Saved to your files"),
     ("web/static/js/toast-messages.js", "Added to your files"),
     ("templates/components/command_palette.html", "See what I know about your files"),
+    ("web/static/js/toast-messages.js", "File ready"),
+    ("web/static/js/toast-messages.js", "File removed"),
 )
 
 
@@ -238,6 +240,8 @@ RULED_LINES = (
     ("templates/files.html", 'aria-label="New document name"'),
     ("web/static/js/chat.js", "'✓ Saved to your documents'"),
     ("web/static/js/toast-messages.js", "body: 'Added to your documents'"),
+    ("web/static/js/toast-messages.js", "body: 'Document ready'"),
+    ("web/static/js/toast-messages.js", "body: 'Document removed'"),
     ("templates/components/command_palette.html", "description: 'See your documents',"),
 )
 
@@ -257,3 +261,115 @@ KEPT_LINES = (
 @pytest.mark.parametrize("path,words", KEPT_LINES)
 def test_the_lines_about_choosing_a_file_are_kept(path, words):
     assert words in (ROOT / path).read_text(encoding="utf-8")
+
+
+# ── The Documents page: every visible string (CXO 2026-12-24, 01MANGBYNYA) ──────
+#
+# Arch found four visible lines the named labels above did not cover, so the page is
+# scanned whole. Visible means what a person reads or a screen reader says: text
+# nodes, ``title``, ``aria-label``, ``placeholder``, a template ``set`` message, and
+# the strings a dialog or toast shows. Class names, ids, ``value=`` attributes,
+# JavaScript identifiers and console text are code and are not read (Arch,
+# 01MANGFMRTG). ``${…}`` inside a string is code too and is removed before the read.
+
+DOCUMENTS_PAGE = "templates/files.html"
+
+_VISIBLE = (
+    r">([^<>{}`$]*[A-Za-z][^<>{}`$]*)<",
+    r"\b(?:aria-label|title|placeholder|alt)=\"([^\"]*)\"",
+    r"\{%\s*set\s+\w+\s*=\s*\"([^\"]*)\"",
+    r"\b(?:title|body|message|label|confirmText|cancelText|textContent|innerText)\s*[:=]\s*'((?:[^'\\]|\\.)*)'",
+    r"\b(?:title|body|message|label|confirmText|cancelText|textContent|innerText)\s*[:=]\s*\"([^\"]*)\"",
+    r"\b(?:title|body|message|label|confirmText|cancelText|textContent|innerText)\s*[:=]\s*`([^`]*)`",
+    r"\|\|\s*'((?:[^'\\]|\\.)* (?:[^'\\]|\\.)*)'",  # a fallback sentence, never one word of code
+)
+_PAGE_RETIRED = re.compile(r"\b(files?|artifacts?|uploads)\b", re.IGNORECASE)
+_INTERPOLATED = re.compile(r"\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}")
+
+#: Visible lines that keep "file", each with CXO's reason. Choosing something from the
+#: computer is a file; once Piper holds it, it is a document.
+PAGE_KEPT = {
+    "Drop files to upload": "choosing from the computer (CXO 01MANGBYNYA)",
+    "Add a File": "choosing from the computer (CXO 01MANGBYNYA)",
+    "Select File": "choosing from the computer (CXO 01MANGBYNYA)",
+    "Choose file": "choosing from the computer (CXO 01MANGPQS2H)",
+    "Please select a file": "choosing from the computer (CXO 01MANGPQS2H)",
+    "Check file size and try again": "the file just chosen, and its size (CXO 01MANGPQS2H)",
+}
+
+
+def visible_strings(source: str):
+    """Every visible string of a template, whitespace collapsed, code removed."""
+    found = []
+    for pattern in _VISIBLE:
+        for match in re.finditer(pattern, source):
+            text = " ".join(_INTERPOLATED.sub("", match.group(1)).split())
+            if text and text not in found:
+                found.append(text)
+    return found
+
+
+def page_retired_uses(source: str):
+    return [t for t in visible_strings(source) if _PAGE_RETIRED.search(t) and t not in PAGE_KEPT]
+
+
+def test_the_documents_page_says_document_in_every_visible_string():
+    source = (ROOT / DOCUMENTS_PAGE).read_text(encoding="utf-8")
+    assert page_retired_uses(source) == [], (
+        "a visible string on the Documents page uses a retired word (issue 2818); change it "
+        "to CXO's words, or name it in PAGE_KEPT with CXO's reason"
+    )
+
+
+def test_every_kept_page_line_is_still_on_the_page():
+    """A kept line that left the page is a stale exception."""
+    seen = visible_strings((ROOT / DOCUMENTS_PAGE).read_text(encoding="utf-8"))
+    assert [line for line in PAGE_KEPT if line not in seen] == []
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        '<option value="file">Uploaded files</option>',
+        '<p class="empty-state-message">You can upload files, connect Notion.</p>',
+        '<button aria-label="Download selected files">x</button>',
+        '<div role="dialog" aria-label="File preview"></div>',
+        '{% set message = "You can upload files, connect Notion." %}',
+        "ToastMessages.info('x', { body: 'Showing the first part of a large file' });",
+        "ToastMessages.success('x', { body: `${n} of ${files.length} files uploaded` });",
+        "const fallback = kind === 'artifact' ? 'x' : name || 'this artifact';",
+    ],
+)
+def test_the_page_scan_catches_a_visible_retired_word(markup):
+    assert page_retired_uses(markup) != []
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        '<div class="file-card" id="files-container"></div>',
+        '<option value="file">Documents you uploaded</option>',
+        "await loadFiles(); const kind = f.kind || 'file';",
+        "console.error('Error loading files:', error);",
+        "ToastMessages.error('x', { body: `\"${file.name}\" failed to upload` });",
+        '<span class="drop-overlay-label">Drop files to upload</span>',
+    ],
+)
+def test_the_page_scan_leaves_code_and_the_kept_lines(markup):
+    assert page_retired_uses(markup) == []
+
+
+PAGE_RULED = (
+    '<option value="file">Documents you uploaded</option>',
+    '{% set message = "You can upload documents, connect Notion, or just paste content',
+    '<p class="empty-state-message">You can upload documents, connect Notion, or just',
+    "Showing the first part of a large document — download for the full content.",
+    'aria-label="Download selected documents"',
+    'role="dialog" aria-label="Document preview"',
+    "${succeeded} of ${files.length} documents uploaded",
+)
+
+
+@pytest.mark.parametrize("words", PAGE_RULED)
+def test_the_documents_page_holds_the_ruled_line(words):
+    assert words in (ROOT / DOCUMENTS_PAGE).read_text(encoding="utf-8")

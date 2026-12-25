@@ -304,11 +304,11 @@
       <select id="file-type-filter" class="file-type-select"
               onchange="applyFileFilter()" aria-label="Filter by type">
         <option value="all">All types</option>
-        <option value="file">Uploaded files</option>
+        <option value="file">Documents you uploaded</option>
         <option value="artifact">Documents Piper wrote</option>
       </select>
       <button id="bulk-download-btn" class="create-resource-btn" style="display:none"
-              onclick="downloadSelected()" aria-label="Download selected files">
+              onclick="downloadSelected()" aria-label="Download selected documents">
         ⬇️ Download selected (<span id="bulk-count">0</span>)
       </button>
     </div>
@@ -317,7 +317,7 @@
     <div id="files-container" class="files-grid">
       {% set icon = '📄' %}
       {% set title = 'No documents in your knowledge base yet.' %}
-      {% set message = "You can upload files, connect Notion, or just paste content into our chat—I'll remember it for later." %}
+      {% set message = "You can upload documents, connect Notion, or just paste content into our chat—I'll remember it for later." %}
       {% include 'components/empty-state.html' %}
     </div>
   </div>
@@ -387,7 +387,7 @@
           <div class="empty-state" role="status" aria-label="Empty state">
             <div class="empty-state-icon" aria-hidden="true">📄</div>
             <h2 class="empty-state-title">No documents in your knowledge base yet.</h2>
-            <p class="empty-state-message">You can upload files, connect Notion, or just paste content into our chat—I'll remember it for later.</p>
+            <p class="empty-state-message">You can upload documents, connect Notion, or just paste content into our chat—I'll remember it for later.</p>
           </div>
         `;
         return;
@@ -676,7 +676,7 @@
           if (await uploadOneFile(f)) succeeded++;
         }
         if (succeeded > 0) {
-          ToastMessages.success('file_uploaded', files.length > 1 ? { body: `${succeeded} of ${files.length} files uploaded` } : undefined);
+          ToastMessages.success('file_uploaded', files.length > 1 ? { body: `${succeeded} of ${files.length} documents uploaded` } : undefined);
           await loadFiles();
         }
       });
@@ -708,7 +708,7 @@
           return;
         }
         const trunc = data.truncated
-          ? '<p class="file-preview-message">Showing the first part of a large file — download for the full content.</p>'
+          ? '<p class="file-preview-message">Showing the first part of a large document — download for the full content.</p>'
           : '';
         showPreviewModal(data.filename || 'Preview',
           `${trunc}<pre class="file-preview-content">${escapeHtml(data.content || '')}</pre>`);
@@ -725,7 +725,7 @@
       overlay.id = 'file-preview-overlay';
       overlay.className = 'file-preview-overlay';
       overlay.innerHTML = `
-        <div class="file-preview-modal" role="dialog" aria-label="File preview">
+        <div class="file-preview-modal" role="dialog" aria-label="Document preview">
           <div class="file-preview-header">
             <h3 class="file-preview-title">${escapeHtml(title)}</h3>
             <button class="btn-icon" onclick="closePreviewModal()" title="Close" aria-label="Close">✕</button>
