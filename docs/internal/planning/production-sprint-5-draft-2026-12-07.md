@@ -42,7 +42,7 @@
 1. 2610's remaining items (the hardening batch; HOST with Lead).
 1b. 2804: skip the discarded model call on capability turns (filed 12-24 from HOST's custody read of 2798; it stops sending a person's words out for a reply nobody reads). Small. *(`11:36`)*
 2. D4 (https://github.com/mediajunkie/piper-morgan-product/issues/2556), associations.
-3. Goal 3's close-outs: 2616 (V1's proposal flow), 2577, 2580, 2582, 2583, 2135, and 2159 (export; xian let it slide here 12-24).
+3. Goal 3's close-outs: 2616 (V1's proposal flow), 2577, 2580, 2582, 2583, and 2135. ~~2159~~ **Out of sprint 5 (xian 12-25, Exec 01MAQ2WEPB):** export goes in a sprint only after the documents work is finished; board Sprint cleared `09:30`.
 4. 2803 (what-can-you-do by topic; a paid run).
 5. V3's design (2551).
 
