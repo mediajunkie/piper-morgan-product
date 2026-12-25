@@ -2580,7 +2580,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2802	CLOSED	Production	PROD-CONVO - Conversation Reliability	A hedged reminder with no time ('maybe remind me to call mom') gets the generic 'I'm not sure what you want changed' line	UX,bug,owner:lead		COMPLETED
 2803	OPEN	Production	PROD-CONVO - Conversation Reliability	WHAT-CAN-YOU-DO-BY-TOPIC: a topic on the capabilities turn, so the to-dos ask stops after its lines and only 'is github connected?' shows the connection state (2798 rows 2 and 3b)	owner:lead		
 2804	OPEN	Production	PROD-CONVO - Conversation Reliability	Capability turns still make the floor's model call and discard the reply: skip it	owner:lead		
-2806	OPEN	Production	PROD-CONVO - Conversation Reliability	Asking Piper to prioritize, learn a pattern or draft content reaches an entry that refuses ('type required') instead of helping or saying what it can do	owner:cxo		
+2806	OPEN	Production	PROD-CONVO - Conversation Reliability	Asking Piper to prioritize, learn a pattern or draft content reaches an entry that refuses ('type required') instead of helping or saying what it can do	owner:lead		
 2807	OPEN	Production	PROD-CONVO - Conversation Reliability	After 2794: remove the answer paths for one list line holding copies with different due dates (2735 form 2, 2743's two forms)	owner:lead		
 2808	OPEN	Production	PROD-CONVO - Conversation Reliability	'The overdue one' on a line with none: offer the overdue same-titled line instead ('Line 4 is the overdue one. Complete it?'), after 2794	owner:lead		
 2809	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-2: one small AI call reads the answer to Piper's open reminder question (build and test; xian 12-24)	owner:arch		
@@ -2610,3 +2610,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2834	OPEN	Ongoing		Tools python: hash-pin the requirements (--require-hashes) and name who watches the PyPI install	owner:cio		
 2837	OPEN	Production	PROD-CONVO - Conversation Reliability	Toast shows an id: 'To-do not found: <id>' should read 'I couldn't find that to-do.'	owner:lead		
 2838	OPEN	Production	PROD-CONVO - Conversation Reliability	Corpus: measure the phrasings replies tell a person to type ('add a to-do: …')	owner:lead		
+2839	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Documents: a saved reply is named artifact-<id>.md, and the generic decline says Files	UX,owner:lead		

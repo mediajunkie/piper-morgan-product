@@ -10,13 +10,13 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-25 START, 10:07 fire).** Main green (14 of 14, measured with a private python3.14 PATH shim); mail 0; owed: `tools-python-land` open (row 11m).
-- **Bare python3 is broken on Amber** (3.15, no yaml, since 06:04). Until 2833 is installed, run mail4 and the scripts with `python3.14` or a private PATH shim. **2833** (tools python): Arch PASS 01MAQ49JHM, HOST PASS 01MAQ3YMAG (4 conditions), xian yes (Exec 01MAQ4GY4J). Branch `cio/2833-tools-python` tip `bbd6fb112c`. Land after Lead removes `ops/code-push-hold.md` (squash, trailers Arch-Review 01MAQ49JHM, Custody-Read 01MAQ3YMAG). Then, after Lead's "served", send Pard the go (four lines only), then verify: whats-armed row, a mail wake seen, HOST's import check, Pard's stopgap removed. A line to every seat, tell Exec. Follow-up 2834 (hash pins).
-- **Watchdog on v4 (row 11l):** asked HOST to rule `send_only` + `sends_to` (01MAQ6BTNE). No build before the answer.
-- **Haiku re-recording:** Lead's run after "served" (HOST GO carries, 01MAQ420VX). I compare it with the local runs after.
-- **Piper Local:** stage done. The 27B with thinking off matches Haiku with the tuned milestone prompt (standing row local-llm-skunk). Waiting on xian to convene the talk.
-- **2600 step 5 left:** the skills' v3 steps and class (b) writers (banked to the next compaction or a fresh session). precompact hook reclassified (d). The cutover needs steps 5 and 7.
-- **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q has 12-25's seven inputs).
+**Now (12-25, afternoon mail wakes).** Mail 0; owed 0 open (tools-python-land closed).
+- **2833 CLOSED** (three seats verified bare python3; board Done). Bare python3 is the tools venv at every seat.
+- **2834** branch `cio/2834-tools-python-hashes` `b5dfd3de50`, reviews asked 01MAQBP781 (HOST custody, Arch). After both: squash-land with trailers, Pard runs `--build` (one line), I read the freeze against the file and whats-armed, then close.
+- **Piper Local:** stage 1 PASS for the 27B with the tuned prompt against the fresh Haiku (fork `22349e8068`); Exec told 01MAQBR1NG for xian's talk.
+- **Watchdog on v4 (row 11l):** HOST yes, six conditions; build banked to the next compaction or a fresh session.
+- **2600 step 5 left:** skills' v3 steps and class (b) writers (banked likewise).
+- **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q).
 
 **Now (12-24 STOP, 22:07 fire).** Main green (14 of 14, after the last landings); mail 0; owed 0.
 - **2600 step 5, landed today:** the read API, `--tree`, `--added` (history), `PIPER_MAIL_AT` (one fetch, one snapshot per run), and 7 readers on `mailbox_root.py`: session-start, check-unboarded, cohort-status, ship-kickoff, generate-delta (`--roles`, commit time, not mtime), memo-volume (v3 totals and days only), scan-inbox. Each is byte-identical to its reviewed tip, and HOST's landing checks are clean.
