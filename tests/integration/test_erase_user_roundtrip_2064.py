@@ -99,6 +99,8 @@ _OVERRIDES = {
     ("user_grants", "state"): "granted",
     ("people", "source"): "waitlist",
     ("people", "status"): "invited",
+    # Issue 2813: the seeded record is its owner's upload's (ck_documents_kind_links).
+    ("documents", "source_kind"): "uploaded",
 }
 
 
@@ -168,6 +170,10 @@ def _seed_user(conn, tag: str, upload_base) -> dict:
                 row[col.name] = _value_for(col, uid, slack_id)
         if table.name == "todo_items":
             row["id"] = seeded["items"]["id"]
+        if table.name == "documents":
+            # An upload's record links to the upload alone. The link is RESTRICT, so
+            # the round trip also proves the plan deletes records before uploads.
+            row["artifact_id"] = None
         if table.name == "conversation_links":
             # chk_conversation_links_no_self_link: link the first turn to a second one.
             turns = md.tables["conversation_turns"]
@@ -413,3 +419,74 @@ def test_cross_user_reference_refuses_before_any_outside_store(seeded):
                 .where(todo.c.id == b["rows"]["todo_items"]["id"])
                 .values(project_id=b["rows"]["projects"]["id"])
             )
+
+
+def test_erase_removes_a_saved_outputs_record_and_only_its_own_chunks_2813(seeded):
+    """Issue 2813 (HOST's erase lines, 2026-12-24). User A also holds a saved output's
+    record (linked with RESTRICT, so it must go before the saved output) and an indexed
+    row with chunks. User B holds an indexed row too. Erasing A removes A's three
+    records, A's saved output and A's chunks, and leaves B's row and B's chunk. A row
+    with no base id (the upload's and the saved output's) is never read as a chunk name."""
+    engine, upload_base, a, b = seeded
+    docs = mod_metadata().tables["documents"]
+    base_a, base_b = f"pdf_{uuid.uuid4().hex[:12]}", f"pdf_{uuid.uuid4().hex[:12]}"
+    now = dt.datetime.now(dt.timezone.utc)
+    with engine.begin() as conn:
+        conn.execute(
+            docs.insert().values(
+                id=str(uuid.uuid4()),
+                owner_id=a["uid"],
+                source_kind="generated",
+                artifact_id=a["rows"]["artifacts"]["id"],
+                is_global_pm_domain=False,
+                created_at=now,
+                updated_at=now,
+            )
+        )
+        for who, base in ((a, base_a), (b, base_b)):
+            conn.execute(
+                docs.insert().values(
+                    id=str(uuid.uuid4()),
+                    owner_id=who["uid"],
+                    source_kind="operator",
+                    chromadb_base_id=base,
+                    is_global_pm_domain=False,
+                    created_at=now,
+                    updated_at=now,
+                )
+            )
+
+    class Chroma:
+        deleted: list = []
+
+        def get(self, include):
+            return {"ids": [f"{base_a}_chunk_0", f"{base_a}_chunk_1", f"{base_b}_chunk_0"]}
+
+        def delete(self, ids):
+            self.deleted.extend(ids)
+
+    async def fake_disconnect(uid, connector):
+        return None
+
+    chroma = Chroma()
+    after = mod.run(
+        a["uid"],
+        erase=True,
+        confirm=a["uid"],
+        engine=engine,
+        upload_base=upload_base,
+        chroma=chroma,
+        disconnect=fake_disconnect,
+        out=lambda _line: None,
+    )
+    assert after.total_rows() == 0, {t: n for t, n in after.rows.items() if n}
+    assert sorted(Chroma.deleted) == [f"{base_a}_chunk_0", f"{base_a}_chunk_1"]
+    with engine.connect() as conn:
+        mine = conn.execute(
+            sa.select(sa.func.count()).select_from(docs).where(docs.c.owner_id == a["uid"])
+        ).scalar()
+        theirs = conn.execute(
+            sa.select(docs.c.chromadb_base_id).where(docs.c.owner_id == b["uid"])
+        ).fetchall()
+    assert mine == 0
+    assert sorted(str(r[0]) for r in theirs) == sorted(["None", base_b])
