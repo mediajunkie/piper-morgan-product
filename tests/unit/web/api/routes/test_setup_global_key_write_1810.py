@@ -31,6 +31,7 @@ from services.auth.password_service import PasswordService
 from services.database.models import User
 from services.database.session_factory import AsyncSessionFactory
 from services.infrastructure.keychain_service import KeychainService
+from services.security.api_key_validator import APIKeyValidator
 from web.api.routes.setup import SetupCompleteRequest, complete_setup
 
 
@@ -51,26 +52,28 @@ _GLOBAL_PROVIDERS = ("openai", "anthropic")
 _PER_USER_KEYS = ("openai", "anthropic", "authorized_llm_providers", "default_llm_provider")
 
 
-def _valid_key(prefix: str, min_len: int, target_len: int) -> str:
+async def _valid_key(provider: str, prefix: str, min_len: int, target_len: int) -> str:
     """A real-format, high-entropy key that clears format + strength + leak
     validation (services/security/api_key_validator.py) WITHOUT mocking the
-    validator. Random token_urlsafe output essentially never collides with
-    the local weak-pattern/known-test-key quick checks; retried defensively.
+    validator. A random body can spell one of the validator's weak patterns by
+    chance ("test", "demo": roughly one draw in several thousand), so each
+    candidate is put to the real validator and drawn again if it is refused.
     """
     body_len = max(min_len, target_len) - len(prefix)
     for _ in range(20):
         candidate = prefix + secrets.token_urlsafe(body_len + 10)[:body_len]
-        if len(candidate) >= min_len:
+        report = await APIKeyValidator().validate_api_key(provider, candidate)
+        if len(candidate) >= min_len and report.overall_valid:
             return candidate
     raise RuntimeError("could not generate a validator-acceptable test key")
 
 
-def _openai_key() -> str:
-    return _valid_key("sk-", 20, 40)
+async def _openai_key() -> str:
+    return await _valid_key("openai", "sk-", 20, 40)
 
 
-def _anthropic_key() -> str:
-    return _valid_key("sk-ant-", 100, 110)
+async def _anthropic_key() -> str:
+    return await _valid_key("anthropic", "sk-ant-", 100, 110)
 
 
 def _mk_user() -> User:
@@ -139,8 +142,8 @@ class TestNoGlobalKeyWriteOnSetupComplete:
             await session.commit()
 
         user_id = str(user.id)
-        openai_key = _openai_key()
-        anthropic_key = _anthropic_key()
+        openai_key = await _openai_key()
+        anthropic_key = await _anthropic_key()
         keychain = KeychainService()
 
         try:
@@ -185,7 +188,7 @@ class TestNoGlobalKeyWriteOnSetupComplete:
             await session.commit()
 
         uid_a, uid_b = str(user_a.id), str(user_b.id)
-        key_a, key_b = _openai_key(), _openai_key()
+        key_a, key_b = await _openai_key(), await _openai_key()
         keychain = KeychainService()
 
         try:
