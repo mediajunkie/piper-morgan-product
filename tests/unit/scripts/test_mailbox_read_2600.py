@@ -139,3 +139,27 @@ def test_in_repo_inherited_git_dir_ignored(mail, tmp_path):
     r = run("--ls", "mailboxes/cio/inbox", env_extra=env, cwd=mail["seed"])
     assert r.returncode == 0, r.stderr
     assert "a.md" in r.stdout.split()
+
+
+def test_clone_read_names_the_sha(mail):
+    r = run("--ls", "mailboxes/cio/inbox", env_extra=clone_env(mail))
+    sha = _g("--git-dir", str(mail["origin"]), "rev-parse", "main")
+    assert f"read at {sha}" in r.stderr
+
+
+def test_same_output_in_both_modes(mail):
+    """One fixture through both modes (Arch, 01MANBR4XD): the cutover must not change the format."""
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/.gitkeep", "")
+    _commit_memo(mail["seed"], "mailboxes/cio/read/old.md", "old\n")
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/b c.md", "spaced name\n")
+    in_repo = {"PIPER_MAILBOX_MODE": "in-repo"}
+    for args in (
+        ("--ls", "mailboxes/cio/inbox"),
+        ("--ls", "mailboxes/cio"),
+        ("--ls", "mailboxes"),
+        ("--show", "mailboxes/cio/inbox/a.md"),
+        ("--show", "mailboxes/cio/inbox/b c.md"),
+    ):
+        a = run(*args, env_extra=in_repo, cwd=mail["seed"])
+        b = run(*args, env_extra=clone_env(mail))
+        assert (a.returncode, a.stdout) == (b.returncode, b.stdout), args

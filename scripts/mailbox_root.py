@@ -34,7 +34,8 @@ fetch failed ("mail not measured": never read that as an empty inbox), 5 when PA
 
 The read API (2600 step 5; HOST 01MANBMQC6, Arch 01MAN8HMJ9). In-repo mode reads the caller's
 worktree, as every reader did before. Clone mode fetches the clone (3 tries) and reads origin/main
-with ls-tree and show, never the clone's working tree, which every seat shares. --show prints a
+with ls-tree and show, never the clone's working tree, which every seat shares, and names the sha
+it read on stderr ("read at <sha>"). Both modes print the same output for the same content (Arch). --show prints a
 memo's text: only for the reader that asked. Never log it, never put it in hook output other seats
 see, never cache it outside your own worktree; hooks use --ls and counts. Every git call here runs
 with an inherited GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE cleared, so a hook's GIT_DIR never
@@ -146,7 +147,8 @@ def check_path(path: str) -> str:
     return p
 
 
-def _fetch(repo: Path) -> None:
+def _fetch(repo: Path) -> str:
+    """Fetch, and return the sha read; a clone-mode read names it on stderr (Arch, 01MANBR4XD)."""
     err = ""
     for _ in range(3):
         r = subprocess.run(
@@ -156,7 +158,14 @@ def _fetch(repo: Path) -> None:
             env=_git_env(),
         )
         if r.returncode == 0:
-            return
+            sha = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", f"{REMOTE}/{BRANCH}"],
+                capture_output=True,
+                text=True,
+                env=_git_env(),
+            ).stdout.strip()
+            print(f"mailbox_root: read at {sha}", file=sys.stderr)
+            return sha
         err = r.stderr.strip()
     raise MailNotMeasured(f"fetch {REMOTE}/{BRANCH} failed: {err[:160]}")
 
@@ -170,9 +179,9 @@ def ls(path: str, cwd: Path | None = None) -> list[str]:
         if not d.is_dir():
             raise NoSuchMailPath(p)
         return sorted(x.name for x in d.iterdir())
-    _fetch(repo)
+    sha = _fetch(repo)
     r = subprocess.run(
-        ["git", "-C", str(repo), "ls-tree", "--name-only", f"{REMOTE}/{BRANCH}:{p}"],
+        ["git", "-C", str(repo), "ls-tree", "--name-only", f"{sha}:{p}"],
         capture_output=True,
         text=True,
         env=_git_env(),
@@ -191,9 +200,9 @@ def show(path: str, cwd: Path | None = None) -> bytes:
         if not f.is_file():
             raise NoSuchMailPath(p)
         return f.read_bytes()
-    _fetch(repo)
+    sha = _fetch(repo)
     r = subprocess.run(
-        ["git", "-C", str(repo), "cat-file", "blob", f"{REMOTE}/{BRANCH}:{p}"],
+        ["git", "-C", str(repo), "cat-file", "blob", f"{sha}:{p}"],
         capture_output=True,
         env=_git_env(),
     )
