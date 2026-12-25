@@ -9,7 +9,7 @@ last_updated: "2026-08-29"
 
 # Pattern-046: Beads Completion Discipline
 
-**Status**: Established
+**Status**: Deprecated (2026-12-25, CIO: Beads, the `bd` CLI, was retired 2026-10-05, `c0824aa9fa`, "tracker is gh, not bd". The completion discipline itself continues through GitHub issues and the `close-issue-properly` skill. Kept for the record; the `bd` commands below no longer apply.)
 **Category**: Development & Process
 **First Documented**: December 27, 2025 (Pattern Sweep 2.0)
 **First Observed**: November 13-14, 2025

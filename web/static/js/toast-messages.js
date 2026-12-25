@@ -20,10 +20,10 @@ const TOAST_MESSAGES = {
   deleted: { title: 'Removed', body: '' },
 
   // Todo operations
-  todo_created: { title: 'Got it', body: 'Todo added' },
-  todo_updated: { title: 'Updated', body: 'Todo saved' },
-  todo_completed: { title: 'Done', body: 'Todo completed' },  // #1541 complete control
-  todo_deleted: { title: 'Done', body: 'Todo removed' },
+  todo_created: { title: 'Got it', body: 'To-do added' },
+  todo_updated: { title: 'Updated', body: 'To-do saved' },
+  todo_completed: { title: 'Done', body: 'To-do completed' },  // #1541 complete control
+  todo_deleted: { title: 'Done', body: 'To-do removed' },
 
   // List operations
   list_created: { title: 'Created', body: 'List ready' },

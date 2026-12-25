@@ -42,9 +42,11 @@ _Foundational patterns for system architecture and infrastructure_
 - [Pattern-005: Transaction Management](pattern-005-transaction-management.md) - Data consistency
 - [Pattern-007: Async Error Handling](pattern-007-async-error-handling.md) - Error propagation
 - [Pattern-008: DDD Service Layer](pattern-008-ddd-service-layer.md) - Domain organization
+- [Pattern-011: Context Resolution](pattern-011-context-resolution.md) - Implicit context resolution
 - [Pattern-014: Error Handling API Contract](pattern-014-error-handling-api-contract.md) - API error contracts
 - [Pattern-015: Internal Task Handler](pattern-015-internal-task-handler.md) - Task processing patterns
 - [Pattern-017: Background Task Error Handling](pattern-017-background-task-error-handling.md) - Async error management
+- [Pattern-018: Configuration Access](pattern-018-configuration-access.md) - Configuration management
 - [Pattern-034: Error Handling Standards](pattern-034-error-handling-standards.md) - REST-compliant HTTP status codes and error responses
 - [Pattern-064: Extension Without Integration](pattern-064-extension-without-integration.md) - Scaffolding that extends a surface without wiring into live behavior ("Alive Scaffolding") (Proven)
 - [Pattern-071: Audit Logs as Attack Surface](pattern-071-audit-logs-as-attack-surface.md) - Compliance-shaped logging that amplifies leaks; write-time guard + hash-only invariant (Emerging)
@@ -58,7 +60,6 @@ _Data access, session management, and query abstraction patterns_
 - [Pattern-016: Repository Context Enrichment](pattern-016-repository-context-enrichment.md) - Context-aware data access
 - [Pattern-023: Query Layer Patterns](pattern-023-query-layer-patterns.md) - Query abstraction layers
 - [Pattern-025: Canonical Query Extension](pattern-025-canonical-query-extension.md) - Query extension patterns
-- [Pattern-026: Cross-Feature Learning](pattern-026-cross-feature-learning.md) - Feature learning integration
 
 ### AI & Intelligence Patterns
 
@@ -68,6 +69,7 @@ _AI coordination, spatial intelligence, and language model integration patterns_
 - [Pattern-019: LLM Placeholder Instruction](pattern-019-llm-placeholder-instruction.md) - AI instruction patterns
 - [Pattern-020: Spatial Metaphor Integration](pattern-020-spatial-metaphor-integration.md) - Spatial AI context
 - [Pattern-022: MCP+Spatial Intelligence Integration](pattern-022-mcp-spatial-intelligence-integration.md) - MCP spatial patterns
+- [Pattern-026: Cross-Feature Learning](pattern-026-cross-feature-learning.md) - Feature learning integration
 - [Pattern-028: Intent Classification](pattern-028-intent-classification.md) - Natural language intent routing
 - [Pattern-029: Multi-Agent Coordination](pattern-029-multi-agent-coordination.md) - Specialized agent orchestration
 - [Pattern-032: Intent Pattern Catalog](pattern-032-intent-pattern-catalog.md) - Regex pattern management for intent classification
@@ -78,7 +80,6 @@ _AI coordination, spatial intelligence, and language model integration patterns_
 
 _External system integration, plugin architecture, and platform connectivity patterns_
 
-- [Pattern-018: Configuration Access](pattern-018-configuration-access.md) - Configuration management
 - [Pattern-027: CLI Integration](pattern-027-cli-integration.md) - Command-line interface patterns
 - [Pattern-030: Plugin Interface](pattern-030-plugin-interface.md) - Extensible integration architecture
 - [Pattern-031: Plugin Wrapper](pattern-031-plugin-wrapper.md) - Adapter pattern for integration routers
@@ -100,7 +101,6 @@ _Development methodology, quality assurance, and workflow management patterns_
 - [Pattern-006: Verification-First](pattern-006-verification-first.md) - Methodology approach
 - [Pattern-009: GitHub Issue Tracking](pattern-009-github-issue-tracking.md) - Process management
 - [Pattern-010: Cross-Validation Protocol](pattern-010-cross-validation-protocol.md) - Quality assurance
-- [Pattern-011: Context Resolution](pattern-011-context-resolution.md) - Implicit context resolution
 - [Pattern-021: Development Session Management](pattern-021-development-session-management.md) - Dev workflow sessions
 - [Pattern-024: Methodology Patterns](pattern-024-methodology-patterns.md) - Development methodology patterns
 - [Pattern-036: Signal Convergence](pattern-036-signal-convergence.md) - Multi-analyzer breakthrough detection (META-PATTERN)
@@ -112,7 +112,7 @@ _Development methodology, quality assurance, and workflow management patterns_
 - [Pattern-043: Defense-in-Depth Prevention](pattern-043-defense-in-depth-prevention.md) - Multi-layer protection against discovered vulnerabilities
 - [Pattern-044: MCP Skill Testing](pattern-044-mcp-skill-testing.md) - Testing patterns for MCP skill development
 - [Pattern-045: Green Tests, Red User](pattern-045-green-tests-red-user.md) - Anti-pattern: tests pass but users fail (COMPLETION DISCIPLINE TRIAD)
-- [Pattern-046: Beads Completion Discipline](pattern-046-beads-completion-discipline.md) - Systematic completion enforcement using `bd` CLI (COMPLETION DISCIPLINE TRIAD)
+- [Pattern-046: Beads Completion Discipline](pattern-046-beads-completion-discipline.md) - **Deprecated** (Beads retired 2026-10-05, `c0824aa9fa`; the discipline continues through GitHub issues and the `close-issue-properly` skill). Systematic completion enforcement using `bd` CLI (COMPLETION DISCIPLINE TRIAD)
 - [Pattern-047: Time Lord Alert](pattern-047-time-lord-alert.md) - Uncertainty signaling for AI agents (COMPLETION DISCIPLINE TRIAD)
 - [Pattern-049: Audit Cascade](pattern-049-audit-cascade.md) - Institutionalized skepticism at every handoff point (VELOCITY PATTERN)
 - [Pattern-059: Leadership Caucus](pattern-059-leadership-caucus.md) - Facilitated multi-advisor alignment for cross-cutting decisions (COORDINATION PATTERN)

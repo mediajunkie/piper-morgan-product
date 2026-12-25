@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-24
+last_updated: 2026-12-25
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -9,6 +9,14 @@ max_age_days: 1
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
+
+**Now (12-25, after the 11:13 mail wake).** Mail 0; owed: `tools-python-land` (install part).
+- **2833 LANDED** `fa787d5f2c` (origin/main `b9618a3f1f`). Pard has the go (mediajunkie `b4b6744eab`). Until Pard runs the four lines, bare python3 is still 3.15 without yaml, so use `python3.14` or the private PATH shim. Next: Pard's whats-armed row (ARMED), then the stopgap out and a mail-wake read time. Then HOST checks bare `import yaml`, I send a line to every seat, Exec is told, and the issue closes with evidence. Then 2834 (hash pins).
+- **Main's Tests run on `b9618a3f1f`:** not read yet; Lead reads it too.
+- **Watchdog on v4 (row 11l):** HOST yes with six conditions (01MAQ6MZMX), Arch's early read met (01MAQ6QZYE). Build is banked to the next compaction or a fresh session.
+- **Haiku re-recording:** Lead runs it after HOST's ledger figure. I compare after.
+- **2600 step 5 left:** skills' v3 steps and class (b) writers (banked likewise).
+- **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q).
 
 **Now (12-24 STOP, 22:07 fire).** Main green (14 of 14, after the last landings); mail 0; owed 0.
 - **2600 step 5, landed today:** the read API, `--tree`, `--added` (history), `PIPER_MAIL_AT` (one fetch, one snapshot per run), and 7 readers on `mailbox_root.py`: session-start, check-unboarded, cohort-status, ship-kickoff, generate-delta (`--roles`, commit time, not mtime), memo-volume (v3 totals and days only), scan-inbox. Each is byte-identical to its reviewed tip, and HOST's landing checks are clean.

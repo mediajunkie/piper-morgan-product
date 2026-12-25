@@ -73,7 +73,7 @@ STANDUP_SENTENCE = (
 FOCUS_BOUND_EMPTY = (
     "**Today:**\n"
     "Nothing due today and nothing overdue.\n"
-    "Nothing from your flagged todos, upcoming meetings or stale projects either."
+    "Nothing from your flagged to-dos, upcoming meetings or stale projects either."
 )
 STANDUP_BOUND_INVITE = (
     "I don't have anything to build your standup from yet — no observed activity in "

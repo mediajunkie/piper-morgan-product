@@ -151,7 +151,7 @@ async def test_set_directly_never_creates_a_preference(mem_prefs, handler):
     result = await handler(_intent("set_clear_preference_delete"), "wf")
     assert result.message == (
         "I haven't set \"clear\" to delete it, because I'm not remembering a clear "
-        'preference yet. The next time you say "clear" about a todo, I\'ll ask which '
+        'preference yet. The next time you say "clear" about a to-do, I\'ll ask which '
         "you want and remember your answer."
     )
     assert calls["saves"] == 0
@@ -588,7 +588,7 @@ async def test_a_per_verb_ask_for_an_unstored_verb_never_touches_another_key(mem
     # her words of 2026-12-04 (issue 2513 item 2): it says it was not set.
     assert set_.message == (
         "I haven't set \"reset\" to delete it, because I'm not remembering a reset "
-        'preference yet. The next time you say "reset" about a todo, I\'ll ask which '
+        'preference yet. The next time you say "reset" about a to-do, I\'ll ask which '
         "you want and remember your answer."
     )
     assert calls["saves"] == before
@@ -785,7 +785,7 @@ async def test_the_2506_sentence_on_a_fresh_account_says_it_was_not_set(mem_pref
     result = await handler(_intent("set_handle_preference_done"), "wf")
     assert result.message == (
         "I haven't set \"handle\" to mark it done, because I'm not remembering a handle "
-        'preference yet. The next time you say "handle" about a todo, I\'ll ask which '
+        'preference yet. The next time you say "handle" about a to-do, I\'ll ask which '
         "you want and remember your answer."
     )
     assert calls["saves"] == 0
