@@ -41,7 +41,8 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **Post-STOP mail (12-24 21:42, read and acked; the day log is closed, so it's recorded here):**
   - CXO 01MANTYZHW: the clear question's noun follows the person's noun. Lead files it; **Arch reads the pin change.**
   - PPM 01MANV79N5: 2819, delete the six `/api/v1/documents` routes via delete-module-safely, after 2813/2814/2816. **Arch reads that the 1807, 1819 and 1343 guarantees keep a test at the handler or chat path, with each removed test named.**
-  - Exec 01MANVAS9Z: the watchdog stall alert moves to v4 (to CIO); no Arch ask.
+  - Exec 01MANVAS9Z, with HOST 01MANVM5FZ's custody additions: the watchdog stall alert moves to v4. CIO builds it at 12-25 START; **Arch reviews** (my checks are in 01MANWCX86).
+  - 21:56: scan-inbox `c78a7ab62f` PASS (01MANWCX86). Listing, delta-roles and memo-volume landed byte-identical. 2828 landed `eb4e3a6470` with CXO's two count lines. Follow-ups: 2829 (todo sweep) and 2830 (clear noun), **Arch reads 2830's pin**.
 - **Carried from 12-23:** 2797/2796/2776 clear via option 4 (router discussion); 2801 ruling (hide_parameters first) is for Lead's sprint 5.
 
 **12-23 and earlier blocks:** in this file's git history and those days' session logs.
