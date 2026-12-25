@@ -1328,6 +1328,23 @@ class TodoIntentHandlers:
             )
             return None
 
+    async def _name_pools(
+        self, user_id: Any, tokens: List[str]
+    ) -> Tuple[List[Todo], str, List[Todo]]:
+        """Issues 2822 and 2823 (Arch, mail 01MANGJX2ZA05ADBKABJWWNHE7): the rows a
+        router-named complete, delete or clear ask reads. Returns ``(name_pool,
+        pool_kind, named_in)``. ``named_in`` is every open to-do, and names are
+        looked up there. ``name_pool`` is what ``all`` means and what a miss lists:
+        the due reminders when any are due (CXO 2026-10-06), unless every token is a
+        name, in which case it is every open to-do too."""
+        due = await self._due_reminder_todos(user_id)
+        open_rows = list(
+            await self.todo_service.list_todos(user_id=user_id, include_completed=False) or []
+        )
+        if due and not _names_only(tokens):
+            return due, "due reminders", open_rows
+        return open_rows, "active todos", open_rows
+
     async def handle_complete_todo_targets(
         self,
         intent: Intent,
@@ -1447,19 +1464,12 @@ class TodoIntentHandlers:
         # reminders the only rows a name could reach, so "mark sort the plinth as done"
         # was answered "couldn't find it in your due reminders" while it sat open.
         # ``all``, positions and ranges are unchanged: ``all`` still means the due
-        # reminders when any are due (CXO 2026-10-06). A re-entry from a clear ask
-        # (issue 2785) keeps the pool its ids were bound in.
-        due = await self._due_reminder_todos(user_id)
-        open_rows = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
-        clear_reentry = _clear_bound_ids(ctx) is not None
-        if due and (clear_reentry or not _names_only(list(targets) + list(exclude))):
-            name_pool, pool_kind = due, "due reminders"
-        else:
-            name_pool, pool_kind = open_rows, "active todos"
-        # A clear re-entry resolves exactly as the clear ask did (``clear_todos.
-        # _candidate_pools``), so its names stay in the pool; every other turn's names
-        # read every open to-do.
-        named_in: Optional[List[Todo]] = None if clear_reentry else list(open_rows or [])
+        # reminders when any are due (CXO 2026-10-06). Issue 2823: delete and the
+        # clear ask choose by the same rule (``_name_pools``), so a re-entry from a
+        # clear ask (issue 2785) resolves the set the ask bound.
+        name_pool, pool_kind, named_in = await self._name_pools(
+            user_id, list(targets) + list(exclude)
+        )
         if not name_pool:
             return (f"You have no {kind_words(pool_kind)} to mark done.", False)
         numbered = self._recall_numbered_list(session_id, principal or user_id)
@@ -1977,12 +1987,11 @@ class TodoIntentHandlers:
             return _delete_summary(done_texts, failed, left, noun), False
 
         # ── candidate sets: what names/"all" index, and what ordinals may index ──
-        due = await self._due_reminder_todos(user_id)
-        if due:
-            name_pool, pool_kind = due, "due reminders"
-        else:
-            name_pool = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
-            pool_kind = "active todos"
+        # Issue 2823: a name is looked up among every open to-do, as in complete
+        # (issue 2822). ``all`` and positions are unchanged.
+        name_pool, pool_kind, named_in = await self._name_pools(
+            user_id, list(targets) + list(exclude)
+        )
         if not name_pool:
             return (f"You have no {kind_words(pool_kind)} to delete.", False)
         numbered = self._recall_numbered_list(session_id, principal or user_id)
@@ -2000,10 +2009,12 @@ class TodoIntentHandlers:
         )
 
         picked, unresolved = resolve_router_targets(
-            targets, name_pool, ordinal_candidates=ordinal_pool
+            targets, name_pool, ordinal_candidates=ordinal_pool, name_candidates=named_in
         )
         excluded, unresolved_ex = (
-            resolve_router_targets(exclude, name_pool, ordinal_candidates=ordinal_pool)
+            resolve_router_targets(
+                exclude, name_pool, ordinal_candidates=ordinal_pool, name_candidates=named_in
+            )
             if exclude
             else ([], [])
         )
@@ -2056,7 +2067,8 @@ class TodoIntentHandlers:
                 head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
-                head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
+                # Issue 2823: complete's ruled head (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ).
+                head = f'I couldn\'t find a to-do called "{name}". You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
