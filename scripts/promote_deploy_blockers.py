@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Which files of a staging deploy could change what staging serves (issue 2827).
 
+Concept: docs/internal/operations/canonical-ops-recipes.md ("Its running-deploys row").
+
 ``scripts/promote_precheck.sh`` refuses while a staging deploy is queued or running. Every
 push to main starts one, a session-log push included, so a promotion could wait on
 deploys that cannot change the image. This answers, for one deploy: of the files that

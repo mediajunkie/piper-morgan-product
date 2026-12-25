@@ -1010,6 +1010,13 @@ deploys, beta's health, quiet verdict and uptime, the migrations between beta an
 07:00-21:00 Pacific window. A migration reads `NO` until the caller holds xian's word and reruns with
 `MIGRATION_APPROVED=yes`. It does not read the inbox and does not dispatch: after `READY`, re-read the inbox, then dispatch
 in a separate command (`gh workflow run fly-deploy.yml -R mediajunkie/piper-morgan-product --ref main -f promote_to_alpha=true`).
+
+**Its running-deploys row (issue 2827, 2026-12-25).** Every push to main starts a staging deploy, a session-log push
+included. The row passes over an active deploy, and names it, only when every file that differs between the commit staging
+serves and the deploy's head is both outside Tests' trigger paths (the script's own `TESTED_PATHS_RE`) and left out of the
+image by that head's `.dockerignore` (plain entries only; a wildcard entry leaves nothing out). The judgement is
+`scripts/promote_deploy_blockers.py`. Any other deploy blocks, and so does one the row cannot read. A push that touches
+`docs/` still blocks, because the image contains `docs/`.
 It does not check for an announced test session on beta or a NOTICE memo naming the build; those stay the dispatcher's read.
 
 **Which paths deploy (Lead, 2026-10-19):** `fly-deploy.yml` ignores `.claude/**`, `.github/**`, `**/*.log`, `deploy/fly/**`,
