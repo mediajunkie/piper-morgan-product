@@ -37,7 +37,8 @@ fetch failed ("mail not measured": never read that as an empty inbox), 5 when PA
 The read API (2600 step 5; HOST 01MANBMQC6, Arch 01MAN8HMJ9). In-repo mode reads the caller's
 worktree, as every reader did before. Clone mode fetches the clone (3 tries) and reads origin/main
 with ls-tree and show, never the clone's working tree, which every seat shares, and names the sha
-it read on stderr ("read at <sha>"). Both modes print the same output for the same content (Arch). --show prints a
+it read on stderr ("read at <sha>"); in-repo mode prints no such line, as there is no remote sha to
+name (HOST's note). Both modes print the same output for the same content (Arch). --show prints a
 memo's text: only for the reader that asked. Never log it, never put it in hook output other seats
 see, never cache it outside your own worktree; hooks use --ls and counts. Every git call here runs
 with an inherited GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE cleared, so a hook's GIT_DIR never
@@ -167,12 +168,24 @@ def _fetch(repo: Path) -> str:
             err = f"no answer in {FETCH_TIMEOUT}s"
             continue
         if r.returncode == 0:
-            sha = subprocess.run(
-                ["git", "-C", str(repo), "rev-parse", f"{REMOTE}/{BRANCH}"],
+            rp = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repo),
+                    "rev-parse",
+                    "-q",
+                    "--verify",
+                    f"{REMOTE}/{BRANCH}^{{commit}}",
+                ],
                 capture_output=True,
                 text=True,
                 env=_git_env(),
-            ).stdout.strip()
+            )
+            sha = rp.stdout.strip()
+            if rp.returncode != 0 or not sha:
+                # A good fetch with no ref to read is not "no mail" (Arch fix 2, 01MANCCVVD).
+                raise MailNotMeasured(f"{REMOTE}/{BRANCH} does not resolve after the fetch")
             print(f"mailbox_root: read at {sha}", file=sys.stderr)
             return sha
         err = r.stderr.strip()
@@ -190,14 +203,14 @@ def ls(path: str, cwd: Path | None = None) -> list[str]:
         return sorted(x.name for x in d.iterdir())
     sha = _fetch(repo)
     r = subprocess.run(
-        ["git", "-C", str(repo), "ls-tree", "--name-only", f"{sha}:{p}"],
+        ["git", "-C", str(repo), "ls-tree", "-z", "--name-only", f"{sha}:{p}"],
         capture_output=True,
-        text=True,
         env=_git_env(),
     )
     if r.returncode != 0:
         raise NoSuchMailPath(p)
-    return sorted(n for n in r.stdout.splitlines() if n)
+    # -z: git quotes a non-ASCII or newline name without it (Arch fix 1, 01MANCCVVD).
+    return sorted(n for n in r.stdout.decode("utf-8", "surrogateescape").split("\0") if n)
 
 
 def _is_memo(name: str) -> bool:
@@ -220,14 +233,13 @@ def counts(cwd: Path | None = None) -> dict[str, int]:
         return out
     sha = _fetch(repo)
     r = subprocess.run(
-        ["git", "-C", str(repo), "ls-tree", "-r", "--name-only", sha, "--", "mailboxes/"],
+        ["git", "-C", str(repo), "ls-tree", "-r", "-z", "--name-only", sha, "--", "mailboxes/"],
         capture_output=True,
-        text=True,
         env=_git_env(),
     )
     if r.returncode != 0:
         raise MailNotMeasured(f"ls-tree at {sha} failed")
-    for line in r.stdout.splitlines():
+    for line in r.stdout.decode("utf-8", "surrogateescape").split("\0"):
         parts = line.split("/")
         if len(parts) == 4 and parts[2] == "inbox" and _is_memo(parts[3]):
             out[parts[1]] = out.get(parts[1], 0) + 1
