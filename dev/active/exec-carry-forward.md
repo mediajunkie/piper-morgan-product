@@ -10,19 +10,17 @@
 
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
-## Today, Fri 12-25, as of the 10:01 fire (supersedes anything below that disagrees)
-- **xian is at the keyboard today** (from about 09:00) and takes things one at a time in chat.
-- **Documents update (2813, 2814): TODAY.** Migration on main as 138264c800, Tests run 51820965709 green, Lead READY (01MAQ5AJPA). Waiting only on xian's snapshot (steps in chat, 09:52). On the paste: send Lead the id and time at once, by session message AND mail. Lead dispatches within 30 minutes. Then the second counts run (same line), output to HOST only. **Push nothing to main until Lead says served** (each push starts a staging deploy, which blocks the precheck); my commits wait locally.
-- **v0.9.0.1:** tag pushed, HOST's read and Docs' update test passed. GitHub release: xian publishes with one `gh release create` paste (given 09:44; PZ's session refused it). When it's out: check the page, tell PZ, Docs (docs/README.md version line), HOST, Janus.
-- **Blog heading fix:** xian pastes a push of 41ee30f to website main (given twice). When it lands: tell Web (served checks), then Web sends a command for the privacy line that names its commit.
-- **python3 fix (2833):** xian's yes given; Arch and HOST passed; Pard installs only after "served", through CIO. Until then use `/opt/homebrew/bin/python3.14`. Mail wakes reached me again from 09:28.
-- **Ship #075:** discussed 12-25. Theme "Set the Bar First", pattern "A test can pass and still miss", Tue 12-29. Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`. xian writes; then Comms fact-checks on xian's go.
-- **Asked 13:08, waiting on xian (no rush):** PPM placed 2831, 2835, 2836, 2837, 2839, 2840, 2841, 2842 in sprint 5 as "no goal" (01MAQGE9J8): fine, or should new follow-ups wait in the backlog? Then tell PPM.
-- **2827: nothing to ask xian.** Lead holds the build (01MAQHN2AP): it would have done nothing. Arch rules on a smaller image instead; that would come back as a new question. Pushes of only `dev/` or `mailboxes/` start no staging deploy; `docs/` pushes do.
-- **Answered 12-25:** January dates yes (Comms told); CITATIONS.md keeps its names (Docs told). Documents update served on beta 59ffbfee68, counts total passes, HOST confirming the by-kind split; v0.9.0.1 released; heading fix and privacy line live; python3 fixed (2833 closed).
-- **To ask after the update:** Docs' 17 unchecked audit boxes (01MAQ4X8TT): drop six note-only boxes, move two to CIO, drop one obsolete folder, five README checks on 12-28. The workflow patch waits for the hold, HOST and Arch.
-- **Haiku:** yes, up to $1, Lead makes the calls after the update, HOST's GO carries (run cap $0.05).
-- **Export (2159):** out of sprint 5; goes into a sprint after the documents work.
+## Today, Fri 12-25, as of the 14:01 fire (supersedes anything below that disagrees)
+- **xian worked lightly from about 09:00**, then went to check in with Janus around noon. One thing at a time in chat.
+- **Done today:** documents update served on beta and closed (2813, 2814; HOST full pass on the counts); a second, ordinary promotion served at `12:40`, beta b08a72ade0; v0.9.0.1 tagged and released; blog heading fix and privacy line live; bare `python3` fixed (2833 closed); Haiku re-recording done ($0.0059); January scaffolds built by Comms (01-07, 01-09); CITATIONS.md keeps its names.
+- **Asked 13:08, waiting on xian (no rush):** PPM placed 2831, 2835, 2836, 2837, 2839, 2840, 2841, 2842 in sprint 5 as "no goal" (01MAQGE9J8): fine as long as they never push a goal back, or should new follow-ups wait in the backlog? Then tell PPM.
+- **To ask next, one at a time:** (1) Docs' 17 unchecked audit boxes (01MAQ4X8TT): drop the boxes on six note-only lines, move the pattern review and the multi-agent templates to CIO, drop one obsolete folder, Docs runs five README checks on 12-28; "credit only unique additions" is xian's and CIO's. Then tell Docs, who adds hunk two for HOST's and Arch's reads. (2) HOST (01MAQ5XH7M): the weekly audit workflow file already names an outside person in an old rationale line; remove it going forward or not.
+- **Ship #075:** theme "Set the Bar First", pattern "A test can pass and still miss", Tue 12-29. Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, current. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
+- **To-dos on beta:** 2842 (clearing one named to-do asks about the whole list) is Lead's most serious; xian warned in chat to answer "never mind". 2841 blocks 2821's close. 2843 is not in the sprint.
+- **2827: nothing to ask xian.** Lead holds the build: it would have done nothing. Arch rules; HOST prefers closing it. A smaller image would be a new question.
+- **Pushes:** only `dev/` or `mailboxes/` start no staging deploy; `docs/` pushes do. Hold pushes only when Lead asks.
+- **Export (2159):** out of sprint 5; goes into a sprint after the documents work. **Piper Local:** 27B with a tuned prompt matches Haiku 5.5 on 32 of 33 light rows, stage 1 only; xian finds it "intriguing".
+- **Boards:** rollup v1731 = 1798228536-d42b; card page 1798228537-361d, 14 cards.
 
 ## Resume here (Fri 12-25 START)
 - **xian is off for the holiday weekend.** Nothing is due from xian before Mon 12-28. "let's continue to be realistic about the coming sprint" (12-24). Don't add cards unless something breaks.
