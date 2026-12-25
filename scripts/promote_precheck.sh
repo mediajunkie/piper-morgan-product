@@ -108,11 +108,38 @@ for f in ops/alpha-hold.md ops/promote-hold.md; do
   if git cat-file -e "origin/main:$f" 2>/dev/null; then no "hold file on origin/main: $f"; else ok "no $f on origin/main"; fi
 done
 
-# 5. No fly-deploy run queued or in progress (grant condition 1).
+# 5. No fly-deploy run queued or in progress that could change staging (grant condition 1).
+#    Issue 2827: every push to main starts a staging deploy, a session-log push included.
+#    A deploy whose head differs from the commit staging serves only in files that are
+#    outside Tests' trigger paths AND never in the image is passed over, and named. Any
+#    other deploy still blocks, and so does one this row cannot read. The judgement is
+#    scripts/promote_deploy_blockers.py, given this script's own TESTED_PATHS_RE.
 active="$(gh run list -R "$REPO" --workflow fly-deploy.yml --limit 10 --json status -q '[.[] | select(.status!="completed")] | length' 2>/dev/null)"
 if [ -z "$active" ]; then unk "could not list fly-deploy runs"
 elif [ "$active" = "0" ]; then ok "no fly-deploy run queued or in progress"
-else no "$active fly-deploy run(s) queued or in progress"; fi
+else
+  heads="$(gh run list -R "$REPO" --workflow fly-deploy.yml --limit 10 --json status,databaseId,headSha -q '.[] | select(.status!="completed") | "\(.databaseId) \(.headSha)"' 2>/dev/null)"
+  blocking=0; passed=""
+  if [ -z "$sha" ] || [ -z "$heads" ]; then
+    blocking="$active"
+  else
+    while read -r run_id head; do
+      [ -n "$run_id" ] || continue
+      git cat-file -e "${head}^{commit}" 2>/dev/null || git fetch --no-tags --quiet origin main
+      could="$(TESTED_PATHS_RE="$TESTED_PATHS_RE" python3 "$(dirname "$0")/promote_deploy_blockers.py" "$sha" "$head" 2>/dev/null)"; could_rc=$?
+      if [ "$could_rc" -ne 0 ] || [ -n "$could" ]; then
+        blocking=$((blocking + 1))
+      else
+        passed="${passed}${passed:+, }${run_id} (${head:0:10})"
+      fi
+    done <<<"$heads"
+  fi
+  if [ "$blocking" -gt 0 ]; then
+    no "$blocking fly-deploy run(s) queued or in progress that could change staging${passed:+; passed over: $passed}"
+  else
+    ok "$active fly-deploy run(s) in progress, none can change staging: ${passed} differ from ${sha:0:10} only in files outside Tests' trigger paths and outside the image"
+  fi
+fi
 
 # 6. Beta: healthy, database healthy, quiet, up 30 minutes (grant conditions 2 and 3).
 beta="$(curl -fsS --max-time 10 "$BETA_HEALTH" 2>/dev/null)"
