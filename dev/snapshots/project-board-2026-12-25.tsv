@@ -2615,3 +2615,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2841	OPEN	Production	PROD-CONVO - Conversation Reliability	'delete <title>' with no noun gets a different reply each time (confirm, kind question, or the generic decline): the router does not route it (served reads, 12-25)	bug,owner:lead		
 2842	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-do <title>' asks the clear question about every open to-do; the title is not used (served read, 12-25)	bug,owner:lead		
 2843	OPEN	Production	PROD-CONVO - Conversation Reliability	A due date written as a month and day ('due Dec 28') is not stored: one add asks for it again, another folds it into the title (served read, 12-25)	bug,owner:lead		
+2844	OPEN	Production	PROD-CONVO - Conversation Reliability	To-dos page: the Remove question doesn't name the to-do	UX,owner:lead		
