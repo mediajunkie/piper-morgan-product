@@ -152,6 +152,7 @@ def test_same_output_in_both_modes(mail):
     _commit_memo(mail["seed"], "mailboxes/cio/inbox/.gitkeep", "")
     _commit_memo(mail["seed"], "mailboxes/cio/read/old.md", "old\n")
     _commit_memo(mail["seed"], "mailboxes/cio/inbox/b c.md", "spaced name\n")
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/été — x.md", "non-ascii\n")
     in_repo = {"PIPER_MAILBOX_MODE": "in-repo"}
     for args in (
         ("--ls", "mailboxes/cio/inbox"),
@@ -201,3 +202,24 @@ def test_hung_fetch_times_out_as_not_measured(mail, tmp_path):
     r = run("--counts", env_extra=env)
     assert r.returncode == 4
     assert "no answer in 1s" in r.stderr
+
+
+def test_counts_include_a_non_ascii_name(mail):
+    _commit_memo(mail["seed"], "mailboxes/arch/inbox/été — x.md", "x\n")
+    r = run("--counts", env_extra=clone_env(mail))
+    assert "arch\t1" in r.stdout.splitlines()
+
+
+def test_unresolvable_ref_after_good_fetch_is_not_measured(mail):
+    """Fetch succeeds but origin/main can't be read: not measured, never "no such path"."""
+    _g("config", "--unset-all", "remote.origin.fetch", cwd=mail["clone"])
+    _g("update-ref", "-d", "refs/remotes/origin/main", cwd=mail["clone"])
+    for args in (
+        ("--ls", "mailboxes/cio/inbox"),
+        ("--show", "mailboxes/cio/inbox/a.md"),
+        ("--counts",),
+    ):
+        r = run(*args, env_extra=clone_env(mail))
+        assert r.returncode == 4, (args, r.stderr)
+        assert "mail not measured" in r.stderr
+        assert r.stdout == ""
