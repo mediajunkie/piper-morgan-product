@@ -42,10 +42,13 @@ TODAY=$(date +%Y/%m/%d); TODAY_DASH=$(date +%Y-%m-%d)
 src_registry=$(grep -vE '^#|^role' dev/active/duty-cycle-registry.tsv 2>/dev/null | cut -f1 | grep -E '^[a-z]+$' | sort -u)
 # Mail (2600 step 5): one mailbox_root.py --tree read gives the role folders and every inbox, in
 # either mailbox mode. A failed read is "mail not measured": the roster then comes from the other
-# sources and the INBOX column says so, never a count of 0.
-MAILTREE=$(python3 scripts/mailbox_root.py --tree mailboxes 2>/dev/null); MAIL_RC=$?
+# sources and the INBOX column says so, never a count of 0. Its "read at <sha>" line pins the
+# MANIFEST reads below to the same commit, with no second fetch (Arch 01MANSD096).
+MAIL_ERR=$(mktemp "${TMPDIR:-/tmp}/cohort-status.XXXXXX"); trap 'rm -f "$MAIL_ERR"' EXIT
+MAILTREE=$(python3 scripts/mailbox_root.py --tree mailboxes 2>"$MAIL_ERR"); MAIL_RC=$?
+MAIL_AT=$(sed -nE 's/^mailbox_root: read at ([0-9a-f]{40})$/\1/p' "$MAIL_ERR" | head -1)
 if [ "$MAIL_RC" -eq 0 ]; then
-  src_mailbox=$(printf '%s\n' "$MAILTREE" | cut -d/ -f1 | grep -E '^[a-z]+$' | grep -vE '^(ted-nadeau)$' | sort -u)
+  src_mailbox=$(printf '%s\n' "$MAILTREE" | cut -d/ -f1 | grep -E '^[a-z]+$' | sort -u)
 fi
 src_briefing=$(ls -1 docs/briefing/BRIEFING-ESSENTIAL-*.md 2>/dev/null | sed -E 's|.*BRIEFING-ESSENTIAL-||; s|\.md||' | tr 'A-Z' 'a-z' | sort -u)
 src_roster=$(grep -oE '\b(arch|cio|comms|cxo|docs|exec|host|lead|pa|ppm|web)\b' docs/briefing/ROSTER.md 2>/dev/null | sort -u)
@@ -105,7 +108,7 @@ for r in $ROSTER; do
   fi
   n=$(printf '%s\n' "$MAILTREE" | awk -F/ -v r="$r" 'NF==3 && $1==r && $2=="inbox" && $3!="MANIFEST.md" && $3!~/^\./' | grep -c . || true)
   m=0
-  [ "$n" -gt 0 ] && m=$(python3 scripts/mailbox_root.py --show "mailboxes/$r/inbox/MANIFEST.md" 2>/dev/null | grep -cE '^\|.*\.md' || true)
+  [ "$n" -gt 0 ] && m=$(PIPER_MAIL_AT="$MAIL_AT" python3 scripts/mailbox_root.py --show "mailboxes/$r/inbox/MANIFEST.md" 2>/dev/null | grep -cE '^\|.*\.md' || true)
   flag=""
   [ "$n" -gt 20 ] && flag=" ⚠️backlog"
   [ "$n" -gt 0 ] && [ "$m" -lt $(( n / 2 )) ] && flag="$flag 🔴manifest-stale"

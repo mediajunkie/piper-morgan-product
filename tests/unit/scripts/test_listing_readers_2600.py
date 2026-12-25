@@ -111,3 +111,26 @@ def test_cohort_status_failed_read_is_not_measured(repo):
     assert "mailboxes(not measured)" in r.stdout
     line = next(ln for ln in r.stdout.splitlines() if ln.strip().startswith("lead "))
     assert line.rstrip().endswith("not measured")
+
+
+def test_cohort_status_one_fetch_in_clone_mode(repo, tmp_path):
+    """Arch 01MANSD096: the --tree read's sha pins the MANIFEST --show reads: one mail fetch a run
+    (cohort-status's own fetch of the public repo is not counted)."""
+    mail = tmp_path / "mailclone"
+    _g("clone", "-q", str(repo.parent / "pub.git"), str(mail))
+    real = shutil.which("git")
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    log = tmp_path / "calls"
+    (bindir / "git").write_text(f'#!/bin/sh\necho "$*" >> "{log}"\nexec "{real}" "$@"\n')
+    (bindir / "git").chmod(0o755)
+    r = run(
+        repo,
+        "scripts/cohort-status.sh",
+        extra={"PIPER_MAILBOX_REPO": str(mail), "PATH": f"{bindir}:{os.environ['PATH']}"},
+    )
+    assert r.returncode == 0, r.stderr
+    line = next(ln for ln in r.stdout.splitlines() if ln.strip().startswith("lead "))
+    assert line.rstrip().endswith("2/1")
+    calls = log.read_text().splitlines()
+    assert sum(1 for c in calls if f"-C {mail} fetch" in c) == 1
