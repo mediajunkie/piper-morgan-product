@@ -2,7 +2,7 @@
 name: cut-release
 description: Execute a Piper Morgan release end-to-end — pre-flight, version bump, doc updates (version strings AND prose body as separate explicit tasks), git ops, GitHub release, production branch, post-release audit. Invoke instead of reading the runbook directly.
 scope: cross-role
-version: 1.3
+version: 1.5
 created: 2026-06-20
 concept: "Concept: docs/internal/operations/deploy-environments-and-release-train.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
 ---
@@ -26,6 +26,20 @@ When PM says "cut a release", "cut v0.8.X", or "do a release". Always invoke thi
 - **PREV_TAG** — the previous git tag, for commit log range
 
 If any of these are unclear, ask PM before starting. A release cut on the wrong commit or wrong version is hard to undo.
+
+---
+
+## Self-host subdot releases (v0.9.N.M) — ordering is reversed from Phases 1–6 below
+
+Self-host releases (`v0.9.0.1`, `v0.9.0.2`, …; the self-host release channel, issue #2532, Arch's shape ruling 2026-12-12, corrected 2026-12-24) are tagged on **a sha beta has already served and Arch has already validated** — never on a fresh commit made for the cut. There's no deploy step for this release type (the code is already live on beta), so the normal "bump → tag → deploy" order (Phases 1→2→4→5) doesn't apply. Use this order instead:
+
+1. **The version bump is an ordinary commit on `main`**, string-only (`VERSION` and `pyproject.toml` to the release number, Phase 2's checker below), landed after any promotion precheck already in progress finishes (so it doesn't move staging out from under that check).
+2. **It rides the next promotion.** Arch validates that promotion as usual: healthy, the bump commit an ancestor, `/health` reporting the new version string. **Do not tag before this validation lands** — look for Arch's "Promotion N validated: beta `<sha>`" entry in `docs/internal/architecture/decisions/decisions.log`.
+3. **The tag goes on that served, validated sha**: `git tag -a v{NEW_VERSION} {VALIDATED_SHA} -m "..."`, naming the promotion it was cut from. No separate "bump then tag at HEAD" step; the validated sha already carries the bump.
+4. **Prepare only; never push.** The cutting role creates the tag locally — worktree refs are shared across the whole repo, so it's already visible to whoever has push authority, without being pushed. xian pushes every `v0.9.*` tag himself (HOST's no-bypass ruling); once pushed, a wrong tag can't be deleted or moved (the `v0.9.*` tag-protection ruleset blocks it) — get this right before handing over the push line. Phase 6 (GitHub Release, with release notes) still applies; Phase 5 (fly deploy) does not — there's nothing to deploy.
+5. **For the release after this one:** land the version bump *before* the sprint-close promotion's precheck starts, so the sprint-close sha itself already carries it and the tag can go on that exact sha with no slip.
+
+**Why this differs from the normal order:** a version-bump commit made ad hoc for the cut (never itself served on beta) and tagged directly would violate the self-host channel's own invariant — "what self-hosters run is a subset of what beta ran" — even though the diff is string-only. `/health` reads `VERSION` from the running image (`services/api/health/deploy_identity.py`), so a self-hoster on a tag whose bump was never served would see the wrong version in their own health check. The bump has to earn its place in the served tree the same way any other change does. (Arch, 2026-12-24, correcting an ambiguity in the 2026-12-12 ruling that this skill's own Phase 2 line — "bumps it to the tag's number in the cut commit" — had left open for the self-host case; decisions.log and `docs/internal/architecture/decisions/decisions.log`.)
 
 ---
 
@@ -313,6 +327,7 @@ Phase 7 — Audit
 
 ## Changelog
 
+- **v1.5** (2026-12-24, PZ): added the "Self-host subdot releases" section, resolving an ambiguity between this skill's own Phase 2 line ("bumps it to the tag's number in the cut commit") and #2532's "tag only a served, validated sha" invariant — Arch's 2026-12-12 ruling didn't say which wins for a self-host cut, and the first actual v0.9.0.1 cut (2026-12-24) hit it directly. Arch's correction (mail `01MAN7Y9GQG2939BY3FJH9K2FT`, replying to PZ's `01MAN7MSNJZNS6T3H2JB6E7CBV`): the bump is an ordinary commit that rides the next promotion and is validated before any tag, never a commit made solely for the cut. Arch committed to reading this edit once posted ("That's yours or Docs's edit, and I read it").
 - **v1.4** (2026-11-13, Docs): Step 3d now routes limits that meet PPM's rule to `docs/known-limits.md` (the Tier 1 corpus file, no issue numbers, fixed limits deleted not marked fixed) and lists it in the staging and completion checks. Arch's ruling 01M7APG3SB, PPM 01M7AP6MM5, CXO's go 01M7AQHDM7. The tester page keeps its issue numbers and "Fixed in".
 - **v1.3** (2026-09-29, Lead): `production` branch DELETED at cutover step 11 (PM-ruled); Phase 5 is now the single-lineage rule, pointing at pipeline plan §4e for the stable-cut-for-testers mechanism.
 - **v1.2** (2026-09-24, Lead): Phase 5 rewritten for the Fly era — `production` is retiring, deploys come from `origin/main`; Phase 7's deployment block is the actual `fly deploy` from a detached clean worktree with the sha build-arg and the `/health` READ, replacing the droplet instructions. Completion matrix updated to match.
