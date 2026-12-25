@@ -554,6 +554,13 @@ def disconnect(account: str, connector: str, send: Transport = http_transport) -
 # key by Web's record; xian confirms that on his console before the first chat turn (Arch's
 # condition 1). A closed list: one provider, one file. This mode never saves a session.
 SAVABLE_KEYS: Mapping[str, str] = {"anthropic": "web-credential-anthropic-test-2026-10-15.txt"}
+# A later rotation names its file with ``--key-file`` instead of a code change (xian's ask via
+# Pard 12-24; HOST 01MANDCAAN). The name must fully match this closed pattern per provider:
+# one folder-less file name with a date, so it cannot hold a slash or ``..`` and cannot
+# reach anything outside the shared folder. A new shape here is a diff HOST reads.
+KEY_FILE_NAMES: Mapping[str, "re.Pattern[str]"] = {
+    "anthropic": re.compile(r"web-credential-anthropic-test-\d{4}-\d{2}-\d{2}\.txt"),
+}
 # A person's API key only (Arch 01M82BT11P, re-ruled 01M8CN4PR6 on 2026-11-26): the
 # looser ``sk-ant-`` would also match an admin key, an organisation-level credential that
 # must never be sent to beta as a user's key. The accepted forms are a CLOSED list: the
@@ -607,7 +614,13 @@ class KeyNotValidated(Refused):
     nobody books a sitting on a dead key."""
 
 
-def save_key(account: str, provider: str, send: Transport = http_transport) -> str:
+def save_key(
+    account: str,
+    provider: str,
+    send: Transport = http_transport,
+    *,
+    key_file: Optional[str] = None,
+) -> str:
     """Sign in, run bound 2, refuse if the account already has a key for ``provider``, send
     the fixed file's key to ``POST /api/v1/keys/store`` as the account, read back that a key
     is on file, and run bound 2 again. Returns a fixed-word line. From the host's replies
@@ -615,14 +628,25 @@ def save_key(account: str, provider: str, send: Transport = http_transport) -> s
 
     ``validated: no`` (exit 5) means the key is stored but the provider did not accept it.
     A second run then refuses, because a key is on file. Recovery is ``remove_key``
-    (``--remove-key``), which clears a key the provider did not accept."""
+    (``--remove-key``), which clears a key the provider did not accept.
+
+    ``key_file`` names a file in the shared folder other than the fixed one; it must fully
+    match ``KEY_FILE_NAMES[provider]``. It changes no other check or refusal: an account that
+    already holds a key still refuses, and a working key leaves an account only by xian's
+    hand (HOST 01M8CVHZBJ, Arch 01M8CVHXAG; HOST 01MANE457H, Arch 01MANE1XQ5, 12-24)."""
     if account not in ACCOUNTS:
         raise Refused("that account is not on the list")
     if provider not in SAVABLE_KEYS:
         raise Refused("that provider is not on the key list")
     if provider not in ACCOUNTS[account].provider_keys:
         raise Refused("that account may not hold that provider's key")
-    key = read_key_file(shared_dir() / SAVABLE_KEYS[provider])
+    if key_file is None:
+        key_name = SAVABLE_KEYS[provider]
+    elif KEY_FILE_NAMES[provider].fullmatch(key_file):
+        key_name = key_file
+    else:
+        raise Refused("that key file name is not an allowed shape")
+    key = read_key_file(shared_dir() / key_name)
     user, password = read_credentials(shared_dir() / ACCOUNTS[account].credential_file)
     cookies = sign_in(account, user, password, send)
     header = {"Cookie": "; ".join(f"{name}={value}" for name, (value, _) in cookies.items())}
@@ -740,8 +764,11 @@ def place_in_seat_browser(account: str) -> int:
 
 
 def main(argv=None) -> int:
+    # No abbreviations: ``--key`` must stay an unknown option (a key is never an argument),
+    # and with ``--key-file`` added it would otherwise be read as that option.
     parser = argparse.ArgumentParser(
-        description="Sign a seeded test account in to beta and save its session."
+        description="Sign a seeded test account in to beta and save its session.",
+        allow_abbrev=False,
     )
     parser.add_argument("--account", required=True)
     parser.add_argument(
@@ -759,7 +786,14 @@ def main(argv=None) -> int:
         choices=tuple(sorted({p for allowed in KEY_REMOVABLE.values() for p in allowed})),
         help="clear a key the provider did not accept, through the app's route; saves no session",
     )
+    parser.add_argument(
+        "--key-file",
+        help="with --save-key: a dated key file name in the shared folder instead of the fixed one",
+    )
     args = parser.parse_args(argv)
+    if args.key_file and not args.save_key:
+        print("seat_session: refused: --key-file goes with --save-key", file=sys.stderr)
+        return 2
     if sum(bool(mode) for mode in (args.disconnect, args.save_key, args.remove_key)) > 1:
         print("seat_session: refused: one mode at a time", file=sys.stderr)
         return 2
@@ -775,7 +809,7 @@ def main(argv=None) -> int:
         return 0
     if args.save_key:
         try:
-            print(save_key(args.account, args.save_key))
+            print(save_key(args.account, args.save_key, key_file=args.key_file))
         except KeyNotValidated as outcome:  # fixed words, on stdout like a result
             print(outcome)
             return 5
