@@ -228,6 +228,23 @@ class TestNoStoredDefault:
         assert "Leaving" not in result.message
 
     @pytest.mark.asyncio
+    async def test_a_named_todo_reads_todo_in_the_lead_and_in_the_question_2830(
+        self, intent_service, no_stored
+    ):
+        """Issue 2830 (CXO, mail 01MANTYZHW0HA85AWDFG1VM36T): one thing, one name. Before:
+        the lead said "the to-do" and the question said "on a reminder"."""
+        only = [_due("sort the plinth", 100)]
+        intent_service.todo_handlers.todo_service.list_todos = AsyncMock(return_value=only)
+        intent = _clear_intent(["name:sort the plinth"], message="clear the sort the plinth todo")
+        result = await ct.run_clear_todos(intent, "s1", _USER_ID, intent_service)
+        assert result.message == (
+            'You want to clear the to-do "sort the plinth". '
+            "Before I touch these — when you say 'clear' on a to-do, do you want "
+            "me to mark it done, or delete it? I'll remember for next time. "
+            'Say "forget my clear preference" to undo that.'
+        )
+
+    @pytest.mark.asyncio
     async def test_guard_returns_none_when_either_op_not_live(
         self, intent_service, no_stored, monkeypatch
     ):
