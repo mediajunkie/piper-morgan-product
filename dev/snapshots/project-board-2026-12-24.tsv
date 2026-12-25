@@ -2595,3 +2595,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2817	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	artifacts.owner_id has no foreign key to users: count the orphans, then add it	owner:lead		
 2818	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-ONE-WORD: 'document' with one meaning in what a person reads (CXO's census and ruling; D1)	owner:cxo		
 2820	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do's due date is dropped when Piper has to ask which project (the question's record carries titles and priority only)	UX,owner:lead		
+2821	OPEN	Production	PROD-CONVO - Conversation Reliability	After picking a one-row to-do line whose title another line shares, the delete and complete replies don't say which one (2794 follow-up)	owner:lead		
