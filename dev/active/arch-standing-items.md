@@ -6,6 +6,16 @@
 
 ## Open
 
+### 2809 and 2810 (router choices 2 and 4): seams ruled 12-24; review Lead's builds (owner:arch)
+**Filed**: 2026-12-25
+
+Seams ruled 12-24 (mail 01MAN19KVB; `docs/internal/architecture/current/router-choices-2-and-4-seams-2026-12.md`). Choice 2 (2809) first, then choice 4 (2810). Next: review Lead's build of 2809 when it's sent, against the seam doc (a separate call, four labels, fixed question words only, its own task type and spend line, no retry, no store); then 2810. Trigger: Lead's review mail. Both stay owner:arch until I've reviewed the builds.
+
+### 2811 (router choice 3 measure): plan and bars stated (arms 1-3); run after 2794 and sprint 5 goal 2 (owner:arch)
+**Filed**: 2026-12-25
+
+The plan, the bars and arm 3 are on the issue, stated before any run. Nothing runs until CXO's rows are in and HOST's GO. Trigger: 2794 served, and sprint 5 goal 2 in hand (the issue's own "not before").
+
 ### 2798 and 2794: validate Lead's builds (ruled 12-24)
 **Filed**: 2026-12-24
 

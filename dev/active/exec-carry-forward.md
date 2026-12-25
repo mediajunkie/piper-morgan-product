@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-24 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/24/2026-12-24-0602-exec-code-log.md` (closed). Rollup: v1723 = 1798176298-2f63. Card page: 1798176297-12b0. Cards: 16. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-24 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/24/2026-12-24-0602-exec-code-log.md` (closed). Rollup: v1727 = 1798205015-9d9c. Card page: see the 12-25 log. Cards: 17. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -12,7 +12,9 @@
 
 ## Resume here (Fri 12-25 START)
 - **xian is off for the holiday weekend.** Nothing is due from xian before Mon 12-28. "let's continue to be realistic about the coming sprint" (12-24). Don't add cards unless something breaks.
-- **Ship #075:** the kickoff is due today (`scripts/ship-kickoff.sh --if-due` sends it). Sprint 4's score for it: `docs/internal/planning/sprint-4-close-read-2026-12-24.md`, final, 28 of 38 closed. Portfolio refresh at that review (row 181). Ask xian there whether export (2159) belongs in any sprint before the documents pass. Re-read the calendar before asking for any publishing step.
+- **Ship #075:** kickoff sent 12-25 (01MAPKF03V), context sent after it. **All 9 reviews read 12-25 (plus Docs'). Synthesis done:** `docs/internal/planning/comms/ship-reviews/ship-075-week-review.html`, page slug 7fa265b9-7e1a-4057-af7d-a3f0d9799921. Next: xian discusses it (Mon 12-28 or later), then the `discussed` marker and an outline for xian to write from. Re-check facts against decisions.log first.
+  - **Questions held for xian at the review (the page carries eight; CIO's Haiku lines are in, 01MAPN4WN7):** (1) CIO: may Pard upgrade Amber's Ollama in a quiet hour (it restarts the beta chat that shares it; Pard has asked once)? (2) CIO: the Haiku 5.5 re-baseline, a keyed spend, yes or no: a few cents, capped at $1; useful, not needed. (3) Comms: skip the Thu 01-07 post, and is Sat 01-09 "A Bar Set Before the Run Keeps a NO-GO Clean" (01MAPM2EZV)? (4) Docs: OK to carry six weekly-audit depth items to 12-28? (5) Web: banner re-checks, website issue 60, and a go or not on `web/what-changed-2439` and `web/blog-heading-shift`. (6) 2764: a Slack workspace a seat may use. (7) the client-name term, to HOST only. (8) export 2159's place. Not for xian (HOST 01MAPMY43C): the second support@ reader (xian ruled no, 12-21 11:41), the 2750 word (after its screen passes), the OpenAI $40 (done).
+  - **Snapshot timing:** Lead says D2 needs the migration landed by about 12-29. Told xian in chat 12-25. Sprint 4's score for it: `docs/internal/planning/sprint-4-close-read-2026-12-24.md`, final, 28 of 38 closed. Portfolio refreshed 12-25 (row 181). Ask xian there whether export (2159) belongs in any sprint before the documents pass. Re-read the calendar before asking for any publishing step.
 - **Sprint 5 opens today** (approved 12-24 12:40; the draft's first section governs; to Thu 01-07). Goal 1: 2798 and 2794 closed; 2773 waits on 2810. Goal 2: below. Goal 3: 2611's second row (HOST, CIO) and 2591. Beta b569c9a78a, version 0.9.0.1, healthy 22:01. On main for the next promotion: 2818, 2822, 2823, 2828.
 
 ### Waiting on xian (all on cards, none dated before 01-15)
@@ -25,8 +27,8 @@
 - **`pm-2533-vpn`:** after the v0.9.0.1 push and Docs' reset.
 - The rest: 2572, 2683, 2473 (answer to Lead), 2439, OpenAI sitting, 2468, 2703 counts, posture paper, 2608.
 
-### The documents sitting (goal 2: 2813 with 2814, pull request 2826), Mon 12-28 or later
-- **Tonight:** 2826's full suite failed on one test's clean-up; told Lead. It needs a fix, Arch's and HOST's re-reads, and a green run. Then Lead gives a day's notice.
+### The documents sitting (goal 2: 2813 with 2814, pull request 2832, which replaces 2826), Mon 12-28 or later
+- **12-25 04:39:** rebuilt as 10762a6a93 with the four test clean-ups. Arch's review and HOST's custody read both hold (01MAPKC5TA, 01MAPKDT97). 2832's Tests run is GREEN (51785888329: 29,253 passed, 0 failed). Lead's notice is in (01MAPNDZ6W); the day is on card `pm-docs-snapshot-day`. **On the answer: tell Lead the same hour, and Janus.** On the day: Lead lands at 07:00 (or on the answer), mails me "ready" about an hour later; then I card the exact steps below (counts first, snapshot last; dispatch within 30 minutes; not after 20:00). The counts script gains `uploaded_files.rows`, `artifacts.rows`, `artifacts.owner_not_a_user` and, after the migration, `documents.by_kind` (built as a7bf39c80a; Arch and HOST passed it 12-25; Lead lands it for today's promotion or the next, before Mon). **So the day has two counts runs: one before the snapshot, one after the update is served.** Same command, output to HOST only. The new counts must be served before the first run.
 - **Order in the sitting:** counts and Slack lines first; Lead says everything is ready; snapshot last; Lead releases within 30 minutes (Arch), with nothing else promoted in between. If a check fails, take a fresh snapshot.
 - **Snapshot steps (from 12-13):** (1) `FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db`, check the volume is still `vol_vdendmlqy9z1nnx4`; (2) `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db`; (3) after a minute, `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db | head -3`, until the newest reads `created`, not `waiting`. xian pastes ids, sizes and times only; I send Lead the id and time.
 - xian's 12-07 word covers this migration. Say in plain words what it does first.

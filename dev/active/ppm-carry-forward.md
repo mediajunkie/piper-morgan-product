@@ -28,7 +28,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 - **Closed and marked 12-24:** 2732, 2798, 1270 (superseded), 2794, 2815, 2820; 2824 (my duplicate of 2823).
 - **Sprint 5 goals:** 1 is done (2798, 2794); 2773 is in only if the router talk happens. Goal 2 is D1/D2: 2813+2814 have both reads on PR 2826 green; xian's snapshot is Mon 12-28 or later, at most 30 min before dispatch, counts run first (Exec). 2816 next. Goal 3 is 2611 and 2591.
 - **Goal 0 order (PPM 12-24):** 2822 and 2823 are landed; 2820 is closed. Then 2821, 2828, 2829, 2830 (small, words), and 2827 behind the goals and 2600.
-- **Marks owed when each closes:** 2818 (Web's served read), 2822, 2823, 2643 (xian's prune line via Exec), 2159, 2821, 2828, 2829, 2830, 2827, 2813, 2814, 2816, 2817, 2812, 2819, 2796, 2797, 2801, 2791, 2759, 2760, 2763, 2764, 2765, 2772, 2773, 2774, 2776, 2777, 2778, 2780, 2781, 2782, 2783, 2784, 2785, 2786, 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2710, 2698, 2716, 2726, 2582, 2580.
+- **Marks owed when each closes:** 2818 (Web's served read), 2822, 2823, 2643 (the counts run decides it; Exec 01MAPM8N0S, 12-25), 2159, 2821, 2828, 2829, 2830, 2827, 2813, 2814, 2816, 2817, 2812, 2819, 2796, 2797, 2801, 2791, 2759, 2760, 2763, 2764, 2765, 2772, 2773, 2774, 2776, 2777, 2778, 2780, 2781, 2782, 2783, 2784, 2785, 2786, 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2710, 2698, 2716, 2726, 2582, 2580.
 - **PPM decisions owed:**
   - 2819: DECIDED 12-24 `21:36`: delete all six (comment 8057314353; Lead 01MANV79N5). The mark is owed at close.
   - 2580 group D: give no-objection per family proposal, as each arrives.

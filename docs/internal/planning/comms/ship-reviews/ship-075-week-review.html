@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ship 075 Week Review</title>
+<meta name="claude:search" content="Weekly review of a software project before its newsletter is written. It gives a two-week sprint&rsquo;s final score, what users can do now, a table of the week&rsquo;s counts, what went wrong, a retro, and numbered questions to discuss. Also called a week synthesis, sprint retro or status report.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* Layout: one reading column, bottom line first, a glance table, then short scannable sections; tables scroll in their own box. Same system as the Ship 074 review. */
+:root{
+  --bg:#f6f7f9; --fg:#1d232b; --muted:#5b6673; --rule:#d9dee5; --accent:#2b5d8a; --warn:#9a5a00; --ok:#2f6b3f; --card:#ffffff;
+  --display:"Source Serif 4",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181d;--fg:#e4e8ee;--muted:#9aa5b2;--rule:#2c333c;--accent:#7fb1dc;--warn:#e0a54a;--ok:#7cc48e;--card:#1b2027;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181d;--fg:#e4e8ee;--muted:#9aa5b2;--rule:#2c333c;--accent:#7fb1dc;--warn:#e0a54a;--ok:#7cc48e;--card:#1b2027;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:28px 48px}
+h1{font:600 1.9rem/1.2 var(--display);margin:0 0 4px;text-wrap:balance}
+h2{font:600 1.25rem/1.3 var(--display);margin:32px 0 8px;padding-top:12px;border-top:1px solid var(--rule);text-wrap:balance}
+h3{font:600 1rem/1.3 var(--body);margin:18px 0 4px}
+.meta{color:var(--muted);font-size:.85rem;margin:0 0 20px}
+.bluf{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);padding:14px 16px;border-radius:4px}
+.bluf p{margin:.3em 0}
+ul{padding-left:1.2em;margin:.4em 0}
+li{margin:.3em 0}
+code{font:0.88em var(--mono)}
+.tag{font:600 .72rem var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:3px;border:1px solid currentColor;margin-right:4px;white-space:nowrap}
+.ok{color:var(--ok)} .warn{color:var(--warn)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--rule);padding-top:10px}
+</style></head><body>
+<!-- discussed: 2026-12-25 -->
+<div class="wrap">
+
+<h1>Ship #075: the week of Dec&nbsp;18&#8288;&ndash;&#8288;24, and sprint 4&rsquo;s final score</h1>
+<p class="meta">Exec synthesis for our discussion, before any Ship draft. Sources: all nine workstream reviews plus Docs&rsquo; note, the seven omnibus logs for 12-18 to 12-24 (I read all seven in full), and counts I ran this morning. Draft 1, Fri 12-25. This closes sprint 4 (12-11 to 12-24), so #075 is a final-score Ship.</p>
+<div class="bluf">
+<p><b>Sprint 4 closed 28 of its 38 items.</b> The first cohort is in and supported, the outside review&rsquo;s fixes are 11 of 15 done, and export moved out on your word.</p>
+<p><b>The week went to one thing people do every day: their to-do list.</b> Piper now shows due dates, acts on the row you named, and asks before it changes several at once.</p>
+<p><b>The first self-host release is ready.</b> It has been checked twice and waits only on your push.</p>
+<p><b>One date to know:</b> your database snapshot is best on Mon 12-28 or Tue 12-29. Later than that puts sprint 5&rsquo;s second documents part at risk for 01-07.</p>
+</div>
+
+<h2>Sprint 4: the final score</h2>
+<p><b>28 of 38 closed, 10 open.</b> The count is PPM&rsquo;s <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/sprint-4-close-read-2026-12-24.md">close page</a>. I re-read the 10 open issues this morning, and all 10 are still open.</p>
+<ul>
+<li><span class="tag warn">mostly met</span> <b>First, the outside review&rsquo;s fixes: 11 of 15.</b> Still open: rollback (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2577">2577</a>) needs one real rollback. The chat module (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2580">2580</a>) and one event loop (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2582">2582</a>) each have steps left in Arch&rsquo;s plans. The usage headline (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2583">2583</a>) still counts only people on the list.</li>
+<li><span class="tag ok">met</span> <b>1. The first cohort in and supported.</b> 14 testers and all 5 waitlist invitees are in. The spending limit (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a>) and email sign-in (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2267">2267</a>) closed 12-21. Left over: trust stage (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2135">2135</a>), self-hosting (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2532">2532</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2533">2533</a>) and the legal review (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2063">2063</a>).</li>
+<li><span class="tag">rule</span> <b>2. The same behaviour on both providers.</b> You made this a rule on 12-10. No account on OpenAI hit a gap, so nothing was scored.</li>
+<li><span class="tag">moved</span> <b>3. Export (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2159">2159</a>).</b> You let it slide to sprint 5 on 12-24. Step 1 and step 2&rsquo;s counts are served. The census change isn&rsquo;t built.</li>
+<li><span class="tag ok">met</span> <b>4. Projects and documents.</b> Met 12-11. It became sprint 5&rsquo;s documents goal.</li>
+<li><span class="tag warn">partly met</span> <b>6. Stretch, process: root causes in the workflow (CIO).</b> The checks are in place and their own measures sat at 0 all week. The wider rate of corrections is 3.6 per 100 and isn&rsquo;t falling, so the aim isn&rsquo;t shown yet.</li>
+</ul>
+<p>Sprint 4 has no goal 5 in PPM&rsquo;s table. Work outside the 38, mostly defects the cohort hit, is reported beside the score and not in it.</p>
+
+<h2>What a person can do now that they couldn&rsquo;t on 12-17</h2>
+<p>Each line rests on a served read as the seats recorded it. I re-ran none.</p>
+<ul>
+<li><b>See when things are due.</b> &ldquo;Show my to-dos&rdquo; prints each due date (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2794">2794</a>), and a date survives &ldquo;which project?&rdquo; (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2820">2820</a>).</li>
+<li><b>Have Piper act on the right row.</b> Pick by number, by name or by &ldquo;the overdue one&rdquo;, for delete, complete and clear (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2729">2729</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2735">2735</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2743">2743</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2758">2758</a>). If nothing is overdue, Piper says so (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2723">2723</a>).</li>
+<li><b>Be asked before several things change.</b> &ldquo;Mark them done&rdquo; now gets a yes or no first (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2790">2790</a>). A question you&rsquo;ve moved past is dropped, and Piper says nothing changed (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2746">2746</a>).</li>
+<li><b>Ask &ldquo;What can you do?&rdquo;</b> and hear the to-do and reminder actions by name (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2798">2798</a>).</li>
+<li><b>Set a spending limit on their own key,</b> and be told when they reach it (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a>).</li>
+<li><b>Sign in by email</b> after choosing a username (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2267">2267</a>). It had been fixed since 11-06, and your check closed it.</li>
+<li><b>Name a project once.</b> &ldquo;Show me the todos in the Launch project&rdquo; no longer asks which project (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2426">2426</a>).</li>
+<li><b>Keep their words out of our logs.</b> Error text no longer repeats what a person typed (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2799">2799</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2801">2801</a>).</li>
+<li><b>Read pages that match the product.</b> /privacy gives Google Analytics&rsquo; two-month retention, both pages describe deletion plainly, and analytics stays off until the opt-in banner goes live.</li>
+</ul>
+<p><b>Not there yet:</b> &ldquo;tomorrow, add a to-do to buy milk&rdquo; still adds nothing (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2797">2797</a>), and on OpenAI Piper can still end a partial list badly (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2698">2698</a>). Four more fixes are on main and go out with the next update (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2818">2818</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2822">2822</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2823">2823</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2828">2828</a>).</p>
+
+<h2>At a glance</h2>
+<div class="tbl"><table>
+<tr><th>Measure</th><th>This week</th><th>Note</th></tr>
+<tr><td>Updates to beta</td><td>45</td><td>5, 6, 8, 7, 5, 8, 6 by day (the seven omnibus logs; HOST&rsquo;s rows 56 to 100 agree). No migrations. One more run failed on 12-21 and changed nothing.</td></tr>
+<tr><td>Issues filed / closed</td><td>126 / 71</td><td>Repo-wide, Pacific days (<code>gh-week-counts.py</code>, this morning). Production only: 118 filed, 65 closed, 433 open now.</td></tr>
+<tr><td>UX issues closed</td><td>24</td><td>69 are open. Same search, Pacific days.</td></tr>
+<tr><td>Paid model calls</td><td>$34.48 Anthropic, $5.51 OpenAI</td><td>My sums of HOST&rsquo;s daily figures, and they match the change in the month&rsquo;s totals. About $1.29 of the OpenAI figure is an upper estimate for refused calls.</td></tr>
+<tr><td>Commits on main</td><td>3,535</td><td>Without merges, added from the seven omnibus logs. Mostly logs and mail.</td></tr>
+<tr><td>Main CI</td><td>14 of 14 green</td><td>This morning. Red on 12-18 (twice), 12-21, 12-23 and 12-24, each cleared the same day.</td></tr>
+<tr><td>Published</td><td>3 of 3</td><td>&ldquo;It&rsquo;s Not a Plan If You Don&rsquo;t Read It First&rdquo; (12-19), Ship #074 (12-22), &ldquo;Second Opinions&rdquo; (12-24, a day after its slot).</td></tr>
+<tr><td>Beta today</td><td>0.9.0.1</td><td><code>b569c9a78a</code>, healthy this morning. The MCP app was updated 12-24, its first since 12-04.</td></tr>
+</table></div>
+
+<h2>What went wrong, and the patterns in it</h2>
+<ul>
+<li><b>Tests passed and the real thing missed.</b> The first due-date fix (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2524">2524</a>) passed its tests, then dropped the date on beta, because the tests supplied something the router never sends. Web&rsquo;s read of the live app caught it within minutes. The same shape came back on 12-22 and 12-24. CIO wrote it up as pattern-076.</li>
+<li><b>Fixing one thing showed a worse one beside it.</b> While fixing &ldquo;clear&rdquo;, Lead found that &ldquo;mark them done&rdquo; could complete a whole list with no question (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2790">2790</a>). It was found 12-22 and fixed on beta 12-23.</li>
+<li><b>Acting before reading the check.</b> Six cases across four seats, one of which turned main red on 12-23. CIO made it a rule: the check and the act go in separate steps (methodology-61).</li>
+<li><b>Waiting for a yes nobody had asked for.</b> Sprint 5 sat &ldquo;for xian&rsquo;s yes&rdquo; from 12-07 and I didn&rsquo;t ask until 12-24. Pard&rsquo;s restart step stalled the same way. That is methodology-62.</li>
+<li><b>Asking for something you&rsquo;d already answered.</b> I kept a projects-vision question up for 20 days after your 12-05 answer. My miss.</li>
+<li><b>Rewording a prompt stopped paying off.</b> Try after try at helping Piper follow its own question failed the bar set beforehand. The team stopped, and that led to the prompting discussion you settled 12-24 (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2809">2809</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2810">2810</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2811">2811</a>).</li>
+<li><b>A push cancelled someone else&rsquo;s test run</b> on 12-24. A code-push hold was designed, reviewed and landed the same day.</li>
+</ul>
+
+<h2>Retro: what waited, what slowed us, what to keep</h2>
+<h3>What waited on a person</h3>
+<ul>
+<li><b>On you, and now done:</b> the private mail repo (about a week), the prompting discussion (three days), OpenAI credits (a day), and the &ldquo;Second Opinions&rdquo; prose (a day).</li>
+<li><b>On you, still open:</b> the release push, the snapshot, the rollback token, the new test key and the banner re-checks. Only the snapshot moves a goal.</li>
+<li><b>On another seat:</b> nothing longer than a fire, by Arch&rsquo;s and Comms&rsquo; accounts. CXO&rsquo;s and Web&rsquo;s reads wait for each beta update.</li>
+</ul>
+<h3>What slowed the work</h3>
+<ul>
+<li><b>The cohort&rsquo;s defects.</b> 118 new Production issues in a week, beside a 38-item sprint. Four seats named this. Fixing them first was right, and it is why the review&rsquo;s big refactors carried over. Sprint 5 makes room for it by name.</li>
+<li><b>Held mail.</b> A send stops while anything is unread, so HOST and CXO spent turns resending.</li>
+</ul>
+<h3>What to keep</h3>
+<ul>
+<li><b>Bars set before a paid run.</b> Lead, Arch and CXO each named it. It turned failed runs into quick decisions with no argument.</li>
+<li><b>A read of the live app before any close,</b> with every reply quoted whole.</li>
+<li><b>Same-day fixes to our own tools,</b> from incident to reviewed landing.</li>
+</ul>
+
+<h2>By workstream</h2>
+<ul>
+<li><b>Engineering (Lead):</b> <i>Goals:</i> closed <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2547">2547</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2267">2267</a>, took the chat module from 16,585 to 10,695 lines (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2580">2580</a>), and moved the event-loop ceiling from 94 to 39 (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2582">2582</a>). <i>Work:</i> 45 beta updates and most of the to-do fixes. The documents change (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2813">2813</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2814">2814</a>) is built and reviewed, and its full test run was still going when I wrote this.</li>
+<li><b>Architecture (Arch):</b> <i>Goals:</i> ruled and validated the review&rsquo;s fixes. <i>Work:</i> the design behind the prompting choices, your yes to D4a (a question can tell the router what it&rsquo;s waiting for), and the documents migration&rsquo;s rules.</li>
+<li><b>Experience (CXO):</b> <i>Goals:</i> goal 1, by judging the served replies behind most closes. <i>Work:</i> the words for due dates, picks and &ldquo;What can you do?&rdquo;, and the bars for the prompting tests.</li>
+<li><b>Product (PPM):</b> <i>Goals:</i> scope and acceptance for all of them, and the score itself. <i>Work:</i> your 1.0 ruling written into the milestones (27 issues moved to Fast Follow), the smaller sprint 5, and every new issue placed as it was filed.</li>
+<li><b>Methodology (CIO):</b> <i>Goals:</i> owns the stretch goal, partly met. <i>Work:</i> two methodologies and a pattern, the code-push hold, a smaller memory index, and most of the tools for moving agent mail to the private repo (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2600">2600</a>).</li>
+<li><b>Trust (HOST):</b> <i>Goals:</i> custody reads for goal 1 and the review&rsquo;s fixes. <i>Work:</i> 45 promotion records, a spend check on each paid run, and the go for the first release tag.</li>
+<li><b>Connector (PZ):</b> <i>Work:</i> prepared the first self-host release (0.9.0.1) with its notes, and checked the MCP app after your deploy.</li>
+<li><b>Web:</b> <i>Goals:</i> goal 1, through the live reads. <i>Work:</i> /privacy and /terms, the compose fix you approved 12-24, and the opt-in banner, which is built and not live.</li>
+<li><b>Docs:</b> <i>Work:</i> seven omnibus logs, three posts published, and a test machine ready for the first real self-host update.</li>
+<li><b>Comms:</b> <i>Work:</i> fact-checked all three posts (eight fixes in &ldquo;Second Opinions&rdquo;) and wrote the /privacy and /terms changes.</li>
+</ul>
+
+<h2>Where the sources disagreed</h2>
+<ul>
+<li><b>The private repo (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2600">2600</a>).</b> CIO&rsquo;s and Arch&rsquo;s reviews say it still waits on you. <i>Settled:</i> you made it 12-24, and it holds the first copy.</li>
+<li><b>How long the release has waited.</b> Docs says eight days, PZ and CXO say since 12-24. <i>Settled:</i> the release was only ready to push on the evening of 12-24. Before that, it waited on us too.</li>
+<li><b>The chat module&rsquo;s size.</b> Lead and Arch give 12-18&rsquo;s number (about 13,780). <i>Settled:</i> 10,695 on main this morning, after 12-19&rsquo;s five cuts.</li>
+<li><b>When step 2 of export was served.</b> <i>Settled:</i> the counts script went live 12-23, you ran it 12-24, and the rest of step 2 went live that evening.</li>
+<li><b>Closes on 12-24 or 12-25,</b> and CXO&rsquo;s 25 against my 24. <i>Settled:</i> GitHub&rsquo;s clock is UTC. In Pacific time <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2794">2794</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2815">2815</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2820">2820</a> closed 12-24.</li>
+<li><b>2683&rsquo;s date.</b> CXO&rsquo;s review gives 12-30 for your chat turn. <i>Settled:</i> that&rsquo;s CXO&rsquo;s own fallback date, not yours. If you haven&rsquo;t got to it by then, CXO closes that half another way.</li>
+</ul>
+
+<h2>Goals for 12-25 to 12-31 (sprint 5, week 1)</h2>
+<ol>
+<li><b>Beta faults first.</b> <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2794">2794</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2798">2798</a> are done. Next, serve <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2818">2818</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2822">2822</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2823">2823</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2828">2828</a>.</li>
+<li><b>Documents, the first two parts.</b> The first on beta after your snapshot, then the second (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2554">2554</a>) started.</li>
+<li><b>Not Lead&rsquo;s days:</b> narrower agent permissions (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2611">2611</a>) and the phone and tablet inventory (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2591">2591</a>).</li>
+<li><b>Behind those:</b> the prompting tests (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2809">2809</a> first) and the mail move (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2600">2600</a>).</li>
+<li><i>Editorial:</i> Ship #075, and &ldquo;Tested on the Boss&rdquo; (Wed 12-30).</li>
+</ol>
+<p><b>What the team says won&rsquo;t make 01-07:</b> the rest of <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2580">2580</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2582">2582</a> (Arch). They were never sprint 5 goals. <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2611">2611</a>&rsquo;s last part is at risk unless HOST&rsquo;s next listing runs by about 01-04 (CIO).</p>
+
+<h2>For our discussion</h2>
+<p>None of this is due before Mon 12-28.</p>
+<h3>About the Ship</h3>
+<ol>
+<li><b>Theme, yours to pick.</b> Three from the week: &ldquo;The Right Row&rdquo; (Piper acts on the thing you named), &ldquo;Set the Bar First&rdquo; (deciding what counts before you run it), or &ldquo;Sized to Fit&rdquo; (a sprint cut to the time you have).</li>
+<li><b>Writer and date.</b> Your prose from my outline, as for #074? Its usual slot would be Tue 12-29. It can move for the holiday.</li>
+</ol>
+<h3>Decisions only you can make</h3>
+<ol start="3">
+<li><b>January posts (Comms):</b> skip Thu 01-07, because its story isn&rsquo;t finished until the release is out? And is &ldquo;A Bar Set Before the Run Keeps a NO-GO Clean&rdquo; right for Sat 01-09?</li>
+<li><b>Export (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2159">2159</a>):</b> does it belong in a sprint at all before the documents work is done? It has slid twice.</li>
+<li><b>Amber&rsquo;s Ollama (CIO, Pard):</b> may Pard upgrade it in a quiet hour? It restarts the beta chat that shares it. Pard has a card for this too.</li>
+<li><b>Haiku 5.5 (CIO):</b> may CIO spend a few cents (capped at $1) to re-record Haiku&rsquo;s answers on today&rsquo;s prompts? They&rsquo;re the yardstick for the local-model trial, and the to-do prompt has changed since. CIO calls it useful, not needed. At that price, I&rsquo;d say yes.</li>
+<li><b>Docs&rsquo; weekly audit:</b> is it all right that six deeper checks moved from 12-21 to 12-28?</li>
+<li><b>Two held website branches (Web):</b> go or not on &ldquo;what changed&rdquo; and the blog heading fix?</li>
+</ol>
+
+<footer>Verified how: I read all nine reviews, Web&rsquo;s correction and Docs&rsquo; note in full, and the seven omnibus logs (12-18 to 12-24, none missing) in full. This morning I re-ran the repo-wide, Production and UX counts with Pacific day bounds, read the state of 31 issues with <code>gh</code>, beta&rsquo;s /health, <code>main-ci-status.sh</code> and the editorial calendar. I summed spend, promotions and commits from the omnibus logs. I didn&rsquo;t re-run any served read, or read the spend ledger or GitHub&rsquo;s deploy runs for the promotion count. The 38 and 28 are PPM&rsquo;s.</footer>
+</div>
+</body></html>
