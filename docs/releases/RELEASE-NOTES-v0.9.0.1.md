@@ -80,8 +80,8 @@ sits on the build the hosted beta served. Check it with `git show v0.9.0.1:VERSI
 scripts/self_host_update.sh
 ```
 
-See "Known limitations" above — this is the first run this script has made on a real install, so
-back up your database first. If your copy predates the script, the self-host guide's "Update
+See "Known limitations" above — yours may be the first run this script has made on a real
+install, so back up your database first. If your copy predates the script, the self-host guide's "Update
 later" section has a one-time fallback to fetch it. New migrations in this release (9, chained
 from `v0.9.0.0`'s `s2014items`): `t1680flags`, `u2342reason`, `v2327floored`, `w2474owner`,
 `x2457extid`, `y2135grants`, `z2547spend`, `a2573people`, `b2651split`. `alembic upgrade head`
