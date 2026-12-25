@@ -161,6 +161,14 @@ def test_non_plain_roles_refused(mail, role):
     assert tip(mail) == before
 
 
+def test_unknown_role_refused(mail):
+    before = tip(mail)
+    r = run(mail, "nosuch", "a.md")
+    assert r.returncode == 1
+    assert "no mailboxes/nosuch/inbox" in r.stderr
+    assert tip(mail) == before
+
+
 def test_usage(mail):
     assert run(mail).returncode == 2
     assert run(mail, "cio").returncode == 2

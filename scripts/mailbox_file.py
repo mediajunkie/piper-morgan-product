@@ -111,6 +111,8 @@ def plan(repo: Path, base: str, role: str, names: list[str]) -> list[tuple[str, 
     """(src, dst, blob, dst_already_same) per NAME, or Refused. Reads only origin/main."""
     if not ROLE_RE.match(role):
         raise Refused(f"'{role}' is not a plain role folder name (letters, digits, hyphens)")
+    if not _exists(repo, f"{base}:mailboxes/{role}/inbox"):
+        raise Refused(f"there is no mailboxes/{role}/inbox on {REMOTE}/{BRANCH} (Arch, 01MANA90R0)")
     out = []
     for name in names:
         if not name or "/" in name or name in (".", "..") or name == "MANIFEST.md":
