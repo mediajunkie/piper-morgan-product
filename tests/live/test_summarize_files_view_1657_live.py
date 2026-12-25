@@ -144,7 +144,7 @@ class TestSummarizeSeesTheFilesView1657:
         artifact. The Files listing shows 'artifact-XXXXXXXX.md'; typing
         'summarize artifact-XXXXXXXX.md' must summarize it — not honest-empty."""
         artifact_id = await _seed_aged_artifact(live_db_session, turn_driver.user.user_id)
-        filename = f"artifact-{artifact_id[:8]}.md"
+        filename = f"document-{artifact_id[:8]}.md"
 
         # The listing half of the divergence, measured live first: the /files
         # endpoint must show exactly this document for this account.

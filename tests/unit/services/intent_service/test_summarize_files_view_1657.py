@@ -1,7 +1,7 @@
 """#1657 — chat summarize sees the SAME document set the Files listing shows.
 
 The live wrong-empty (PM, 2026-08-18): the Files page listed one document —
-``artifact-8b029c94.md`` — while "summarize artifact-8b029c94.md" answered
+``document-8b029c94.md`` — while "summarize document-8b029c94.md" answered
 "I don't see any uploaded documents". The divergence was TABLE divergence:
 
   Listing  (web/api/routes/files.py):   uploaded_files WHERE owner_id = user
@@ -63,7 +63,7 @@ def _intent(message: str) -> Intent:
 
 def _aged_artifact(artifact_id: str = _ARTIFACT_ID, title=None) -> Artifact:
     """PM's row shape: a year-old generated artifact with NO title — its /files
-    name is the id-derived projection ('artifact-8b029c94.md')."""
+    name is the id-derived projection ('document-8b029c94.md')."""
     return Artifact(
         id=artifact_id,
         content="# Q3 plan\n\nShip the beta. Then rest.",
@@ -109,7 +109,7 @@ class TestResolverSeesTheFilesViewSet:
         PM typed. Pre-fix this returned (None, 0.0) → the honest-empty reply."""
         resolver, _files, artifact_repo = _resolver([], [_aged_artifact()])
         file_id, confidence = await resolver.resolve_file_reference(
-            _intent("summarize artifact-8b029c94.md"), _OWNER
+            _intent("summarize document-8b029c94.md"), _OWNER
         )
         assert file_id == _ARTIFACT_ID
         assert confidence >= 0.9
@@ -138,7 +138,7 @@ class TestResolverSeesTheFilesViewSet:
         file_repo.search_files_by_name = AsyncMock(return_value=[])
         resolver = FileResolver(file_repo)
         file_id, confidence = await resolver.resolve_file_reference(
-            _intent("summarize artifact-8b029c94.md"), _OWNER
+            _intent("summarize document-8b029c94.md"), _OWNER
         )
         assert (file_id, confidence) == (None, 0.0)
 
@@ -189,7 +189,7 @@ class TestExplicitFilenameForms:
         best-scoring OTHER document."""
         resolver, _f, _arts = _resolver([_upload("report.pdf", "file-r1")], [])
         file_id, confidence = await resolver.resolve_file_reference(
-            _intent("summarize artifact-deadbeef.md"), _OWNER
+            _intent("summarize document-deadbeef.md"), _OWNER
         )
         assert (file_id, confidence) == (None, 0.0)
 
@@ -247,7 +247,7 @@ class TestHandlerArtifactBranch:
                 file_id=_ARTIFACT_ID, format="bullet", user_id=_OWNER
             )
         # The filename is the LISTING's projection — the name PM saw and typed.
-        assert result["filename"] == "artifact-8b029c94.md"
+        assert result["filename"] == "document-8b029c94.md"
         assert result["file_id"] == _ARTIFACT_ID
         # Real handle_summarize_document formatting ran (bullet pass).
         # #1729: a real markdown "- " marker, not the "•" glyph — marked.parse
@@ -329,11 +329,11 @@ class TestRailWiring:
             result = await run_summarize_document_workflow(
                 session_id="sess-1657",
                 user_id=_OWNER,
-                context={"intent": _intent("summarize artifact-8b029c94.md")},
+                context={"intent": _intent("summarize document-8b029c94.md")},
             )
         # #2151 (CXO 10-23 17:55, line 5): a named file not found says so by name.
         assert result.message == (
-            "I didn't find 'artifact-8b029c94.md' among your documents. Paste the text here "
+            "I didn't find 'document-8b029c94.md' among your documents. Paste the text here "
             "and I'll work with it."
         )
         kwargs = resolver_cls.call_args.kwargs
@@ -363,14 +363,14 @@ class TestProjectionUnity:
 
     def test_untitled_projection_is_the_shape_pm_saw(self):
         assert artifact_filename(None, "8b029c94-aaaa-bbbb-cccc-000000000000") == (
-            "artifact-8b029c94.md"
+            "document-8b029c94.md"
         )
 
     def test_file_view_carries_projected_filename_and_created_at(self):
         artifact = _aged_artifact()
         view = artifact_as_file_view(artifact)
         assert view.id == _ARTIFACT_ID
-        assert view.filename == "artifact-8b029c94.md"
+        assert view.filename == "document-8b029c94.md"
         assert view.file_type == "text/markdown"
         assert view.upload_time == artifact.created_at
         assert view.reference_count == 0
