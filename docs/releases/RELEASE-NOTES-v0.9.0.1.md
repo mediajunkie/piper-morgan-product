@@ -1,27 +1,24 @@
 # Release Notes — v0.9.0.1 (self-host)
 
-**DRAFT — words not yet read by CXO.**
-
 **Cut**: 2026-12-24 from `main` at `b569c9a78af483dc078b54af160127f4a180cbd7` · **Type**: the first
-self-host subdot release (#2532) · **Hosting**: this is the sha beta served and Arch validated
-before the tag went on it; a self-hosted copy reaches it through the new update channel below,
-not by pulling `main`.
+release on the self-host channel (#2532) · **Hosting**: this is the sha the hosted beta served and
+validated by the project's architect before the tag went on it; a self-hosted copy reaches it
+through the new update channel below, not by pulling `main`.
 
 ## Summary
 
 This is the first release on the new self-host channel (#2532). Until now, a self-hosted copy's
 "Update later" step was `git pull` on `main`: whatever had landed that hour, including work
 nobody had promoted anywhere. From this release on, a self-hosted copy moves forward one numbered
-tag at a time, each cut only from a sha the hosted beta has already served and Arch has validated —
+tag at a time, each cut only from a sha the hosted beta has already served and validated —
 the same bar beta itself is held to.
 
 Since the last tag, `v0.9.0.0` (cut 2026-10-31), `main` has taken roughly 1,586 commits under
 `services/`, `web/`, `scripts/`, `alembic/` and `tests/`, and closed roughly 384 issues. That is
 too much ground to retrace item by item in one release note, and most of it is beta-facing work
-already covered as it shipped. **This note is scoped to what matters for a self-hoster deciding
-whether, and how, to update**: the release channel itself, the database migrations this release
-carries, one account change that affects anyone who installed before 2026-12-05, and what is and
-is not yet tested about moving between releases at all.
+already covered as it shipped. **This note says only what's below**: the release channel, the
+GitHub connection change, the nine database migrations, the model-key change, and what is and
+isn't tested.
 
 ## What's New for self-hosters
 
@@ -39,9 +36,10 @@ is not yet tested about moving between releases at all.
   App and set `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET` and `GITHUB_APP_SLUG` (#2342,
   #2457).
 - **A to-do's due date no longer disappears when Piper has to ask which project.** Previously,
-  answering that follow-up question could drop a due date you'd already given (#2820).
-- **Unreachable document code removed** (second chunker, `upload_pdf`, unfiltered readers, two
-  dead templates) — nothing a person sees should differ (#2815).
+  answering that follow-up question could drop a due date you'd already given, such as "tomorrow"
+  (#2820).
+- **Cleanup.** Removed code nothing used (an unused second document splitter, old PDF upload code
+  and two unreachable pages). Nothing you see should change (#2815).
 
 ## A change that affects anyone who installed before 2026-12-05
 
@@ -58,7 +56,7 @@ first time, you are meeting it for the first time.
 ## Known limitations for this release
 
 - **The update path itself is not yet tested end to end.** This is the first release the update
-  script moves anyone to, and Docs has not yet run an update from one tagged release to the next
+  script moves anyone to, and nobody has yet run an update from one tagged release to the next
   on a real install. Treat `scripts/self_host_update.sh` as untested, and **back up your database
   before you run it.** The self-host guide carries the same warning and will drop it once a real
   run is recorded.
@@ -71,17 +69,8 @@ first time, you are meeting it for the first time.
 
 ## Version mechanics
 
-- Version string `0.9.0.1`: the fourth digit ("subdot") is the self-host release counter under
-  the `0.9.0` line (Arch's numbering, decisions.log 2026-12-12). The third digit is reserved for a
-  meaningful epic completion, xian's call each time — not a bigger regular release.
-- `VERSION` and `pyproject.toml` at `0.9.0.1` (`scripts/check-version-consistency.py`: OK). The
-  bump itself (`0b08149b36`) is an ordinary `main` commit, string-only, no code change — it rode
-  the next promotion and was validated like any other change before the tag went on it (Arch's
-  ruling, `cut-release` skill v1.5, #2532).
-- Cut commit: `b569c9a78af483dc078b54af160127f4a180cbd7` — the sha beta served and Arch validated
-  (decisions.log, 2026-12-24 19:56). The tag never sits on an unserved commit.
-- The push: `git push origin v0.9.0.1`, and nothing else — xian's own hand, per HOST's no-bypass
-  ruling on the `v0.9 release tags` protection (no seat can move or delete a pushed `v0.9.*` tag).
+Version `0.9.0.1`: the fourth digit counts self-host releases under the `0.9.0` line. The tag
+sits on the build the hosted beta served. Check it with `git show v0.9.0.1:VERSION`.
 
 ## Upgrade
 
@@ -91,8 +80,8 @@ first time, you are meeting it for the first time.
 scripts/self_host_update.sh
 ```
 
-See "Known limitations" above — this is the first run this script has made on a real install, so
-back up your database first. If your copy predates the script, the self-host guide's "Update
+See "Known limitations" above — yours may be the first run this script has made on a real
+install, so back up your database first. If your copy predates the script, the self-host guide's "Update
 later" section has a one-time fallback to fetch it. New migrations in this release (9, chained
 from `v0.9.0.0`'s `s2014items`): `t1680flags`, `u2342reason`, `v2327floored`, `w2474owner`,
 `x2457extid`, `y2135grants`, `z2547spend`, `a2573people`, `b2651split`. `alembic upgrade head`
