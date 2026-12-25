@@ -14,12 +14,16 @@ targets``/``exclude``, already extracted by the Inversion router under
 complete_todo's mini-grammar). This module never regexes the user's message
 for meaning; it only RESOLVES the router's tokens against real data (D2) and
 renders the CXO-ruled disambiguation copy. The verb word said in copy is
-always literally "clear" and the noun is always "reminder" (CXO's family
-rule, 2026-10-06 ruling point 1 — "Use the user's noun? NO for the new
-strings"), regardless of which clear-family synonym ("handle", "take care
-of", "reset") the router mapped to this action — parsing the message for
-WHICH synonym was said would itself be new interpretation code (D1), which
-this build does not add.
+always literally "clear" (CXO's family rule, 2026-10-06 ruling point 1),
+regardless of which clear-family synonym ("handle", "take care of",
+"reset") the router mapped to this action — parsing the message for WHICH
+synonym was said would itself be new interpretation code (D1), which this
+build does not add. The noun was always "reminder" under that ruling; since
+issue 2830 (CXO, mail 01MANTYZHW0HA85AWDFG1VM36T, which supersedes it for
+the first-encounter question) the question's lead and its body both say the
+person's noun (``reminder_copy.copy_noun``): "… when you say 'clear' on a
+to-do, …" when they named a to-do. The stored preference, its key and the
+carrier's recorded noun are unchanged.
 
 Copy sources, all read in full on 2026-10-07 before this file was written:
 - CXO ruling: mailboxes/lead/read/rule-cxo-to-lead-cc-arch-ppm-clear-family-
@@ -261,13 +265,15 @@ def _clear_set_lead(
 def _clear_variant_one_with_set(
     picked_texts: List[str], left_texts: List[str], noun: str = _CLEAR_NOUN_LITERAL
 ) -> str:
-    """CXO ruling point 1, in full: the set-naming lead, then the UNCHANGED
-    ratified #1605 sentence (``reminder_clear.variant_one_question``,
-    called directly — not hand-transcribed, per this module's docstring)."""
+    """CXO ruling point 1, in full: the set-naming lead, then the ratified #1605
+    sentence (``reminder_clear.variant_one_question``, called directly — not
+    hand-transcribed, per this module's docstring). Issue 2830 (CXO, mail
+    01MANTYZHW0HA85AWDFG1VM36T): the sentence says the lead's noun, so one thing
+    is not called by two names ("the to-do … on a to-do")."""
     from services.intent_service.reminder_clear import variant_one_question
 
     lead = _clear_set_lead(picked_texts, left_texts, noun)
-    return f"{lead} {variant_one_question(_CLEAR_VERB_LITERAL, _CLEAR_NOUN_LITERAL)}"
+    return f"{lead} {variant_one_question(_CLEAR_VERB_LITERAL, noun)}"
 
 
 def _clear_variant_three_question(
