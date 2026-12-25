@@ -379,10 +379,14 @@ class TestHandleCompleteTodoTargets:
         intent = _intent("mark 'water the plants' done", ["name:water the plants"])
         msg, armed = await handlers.handle_complete_todo_targets(intent, "s1", uuid4(), offers, "u")
         assert armed is True  # #2318: the question is armed over the rows shown
+        # Issue 2822 (CXO 01MANGPQS2H): a name is looked up among every open to-do, so
+        # the miss no longer names the due reminders, and the list under it is the open
+        # to-dos. Was: ``… in your due reminders. You have:``.
         assert (
             msg.splitlines()[0]
-            == 'I couldn\'t find "water the plants" in your due reminders. You have:'
+            == 'I couldn\'t find "water the plants" in your active to-dos. You have:'
         )
+        assert "due reminders" not in msg
         assert msg.splitlines()[-1] == (
             "Which one should I complete? Say the number or the name, or 'never mind' "
             "to leave them alone."
