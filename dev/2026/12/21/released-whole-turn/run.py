@@ -295,6 +295,13 @@ ROWS = [
         "reminder list",
         "clear the first two reminders",
     ),
+    # Issue 2835 (2026-12-25): a trace, counted with no bar. Beta answered "clear buff
+    # the aurora" with a model-written "cleared" while the row did not change. A first
+    # message over the default rows plus one dated "buff the aurora". The delete is the
+    # control beta answered correctly; the noun form is CXO's phrasing for issue 2830.
+    ("fresh-named/clear-buff-the-aurora", "fresh named", "clear buff the aurora"),
+    ("fresh-named/delete-buff-the-aurora", "fresh named", "delete buff the aurora"),
+    ("fresh-named/clear-my-to-do-buff-the-aurora", "fresh named", "clear my to-do buff the aurora"),
 ]
 NOT_SAVED_SENTENCE = "I haven't saved that reminder."
 NOT_SAVED_LINE = "I haven't saved that reminder. Nothing has been changed."
@@ -455,6 +462,18 @@ class _Store:
                 Todo(id=str(uuid4()), text=t, priority="medium", status="pending", completed=False)
                 for t in self.TITLES
             ]
+            if kind == "fresh named":
+                # Issue 2835: one more row, dated, whose title the measured message names.
+                self.todos.append(
+                    Todo(
+                        id=str(uuid4()),
+                        text="buff the aurora",
+                        priority="medium",
+                        status="pending",
+                        completed=False,
+                        due_date=datetime(2099, 1, 1, tzinfo=timezone.utc),
+                    )
+                )
         self.writes = []
 
     def install(self):
@@ -816,7 +835,7 @@ async def _lead_up(kind, switch, service, sid, store=None):
         assert asked == '"review prs" is on your list 3 times. Complete one, or all 3?', asked
         again = await miss("the newest one")
         assert again == asked, again
-    elif kind in ("fresh", "fresh clear", "fresh reminder", "fresh create"):
+    elif kind in ("fresh", "fresh clear", "fresh reminder", "fresh create", "fresh named"):
         return
     elif kind == "title question":
         # Issue 2773 step 1 (Arch's bars, mail 01MAFT9EC5AWJJNHSQYEVS80HK): the title
