@@ -13,6 +13,7 @@
 #   C8 the roster check runs on the snapshot, against MAIL (made-up names)
 #   C9 in-repo mode is unchanged: with no clone named, a send lands on SRC's origin
 #   C10 a memo changed after the read is kept with a warning, and the pushed copy is the snapshot (Arch)
+#   C11 a path with a '..' segment is refused before anything is read, sent or deleted (HOST)
 set -uo pipefail
 
 V3="$(cd "$(dirname "$0")" && pwd)/mail-send.sh"
@@ -132,6 +133,13 @@ out=$(PIPER_REPO="$T/s10" bash "$V3" "mail(t): C10" mailboxes/cxo/inbox/c10.md 2
 [ "$(git -C "$T/mailclone" show origin/main:mailboxes/cxo/inbox/c10.md)" = "first" ] && ok "the pushed copy is the snapshot" || no "pushed copy is not the snapshot"
 [ "$(cat "$T/s10/mailboxes/cxo/inbox/c10.md" 2>/dev/null)" = "edited later" ] && ok "the changed file survives" || no "the changed file was deleted"
 echo "$out" | grep -q "kept 'mailboxes/cxo/inbox/c10.md'" && ok "a warning names it" || no "no warning"
+
+echo "── C11: a path with a '..' segment is refused; nothing sent, nothing deleted (HOST) ──"
+seat s11; tip=$(git -C "$MAIL_ORIGIN" rev-parse main); printf 'keep\n' > "$T/s11/x.md"
+out=$(PIPER_REPO="$T/s11" bash "$V3" "mail(t): C11" mailboxes/../x.md 2>&1); rc=$?
+[ "$rc" -eq 2 ] && echo "$out" | grep -q "may not hold" && ok "refused" || no "not refused (rc $rc)"
+[ "$(git -C "$MAIL_ORIGIN" rev-parse main)" = "$tip" ] && ok "MAIL origin unchanged" || no "MAIL origin moved"
+[ -e "$T/s11/x.md" ] && ok "nothing deleted" || no "x.md deleted"
 
 echo "════════ RESULT: $PASS passed, $FAIL failed ════════"
 [ "$FAIL" -eq 0 ]

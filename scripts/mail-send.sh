@@ -111,6 +111,8 @@ fi
 # Scope guard: mailbox paths only — this is the mailbox bridge, not a general committer.
 for f in "$@"; do
     case "$f" in mailboxes/*) ;; *) echo "mail-send: refusing non-mailbox path: $f" >&2; exit 2 ;; esac
+    # A '..' segment would leave mailboxes/, and the after-send reconcile deletes by this path (HOST, 01MANA3EYE).
+    case "/$f/" in */../*|*/./*) echo "mail-send: ⛔ REFUSING '$f' — a mailbox path may not hold a '..' or '.' segment. Nothing was sent." >&2; exit 2 ;; esac
 done
 
 # --- Clone mode: refusals, the remote check, then the one read of each memo (HOST 1) ----------------
