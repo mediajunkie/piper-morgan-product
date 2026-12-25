@@ -460,7 +460,8 @@ pass, not a mechanical check, flagged rather than guessed at. Prior: March 3, 20
 - **pytest** (Holger Krekel et al.): Testing framework
 
 ### AI/ML Libraries
-- **LangChain** (Harrison Chase): LLM application framework
+*2026-12-25 (CIO, from Docs' audit on issue 2767): LangChain and SciPy removed from these in-use lists. Neither is in `requirements.txt` or `requirements-runtime.txt`, and neither is imported. LangChain stays under the research sources above, as "Evaluated for".*
+
 - **ChromaDB**: Vector database
 - **OpenAI Python SDK**: API integration
 - **Anthropic Python SDK**: Claude integration
@@ -470,8 +471,7 @@ pass, not a mechanical check, flagged rather than guessed at. Prior: March 3, 20
 - **keyring** (Jason R. Coombs): OS-level keychain integration for secure credential storage
 - **Rich** (Will McGugan): Terminal UI formatting and rich text display
 - **asyncpg**: High-performance PostgreSQL async driver
-- **ONNX Runtime** (Microsoft): Cross-platform ML model inference
-- **scipy**: Scientific computing algorithms
+- **ONNX Runtime** (Microsoft): Cross-platform ML model inference. Installed as a dependency of ChromaDB (`requirements.txt`: "via chromadb"); no direct import in `services`, `web` or `cli` (2026-12-25).
 
 ### MCP Tools
 - **Context7**: Documentation lookup service for library APIs
