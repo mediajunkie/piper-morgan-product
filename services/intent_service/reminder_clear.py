@@ -380,9 +380,37 @@ _BULK_BETWEEN_WORDS = frozenset(
 )
 
 
+# Issue 2842 (served on beta b08a72ade0: "clear my to-do mend the glimmer" was asked
+# about all 34 open to-dos). The same refusal on the other side of the noun: the ask
+# means the whole set only when it ends at the noun, give or take these closing
+# phrases. Anything else after the noun (a title, a date, a filter) is not bulk, and
+# the ask gets "which?". A closed set that refuses by default; nothing is captured.
+# CXO and PPM named the four phrases (mails 01MAQGBPKMMNMKJ8VZ5J5AXXGN and
+# 01MAQGDV5090AWFGDJW2BG5VT3); "list" is the noun's own tail ("my to-do list").
+_BULK_AFTER_PHRASES = (("all", "of", "them"), ("for", "me"), ("please",), ("now",))
+_BULK_NOUN_TAILS = frozenset({"list", "lists"})
+
+
+def _ends_at_the_noun(after: str) -> bool:
+    """Whether the words after the noun are only closing phrases from the closed set."""
+    words = [w.strip(string.punctuation) for w in after.lower().split()]
+    words = [w for w in words if w]
+    if words and words[0] in _BULK_NOUN_TAILS:
+        words = words[1:]
+    while words:
+        for phrase in _BULK_AFTER_PHRASES:
+            if tuple(words[: len(phrase)]) == phrase:
+                words = words[len(phrase) :]
+                break
+        else:
+            return False
+    return True
+
+
 def _is_bulk_shape(text: str, verb_pattern: str) -> bool:
     """Whether the words between the clear verb and the first domain noun after it
-    are one of the closed set (issue 2787). No verb-then-noun order: not bulk."""
+    are one of the closed set (issue 2787), and the ask ends at that noun (issue
+    2842). No verb-then-noun order: not bulk."""
     verb = re.search(verb_pattern, text, re.IGNORECASE)
     if verb is None:
         return False
@@ -390,9 +418,12 @@ def _is_bulk_shape(text: str, verb_pattern: str) -> bool:
     nouns = [m for m in (_REMINDER_NOUN_RE.search(rest), _TODO_NOUN_RE.search(rest)) if m]
     if not nouns:
         return False
-    between = rest[: min(m.start() for m in nouns)]
+    first = min(nouns, key=lambda m: m.start())
+    between = rest[: first.start()]
     words = " ".join(w.strip(string.punctuation) for w in between.lower().split())
-    return " ".join(words.split()) in _BULK_BETWEEN_WORDS
+    if " ".join(words.split()) not in _BULK_BETWEEN_WORDS:
+        return False
+    return _ends_at_the_noun(rest[first.end() :])
 
 
 def _noun_is_plural(text: str, noun: str) -> bool:
