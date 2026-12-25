@@ -1,41 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 17:26 PST",
+ "as_of": "2026-12-24 17:32 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-mcp-deploy",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PZ",
-   "type": "misc",
-   "essence": "Deploy the MCP app",
-   "hover": "One finished fix (2614) waits on it. Nothing urgent.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "2614 marked Blocked since Thu 12-17"
-   },
-   "briefing": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). Open the workflow, choose 'Run workflow' on main, tick only the MCP box (deploy_mcp), and run it. PZ then checks what your assistant sees.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml",
-   "ctxlabel": "The deploy workflow (GitHub)",
-   "ask": {
-    "done": "The deploy ran"
-   },
-   "effort": "minutes",
-   "rank": 1,
-   "brief": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). PZ then checks what your assistant sees.",
-   "steps": [
-    {
-     "text": "Open the workflow and press 'Run workflow'. Keep the branch on main.",
-     "url": "https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-deploy.yml"
-    },
-    {
-     "text": "Tick only the MCP box (deploy_mcp), then run it."
-    }
-   ]
-  },
   {
    "id": "pm-2572-usage-look",
    "project": "Piper",
@@ -57,7 +25,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 1
   },
   {
    "id": "pm-2683-chat-turn",
@@ -80,7 +48,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-2473-looks-2",
@@ -101,6 +69,28 @@
    "ask": {
     "prompt": "What each page showed",
     "placeholder": "1: …\n2: …\n3: …"
+   },
+   "effort": "minutes",
+   "rank": 3
+  },
+  {
+   "id": "pm-vision-talk",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Exec",
+   "type": "read",
+   "essence": "Optional: Piper's vision, in words you've already used",
+   "hover": "Nothing waits on it. Your projects answers from 12-05 are at the top.",
+   "why": {
+    "reason": "chosen",
+    "calm": true,
+    "text": "Optional, no date; you wanted to re-read the prep"
+   },
+   "briefing": "You wanted to re-read the vision prep. The page opens with your 12-05 answers on projects, which settled that question. The rest gathers your own words on the first question, learning, trust and the ethics, beside the two vision documents we have, with four places where they disagree. If you'd enjoy that talk, tell Exec. If not, nothing is held up.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/vision-talk-prep-2026-12-24.md",
+   "ctxlabel": "The prep page (GitHub)",
+   "ask": {
+    "discuss": "Exec"
    },
    "effort": "minutes",
    "rank": 4
