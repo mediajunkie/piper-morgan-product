@@ -3,6 +3,7 @@
 - **Author**: Arch (Chief Architect), 2026-11-26, at xian's request (Exec 01M8CFVC6M).
 - **Purpose**: the built picture of documents, for a later comparison with the MUX vision for documents (`docs/internal/design/mux/`). This map makes no comparison and no recommendations; the last section lists the facts a comparison will need.
 - **Read at**: `origin/main` `3151f88377`. The document code paths below are identical at beta's served build `cf3486389e`: `git diff --stat cf3486389e origin/main` on every file named here is empty.
+- **Update, 2026-12-24 (issue 2815, squash `2aa6910107`)**: the code in section 5 marked *removed in 2815* is deleted on main, along with the two templates. `ArtifactSourceType.DOCUMENT` stays, so a stored row still loads. `ingest_path`, `_ingest_and_anchor` and `ingest_pdf` stay for D3b. Everything else here is as read at `3151f88377`; line numbers in sections 3 and 4 are from that read.
 
 **Verified how**: a read-only sweep by an Explore subagent (Sonnet), then Arch re-read each load-bearing claim from source:
 - who writes the index: `git grep` for `ingest_pdf(`, `_ingest_and_anchor`, `upload_pdf`, `ingest_path` and `collection.add`;
@@ -143,11 +144,11 @@ No flag gates uploads.
 
 ## 5. Unreached code (no non-test caller found)
 
-- `services/knowledge_graph/processors.py` (`PDFProcessor`, a second copy of the chunker)
-- `DocumentService.upload_pdf`
-- `DocumentIngester.search` and `search_with_context`
-- The domain `Document`, `DocumentSample` and `ContentSample`
-- `templates/documents.html` and `components/document_window.html` (redirected)
+- `services/knowledge_graph/processors.py` (`PDFProcessor`, a second copy of the chunker), *removed in 2815*
+- `DocumentService.upload_pdf`, *removed in 2815*
+- `DocumentIngester.search` and `search_with_context`, *removed in 2815*
+- The domain `Document`, `DocumentSample` and `ContentSample`, *removed in 2815*
+- `templates/documents.html` and `components/document_window.html` (redirected), *removed in 2815*
 - `templates/home.html`'s upload CSS and `UPLOAD_CONFIG`, which no markup uses
 - `history_sidebar.html:725` still links to `/documents`, which redirects
 
