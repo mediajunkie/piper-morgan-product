@@ -32,7 +32,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 - **PPM decisions owed:**
   - 2819: DECIDED 12-24 `21:36`: delete all six (comment 8057314353; Lead 01MANV79N5). The mark is owed at close.
   - 2580 group D: give no-objection per family proposal, as each arrives.
-  - 2806: the product position with CXO (backlog).
+  - 2806: position DONE 12-25 (comment 8072448958); waits on CXO's learn-a-pattern words and Web's served read (01MAQ4DREP).
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or on CXO/Arch's local read.
 - **v0.9.0.1:** xian pushes the tag (Exec's card), then Docs runs a real update, then PZ corrects the notes, then they're posted. Arch validates the served sha first.
 - **Lessons 12-24:**
