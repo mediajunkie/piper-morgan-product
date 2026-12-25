@@ -37,7 +37,7 @@ caption: ''
 
 **▸ Facts**
 - Updates to beta: 45, by day 5, 6, 8, 7, 5, 8, 6 (omnibus logs, HOST's rows 56 to 100). None changed the database. One more run failed on 12-21 and changed nothing.
-- Release 0.9.0.1: served on beta since 19:53 on 12-24. *Since the window: you pushed the release on 12-25.* The update from the version before it hasn't been tested end to end yet; Docs runs that test next.
+- Release 0.9.0.1: served on beta since 19:53 on 12-24. *Since the window (12-25): you pushed its tag, and the update test passed: a copy on 0.9.0.0 updated itself to 0.9.0.1 with its data intact.*
 - Chat module (2580): 16,585 to 10,695 lines. Still open.
 - One event loop (2582): the ceiling on the old pattern went from 94 to 39. Still open.
 - Rollback (2577): needs one real rollback before it closes. Still open.
@@ -61,7 +61,7 @@ caption: ''
 - **Name a project once.** "Show me the todos in the Launch project" no longer asks which project (2426).
 - **Keep your words out of our logs.** Error text no longer repeats what a person typed (2799, 2801).
 - **Read privacy and terms pages that match the product.** Analytics stays off until the opt-in banner goes live.
-- Not there yet: "tomorrow, add a to-do to buy milk" adds nothing (2797). On OpenAI, Piper can still call a partial list complete (2698).
+- Not there yet (seen in our own tests, not on beta): "tomorrow, add a to-do to buy milk" adds nothing (2797). On OpenAI, Piper can still call a partial list complete (2698).
 - CXO: 24 UX issues closed, 69 open.
 
 ## 🔬 Methodology & process innovation
@@ -118,7 +118,7 @@ caption: ''
 - Goal 2: documents, the first two parts: one record for every upload and saved output, then deletion that follows the document. *Update this line on the day: the first part may already be live.*
 - Goal 3: narrower permissions for the agents, and an inventory of the phone and tablet screens.
 - Behind those: the prompting tests.
-- Editorial: "Tested on the Boss" (Wed 12-30).
+- Editorial: "Tested on the Boss" (Wed 12-30) and "Nobody Could See the Words We Wrote" (Sat 01-02, a working title).
 
 # 🚧 Blockers & asks
 
@@ -127,17 +127,22 @@ caption: ''
 - What slowed the team: 118 new Production issues beside a 38-item sprint. Fixing testers' faults first was the right call, and it's why the big refactors carried over.
 - You asked the team to be realistic about sprint 5, given the holidays.
 
-# 🔎 This week's learning pattern: Set the bar before the run
+# 🔎 This week's learning pattern: A test can pass and still miss
 
-*My pick, since it's your theme. If you'd rather keep the theme in the opening, the alternative is "A test can pass and still miss": the first due-date fix (2524) passed its tests and lost the date on beta, because the tests supplied something the real router never sends.*
-
-**▸ The five parts, with facts**
-- **Discovery:** Once you've seen a result, it's hard to judge it fairly. Deciding first what counts as passing makes a failure quick and clear.
-- **Example from this week:** the near miss, 6 of 6 on the target and 5 of 6 on a neighbor, where a second try was refused.
-- **Why it matters:** each test costs money and gives slightly different answers each time. With enough tries, almost anything passes once.
-- **Application beyond this week:** write down three things before a trial: the pass mark, what must not get worse, and what you'll do in a tie or a near miss. If the mark turns out to be wrong, change it for the next run, not this one.
-- **Related patterns:** #074's "A hook inherits from its parent" (a check can have side effects of its own), and #072's "A mechanism beats a reminder".
-- Note: Comms has proposed "A Bar Set Before the Run Keeps a NO-GO Clean" as a post for Sat 01-09, on the same idea.
+**▸ The five parts, with facts** (your pick, 12-25; "Set the Bar First" stays in the opening and the methodology section)
+- **Discovery:** A test that supplies its own answer can't show you whether the real system would have given it.
+- **Example from this week:**
+  - "Add a todo: tomorrow call mom" saved "call mom" and silently dropped the date (2524). The fix had every unit test passing when it went to beta on Friday 12-18.
+  - Web then tried five requests on the live app with the date at the end. All five kept every word, and all five showed "No due date". A sixth, with the date first, worked.
+  - The tests had handed the code a due date. In real use, the step before it (the router, which works out what you're asking for) almost never sent one: only when the date came first, and only on Anthropic.
+  - Lead owned the miss within minutes, then measured the router itself, which took 72 short calls and cost about 15 cents.
+  - It closed that day with a smaller promise: a date typed first is saved as a due date, and a date typed last stays in the title, so no word is lost.
+- **Why it matters:** every check was green, and a person would still have lost the date. Only trying it on the live app showed that.
+- **Application beyond this week:**
+  - When a test feeds in a value, ask who supplies it in real life, then check that they really do.
+  - Before calling something done, try it the way a person would and read the whole reply.
+  - A close cousin (12-24): CIO found seven tests in one day where the right behavior and the most likely wrong one gave the same result, so the test couldn't tell them apart.
+- **Related patterns:** #074's "A hook inherits from its parent" (the danger wasn't visible in the code under review), and #070's "The second reader catches what the first one missed".
 
 ---
 
