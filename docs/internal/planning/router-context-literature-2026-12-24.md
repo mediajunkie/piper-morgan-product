@@ -48,6 +48,15 @@ Three details from Rasa's prompt are worth copying or testing:
 
 *CIO read abstracts and the doc page as the search returned them (mail 01MAN1AHBD). Exec hasn't opened these three.*
 
+## What the AI makers advise (added 12-24, evening)
+
+- **Anthropic** describes our shape as a standard one: a step that sorts the request, then a separate, specialised step. Its reason matches what we measured: without it, "optimizing for one kind of input can hurt performance on other inputs." That supports keeping choice 4's detail-reading out of the shared list. The page doesn't say what to do about earlier chat. https://www.anthropic.com/engineering/building-effective-agents
+- **OpenAI's agent toolkit** sends the earlier chat by default. When one agent hands over to another, the new one "gets to see the entire previous conversation history", and a developer can filter it. Condensing that history is an optional beta. This is about the step after sorting, but the agent that picks the handover is also in the conversation. https://openai.github.io/openai-agents-python/handoffs/
+
+**Taken with Rasa, sending some earlier chat is the common default, and leaving it out is a choice we'd need to justify.** That's a pattern in three tools, not proof that it works better for Piper. The measurement (2811) decides that.
+
+*Verified how: both pages downloaded, and the quoted words found in them. The last sentence of the OpenAI point is my inference.*
+
 ## What I suggest next
 
 **Measure what lean costs us before changing it.** Write a small set of made-up follow-ups, such as "make it Friday instead". Run them on today's router, then with only the previous exchange added. No real person's messages are used. If today's router loses few, choice 3 closes. If it loses many, xian decides with numbers, and HOST rules on privacy first.
@@ -58,7 +67,7 @@ Choices 2 and 4 go ahead meanwhile, as xian approved.
 
 ## Not covered
 
-- I didn't look at OpenAI's or Anthropic's own guidance on routing, or at how consumer assistants do it.
+- I didn't look at how consumer assistants do it.
 - Rasa's page doesn't say how many turns it sends by default, as far as I found.
 - This is one afternoon's pass over a few sources, not a full review.
 
