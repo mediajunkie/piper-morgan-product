@@ -55,11 +55,13 @@ first time, you are meeting it for the first time.
 
 ## Known limitations for this release
 
-- **The update path itself is not yet tested end to end.** This is the first release the update
-  script moves anyone to, and nobody has yet run an update from one tagged release to the next
-  on a real install. Treat `scripts/self_host_update.sh` as untested, and **back up your database
-  before you run it.** The self-host guide carries the same warning and will drop it once a real
-  run is recorded.
+- **The update path has been tested once, end to end, and it passed.** Docs ran
+  `scripts/self_host_update.sh` from a clean `v0.9.0.0` install through to `v0.9.0.1` on a Linux
+  VM: the script found the release, took a backup, ran the nine migrations below, and the server
+  came back up reporting `0.9.0.1`; a seeded to-do, project and 34-byte file all survived the
+  update unchanged. Not yet covered by that run: a second update with the script already in
+  place, a non-empty chat history, or a Windows or Mac host. **Back up your database before you
+  run it** regardless — the script makes this part of the run, not an optional step you skip.
 - The self-host guide's own install steps are checked through step 9 and the first chat turn on
   a clean Ubuntu 24.04 VM and, separately, on a running local Postgres; a Mac that has never run
   Piper, and Windows, are not yet covered (see
@@ -80,9 +82,10 @@ sits on the build the hosted beta served. Check it with `git show v0.9.0.1:VERSI
 scripts/self_host_update.sh
 ```
 
-See "Known limitations" above — yours may be the first run this script has made on a real
-install, so back up your database first. If your copy predates the script, the self-host guide's "Update
-later" section has a one-time fallback to fetch it. New migrations in this release (9, chained
+See "Known limitations" above — the script has passed one real update run, but back up your
+database first regardless; the script makes that step part of the run. If your copy predates the
+script, the self-host guide's "Update later" section has a one-time fallback to fetch it. New
+migrations in this release (9, chained
 from `v0.9.0.0`'s `s2014items`): `t1680flags`, `u2342reason`, `v2327floored`, `w2474owner`,
 `x2457extid`, `y2135grants`, `z2547spend`, `a2573people`, `b2651split`. `alembic upgrade head`
 (which the update script runs for you) applies them in that order.

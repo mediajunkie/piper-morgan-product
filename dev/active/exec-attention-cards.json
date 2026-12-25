@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-25 09:05 PST",
+ "as_of": "2026-12-25 09:31 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -179,9 +179,9 @@
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "No rush; Docs resets the test machine first"
+    "text": "No rush; the test machine is ready"
    },
-   "briefing": "It tests the claim that a self-hoster can let a few people in. You pushed the v0.9.0.1 release on 12-25. Docs is now running its update test on the machine this needs, and then resets it. Tell Exec 'ready for 2533' first, so Docs is at the keyboard, then follow Part 2 of the run card. Stop if anything on screen differs from the card. Turning on HTTPS puts machine names on a public log for good, which is why the account is a throwaway.",
+   "briefing": "It tests the claim that a self-hoster can let a few people in. The v0.9.0.1 update test passed on 12-25, and Docs has reset the machine for this. You create the first account yourself, because it becomes the owner and admin. Tell Exec 'ready for 2533' first, so Docs is at the keyboard, then follow Part 2 of the run card. Stop if anything on screen differs from the card. Turning on HTTPS puts machine names on a public log for good, which is why the account is a throwaway.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
    "ctxlabel": "The run card (GitHub)",
    "ask": {

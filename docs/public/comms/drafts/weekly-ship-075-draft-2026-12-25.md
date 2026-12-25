@@ -37,7 +37,7 @@ caption: ''
 
 **▸ Facts**
 - Updates to beta: 45, by day 5, 6, 8, 7, 5, 8, 6 (omnibus logs, HOST's rows 56 to 100). None changed the database. One more run failed on 12-21 and changed nothing.
-- Release 0.9.0.1: served on beta since 19:53 on 12-24. *Since the window: you pushed the release on 12-25.* The update from the version before it hasn't been tested end to end yet; Docs runs that test next.
+- Release 0.9.0.1: served on beta since 19:53 on 12-24. *Since the window (12-25): you pushed its tag, and the update test passed: a copy on 0.9.0.0 updated itself to 0.9.0.1 with its data intact.*
 - Chat module (2580): 16,585 to 10,695 lines. Still open.
 - One event loop (2582): the ceiling on the old pattern went from 94 to 39. Still open.
 - Rollback (2577): needs one real rollback before it closes. Still open.
@@ -61,7 +61,7 @@ caption: ''
 - **Name a project once.** "Show me the todos in the Launch project" no longer asks which project (2426).
 - **Keep your words out of our logs.** Error text no longer repeats what a person typed (2799, 2801).
 - **Read privacy and terms pages that match the product.** Analytics stays off until the opt-in banner goes live.
-- Not there yet: "tomorrow, add a to-do to buy milk" adds nothing (2797). On OpenAI, Piper can still call a partial list complete (2698).
+- Not there yet (seen in our own tests, not on beta): "tomorrow, add a to-do to buy milk" adds nothing (2797). On OpenAI, Piper can still call a partial list complete (2698).
 - CXO: 24 UX issues closed, 69 open.
 
 ## 🔬 Methodology & process innovation
@@ -118,7 +118,7 @@ caption: ''
 - Goal 2: documents, the first two parts: one record for every upload and saved output, then deletion that follows the document. *Update this line on the day: the first part may already be live.*
 - Goal 3: narrower permissions for the agents, and an inventory of the phone and tablet screens.
 - Behind those: the prompting tests.
-- Editorial: "Tested on the Boss" (Wed 12-30).
+- Editorial: "Tested on the Boss" (Wed 12-30) and "Nobody Could See the Words We Wrote" (Sat 01-02, a working title).
 
 # 🚧 Blockers & asks
 
