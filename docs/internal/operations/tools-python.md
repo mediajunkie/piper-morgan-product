@@ -32,6 +32,10 @@ scripts/whats-armed.sh
 
 The `brew tab` line keeps `brew autoremove` from deleting the base Python. `whats-armed` should then show the tools-python row ARMED.
 
+## Adding a package
+
+Nobody runs `pip install` into the tools venv by hand. A new package is a new pinned row in the requirements file, with its `# import:` name, then `--build`. With the shim in place, `python3 -m pip install x` lands in the venv without anyone seeing it, and the check, which imports only the listed names, would not notice. Hand installs into a global interpreter are how the tools and Homebrew got tangled in the first place (Arch's design read, 01MAQ49JHM).
+
 ## When it breaks again
 
 - **The base Python is removed or upgraded to a new minor:** the check fails, and whats-armed shows NOT ARMED. Install the base, or change the `# python:` line to an installed minor (that is a requirements change, reviewed like any other), then `--build`.
