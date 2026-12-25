@@ -27,6 +27,21 @@
 # Env overrides (mainly for testing): PIPER_REPO (repo dir; default = current worktree toplevel),
 #   PIPER_MAIL_REMOTE (default origin), PIPER_MAIL_BRANCH (default main).
 #
+# Two repos (issue 2600 step 4; Arch 01MAN8HMJ9, HOST 01MAN8KDK7, 12-24). SRC is the caller's top level: the
+# memo files are read there and the guard scripts live there. MAIL is the repo the commit is built in and
+# pushed to, named by scripts/mailbox_root.py. In "in-repo" mode (the default until the cutover) MAIL is SRC
+# and this script behaves as before. In "clone" mode MAIL is the private mail clone, and:
+#   - every MAIL git call goes through M(), which clears an inherited GIT_DIR, GIT_WORK_TREE and
+#     GIT_INDEX_FILE (a hook's GIT_DIR wins over -C and would write into SRC);
+#   - each memo is read ONCE into a private snapshot; every content guard and the blob read that copy;
+#   - adds only: a missing path (a delete or the delete half of a move) is refused here, because filing
+#     is built from origin/main by the step-5 filing tool; MAIL_EDIT_EXISTING is refused too, for now;
+#   - a path already on MAIL's origin/main with other content is refused (no stale-base HEAD to compare);
+#   - after a confirmed push, the sender's own copy (an ignored file in SRC) is deleted.
+# Pushes are fast-forward only: a rejection re-fetches and rebuilds; this script never forces and never
+# deletes a ref. Keep it that way (HOST 3). A failed MAIL push stops loudly: there is no fallback to the
+# public repo or to an SSH remote, and an SSH remote on MAIL is refused (HOST 4).
+#
 # ⚠️ Probing this script by hand? Fetch + merge origin/main before staging your next fixture.
 # The #1310 self-reconcile (below) removes just-sent paths from YOUR worktree right after a
 # successful push — so if your probe's next step tries to `mv`/edit that same path without first
@@ -54,6 +69,30 @@ if [ -z "$MSG" ] || [ "$#" -eq 0 ]; then
     echo 'usage: mail-send.sh "mail(role): subject" <path> [path...]   (explicit mailbox paths)' >&2; exit 2
 fi
 G() { git -C "$REPO" "$@"; }
+SRC="$REPO"
+# Which repo the mail goes to (2600 step 3's helper). A tree without the helper is an old one: in-repo.
+# The helper runs with the git environment cleared (Arch: a hook's GIT_DIR must not choose the repo).
+MAIL_MODE="in-repo"; MAIL="$SRC"
+if [ -f "$SRC/scripts/mailbox_root.py" ]; then
+    MAIL_MODE=$(cd "$SRC" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE python3 "$SRC/scripts/mailbox_root.py" --mode) \
+        || { echo "mail-send: ⛔ could not read the mailbox mode (scripts/mailbox_root.py); nothing was sent." >&2; exit 1; }
+    if [ "$MAIL_MODE" = "clone" ]; then
+        MAIL=$(cd "$SRC" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE python3 "$SRC/scripts/mailbox_root.py" --repo) \
+            || { echo "mail-send: ⛔ the mail clone is missing or not a checkout (see above); nothing was sent, and nothing falls back to this repo." >&2; exit 1; }
+    fi
+fi
+# Every git call on MAIL. MIDX, when set, is the one index this script means to use (its temp index).
+M() {
+    if [ -n "${MIDX:-}" ]; then
+        env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE GIT_INDEX_FILE="$MIDX" git -C "$MAIL" "$@"
+    else
+        env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$MAIL" "$@"
+    fi
+}
+clone_mode() { [ "$MAIL_MODE" = "clone" ]; }
+ROOT="$SRC"      # where the guards read each memo: SRC in-repo, the snapshot in clone mode
+GCWD="$PWD"      # the bearer lint's working directory (the caller's, as before, in-repo)
+SNAP=""
 
 # --- #1691 AUTO-CLOSE GUARD + #1845 BEARER GUARD on the SUBJECT: it's a commit message on main --
 # "ask(ppm): close #1677/#1488 properly" closed #1677 from this exact path on 2026-08-28 —
@@ -72,7 +111,36 @@ fi
 # Scope guard: mailbox paths only — this is the mailbox bridge, not a general committer.
 for f in "$@"; do
     case "$f" in mailboxes/*) ;; *) echo "mail-send: refusing non-mailbox path: $f" >&2; exit 2 ;; esac
+    # A '..' segment would leave mailboxes/, and the after-send reconcile deletes by this path (HOST, 01MANA3EYE).
+    case "/$f/" in */../*|*/./*) echo "mail-send: ⛔ REFUSING '$f' — a mailbox path may not hold a '..' or '.' segment. Nothing was sent." >&2; exit 2 ;; esac
 done
+
+# --- Clone mode: refusals, the remote check, then the one read of each memo (HOST 1) ----------------
+if clone_mode; then
+    if [ -n "${MAIL_EDIT_EXISTING:-}" ]; then
+        echo "mail-send: ⛔ REFUSING — MAIL_EDIT_EXISTING isn't available in clone mode yet (edits to mail already on the mail repo come with the step-5 filing tool). Nothing was sent." >&2
+        exit 2
+    fi
+    for f in "$@"; do
+        if [ ! -f "$SRC/$f" ]; then
+            echo "mail-send: ⛔ REFUSING — '$f' isn't in this worktree. In clone mode this script only adds mail; a delete or the delete half of a move is built from origin/main by the filing tool (2600 step 5). Nothing was sent." >&2
+            exit 2
+        fi
+    done
+    mail_url=$(M remote get-url "${PIPER_MAIL_REMOTE:-origin}" 2>/dev/null) \
+        || { echo "mail-send: ⛔ the mail clone has no remote '${PIPER_MAIL_REMOTE:-origin}'; nothing was sent." >&2; exit 1; }
+    case "$mail_url" in
+        git@*|ssh://*) echo "mail-send: ⛔ REFUSING — the mail clone's remote is SSH; it must be HTTPS with the App's credential helper (HOST 4). Nothing was sent." >&2; exit 1 ;;
+    esac
+    # stamp-now writes the clock into a `date: now` memo, so it runs on the sender's file before the read.
+    (cd "$SRC" && python3 "$SRC/scripts/stamp_check.py" --stamp-now "$@")
+    SNAP="$(mktemp -d "${TMPDIR:-/tmp}/mail-snap.XXXXXX")" || { echo "mail-send: mktemp failed" >&2; exit 1; }
+    for f in "$@"; do
+        mkdir -p "$SNAP/$(dirname "$f")" && cp "$SRC/$f" "$SNAP/$f" \
+            || { echo "mail-send: could not read '$f'; nothing was sent." >&2; rm -rf "$SNAP"; exit 1; }
+    done
+    ROOT="$SNAP"; GCWD="$SNAP"
+fi
 
 # --- #1845 BEARER GUARD at the doorway: a credential shape in a memo never reaches main -------
 # The CI gate runs AFTER the push, so a memo carrying a token turned main red twice in twelve
@@ -80,7 +148,7 @@ done
 # as the #1691 check above: refuse here, where the sender can still fix the memo. Masked forms
 # (ABCD…WXYZ) and obviously-fake placeholders pass; a real credential shape does not. The
 # baseline is NOT consulted — a baselined historical hit lives in dev/docs, never in mail.
-if ! python3 "$REPO/scripts/mailbox_bearer_lint.py" --files "$@"; then
+if ! (cd "$GCWD" && python3 "$REPO/scripts/mailbox_bearer_lint.py" --files "$@"); then
     echo "mail-send: ⛔ REFUSING — a passed memo carries a bearer-credential shape (#1845). Mask it (ABCD…WXYZ) and re-run. Nothing was sent." >&2
     exit 1
 fi
@@ -90,7 +158,11 @@ fi
 # Run the same check on the lines the passed files add over origin/main. Exit 1 refuses; 0 (clean, no hash
 # file, or PIPER_ROSTER_OVERRIDE) and 3 (could not run) let the send through. The word is never printed.
 if [ -f "$REPO/scripts/roster_name_check.py" ]; then
-    (cd "$REPO" && python3 "$REPO/scripts/roster_name_check.py" --against "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" "$@")
+    if clone_mode; then
+        (cd "$ROOT" && python3 "$REPO/scripts/roster_name_check.py" --repo "$MAIL" --against "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" "$@")
+    else
+        (cd "$REPO" && python3 "$REPO/scripts/roster_name_check.py" --against "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}" "$@")
+    fi
     if [ $? -eq 1 ]; then
         echo "mail-send: ⛔ REFUSING — rule 8, see the roster check above. Nothing was sent." >&2
         exit 1
@@ -102,14 +174,14 @@ fi
 # Same shape as the guards above: refuse here, where the sender can still rename. Uses the lint's OWN
 # cap and grandfathering key, so a triage move of an already-baselined long memo (inbox -> read) still
 # passes. Only paths being ADDED (present on disk) are checked; the removed side of a move is not.
-if ! python3 - "$REPO" "$@" <<'PYEOF'
+if ! python3 - "$REPO" "$ROOT" "$@" <<'PYEOF'
 import sys
 from pathlib import Path
-repo = Path(sys.argv[1]); sys.path.insert(0, str(repo / "scripts"))
+repo = Path(sys.argv[1]); root = Path(sys.argv[2]); sys.path.insert(0, str(repo / "scripts"))
 from mailbox_filename_lint import MAX_PATH_LENGTH, _grandfather_key
 base_f = repo / ".mailbox-filename-lint-baseline.txt"
 base = {_grandfather_key(l) for l in base_f.read_text().splitlines() if l.strip()} if base_f.exists() else set()
-bad = [p for p in sys.argv[2:] if (repo / p).is_file() and len(p) > MAX_PATH_LENGTH and _grandfather_key(p) not in base]
+bad = [p for p in sys.argv[3:] if (root / p).is_file() and len(p) > MAX_PATH_LENGTH and _grandfather_key(p) not in base]
 for p in bad:
     print(f"  {p}  ({len(p)} chars > {MAX_PATH_LENGTH})", file=sys.stderr)
 sys.exit(1 if bad else 0)
@@ -124,7 +196,7 @@ fi
 # 21:34 and 21:53 filings on 2026-10-23 kept Code Quality red on main. Same shape as the guards above,
 # with the lint's own carve-out: only read/archive/... (the quarterly archival) may sit below a box.
 # Only paths present on disk are checked; the removed side of a move is not.
-if ! python3 - "$REPO" "$@" <<'PYEOF'
+if ! python3 - "$ROOT" "$@" <<'PYEOF'
 import sys
 from pathlib import Path
 repo = Path(sys.argv[1])
@@ -200,8 +272,13 @@ if [ -z "$EDIT_MODE" ]; then
 # MAIL_STAMP_CHECK=warn turns blocks into warnings for a memo deliberately stamped another time.
 # 10-30 (xian's yes via Exec): write `date: now` and the tool stamps the clock, one reading for the memo and
 # every copy; and a stamp ahead of the clock by even a minute is refused (it was 5).
+if clone_mode; then
+    # stamp-now already ran on the sender's files before the snapshot; judge the snapshot against MAIL.
+    (cd "$ROOT" && python3 "$REPO/scripts/stamp_check.py" --mail --repo "$MAIL" "$@"); STAMP_RC=$?
+else
 (cd "$REPO" && python3 "$REPO/scripts/stamp_check.py" --stamp-now "$@")
 (cd "$REPO" && python3 "$REPO/scripts/stamp_check.py" --mail "$@"); STAMP_RC=$?
+fi
 if [ "$STAMP_RC" -eq 1 ]; then
     echo "mail-send: ⛔ REFUSING — a memo's date: above isn't a clock reading. Run TZ=America/Los_Angeles date, fix the date: line, re-run. Nothing was sent." >&2
     exit 1
@@ -218,7 +295,7 @@ DRAFT_AGE=$( (cd "$REPO" && python3 "$REPO/scripts/draft_births.py" check "$@") 
 # the v4 review). Exit 2 refuses; any other failure of the check lets the send through.
 # PIPER_V3_FALLBACK='<why>' sends anyway when v4 itself is broken.
 V4_RC=0
-(cd "$REPO" && python3 "$REPO/scripts/v4_route_hint.py" "$@") || V4_RC=$?
+(cd "$ROOT" && python3 "$REPO/scripts/v4_route_hint.py" "$@") || V4_RC=$?
 if [ "$V4_RC" -eq 2 ]; then
   exit 2
 fi
@@ -254,7 +331,7 @@ done
 for f in "$@"; do
     case "$f" in
         "mailboxes/xian (ceo)/inbox/"*)
-            if [ -f "$REPO/$f" ] && ! G cat-file -e "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}:$f" 2>/dev/null; then
+            if [ -f "$ROOT/$f" ] && ! M cat-file -e "${PIPER_MAIL_REMOTE:-origin}/${PIPER_MAIL_BRANCH:-main}:$f" 2>/dev/null; then
                 echo "mail-send: ⛔ REFUSING '$f' — PM's mailbox was retired 2026-10-03. Never address" >&2
                 echo "mail-send:    or cc PM; send it to exec, with 'decision for xian' (or the ruling or" >&2
                 echo "mail-send:    contradiction it is) in the subject (CLAUDE.md, Mail). Nothing was sent." >&2
@@ -269,18 +346,26 @@ BRANCH="${PIPER_MAIL_BRANCH:-main}"
 MAX=6
 attempt=0
 TMPIDX=""
-trap 'rm -f "$TMPIDX"' EXIT INT TERM   # temp-index never leaks — even on SIGINT/SIGTERM (LD review nit 1)
+trap 'rm -f "$TMPIDX"; [ -n "$SNAP" ] && rm -rf "$SNAP"' EXIT INT TERM   # temp-index never leaks — even on SIGINT/SIGTERM (LD review nit 1)
 while :; do
     attempt=$((attempt + 1))
-    G fetch "$REMOTE" "$BRANCH" -q || { echo "mail-send: fetch $REMOTE/$BRANCH failed" >&2; exit 1; }
-    base=$(G rev-parse "$REMOTE/$BRANCH" 2>/dev/null) || { echo "mail-send: no $REMOTE/$BRANCH" >&2; exit 1; }
+    # A fetch can lose a ref-lock race with another seat's fetch of the same clone: retry a bounded number of times (Arch).
+    fetched=0
+    for _ in 1 2 3; do
+        if M fetch "$REMOTE" "$BRANCH" -q; then fetched=1; break; fi
+        clone_mode || break
+        sleep 1
+    done
+    [ "$fetched" -eq 1 ] || { echo "mail-send: fetch $REMOTE/$BRANCH failed" >&2; exit 1; }
+    base=$(M rev-parse "$REMOTE/$BRANCH" 2>/dev/null) || { echo "mail-send: no $REMOTE/$BRANCH" >&2; exit 1; }
 
     TMPIDX="$(mktemp "${TMPDIR:-/tmp}/mail-idx.XXXXXX")"
-    GIT_INDEX_FILE="$TMPIDX" G read-tree "$base" || { echo "mail-send: read-tree failed" >&2; exit 1; }
+    MIDX="$TMPIDX" M read-tree "$base" || { echo "mail-send: read-tree failed" >&2; exit 1; }
 
     for f in "$@"; do
-        if [ -f "$REPO/$f" ]; then
-            blob=$(G hash-object -w -- "$f") || { echo "mail-send: hash-object failed: $f" >&2; exit 1; }
+        if [ -f "$ROOT/$f" ]; then
+            if clone_mode; then hp="$SNAP/$f"; else hp="$f"; fi
+            blob=$(M hash-object -w -- "$hp") || { echo "mail-send: hash-object failed: $f" >&2; exit 1; }
             # --- #1731 STALE-BASE GUARD: never push a path whose origin copy moved past local HEAD --
             # Lead, 2026-09-25, sandbox-reproduced (PPM's 09-09 finding, mechanism found): after a
             # successful send the #1310 reconcile below returns a TRACKED path to local HEAD — the
@@ -297,16 +382,23 @@ while :; do
             # is one `git merge origin/main`, which brings the newer content into the worktree so
             # the edit can be redone on top of it. A false refusal costs a merge; a false push
             # silently destroys another send's content.
-            base_blob=$(G rev-parse -q --verify "$base:$f" 2>/dev/null || true)
-            head_blob=$(G rev-parse -q --verify "HEAD:$f" 2>/dev/null || true)
-            if [ -n "$base_blob" ] && [ "$base_blob" != "$head_blob" ] && [ "$base_blob" != "$blob" ]; then
+            base_blob=$(M rev-parse -q --verify "$base:$f" 2>/dev/null || true)
+            # Clone mode: the sender's worktree carries no tracked copy, so any other content on MAIL's
+            # origin/main is refused (Arch and HOST, 12-24); the same content is the no-op below.
+            if clone_mode && [ -n "$base_blob" ] && [ "$base_blob" != "$blob" ]; then
+                echo "mail-send: ⛔ REFUSING to push '$f' — the mail repo's $REMOTE/$BRANCH already has a different file at" >&2
+                echo "mail-send:    this path. Mail is new files: rename yours. Nothing was pushed." >&2
+                exit 1
+            fi
+            head_blob=$(M rev-parse -q --verify "HEAD:$f" 2>/dev/null || true)
+            if ! clone_mode && [ -n "$base_blob" ] && [ "$base_blob" != "$head_blob" ] && [ "$base_blob" != "$blob" ]; then
                 echo "mail-send: ⛔ REFUSING to push '$f' — $REMOTE/$BRANCH has a version of it that your local HEAD" >&2
                 echo "mail-send:    does not (a prior send this fire, or another agent's push). Pushing your copy would" >&2
                 echo "mail-send:    silently overwrite that newer content (#1731). Run 'git merge $REMOTE/$BRANCH' first," >&2
                 echo "mail-send:    re-apply your edit on top of the merged file, then re-run. Nothing was pushed." >&2
                 exit 1
             fi
-            GIT_INDEX_FILE="$TMPIDX" G update-index --add --cacheinfo "100644,$blob,$f" \
+            MIDX="$TMPIDX" M update-index --add --cacheinfo "100644,$blob,$f" \
                 || { echo "mail-send: update-index --add failed: $f" >&2; exit 1; }
         else
             # --- #1746 GUARD: absent-in-worktree is NOT always "the caller wants this deleted" ----
@@ -328,7 +420,7 @@ while :; do
             # convenient local surface is not an absence in the world — applied where it can delete
             # someone else's mail. Refuse rather than warn: the failure is silent and the recovery
             # costs a revert, so a false refusal is far cheaper than a false deletion.
-            if ! G cat-file -e "HEAD:$f" 2>/dev/null && G cat-file -e "$base:$f" 2>/dev/null; then
+            if ! M cat-file -e "HEAD:$f" 2>/dev/null && M cat-file -e "$base:$f" 2>/dev/null; then
                 echo "mail-send: ⛔ REFUSING to delete '$f' — it exists on $REMOTE/$BRANCH, is absent from this" >&2
                 echo "mail-send:    worktree, and is NOT in local HEAD. That is the #1746 signature: a prior" >&2
                 echo "mail-send:    send added it and this script's own reconcile removed the local copy." >&2
@@ -337,12 +429,12 @@ while :; do
                 echo "mail-send:    file is in your HEAD, then remove it — the delete will be intentional and visible." >&2
                 exit 1
             fi
-            GIT_INDEX_FILE="$TMPIDX" G update-index --force-remove "$f" \
+            MIDX="$TMPIDX" M update-index --force-remove "$f" \
                 || { echo "mail-send: update-index --force-remove failed: $f" >&2; exit 1; }
         fi
     done
 
-    tree=$(GIT_INDEX_FILE="$TMPIDX" G write-tree) || { echo "mail-send: write-tree failed" >&2; exit 1; }
+    tree=$(MIDX="$TMPIDX" M write-tree) || { echo "mail-send: write-tree failed" >&2; exit 1; }
     rm -f "$TMPIDX"   # prompt per-iteration cleanup; the EXIT/INT/TERM trap is the signal/error backstop
 
     # --- #1840 INTENT CHECK: the tree about to be pushed must match what the caller MEANT ---------
@@ -357,14 +449,15 @@ while :; do
     # self-concealing (the sender sees success), and a false refusal costs one re-run.
     intent_bad=""
     for f in "$@"; do
-        if [ -f "$REPO/$f" ]; then
-            want=$(G hash-object -- "$f")
-            have=$(G rev-parse -q --verify "$tree:$f" 2>/dev/null || true)
+        if [ -f "$ROOT/$f" ]; then
+            if clone_mode; then hp="$SNAP/$f"; else hp="$f"; fi
+            want=$(M hash-object -- "$hp")
+            have=$(M rev-parse -q --verify "$tree:$f" 2>/dev/null || true)
             [ "$have" = "$want" ] || intent_bad="${intent_bad}  present in worktree but NOT in the tree to push: $f"$'\n'
         else
-            if ! G cat-file -e "$base:$f" 2>/dev/null; then
+            if ! M cat-file -e "$base:$f" 2>/dev/null; then
                 intent_bad="${intent_bad}  absent in worktree and NOT on $REMOTE/$BRANCH either — nothing to delete (misspelled? already moved?): $f"$'\n'
-            elif G cat-file -e "$tree:$f" 2>/dev/null; then
+            elif M cat-file -e "$tree:$f" 2>/dev/null; then
                 intent_bad="${intent_bad}  absent in worktree but STILL in the tree to push: $f"$'\n'
             fi
         fi
@@ -378,15 +471,15 @@ while :; do
     fi
 
     # No-op guard: identical tree → the paths already match origin; nothing to send.
-    if [ "$tree" = "$(G rev-parse "$base^{tree}")" ]; then
+    if [ "$tree" = "$(M rev-parse "$base^{tree}")" ]; then
         echo "mail-send: nothing to send — these paths already match $REMOTE/$BRANCH (already delivered, or a duplicate a concurrent send already landed)"; exit 0
     fi
 
     # commit-tree uses the agent's configured git identity (user.name/email) — all our agents have it set.
     # Attribution trailers, derived from the session, never typed (10-30); none derivable means none added.
     TRAILERS=$("$REPO/scripts/session_trailers.sh" 2>/dev/null || true)
-    commit=$(G commit-tree "$tree" -p "$base" -m "$MSG" ${TRAILERS:+-m "$TRAILERS"}) || { echo "mail-send: commit-tree failed" >&2; exit 1; }
-    if PUSH_ERR=$(G push "$REMOTE" "$commit:refs/heads/$BRANCH" 2>&1 >/dev/null); then
+    commit=$(M commit-tree "$tree" -p "$base" -m "$MSG" ${TRAILERS:+-m "$TRAILERS"}) || { echo "mail-send: commit-tree failed" >&2; exit 1; }
+    if PUSH_ERR=$(M push "$REMOTE" "$commit:refs/heads/$BRANCH" 2>&1 >/dev/null); then
         echo "mail-send v3: pushed ${commit:0:9} → $REMOTE/$BRANCH ✓ (attempt $attempt)"
         # --- #1310: self-reconcile the worktree residue ------------------------------------------
         # The just-sent paths now live on origin/main but still sit uncommitted in THIS worktree
@@ -397,7 +490,22 @@ while :; do
         # written seconds ago), never a broad `checkout -- .` / `reset --hard` (HARD RULE). Best-effort:
         # the push already succeeded, so reconcile errors only warn — they never fail the send.
         reconcile_failed=""
+        if clone_mode; then
+            # The sender's copy is an ignored file in its own worktree, and origin/main now holds it: delete it (CIO's answer to Arch, 12-24).
+            # Only if it still holds what was pushed (Arch, 01MANA3AA1): a file changed after the snapshot
+            # exists nowhere else, so it is kept and named.
+            for f in "$@"; do
+                pushed=$(M rev-parse -q --verify "$tree:$f" 2>/dev/null || true)
+                ondisk=$(M hash-object -- "$SRC/$f" 2>/dev/null || true)
+                if [ -n "$pushed" ] && [ "$pushed" = "$ondisk" ]; then
+                    err=$(rm -f "$SRC/$f" 2>&1) || reconcile_failed="${reconcile_failed}${f}: ${err}"$'\n'
+                else
+                    echo "mail-send: WARNING — kept '$f': it changed after it was read for this send, so the pushed copy is the earlier one. Send the new version under a new name if it matters." >&2
+                fi
+            done
+        fi
         for f in "$@"; do
+            clone_mode && break
             # #1374: reset this path's INDEX entry to HEAD before touching the worktree.
             # A same-invocation staged rename (`git mv inbox/X read/X` before calling this
             # script) broke BOTH branches below without this: the source half's ref-less
@@ -454,7 +562,7 @@ while :; do
                     # caller explicitly named it, they handled it, whether or not it changed the tree.
                     sib_passed=0
                     for g in "$@"; do [ "$g" = "$sib" ] && sib_passed=1 && break; done
-                    if [ "$sib_passed" -eq 0 ] && G cat-file -e "$tree:$sib" 2>/dev/null; then
+                    if [ "$sib_passed" -eq 0 ] && M cat-file -e "$tree:$sib" 2>/dev/null; then
                         # Alarm restated as the LAST line, not just the first (Lead 2026-08-26,
                         # with reproduced evidence): a habitual `| tail -1` on this script's output
                         # is what let the original incident hide for weeks — the last line of the
@@ -482,7 +590,7 @@ while :; do
             skip=0
             for f in "$@"; do [ "$f" = "$p" ] && skip=1 && break; done
             [ "$skip" -eq 0 ] && other_dirty="${other_dirty}${p}"$'\n'
-        done <<< "$(G status --porcelain -- mailboxes 2>/dev/null)"
+        done <<< "$(clone_mode || G status --porcelain -- mailboxes 2>/dev/null)"
         if [ -n "$other_dirty" ]; then
             # Alarm restated as the LAST line here too (Lead 2026-08-26): this exact NOTE fired on
             # every one of Lead's incident sends for weeks and was never seen, because the original
@@ -531,12 +639,12 @@ while :; do
         checked_basenames=""
         for f in "$@"; do
             case "$f" in mailboxes/*/sent/*) ;; *) continue ;; esac
-            G cat-file -e "$tree:$f" 2>/dev/null || continue
+            M cat-file -e "$tree:$f" 2>/dev/null || continue
             bn="$(basename "$f")"
             case "$'\n'$checked_basenames$'\n'" in *$'\n'"$bn"$'\n'*) continue ;; esac
             checked_basenames="${checked_basenames}${bn}"$'\n'
 
-            recipients="$(G cat-file -p "$tree:$f" 2>/dev/null | awk '
+            recipients="$(M cat-file -p "$tree:$f" 2>/dev/null | awk '
                 NR==1 && /^---[[:space:]]*$/ { infm=1; next }
                 infm && /^---[[:space:]]*$/ { exit }
                 infm && /^to:[[:space:]]*/ { sub(/^to:[[:space:]]*/, ""); print }
@@ -562,7 +670,8 @@ while :; do
                     # normalizing here makes the guard and the comparison agree.
                     slug="$(printf '%s' "$tok" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"//' -e 's/"$//' | tr '[:upper:]' '[:lower:]')"
                     [ -z "$slug" ] && continue
-                    [ -d "$REPO/mailboxes/$slug" ] || continue
+                    if clone_mode; then M cat-file -e "$tree:mailboxes/$slug" 2>/dev/null || continue
+                    else [ -d "$REPO/mailboxes/$slug" ] || continue; fi
                     expected="mailboxes/$slug/inbox/$bn"
                     found=0
                     for g in "$@"; do [ "$g" = "$expected" ] && found=1 && break; done
@@ -583,8 +692,8 @@ while :; do
         for f in "$@"; do
             case "$f" in mailboxes/*/sent/*) ;; *) continue ;; esac
             case "$(basename "$f")" in MANIFEST.md) continue ;; esac
-            G cat-file -e "$tree:$f" 2>/dev/null || continue
-            has_rt="$(G cat-file -p "$tree:$f" 2>/dev/null | awk '
+            M cat-file -e "$tree:$f" 2>/dev/null || continue
+            has_rt="$(M cat-file -p "$tree:$f" 2>/dev/null | awk '
                 NR==1 && /^---[[:space:]]*$/ { infm=1; next }
                 !infm { print "nofm"; exit }
                 infm && /^---[[:space:]]*$/ { print (found ? "yes" : "no"); exit }
@@ -616,8 +725,8 @@ while :; do
             bn="$(basename "$f")"
             fn_date="$(printf '%s' "$bn" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | tail -1)"
             [ -z "$fn_date" ] && continue
-            G cat-file -e "$tree:$f" 2>/dev/null || continue
-            fm_date="$(G cat-file -p "$tree:$f" 2>/dev/null | awk '
+            M cat-file -e "$tree:$f" 2>/dev/null || continue
+            fm_date="$(M cat-file -p "$tree:$f" 2>/dev/null | awk '
                 NR==1 && /^---[[:space:]]*$/ { infm=1; next }
                 infm && /^---[[:space:]]*$/ { exit }
                 infm && /^date:[[:space:]]*/ { sub(/^date:[[:space:]]*/, ""); print; exit }
