@@ -1,6 +1,13 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-24 close (log `dev/2026/12/24/2026-12-24-0620-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-25 (log `dev/2026/12/25/2026-12-25-0443-comms-code-log.md`)
+
+- Ship 075 workstream review filed (01MAPKR58Y). Next: fact-check Exec's Ship 075 draft when it lands.
+- Sat 01-02 "Nobody Could See the Words We Wrote": scaffold built (f77e7347f6), row drafted. Waiting on xian's prose. Tease target: nothing after 01-02 yet.
+- January dates proposed to Exec for the Mon 12-28 batch (01MAPKXHND): Thu 01-07 building (I mine Dec 18 onward the week of 12-28) and Sat 01-09 insight, or a week later. Holiday for xian: nothing asked before 12-28.
+- Everything else as in the 12-24 block below.
+
+## Previous state — 2026-12-24 close (log `dev/2026/12/24/2026-12-24-0620-comms-code-log.md`)
 
 - "Second Opinions" (12-23 slot, xian moved it to 12-24): DONE. Fact-check to Exec 01MAMH9BEM, xian's OK in session, 19 replacements at 145c060521, audit 16 of 16, PUBLISH-READY 01MAMN4H4C, live at https://pipermorgan.ai/blog/second-opinions/, served check 27 of 27 new and 0 of 18 old (01MAMNJJWV). Crossposts Medium and LinkedIn relayed (01MAMNRYDJ). Docs marked it distributed (39ff9b2ebb).
 - "What changed" (2439): xian asked for an outline he can write from. Rebuilt in place as a beat outline (941243f5cc): opening line plus Lines 1-9 of fact bullets, notes below the break line. Line 9 keeps "(tested with Anthropic keys so far)" (2760 and 2765 open, re-read 12-24). The served page is a date plus a flat list, no headings and no opening-line field: if xian wants either, he tells Web. Next: his prose, then my line-by-line fact-check, Web loads, CXO reads words, my served check.

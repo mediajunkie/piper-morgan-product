@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-24 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/24/2026-12-24-0602-exec-code-log.md` (closed). Rollup: v1724 = 1798202471-6c00. Card page: 1798176297-12b0. Cards: 16. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-24 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/24/2026-12-24-0602-exec-code-log.md` (closed). Rollup: v1725 = 1798203257-4d88. Card page: 1798203255-4611. Cards: 16. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -12,7 +12,10 @@
 
 ## Resume here (Fri 12-25 START)
 - **xian is off for the holiday weekend.** Nothing is due from xian before Mon 12-28. "let's continue to be realistic about the coming sprint" (12-24). Don't add cards unless something breaks.
-- **Ship #075:** kickoff sent 12-25 (01MAPKF03V), context sent after it. Reviews are read as they arrive. Sprint 4's score for it: `docs/internal/planning/sprint-4-close-read-2026-12-24.md`, final, 28 of 38 closed. Portfolio refresh at that review (row 181). Ask xian there whether export (2159) belongs in any sprint before the documents pass. Re-read the calendar before asking for any publishing step.
+- **Ship #075:** kickoff sent 12-25 (01MAPKF03V), context sent after it. **Reviews: 8 of 9 read 12-25 (plus Docs'); missing Arch (nudge after Saturday midday).** Then the synthesis (draft-weekly-ship Step 2c).
+  - **Questions held for xian at the review:** (1) CIO: may Pard upgrade Amber's Ollama in a quiet hour (it restarts the beta chat that shares it; Pard has asked once)? (2) CIO: the Haiku 5.5 re-baseline, a keyed spend, yes or no (memo af59342b36; read it first). (3) Comms: skip the Thu 01-07 post, and is Sat 01-09 "A Bar Set Before the Run Keeps a NO-GO Clean" (01MAPM2EZV)? (4) Docs: OK to carry six weekly-audit depth items to 12-28? (5) Web: banner re-checks, website issue 60, and a go or not on `web/what-changed-2439` and `web/blog-heading-shift`. (6) 2764: a Slack workspace a seat may use. (7) the client-name term, to HOST only. (8) export 2159's place. (9) From HOST's review, check whether each is still open and carded before asking: a second reader for support@, the 2750 live-set word, the OpenAI $40 figure.
+  - **Conflicts to settle in the synthesis:** 2159 step 2's counts served 12-23 (PPM, my log) or 12-24 (Lead); 2794 and 2820 closed 12-24 (Lead) or 12-25 (CXO, likely UTC). CIO's review says 2600 waits on xian's repo: done 12-24.
+  - **Snapshot timing:** Lead says D2 needs the migration landed by about 12-29. Told xian in chat 12-25. Sprint 4's score for it: `docs/internal/planning/sprint-4-close-read-2026-12-24.md`, final, 28 of 38 closed. Portfolio refresh at that review (row 181). Ask xian there whether export (2159) belongs in any sprint before the documents pass. Re-read the calendar before asking for any publishing step.
 - **Sprint 5 opens today** (approved 12-24 12:40; the draft's first section governs; to Thu 01-07). Goal 1: 2798 and 2794 closed; 2773 waits on 2810. Goal 2: below. Goal 3: 2611's second row (HOST, CIO) and 2591. Beta b569c9a78a, version 0.9.0.1, healthy 22:01. On main for the next promotion: 2818, 2822, 2823, 2828.
 
 ### Waiting on xian (all on cards, none dated before 01-15)
