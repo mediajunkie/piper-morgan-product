@@ -235,7 +235,9 @@ def tree(path: str, cwd: Path | None = None) -> list[str]:
         d = repo / p
         if not d.is_dir():
             raise NoSuchMailPath(p)
-        return sorted(f.relative_to(d).as_posix() for f in d.rglob("*") if f.is_file())
+        return sorted(
+            f.relative_to(d).as_posix() for f in d.rglob("*") if f.is_file() and not f.is_symlink()
+        )
     sha = _fetch(repo)
     r = subprocess.run(
         ["git", "-C", str(repo), "ls-tree", "-r", "-z", "--name-only", f"{sha}:{p}"],
