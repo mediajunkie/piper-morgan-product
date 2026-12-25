@@ -10,7 +10,7 @@
 - **OWED audit-2767-open-boxes (by 2026-12-28):** 20 boxes left unchecked on closed issue 2767 (19 never among the six, plus the attribution call for xian and CIO). Walk the 12-28 audit with its own fire, and send Exec a decision-request before any partial close.
 - **docs-readme-version: DONE 12-25** (landed after Lead's hold removal).
 - **OWED audit-workflow-patch (trigger: Exec answers on the box removals):** hunk one LANDED with both trailers. Add the removals as hunk two (each box named in the commit subject), send HOST and Arch the whole diff again before pushing. Ask 01MAQ4X8TTXXHPXXSF528BANC6. The six notes, two CIO-bound boxes and docs/README items are listed in that mail.
-- **Python fix:** HOST/CIO own it (my mail 01MAPW734GKG07EPVTCJRJ713E). Until it lands, read any step 1e result run on bare python3 as unmeasured.
+- **Python fix: DONE 12-25.** Bare python3 works (CIO 2833). My shim is removed.
 - **Next publish:** "Tested on the Boss" (insight, 12-30 Wednesday). On Comms PUBLISH-READY pass the row category and log it as xian's one-off move. altText is empty (Comms column).
 - **Mon 12-28:** weekly audit walk (fly-audit issue files about 14:57 PST), CIO numbers trial count at START, six carried depth items (README links, pattern README, CITATIONS, repeated file names, TODO triage of 209, PIPER.user.md goals). Deferral approval flagged to Exec in the Ship 075 review. Fix briefing audit-issue time at next briefing edit.
 
