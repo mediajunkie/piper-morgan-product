@@ -23,7 +23,7 @@ surface-adapted.
 # --- §3a — the unlinked decline (the actual first contact for this surface) ---
 
 UNLINKED_DECLINE_PROSE = (
-    "I don't know who you are on this Slack yet, so I can't get to your todos — "
+    "I don't know who you are on this Slack yet, so I can't get to your to-dos — "
     "they're tied to your Piper account and I've no way to tell which one is yours."
 )
 
@@ -33,7 +33,7 @@ UNLINKED_DECLINE_PROSE = (
 # the code pre-minted).
 UNLINKED_DECLINE_LINK_LINE = (
     "<{link_url}|Link your account> — takes about twenty seconds, "
-    "and then `/standup` and your todos work here."
+    "and then `/standup` and your to-dos work here."
 )
 
 

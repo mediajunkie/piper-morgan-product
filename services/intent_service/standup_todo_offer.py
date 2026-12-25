@@ -160,15 +160,15 @@ def offer_question(todo: Any, more_overdue: int, user_zone: Optional[tzinfo] = N
     still binds the single strongest."""
     text = getattr(todo, "text", "") or "(untitled)"
     if more_overdue > 0:
-        plural = "todo is" if more_overdue == 1 else "todos are"
+        plural = "to-do is" if more_overdue == 1 else "to-dos are"
         return (
-            f'Also: your todo "{text}" is overdue{_due_phrase(todo, user_zone)}, and '
+            f'Also: your to-do "{text}" is overdue{_due_phrase(todo, user_zone)}, and '
             f"{more_overdue} more {plural} overdue behind it. "
             f'Want me to mark "{text}" done? (yes/no)'
         )
     return (
-        f'Also: your todo "{text}" is overdue{_due_phrase(todo, user_zone)}. '
-        "Want me to mark that overdue todo done? (yes/no)"
+        f'Also: your to-do "{text}" is overdue{_due_phrase(todo, user_zone)}. '
+        "Want me to mark that overdue to-do done? (yes/no)"
     )
 
 
@@ -192,7 +192,7 @@ def build_overdue_todo_offer(
     if not todo_id:
         return None
     text = getattr(todo, "text", "") or "(untitled)"
-    summary = f'mark the overdue todo "{text}" done'
+    summary = f'mark the overdue to-do "{text}" done'
     question = offer_question(todo, more_overdue, user_zone)
     return OverdueTodoOffer(
         question=question,
@@ -258,7 +258,7 @@ def state_question_reply(offer: Dict[str, Any], message: str) -> Optional[Dict[s
     if about_standup:
         status = "Yes — that standup is done; the full report rendered above."
     else:
-        text = todo_text or "that todo"
+        text = todo_text or "that to-do"
         status = f'Not yet — "{text}" is still open; nothing has been changed.'
     question = offer.get("question") or ""
     return {
@@ -336,7 +336,7 @@ async def run_standup_complete_todo_workflow(
         )
         return None
 
-    text = payload.get("todo_text") or "that todo"
+    text = payload.get("todo_text") or "that to-do"
     todo_service = intent_service.todo_handlers.todo_service
     try:
         completed = await todo_service.complete_todo(todo_id=todo_uuid, user_id=effective_user)
@@ -372,7 +372,7 @@ async def run_standup_complete_todo_workflow(
     return {
         "message": (
             f'I couldn\'t mark "{text}" done just now — it may already be '
-            "completed or removed. Say 'show my todos' to check the list."
+            "completed or removed. Say 'show my to-dos' to check the list."
         ),
         "intent_data": {
             "category": "execution",

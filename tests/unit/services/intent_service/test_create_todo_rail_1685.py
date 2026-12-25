@@ -388,7 +388,7 @@ class TestNoNewCeremony:
             message=IMPERATIVE_CREATE, session_id=sid, user_id=None
         )
         assert result.success is False
-        assert "logged in to manage todos" in result.message
+        assert "logged in to manage to-dos" in result.message
         assert result.error_type == "AuthenticationRequired"
         assert todo_boundary["created"] == []
 

@@ -503,8 +503,10 @@ async def _needs_reconnect(
 #: ticket (measured 11-22). Code never decides the person meant a todo, so both issue
 #: replies say how to get one. The sentences key on the route (``create_issue``), not on
 #: the person's words, and each is true whichever thing was meant.
-ISSUE_ASK_TODO_HINT = "If you meant a todo for your list, say no and ask again with the word todo."
-ISSUE_TODO_HINT = 'If you meant a todo, say "add a todo: …" and I\'ll add it.'
+ISSUE_ASK_TODO_HINT = (
+    "If you meant a to-do for your list, say no and ask again with the word to-do."
+)
+ISSUE_TODO_HINT = 'If you meant a to-do, say "add a to-do: …" and I\'ll add it.'
 ISSUE_NOT_WORKING_TODO_HINT = f"Nothing was added. {ISSUE_TODO_HINT}"
 
 

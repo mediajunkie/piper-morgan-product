@@ -6264,7 +6264,7 @@ class IntentService:
             if not todo_user_id:
                 return IntentProcessingResult(
                     success=False,
-                    message="I need you to be logged in to show your todos. Please log in and try again.",
+                    message="I need you to be logged in to show your to-dos. Please log in and try again.",
                     intent_data={"category": intent.category.value, "action": intent.action},
                     workflow_id=workflow_id,
                     error="User not authenticated",
@@ -6289,7 +6289,7 @@ class IntentService:
             if not todo_user_id:
                 return IntentProcessingResult(
                     success=False,
-                    message="I need you to be logged in to show your next todo. Please log in and try again.",
+                    message="I need you to be logged in to show your next to-do. Please log in and try again.",
                     intent_data={"category": intent.category.value, "action": intent.action},
                     error="User not authenticated",
                     error_type="AuthenticationRequired",
@@ -6355,7 +6355,7 @@ class IntentService:
                 if not _clear_user_id:
                     return IntentProcessingResult(
                         success=False,
-                        message="I need you to be logged in to manage todos. Please log in and try again.",
+                        message="I need you to be logged in to manage to-dos. Please log in and try again.",
                         intent_data={
                             "category": intent.category.value,
                             "action": intent.action,

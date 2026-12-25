@@ -373,7 +373,7 @@ class SlackWebhookRouter:
                 # #1429 honesty: no principal → we did NOT query anything.
                 not_linked = (
                     "This Slack account isn't linked to a Piper user yet, "
-                    "so I can't look up your todos"
+                    "so I can't look up your to-dos"
                 )
                 standup_parts.append(f"*Yesterday:*\n• {not_linked}")
                 standup_parts.append(f"\n*Today:*\n• {not_linked}")

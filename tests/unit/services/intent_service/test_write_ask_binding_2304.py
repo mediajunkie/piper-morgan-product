@@ -244,7 +244,7 @@ async def test_create_issue_creates_the_title_in_the_repo_it_showed(boundary):
         )
     assert shown == (
         'Create an issue titled "Login bug" in acme/web? (yes/no)'
-        " If you meant a todo for your list, say no and ask again with the word todo."
+        " If you meant a to-do for your list, say no and ask again with the word to-do."
     )
     kwargs = created.await_args.kwargs
     assert (kwargs["title"], kwargs["owner"], kwargs["repo_name"]) == ("Login bug", "acme", "web")
