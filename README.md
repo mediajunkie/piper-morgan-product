@@ -12,11 +12,12 @@ Piper Morgan is an assistant for people who own a product. It keeps your picture
 - Questions about your GitHub issues and your calendar, asked in your own words. The calendar is read-only.
 - A Learning page that shows how much Piper has noticed about how you work, with buttons to export it or clear it.
 - A document you upload, which you can ask Piper to summarize by name.
+- Deleting a conversation for good, which removes its messages and what Piper remembered from it.
 - Your own model key, Anthropic or OpenAI. Piper holds no model key of its own.
 
 ## What isn't there yet
 
-- Deleting a conversation for good, deleting your account in the app, exporting your conversations and to-dos, and undo.
+- Deleting your account in the app, exporting your conversations and to-dos, and undo.
 - Searching across your uploads. Piper reads one uploaded file when you name it.
 
 ## How mature it is
