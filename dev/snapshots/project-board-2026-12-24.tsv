@@ -2590,10 +2590,14 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2819	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	The six /api/v1/documents routes lose their page callers when D1 deletes the documents templates: keep (owner-scoped) or delete, per route	owner:ppm		
 2813	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-RECORD-MIGRATION: documents gains its kind, its upload and saved-output links and the content hash; existing documents backfilled; each reader keeps its population (D1)	owner:lead		
 2814	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-RECORD-WRITE: every new upload and saved output writes its document record in the same transaction (D1)	owner:lead		
-2815	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DEAD-CODE: delete the unreached document code (second chunker, upload_pdf, the unfiltered readers, the domain Document classes, the two dead templates) (D1)	owner:lead		
+2815	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DEAD-CODE: delete the unreached document code (second chunker, upload_pdf, the unfiltered readers, the domain Document classes, the two dead templates) (D1)	owner:lead		COMPLETED
 2816	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DELETE-FOLLOWS: deleting a file removes its chunks, then its document record, then the file; legacy shared base ids kept while another row holds them (D2)	owner:lead		
 2817	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	artifacts.owner_id has no foreign key to users: count the orphans, then add it	owner:lead		
 2818	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-ONE-WORD: 'document' with one meaning in what a person reads (CXO's census and ruling; D1)	owner:cxo		
-2820	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do's due date is dropped when Piper has to ask which project (the question's record carries titles and priority only)	UX,owner:lead		
+2820	CLOSED	Production	PROD-CONVO - Conversation Reliability	A to-do's due date is dropped when Piper has to ask which project (the question's record carries titles and priority only)	UX,owner:lead		COMPLETED
 2821	OPEN	Production	PROD-CONVO - Conversation Reliability	After picking a one-row to-do line whose title another line shares, the delete and complete replies don't say which one (2794 follow-up)	owner:lead		
 2822	OPEN	Production	PROD-CONVO - Conversation Reliability	'Mark X as done' on an open to-do is answered from due reminders when one is pending ('I couldn't find "X" in your due reminders')	UX,owner:lead		
+2824	CLOSED	Production	PROD-CONVO - Conversation Reliability	Delete and clear by name may fail for every other to-do while a reminder is due (2822's pool choice, in two more verbs)	owner:lead		NOT_PLANNED
+2823	OPEN	Production	PROD-CONVO - Conversation Reliability	Delete and clear by name may miss a to-do while a reminder is due (2822's pool, other verbs)	owner:lead		
+2827	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Promotion precheck: a staging deploy that changes no runtime path shouldn't block	owner:cio		
+2828	OPEN	Production	PROD-CONVO - Conversation Reliability	Two word fixes: 'todo' in the project question, 'knowledge base' on the empty Documents page	UX,owner:lead		

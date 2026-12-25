@@ -231,6 +231,8 @@ hand. The CIO methodology audit of 2026-10-14 (R9) found five push/commit wrappe
 
 The four retired files are in git history if a line of them is ever wanted.
 
+**Code-push hold (`ops/code-push-hold.md`; CIO, HOST, Arch, Lead, 12-24).** A seat that needs main's code to stay still for a while (Lead, for a promotion's gating Tests run) pushes this file with three lines, `who:`, `why:` and `until:`, and removes it when the condition is met. Both are docs pushes, so neither starts Tests. While the file is on main, the pre-push hook refuses a push to main that touches the smoke's code paths and prints the three lines. Docs, logs, mail, `scripts/` and branch pushes still go. `PIPER_RED_MAIN_FIX` passes it, because a red main's fix never waits. `PIPER_CODE_HOLD_OVERRIDE="<why>"` passes with the seat and reason logged; tell the holder. A malformed or empty file still holds. `scripts/whats-armed.sh` flags a hold older than 3 hours. It's a courtesy hold: with no remote tip to read, the push goes on. Put no credential or person's name in an override reason, since it goes into a log other seats read (HOST). The hold judges the whole push, so one command that sends code to a branch and docs to main is held: push them separately (Arch). Harness: `scripts/git-hooks/test-code-push-hold.sh`.
+
 **A landing that rests on a full-suite run (issue 2645, 2026-12-12):** save the run (`scripts/run-sweep.sh full -rfE > FILE`), read its verdict, then land with `scripts/push-main.sh --suite-result FILE` as its own command. It refuses (exit 2, nothing pushed) unless FILE opens with run-sweep's `run-sweep full: commit=<sha> dirty=0` line, that commit is in the history being pushed, and `scripts/check_fullsuite_backlog.py` passes FILE. A merge of main after the run is fine: the run's commit stays in the history, and the acceptance line prints how many commits were added since the run (a large number is the signal to run again). It catches a mistake, not a bypass: the stamp is a line in a file the seat holds (HOST, 2026-12-12).
 
 **Use:** from your worktree, after committing, `scripts/push-main.sh` (or the raw command when you expect no contention; they are the
@@ -754,6 +756,13 @@ python -m pytest tests/ -m "not llm" -q
 - **Migrations:** the seat whose push adds a migration runs `alembic upgrade head` against `piper_morgan`
   as point 1 says, and then `scripts/ensure-test-db.sh 1` and `scripts/ensure-test-db.sh 2`. A test
   database left behind fails its own check, and a suite on it fails on the missing column.
+- **Pushing a migration branch (point 5) before main has the migration** (Lead, 12-24, 2813's branch): the
+  pre-push smoke set runs on suite 1, which the branch's migration has not reached, so a test that needs
+  the new schema fails and the push is refused. Migrate suite 2 to the branch's head, select it for the
+  push (`set -a; . ~/.piper-shared/test-db-2.env; set +a`, then push from that shell), and then put it
+  back at once: `alembic downgrade <main's head>` on suite 2, and `scripts/ensure-test-db.sh --check 2`
+  reads READY. Quote the three in the log. While suite 2 stands at an unlanded revision, any other
+  seat's suite on it fails on an unknown revision, so the window stays as short as the push.
 - **On a machine with no test database** (the settings file is missing), a plain test run stops and says
   so. Run `scripts/ensure-test-db.sh 1` once; it needs the local `piper-postgres` container.
 - **A new test must not spell out a database address.** Build it with `tests.db_url.local_db_url()`;

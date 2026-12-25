@@ -298,7 +298,7 @@ class TestNotionNotConfiguredGracefulDegradation:
             assert result.success is True
             assert (
                 result.message
-                == "I don't see that document among your uploads. Paste the text here and I'll work with it."
+                == "I don't see that document among the ones you've uploaded. Paste the text here and I'll work with it."
             )  # #2138: no Notion named to an account without it, no can't-analyze claim
             assert "Notion" not in result.message
             assert "NOTION_API_KEY" not in result.message  # #2122

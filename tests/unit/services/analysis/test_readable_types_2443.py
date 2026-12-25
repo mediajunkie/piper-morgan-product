@@ -594,7 +594,7 @@ async def test_the_analyze_reply_for_a_file_not_read_is_the_sentence_alone(inten
 async def test_the_analyze_reply_says_what_part_it_read_and_lists_findings_once(intent_service):
     result = await _analyze_reply(intent_service, READ)
     assert result.message.startswith(
-        f"I read 'harbor-report.pdf' from your files.\n\n{COVERAGE}\n\n**Summary:**\n"
+        f"I read 'harbor-report.pdf' from your documents.\n\n{COVERAGE}\n\n**Summary:**\n"
     )
     assert result.message.count("Volunteers logged each bag") == 1
     assert "**Key findings:**" not in result.message

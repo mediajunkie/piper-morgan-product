@@ -253,7 +253,7 @@ async def test_several_files_are_listed_and_none_is_picked(intent_service):
         patch(_ASK, new=AsyncMock()) as ask,
     ):
         out = await intent_service._analyze_bound_held_file(_intent(), "wf-1")
-    assert out.message.startswith("You've uploaded a few files and I'm not sure which one")
+    assert out.message.startswith("You've uploaded a few documents and I'm not sure which one")
     assert out.intent_data["candidates"] == ["harbor-report.pdf", "harbor-report.pdf"]
     ask.assert_not_awaited()
 
@@ -320,7 +320,7 @@ async def test_whole_or_a_failed_mode_call_renders_todays_analysis(intent_servic
         )
     ask.assert_not_awaited()
     analyze.assert_awaited_once_with("f-1", _USER)
-    assert out.message.startswith("I read 'harbor-report.pdf' from your files.")
+    assert out.message.startswith("I read 'harbor-report.pdf' from your documents.")
     assert "From harbor-report.pdf:" not in out.message
     assert mode["calls"] == [("analyze harbor-report.pdf", _USER)]
 

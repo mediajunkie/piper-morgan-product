@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 17:37 PST",
+ "as_of": "2026-12-24 20:20 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -74,6 +74,74 @@
    "rank": 3
   },
   {
+   "id": "pm-tag-push-0901",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "PZ",
+   "type": "misc",
+   "essence": "Release the first self-host version, v0.9.0.1: one line",
+   "hover": "Under a minute. It can't be undone, and two people have checked it.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "No rush; ready since Thu 12-24"
+   },
+   "briefing": "This puts the v0.9.0.1 label on GitHub, so people running their own copy of Piper can install or update to it. It marks the build beta has run since 19:53 on 12-24. HOST and Arch both checked the label. Under your new rule it can't be moved or deleted afterwards. In a terminal on Amber: git -C ~/Development/piper-morgan-product push origin v0.9.0.1 and nothing else. You should see a line ending in v0.9.0.1 -> v0.9.0.1. Then tell Exec.",
+   "brief": "This puts the v0.9.0.1 label on GitHub, so people running their own copy of Piper can install or update to it. It marks the build beta has run since 19:53 on 12-24. HOST and Arch both checked it. Under your new rule, it can't be moved or deleted afterwards.",
+   "steps": [
+    {
+     "text": "In a terminal on Amber, run exactly this:",
+     "copy": "git -C ~/Development/piper-morgan-product push origin v0.9.0.1"
+    },
+    {
+     "text": "You should see a line with [new tag] that ends in v0.9.0.1 -> v0.9.0.1. If you see anything else, stop and tell Exec."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2532",
+   "ctxlabel": "The self-host releases issue (GitHub)",
+   "ask": {
+    "done": "Pushed"
+   },
+   "effort": "minutes",
+   "rank": 4
+  },
+  {
+   "id": "pm-counts-run-2",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "misc",
+   "essence": "One more counts run, plus one Slack check: two lines",
+   "hover": "Read only, about two minutes. It prints names and numbers.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "No rush; any time up to the documents sitting, Mon 12-28 or later"
+   },
+   "briefing": "In a terminal on Amber, run two lines. (1) FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\" shows whether the clean-up of never-connected apps is working and how many document records beta holds. (2) FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan | grep -o PIPER_SLACK_INBOUND_ENABLED shows whether beta listens to Slack; blank means it doesn't. Paste both outputs to Exec in chat, not here. They go to HOST only.",
+   "brief": "The first line shows whether the clean-up of never-connected apps is working, and how many document records beta holds. The second shows whether beta listens to Slack. Both only read.",
+   "steps": [
+    {
+     "text": "In a terminal on Amber, run the counts:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\""
+    },
+    {
+     "text": "Then run this. If it prints nothing, that's an answer too:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan | grep -o PIPER_SLACK_INBOUND_ENABLED"
+    },
+    {
+     "text": "Paste both outputs to Exec in chat, not here. They go to HOST only."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2643",
+   "ctxlabel": "The clean-up issue (GitHub)",
+   "ask": {
+    "done": "Pasted to Exec"
+   },
+   "effort": "minutes",
+   "rank": 5
+  },
+  {
    "id": "pm-2577-rollback-token",
    "project": "Piper",
    "poc": "Exec",
@@ -108,7 +176,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 4
+   "rank": 6
   },
   {
    "id": "pm-vision-talk",
@@ -130,7 +198,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 7
   },
   {
    "id": "pm-2533-vpn",
@@ -152,7 +220,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 6
+   "rank": 8
   },
   {
    "id": "pm-invitation-sent",
@@ -174,7 +242,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 9
   },
   {
    "id": "pm-2439-write",
@@ -196,7 +264,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 8
+   "rank": 10
   },
   {
    "id": "pm-openai-sitting",
@@ -218,7 +286,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 11
   },
   {
    "id": "pm-2468-sitting",
@@ -240,7 +308,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 12
   },
   {
    "id": "pm-2703-hand-counts",
@@ -269,7 +337,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 13
   },
   {
    "id": "pm-posture-paper",
@@ -291,7 +359,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 14
   },
   {
    "id": "pm-2608-read",
@@ -313,7 +381,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 15
   },
   {
    "id": "pm-seat-test-key",
@@ -354,7 +422,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 16
   }
  ]
 }

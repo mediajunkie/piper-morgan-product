@@ -6524,7 +6524,7 @@ class IntentService:
         # shipped (web/api/routes/files.py, /files). Point at the real surface.
         if "upload" in msg_lower and any(kw in msg_lower for kw in ["file", "knowledge"]):
             return (
-                "You can upload files on the Files page (/files) — I can then "
+                "You can upload documents on the Documents page (/files) — I can then "
                 "search and analyze them. Chat-side attachments aren't wired up "
                 "yet, but pasting content here works too."
             )
