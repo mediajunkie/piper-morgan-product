@@ -25,7 +25,6 @@ from services.database.repositories import ArtifactRepository  # noqa: E402
 from services.domain.models import (  # noqa: E402
     Artifact,
     ArtifactSourceType,
-    Document,
 )
 from services.mux.lifecycle import LifecycleState  # noqa: E402
 
@@ -72,17 +71,18 @@ class TestArtifactDBRoundTrip:
 
     @pytest.mark.asyncio
     async def test_document_payload_persists_json_safe(self, session):
-        """A document-Artifact (datetime in payload) persists JSON-safe — the
-        datetime-aware codec keeps ArtifactDB.payload storable."""
-        doc = Document(
+        """An Artifact with a datetime in its payload persists JSON-safe — the
+        datetime-aware codec keeps ArtifactDB.payload storable. It is of the document
+        kind, which nothing produces since issue 2815: this also pins that a stored
+        row of that kind still loads."""
+        art = Artifact(
             id="art-doc",
-            title="t",
             content="body",
+            source_type=ArtifactSourceType.DOCUMENT,
             created_at=datetime(2026, 6, 9, 9, 0, 0),
             updated_at=datetime(2026, 6, 9, 9, 0, 0),
-            last_accessed=datetime(2026, 6, 9, 9, 0, 0),
+            payload={"title": "t", "last_accessed": datetime(2026, 6, 9, 9, 0, 0)},
         )
-        art = Artifact.from_document(doc)
         art.owner_id = "user-2"
         repo = ArtifactRepository(session)
         await repo.add(art)
@@ -176,14 +176,12 @@ class TestArtifactRename1184:
     async def test_list_filter_by_source_type(self, session):
         repo = ArtifactRepository(session)
         await repo.add(_generated(owner="u", aid="g1"))
-        doc_art = Artifact.from_document(
-            Document(
-                id="d1",
-                content="x",
-                created_at=datetime(2026, 6, 9),
-                updated_at=datetime(2026, 6, 9),
-                last_accessed=datetime(2026, 6, 9),
-            )
+        doc_art = Artifact(
+            id="d1",
+            content="x",
+            source_type=ArtifactSourceType.DOCUMENT,
+            created_at=datetime(2026, 6, 9),
+            updated_at=datetime(2026, 6, 9),
         )
         doc_art.owner_id = "u"
         await repo.add(doc_art)

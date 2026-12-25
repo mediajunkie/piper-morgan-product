@@ -53,7 +53,7 @@ class Artifact:
 
 ### 3.2 Lossless round-trip converters (the load-bearing requirement)
 Additive classmethods + instance methods — **no change to the shipped types/repos**:
-- `Artifact.from_document(doc) -> Artifact` / `.to_document() -> Document`
+- ~~`Artifact.from_document(doc) -> Artifact` / `.to_document() -> Document`~~ Removed in issue 2815 (2026-12-24, Arch's ruling): the domain `Document` class had no table and no producer, and the two converters had no caller outside their tests. `ArtifactSourceType.DOCUMENT` stays so a stored row of that kind still loads. A document's kind now lives on the `documents` row (`source_kind`, issue 2553).
 - `Artifact.from_uploaded_file(f) -> Artifact` / `.to_uploaded_file() -> UploadedFile`
 - `Artifact.from_insight(ins) -> Artifact` / `.to_insight() -> SurfaceableInsight`
 
