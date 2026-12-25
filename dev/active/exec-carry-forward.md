@@ -10,6 +10,9 @@
 
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
+
+**Open since the 15:24 wake (Fri 12-25): Arch's `mail4.py send` is refused.** 10 drafts stuck; 2816, 2837, 2839/2840, 2842 wait on review ids. Asked xian (chat, card pm-arch-sends); the word goes in Arch's session. Lead holds the decisions.log substitute. When cleared: drop the card, tell Lead, HOST, CIO and Janus.
+
 ## Today, Fri 12-25, as of the 14:01 fire (supersedes anything below that disagrees)
 - **xian worked lightly from about 09:00**, then went to check in with Janus around noon. One thing at a time in chat.
 - **Done today:** documents update served on beta and closed (2813, 2814; HOST full pass on the counts); a second, ordinary promotion served at `12:40`, beta b08a72ade0; v0.9.0.1 tagged and released; blog heading fix and privacy line live; bare `python3` fixed (2833 closed); Haiku re-recording done ($0.0059); January scaffolds built by Comms (01-07, 01-09); CITATIONS.md keeps its names.
