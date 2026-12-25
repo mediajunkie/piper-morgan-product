@@ -64,13 +64,13 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Thursday 24 December</h1>
-<p class="meta">Exec · v1719, rebuilt 17:29 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1720, rebuilt 17:37 PST Thu 12-24 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <p><b>New to try:</b> <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">your Piper asks as cards, on a page of my own</a>. You can answer on either page.</p>
 <h2>Your queue</h2>
 <div class="strip">
  <div><div class="n">0</div><div class="lbl">due today or tomorrow</div></div>
- <div class="next"><div class="lbl">Next</div><b>The quick ones</b> at the top of <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">your cards</a>, whenever you like. Optional: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/vision-talk-prep-2026-12-24.md">the vision prep</a>, with your 12-05 projects answers first. No dates. The rollback token waits for HOST</div>
+ <div class="next"><div class="lbl">Next</div><b>The quick ones</b> at the top of <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">your cards</a>, whenever you like. Optional: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/vision-talk-prep-2026-12-24.md">the vision prep</a>, with your 12-05 projects answers first. No dates.</div>
 </div>
 
 <div class="q">
@@ -101,7 +101,7 @@
 <li><b>How Piper prompts the AI:</b> you said yes to building and testing choices 2 and 4. On your question about the literature: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/router-context-literature-2026-12-24.md">what others do</a>.</li>
 <li><b>The release tag rule is on and right.</b> HOST takes a last look.</li>
 <li><b>Web&rsquo;s old permission line (2611)</b> is gone; you removed it today. Nothing left for you there.</li>
-<li><b>The MCP app is updated</b> (you ran it at 17:26). It&rsquo;s healthy, and PZ is checking what an assistant sees.</li>
+<li><b>The MCP app is updated</b> (you ran it at 17:26). It&rsquo;s healthy, and PZ checked it: existing connections and GitHub both still work.</li>
 <li><b>The router measurement</b> now has the third version, on your yes. <b>Slack:</b> your check showed neither secret on beta, and Lead has the answer.</li>
 <li><b>New, on <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">your cards</a>:</b> a new test key for three test accounts (no rush, by Fri 01-15).</li>
 <li><b>The writing page:</b> the fix is live. A post up to a week past its planned date no longer gets the wrong-post question. If it ever does, tell me the post&rsquo;s title.</li>
@@ -202,7 +202,9 @@ to-dos keep their date in phrases like &ldquo;I&rsquo;d like to add a to-do to c
 <li>Then <code>\q</code>. Send me only the rows they print. Don&rsquo;t paste the connection banner above them, because it has an address. If you&rsquo;d rather not run it, say so, and HOST treats it as unmeasured.</li></ol>
 Issue: <span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2703</span></li>
 <li><b>One chat turn for CXO (2683), about two minutes: go.</b> On your own account, in a fresh conversation, type <code>show me the todos in the Launch project</code> (or use one of your real project names). Send me the whole reply, word for word. On Web&rsquo;s test account this now lists the project&rsquo;s to-dos in one turn (&ldquo;Open to-dos in Launch:&rdquo; and the list, 2 of 2), so that&rsquo;s what to expect. Lead closes 2683 or says what your reply shows, the same day.</li>
-<li><b>The rollback button&rsquo;s approval step (2577): your three settings are done.</b> Only your click can let a real rollback through now. The deploy token is next, after HOST&rsquo;s go; I&rsquo;ll send its steps then.<br>When a real rollback ever asks you to approve: the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it, since it holds promotions. The lasting fix is a separate seat login without admin rights (issue 2136); HOST says it's worth moving up, and that's for you and PPM to place.</li>
+<li><b>The rollback button&rsquo;s approval step (2577): your three settings are done.</b> Only your click can let a real rollback through now. <b>HOST says go on the token.</b> One paste in a terminal on Amber, whenever you like; the token never shows on screen:
+<pre>T="$(FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h)" &amp;&amp; [ -n "$T" ] &amp;&amp; printf %s "$T" | gh secret set FLY_API_TOKEN_BETA_ROLLBACK --env beta-rollback -R mediajunkie/piper-morgan-product &amp;&amp; echo "${T:0:4}...${T: -4}"; unset T</pre>
+You should see a tick line, then four characters, three dots and four characters. Send me only that short last line. If you see an error, or anything longer, stop and tell me without pasting it.<br>When a real rollback ever asks you to approve: the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it, since it holds promotions. The lasting fix is a separate seat login without admin rights (issue 2136); HOST says it's worth moving up, and that's for you and PPM to place.</li>
 <li><b>The OpenAI test for the Terms (about 15 minutes, a sitting with Web; HOST&rsquo;s route of 12-13, the same shape as PZ&rsquo;s Q8 account).</b> One chat on beta answered by OpenAI lets the Terms name &ldquo;Anthropic or OpenAI&rdquo;. The key never goes to a seat, a file, a mail, a log or this page.
 <ol class="steps">
 <li><b>Ready now:</b> tonight&rsquo;s second update put the test account&rsquo;s name (<code>web-openai-1213</code>) on the Usage page&rsquo;s test list, so it never counts as a person. Tell me a time, so Web has the seat browser open on beta&rsquo;s Create Account page.</li>
