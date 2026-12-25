@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-24 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/24/2026-12-24-0602-exec-code-log.md` (closed). Rollup: v1726 = 1798203548-5001. Card page: 1798203550-2391. Cards: 16. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-24 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/24/2026-12-24-0602-exec-code-log.md` (closed). Rollup: v1727 = 1798205015-9d9c. Card page: see the 12-25 log. Cards: 17. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -28,7 +28,7 @@
 - The rest: 2572, 2683, 2473 (answer to Lead), 2439, OpenAI sitting, 2468, 2703 counts, posture paper, 2608.
 
 ### The documents sitting (goal 2: 2813 with 2814, pull request 2832, which replaces 2826), Mon 12-28 or later
-- **12-25 04:39:** rebuilt as 10762a6a93 with the four test clean-ups. Arch's review and HOST's custody read both hold (01MAPKC5TA, 01MAPKDT97). 2832's Tests run is GREEN (51785888329: 29,253 passed, 0 failed). Left: Lead's day's notice, then xian's day.
+- **12-25 04:39:** rebuilt as 10762a6a93 with the four test clean-ups. Arch's review and HOST's custody read both hold (01MAPKC5TA, 01MAPKDT97). 2832's Tests run is GREEN (51785888329: 29,253 passed, 0 failed). Lead's notice is in (01MAPNDZ6W); the day is on card `pm-docs-snapshot-day`. **On the answer: tell Lead the same hour, and Janus.** On the day: Lead lands at 07:00 (or on the answer), mails me "ready" about an hour later; then I card the exact steps below (counts first, snapshot last; dispatch within 30 minutes; not after 20:00). Open: the counts script can't show uploads and saved outputs in full (01MAPNX97B to Lead and Arch, due 12-26).
 - **Order in the sitting:** counts and Slack lines first; Lead says everything is ready; snapshot last; Lead releases within 30 minutes (Arch), with nothing else promoted in between. If a check fails, take a fresh snapshot.
 - **Snapshot steps (from 12-13):** (1) `FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db`, check the volume is still `vol_vdendmlqy9z1nnx4`; (2) `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db`; (3) after a minute, `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db | head -3`, until the newest reads `created`, not `waiting`. xian pastes ids, sizes and times only; I send Lead the id and time.
 - xian's 12-07 word covers this migration. Say in plain words what it does first.
