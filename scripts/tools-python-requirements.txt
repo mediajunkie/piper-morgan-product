@@ -9,11 +9,16 @@
 # repo script run as bare python3 (mail4.py and 8 others); the rest are kept because seats'
 # PDF work may call bare python3 with them. Each line's `import:` name is what --check imports.
 #
+# Hashes (issue 2834): each row lists the sha256 of every file pip may choose for it on Amber
+# (macOS arm64, CPython 3.14: the cp314 macOS arm64 wheels and the pure-Python wheels), taken from
+# PyPI's JSON API for that exact version. --build installs with --require-hashes, so any other file,
+# a source build included, fails the build. How to change a pin: docs/internal/operations/tools-python.md.
+#
 # python: 3.14
-PyYAML==6.0.3  # import: yaml
-pypdf==6.14.2  # import: pypdf
-reportlab==5.0.0  # import: reportlab
-pdf2image==1.17.0  # import: pdf2image
-pillow==12.3.0  # import: PIL
-numpy==2.5.1  # import: numpy
-charset-normalizer==3.4.9  # import: charset_normalizer
+PyYAML==6.0.3 --hash=sha256:34d5fcd24b8445fadc33f9cf348c1047101756fd760b4dacb5c3e99755703310  # import: yaml
+pypdf==6.14.2 --hash=sha256:3f07891af76dc002657e04993ab9b4de81de29f9013b9761d0b7968bff12e946  # import: pypdf
+reportlab==5.0.0 --hash=sha256:9d5a3affa84919e1111ede580031266a570e93b1ce388219621347965ff1d93c  # import: reportlab
+pdf2image==1.17.0 --hash=sha256:ecdd58d7afb810dffe21ef2b1bbc057ef434dabbac6c33778a38a3f7744a27e2  # import: pdf2image
+pillow==12.3.0 --hash=sha256:e158cb00350dc278f3b91551101aa7d12415a66ebf2c91d8d5ac14e56ddd3ad0  # import: PIL
+numpy==2.5.1 --hash=sha256:32985c896d897419ef8da6917872d80b78ad0ea26d85b23245c7366ffde76d75 --hash=sha256:efd736408cc97c79b9e6917338dfc8f06013b2274f992e96b1d9a81a71e2a2c2  # import: numpy
+charset-normalizer==3.4.9 --hash=sha256:0327fcd59a935777d83410750c50600ee9571af2846f71ce40f25b13da1ef380 --hash=sha256:68e5f26a1ad57ded6d1cfb85331d1c1a195314756471d97758c48498bb4dcdf5  # import: charset_normalizer
