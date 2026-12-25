@@ -101,7 +101,9 @@ class TestWorkflow:
             "Compare spec-v1.md and spec-v2.md", _USER, "compare_documents", exact_only=True
         )
         compare.assert_awaited_once_with(["a", "b"], user_id=_USER)
-        assert result.message.startswith("I compared 'spec-v1.md', 'spec-v2.md' from your documents.")
+        assert result.message.startswith(
+            "I compared 'spec-v1.md', 'spec-v2.md' from your documents."
+        )
 
     @pytest.mark.asyncio
     async def test_a_failed_file_read_is_not_reported_as_no_documents(self):
