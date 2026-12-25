@@ -129,7 +129,8 @@ def _is_json(column):
 
 def test_no_json_column_is_exported_on_trust():
     """Arch's condition A with HOST (2026-12-18). Every JSON column of an exported table
-    is a list of kept keys, dropped, not yet read (so not exported), or recorded as read.
+    is a list of kept keys, dropped, not yet read (so not exported), recorded as read, or
+    (step 2, 2026-12-24) dropped as never written under the writer pin. Exactly one.
     There is no list of dropped keys anywhere: that fails open on every new writer."""
     assert not hasattr(inv.ExportDisposition(exported=True), "json_drop")
     unaccounted = []
@@ -143,6 +144,7 @@ def test_no_json_column_is_exported_on_trust():
                 name in kept_by_keys,
                 name in d.dropped_columns(),
                 name in inv.JSON_NOT_YET_READ.get(table, ()),
+                name in inv.JSON_NEVER_WRITTEN.get(table, ()),
                 (table, name) in inv.FREE_JSON_READ,
             ]
             if sum(places) != 1:
@@ -152,10 +154,11 @@ def test_no_json_column_is_exported_on_trust():
 
 def test_the_json_maps_name_only_real_json_columns_of_exported_tables():
     exported = set(inv.export_tables())
-    for table, names in inv.JSON_NOT_YET_READ.items():
-        assert table in exported, table
-        for name in names:
-            assert _is_json(_columns(table)[name]), f"{table}.{name}"
+    for listed in (inv.JSON_NOT_YET_READ, inv.JSON_NEVER_WRITTEN):
+        for table, names in listed.items():
+            assert table in exported, table
+            for name in names:
+                assert _is_json(_columns(table)[name]), f"{table}.{name}"
     for (table, name), who in inv.FREE_JSON_READ.items():
         assert table in exported and _is_json(_columns(table)[name])
         assert len(who) >= 20, "say who read the writers, and when"
@@ -236,11 +239,13 @@ def test_slack_identities_holds_no_token():
     ]
 
 
-def test_the_columns_recorded_as_read_are_the_fifteen_ruled_on_2026_12_18():
+def test_the_columns_recorded_as_read_are_the_fifteen_of_2026_12_18_and_topics():
     """Arch's rulings on the first three writer reads (01MA50EDZX4H98F5KZDQTCQA75) and on
     the insight extractor read (01MA51M4SWNBGMJDSP66GGQPCD). A column joins this list
-    only by a writer read and a ruling; each entry cites its read."""
+    only by a writer read and a ruling; each entry cites its read. Step 2 (2026-12-24)
+    adds one: ``conversations.topics``, by Arch's own read."""
     assert sorted(inv.FREE_JSON_READ) == [
+        ("conversations", "topics"),
         ("insights", "connected_insights"),
         ("insights", "context_tags"),
         ("insights", "learning"),
@@ -257,15 +262,19 @@ def test_the_columns_recorded_as_read_are_the_fifteen_ruled_on_2026_12_18():
         ("user_trust_profiles", "recent_events"),
         ("user_trust_profiles", "stage_history"),
     ]
-    for who in inv.FREE_JSON_READ.values():
-        assert "2026-12-18" in who and "01MA5" in who
-    # Held until a counts read or a further writer read: never exported on trust.
-    assert inv.JSON_NOT_YET_READ["todo_items"] == ("list_metadata", "external_refs")
+    for key, who in inv.FREE_JSON_READ.items():
+        if key == ("conversations", "topics"):
+            assert "2026-12-24" in who and "01MAMXHGMTZ71HF9ARK4NDV3NJ" in who
+        else:
+            assert "2026-12-18" in who and "01MA5" in who
+    # Counted 2026-12-24 and dropped as never written, under the writer pin (step 2).
+    # Until then these waited in JSON_NOT_YET_READ.
+    assert inv.JSON_NEVER_WRITTEN["todo_items"] == ("list_metadata", "external_refs")
     assert "insights" not in inv.JSON_NOT_YET_READ
     # The insights readings name their re-read trigger (HOST): the unwired bin hooks.
     for column in ("learning", "context_tags"):
         assert "issue 2706" in inv.FREE_JSON_READ[("insights", column)]
-    assert inv.JSON_NOT_YET_READ["conversation_turns"] == (
+    assert inv.JSON_NEVER_WRITTEN["conversation_turns"] == (
         "entities",
         "references",
         "context_used",
@@ -278,7 +287,8 @@ def test_turn_metadata_is_read_and_held_for_a_kept_keys_list():
     "internal" would be untrue too. It is its own kind and it is not exported."""
     assert inv.HELD_FOR_KEPT_KEYS in inv.REASON_KINDS
     assert inv.excluded_columns("conversation_turns")["metadata"] == inv.HELD_FOR_KEPT_KEYS
-    assert "metadata" not in inv.JSON_NOT_YET_READ["conversation_turns"]
+    assert "metadata" not in inv.JSON_NOT_YET_READ.get("conversation_turns", ())
+    assert "metadata" not in inv.JSON_NEVER_WRITTEN["conversation_turns"]
     assert ("conversation_turns", "metadata") not in inv.FREE_JSON_READ
     assert inv.EXPORT["conversation_turns"].json_keys == ()
     note = inv.EXPORT["conversation_turns"].note
@@ -295,15 +305,21 @@ def test_turn_metadata_is_read_and_held_for_a_kept_keys_list():
     assert sorted(held) == [("conversation_turns", "metadata"), ("conversations", "context")]
 
 
-def test_a_conversations_dialogue_state_is_held_and_topics_waits_with_entities():
+def test_a_conversations_dialogue_state_is_held_and_topics_is_recorded_as_read():
     """Arch and HOST, 2026-12-18. ``conversations.context`` holds the person's words in
-    two places, so it is neither internal nor unread; ``topics`` can hold nothing that
-    ``conversation_turns.entities`` does not, and waits for the same count."""
+    two places, so it is neither internal nor unread. ``topics``: Arch corrected the
+    12-18 line that tied it to ``conversation_turns.entities`` (2026-12-24,
+    01MAMXHGMTZ71HF9ARK4NDV3NJ). Every turn save merges intent labels into it, so it has
+    a live writer; it is recorded as read and exports, with its re-read trigger."""
     out = inv.excluded_columns("conversations")
     assert out["context"] == inv.HELD_FOR_KEPT_KEYS
-    assert out["topics"] == inv.NOT_YET_READ
-    assert inv.JSON_NOT_YET_READ["conversations"] == ("topics",)
-    assert "entities" in inv.JSON_NOT_YET_READ["conversation_turns"]
+    assert "topics" not in out
+    assert "conversations" not in inv.JSON_NOT_YET_READ
+    assert "conversations" not in inv.JSON_NEVER_WRITTEN
+    read = inv.FREE_JSON_READ[("conversations", "topics")]
+    assert "intent labels" in read
+    assert "Re-read if conversation_turns.entities gains a writer" in read
+    assert "entities" in inv.JSON_NEVER_WRITTEN["conversation_turns"]
     note = inv.EXPORT["conversations"].note
     for said in ("layer4_state", "interview answer", "pending offer", "shape by shape"):
         assert said in note, said
@@ -344,12 +360,13 @@ def test_the_insights_record_says_why_live_sharing_does_not_reach_a_lesson():
 
 def test_the_standup_record_exports_what_the_person_chose_typed_and_was_shown():
     """Arch and HOST, 2026-12-18 (01MA56TSCEYMMWSSN2KQR36V86, 01MA56KTWZQH6XG5YDJ65QTJTF).
-    Dialogue state is dropped as internal; the unwritten encrypted turns column waits
-    for a counts read; earlier drafts export because the current draft does."""
+    Dialogue state is dropped as internal; the unwritten encrypted turns column was
+    counted on 2026-12-24 and is dropped as never written, under the writer pin; earlier
+    drafts export because the current draft does."""
     out = inv.excluded_columns("standup_conversations")
     assert out["context"] == inv.INTERNAL
-    assert out["turns"] == inv.NOT_YET_READ
-    assert inv.JSON_NOT_YET_READ["standup_conversations"] == ("turns",)
+    assert out["turns"] == inv.NEVER_WRITTEN
+    assert inv.JSON_NEVER_WRITTEN["standup_conversations"] == ("turns",)
     for column in ("preferences", "partial_capture", "standup_versions", "current_standup"):
         assert column in _columns("standup_conversations") and column not in out, column
     assert "old rows" in inv.EXPORT["standup_conversations"].note
@@ -418,14 +435,16 @@ def test_feedback_exports_its_status_and_not_the_operators_triage():
     assert "status" in _columns("feedback") and "status" not in out
     assert "context" not in out
     for held in ("conversation_context", "categories", "tags"):
-        assert out[held] == inv.NOT_YET_READ, held
+        assert out[held] == inv.NEVER_WRITTEN, held
     assert "operator triage" in inv.EXPORT["feedback"].note
 
 
-def test_columns_with_no_live_writer_wait_for_a_count():
-    assert inv.excluded_columns("connector_bindings")["capability_profile"] == inv.NOT_YET_READ
+def test_a_column_with_no_feeder_is_dropped_as_never_written():
+    """Step 2, 2026-12-24. Until the counts read this asserted NOT_YET_READ."""
+    assert inv.excluded_columns("connector_bindings")["capability_profile"] == inv.NEVER_WRITTEN
     for table in ("artifacts", "uploaded_files", "connector_configs"):
         assert table not in inv.JSON_NOT_YET_READ, table
+        assert table not in inv.JSON_NEVER_WRITTEN, table
 
 
 def test_the_operators_flag_is_not_a_kept_key_and_the_preference_map_names_its_condition():
@@ -471,15 +490,28 @@ def test_readings_that_rest_on_a_guard_or_a_writer_name_their_re_read_trigger():
         assert "issue 2712" in inv.EXPORT[table].note, table
 
 
-def test_the_unwritten_objects_still_wait_for_a_count():
-    waiting = {
+def test_the_unwritten_objects_are_dropped_as_never_written():
+    """Step 2, 2026-12-24 (Arch 01MAMXHGMTZ71HF9ARK4NDV3NJ, HOST
+    01MAMXTY4CSBT7KJ42C0ZZS91K). Until the counts read, these five waited in
+    JSON_NOT_YET_READ. They and nine more are now dropped as never written; the pin on
+    their writers is ``test_never_written_columns_pin_2159.py``."""
+    dropped = {
         "lists": ("metadata",),
         "todo_items": ("list_metadata", "external_refs"),
         "knowledge_edges": ("node_metadata",),
         "conversation_links": ("additional_types",),
         "conversational_memory_entries": ("entities_mentioned",),
     }
-    for table, columns in waiting.items():
-        assert inv.JSON_NOT_YET_READ[table] == columns, table
+    for table, columns in dropped.items():
+        assert inv.JSON_NEVER_WRITTEN[table] == columns, table
     for table in ("users", "audit_logs", "user_grants", "user_trust_profiles"):
         assert table not in inv.JSON_NOT_YET_READ, table
+        assert table not in inv.JSON_NEVER_WRITTEN, table
+    assert sum(len(c) for c in inv.JSON_NEVER_WRITTEN.values()) == 14
+    assert len(inv.JSON_NEVER_WRITTEN) == 9
+    # The one column still not read, and so still not exported.
+    assert inv.JSON_NOT_YET_READ == {"ethics_audit_log": ("details",)}
+    assert inv.NEVER_WRITTEN in inv.REASON_KINDS
+    for table, columns in inv.JSON_NEVER_WRITTEN.items():
+        for name in columns:
+            assert inv.excluded_columns(table)[name] == inv.NEVER_WRITTEN, f"{table}.{name}"
