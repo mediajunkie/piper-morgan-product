@@ -29,7 +29,7 @@ def _g(*args, cwd=None):
 @pytest.fixture
 def mail(tmp_path):
     origin = tmp_path / "mail.git"
-    _g("init", "--bare", "-q", str(origin))
+    _g("init", "--bare", "-q", "-b", "main", str(origin))
     seed = tmp_path / "seed"
     _g("clone", "-q", str(origin), str(seed))
     inbox = seed / "mailboxes" / "cio" / "inbox"
