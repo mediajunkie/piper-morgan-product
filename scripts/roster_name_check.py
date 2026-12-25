@@ -52,6 +52,7 @@ HOST builds it from a private plain list (JSON with the same three keys, plain l
 
 import argparse
 import datetime
+import difflib
 import hashlib
 import json
 import os
@@ -170,24 +171,41 @@ def staged_diff_lines(cwd=None):
     yield from _parse_diff(out)
 
 
-def diff_lines_against(ref, paths, cwd=None):
+def _git_at(repo, cwd):
+    """The git command prefix: `git -C REPO` when the files and the repo differ (mail-send.sh's clone
+    mode, 2600 step 4: Arch, the repo is named by argument, never by working directory), else plain
+    `git` run in CWD."""
+    return (["git", "-C", str(repo)], None) if repo else (["git"], cwd)
+
+
+def diff_lines_against(ref, paths, cwd=None, repo=None):
     """Lines the working-tree copies of PATHS add and remove over REF (mail-send.sh builds commits with
     commit-tree, so no git hook sees them; it calls this instead). A path absent at REF is new: every
-    line counts as added. A path absent on disk (the delete half of a move) adds nothing."""
+    line counts as added. A path absent on disk (the delete half of a move) adds nothing. With REPO,
+    the files are read under CWD and REF is read in REPO (the two differ in clone mode)."""
     base = Path(cwd or ".")
+    git, gcwd = _git_at(repo, cwd)
     for p in paths:
         f = base / p
         if not f.is_file():
             continue
         at_ref = (
             subprocess.run(
-                ["git", "cat-file", "-e", f"{ref}:{p}"], capture_output=True, cwd=cwd
+                git + ["cat-file", "-e", f"{ref}:{p}"], capture_output=True, cwd=gcwd
             ).returncode
             == 0
         )
         if not at_ref:
             for i, line in enumerate(f.read_text(errors="replace").splitlines(), 1):
                 yield "+", p, i, line
+            continue
+        if repo:
+            old = subprocess.run(
+                git + ["show", f"{ref}:{p}"], capture_output=True, text=True, errors="replace"
+            ).stdout.splitlines()
+            new = f.read_text(errors="replace").splitlines()
+            udiff = difflib.unified_diff(old, new, f"a/{p}", f"b/{p}", n=0, lineterm="")
+            yield from _parse_diff("\n".join(udiff))
             continue
         out = subprocess.run(
             ["git", "diff", ref, "-U0", "--no-color", "--no-ext-diff", "--", p],
@@ -238,16 +256,17 @@ def path_hits(path, h):
     return line_hits(re.sub(r"[/_.\-]+", " ", path), h)
 
 
-def check_names(h, cwd=None, against=None, paths=None):
+def check_names(h, cwd=None, against=None, paths=None, repo=None):
     """Paths of NEW files whose name carries a roster match; for a rename, a match the old name did
     not already have. Never returns the word. (2598: five tester profiles carried a name in the
     filename, which the line check cannot see.)"""
     out = []
     if against:
+        git, gcwd = _git_at(repo, cwd)
         for p in paths or []:
             known = (
                 subprocess.run(
-                    ["git", "cat-file", "-e", f"{against}:{p}"], capture_output=True, cwd=cwd
+                    git + ["cat-file", "-e", f"{against}:{p}"], capture_output=True, cwd=gcwd
                 ).returncode
                 == 0
             )
@@ -260,11 +279,13 @@ def check_names(h, cwd=None, against=None, paths=None):
     return out
 
 
-def check(h, cwd=None, against=None, paths=None):
+def check(h, cwd=None, against=None, paths=None, repo=None):
     """(path, line) for each added line that brings a NEW match: one the same file's removed lines in
     this change did not already carry. A regenerated line that keeps an old row passes; a row that adds
     a listed name stops (Docs' calendar view, 12-10)."""
-    lines = list(diff_lines_against(against, paths, cwd) if against else staged_diff_lines(cwd))
+    lines = list(
+        diff_lines_against(against, paths, cwd, repo) if against else staged_diff_lines(cwd)
+    )
     removed = {}
     for sign, p, _, text in lines:
         if sign == "-":
@@ -352,6 +373,10 @@ def main(argv=None):
     ap.add_argument("--staged", action="store_true", help="check the staged change (the default)")
     ap.add_argument("--against", metavar="REF", help="check PATHS on disk against REF instead")
     ap.add_argument("paths", nargs="*", help="with --against: the paths to check")
+    ap.add_argument(
+        "--repo",
+        help="with --against: read REF in this repo; the paths stay under the working directory",
+    )
     ap.add_argument("--hashes", default=os.environ.get("PIPER_ROSTER_HASHES", str(DEFAULT_FILE)))
     ap.add_argument("--build", metavar="PLAIN_JSON", help="HOST only: build the hash file")
     ap.add_argument("--out", help="with --build: where to write the hash file")
@@ -386,11 +411,13 @@ def main(argv=None):
         )
         return 3
 
-    hits = check(h, against=args.against, paths=args.paths)
+    hits = check(h, against=args.against, paths=args.paths, repo=args.repo)
     # A file name that matches IS the word, so the refusal names the folder and the position, not the path.
     hits += [
         (safe_folder(p, h), -i)
-        for i, p in enumerate(check_names(h, against=args.against, paths=args.paths), 1)
+        for i, p in enumerate(
+            check_names(h, against=args.against, paths=args.paths, repo=args.repo), 1
+        )
     ]
     if not hits:
         return 0
