@@ -18,6 +18,8 @@
    - 2794 (the list shows due dates);
    - 2773's carrier (the to-do title question, xian's yes 12-22) **only if the router discussion happens**: its routing rows wait on that discussion, and its measured run is a paid run. *(Reworded `11:22`, Lead 01MAMR2FND: as first written, it was a goal that stalls without him.)*
 
+   **2835 (12-25 `09:33`, PPM):** a served fault from Web's read of 2823. `clear <name>` says the to-do was cleared when no row changed. It joins this goal under the served-fault rule, after 2794's close.
+
    2801 closed 12-24. A new tester fault goes ahead of everything, the same day. **2798 closed 12-24 12:48** (served, CXO PASS; PPM `12:52`). Lead's state: 2794's list half is built, with about a day left.
 2. **Documents, the first two parts (Lead):**
    - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record);
@@ -42,7 +44,7 @@
 1. 2610's remaining items (the hardening batch; HOST with Lead).
 1b. 2804: skip the discarded model call on capability turns (filed 12-24 from HOST's custody read of 2798; it stops sending a person's words out for a reply nobody reads). Small. *(`11:36`)*
 2. D4 (https://github.com/mediajunkie/piper-morgan-product/issues/2556), associations.
-3. Goal 3's close-outs: 2616 (V1's proposal flow), 2577, 2580, 2582, 2583, 2135, and 2159 (export; xian let it slide here 12-24).
+3. Goal 3's close-outs: 2616 (V1's proposal flow), 2577, 2580, 2582, 2583, and 2135. ~~2159~~ **Out of sprint 5 (xian 12-25, Exec 01MAQ2WEPB):** export goes in a sprint only after the documents work is finished; board Sprint cleared `09:30`.
 4. 2803 (what-can-you-do by topic; a paid run).
 5. V3's design (2551).
 
