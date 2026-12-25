@@ -796,6 +796,18 @@ def shared_title_one_row_undated_tag(row: Any, rows: Any) -> str:
     return tag if tag == NO_DUE_DATE_TAG else ""
 
 
+def one_row_delete_decline_line(title: str, noun: str, due: str) -> str:
+    """Issue 2821 (CXO 2026-12-25, 01MAPSVTQ7EDKY2B8D8G6QERVB), verbatim: ``Okay — I
+    won't delete the to-do "quill the ferret" (due Dec 28). Nothing has been changed.``
+    The "no" to a ONE-row question that named its line (another line shares the title):
+    it names the line the same way, so the person knows which one they declined.
+    ``due`` is the question's date words, or :data:`NO_DUE_DATE_TAG`."""
+    from services.intent_service.reminder_copy import noun_word
+
+    words = due if due == NO_DUE_DATE_TAG else f"due {due}"
+    return f'Okay — I won\'t delete the {noun_word(noun)} "{title}" ({words}). Nothing has been changed.'
+
+
 def grouped_delete_confirm_question(
     title: str, copies: int, noun: str = "todo", due: str = ""
 ) -> str:
@@ -2277,6 +2289,9 @@ class TodoIntentHandlers:
                         picked[0].text, noun, due=_one_due, tag=_one_tag
                     )
                     bound_ctx[BATCH_DELETE_ONE_ROW_DUE_KEY] = _one_due or _one_tag
+                    decline = one_row_delete_decline_line(
+                        picked[0].text, noun, _one_due or _one_tag
+                    )
         bound = Intent(
             category=intent.category,
             action=intent.action,

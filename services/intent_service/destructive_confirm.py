@@ -816,6 +816,16 @@ def _shown_ids_as_lines(
     return [[by_id[str(i)]] if str(i) in by_id else [] for i in ids]
 
 
+def _one_row_decline(title: str, noun: str, words: str) -> Optional[str]:
+    """Issue 2821 (CXO): the decline that names its line, when the one-row question did
+    (``words``: its date words or "no due date"). None otherwise: the usual decline."""
+    if not words:
+        return None
+    from services.intent_service.todo_handlers import one_row_delete_decline_line
+
+    return one_row_delete_decline_line(title, noun, words)
+
+
 def _armed_line_delete(
     intent: Intent, line: List[Any], number: int, message: str, todos: Any = None
 ) -> TodoDeleteGate:
@@ -856,7 +866,7 @@ def _armed_line_delete(
         noun=noun,
         decline=grouped_delete_decline_line(row.text, copies, noun, line_due)
         if copies > 1
-        else None,
+        else _one_row_decline(row.text, noun, one_row_due or one_row_tag),
     )
     if copies > 1:
         intent.context[RESOLVED_TODO_CONTEXT_KEY]["copies"] = copies

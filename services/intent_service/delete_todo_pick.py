@@ -2038,6 +2038,11 @@ async def _arm_bound_delete(
             if due or one_row_tag
             else _delete_confirm_question([row.text], [], copy)
         )
+        if decline is None and (due or one_row_tag):
+            # Issue 2821 (CXO): the "no" names the line the question named.
+            from services.intent_service.todo_handlers import one_row_delete_decline_line
+
+            decline = one_row_delete_decline_line(row.text, copy, due or one_row_tag)
     summary = delete_summary_phrase(row.text, copy)
     gate = _armed_todo_delete(
         intent, row, position, question=question, summary=summary, noun=copy, decline=decline

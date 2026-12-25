@@ -432,15 +432,68 @@ async def test_a_delete_of_the_undated_line_from_the_pick_says_no_due_date(monke
     assert done.message == _UNDATED_DONE
 
 
+# ── the "no": it names the line the question named (CXO 01MAPSVTQ7EDKY2B8D8G6QERVB) ──
+
+_NO_DATED = (
+    f'Okay — I won\'t delete the to-do "quill the ferret" (due {_DUE}). Nothing has been changed.'
+)
+_NO_UNDATED = (
+    'Okay — I won\'t delete the to-do "quill the ferret" (no due date). Nothing has been changed.'
+)
+
+
+def test_the_decline_words_are_cxos():
+    from services.intent_service.todo_handlers import NO_DUE_DATE_TAG, one_row_delete_decline_line
+
+    assert one_row_delete_decline_line(_FERRET, "todo", "Dec 28") == (
+        'Okay — I won\'t delete the to-do "quill the ferret" (due Dec 28). '
+        "Nothing has been changed."
+    )
+    assert one_row_delete_decline_line(_FERRET, "todo", NO_DUE_DATE_TAG) == _NO_UNDATED
+
+
 @pytest.mark.asyncio
-async def test_no_to_the_undated_question_deletes_nothing(monkeypatch):
-    """The decline is the one-row decline as it stands for the dated line too: it names
-    the title and no date. (CXO is asked whether both should carry the tag.)"""
+@pytest.mark.parametrize(
+    "first, second, said",
+    [
+        ("delete todo 1", None, _NO_DATED),
+        ("delete todo 2", None, _NO_UNDATED),
+        ("delete the quill the ferret todo", "1", _NO_DATED),
+        ("delete the quill the ferret todo", "2", _NO_UNDATED),
+        (
+            "delete todo 3",
+            None,
+            'Okay — I won\'t delete the to-do "mend the glimmer". Nothing has been changed.',
+        ),
+    ],
+)
+async def test_no_names_the_line_only_when_another_line_shares_the_title(
+    monkeypatch, first, second, said
+):
+    """From the shown list's number and from the pick. A title nothing shares keeps the
+    decline it had."""
     state = _whole(monkeypatch)
     service = w._service()
-    await w._turn(service, state, "delete todo 2")
+    await w._turn(service, state, first)
+    if second:
+        await w._turn(service, state, second)
     out = await w._turn(service, state, "no")
     assert state["deleted"] == []
-    assert out.message == (
-        'Okay — I won\'t delete the to-do "quill the ferret". Nothing has been changed.'
+    assert out.message == said
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("index, said", [(0, _NO_DATED), (1, _NO_UNDATED)])
+async def test_the_router_path_records_the_same_decline(handlers, store, rows, index, said):
+    number = await _line_of(handlers, rows[index], rows)
+    await h._delete(handlers, store, number)
+    assert store.slot["decline_message"] == said
+
+
+@pytest.mark.asyncio
+async def test_the_router_path_decline_for_an_unshared_title_is_unchanged(handlers, store, rows):
+    number = await _line_of(handlers, rows[2], rows)
+    await h._delete(handlers, store, number)
+    assert store.slot["decline_message"] == (
+        'Okay — I won\'t delete "mend the glimmer". Nothing has been changed.'
     )
