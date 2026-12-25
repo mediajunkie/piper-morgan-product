@@ -290,6 +290,10 @@ def _when(text: str) -> int:
 def _log_added(repo: Path, rev: str, p: str, lo: int, hi: int, cap: int) -> list[tuple[int, str]]:
     """(committer time, path) for each file added under p by a non-merge commit in rev with
     lo < time <= hi. Only %ct and the names are read: never a subject, author or body (HOST)."""
+    # git stops its walk at commits older than --since, so a merged side whose committer times
+    # are older than the merge can be cut short, and the filter below can't recover what git
+    # didn't print. Commit-tree sends and squashes stamp landing time, so none is expected; if
+    # a reader ever undercounts, look here first (Arch 01MANNHTT6).
     since = datetime.fromtimestamp(lo - 1, timezone.utc).isoformat()
     until = datetime.fromtimestamp(hi + 1, timezone.utc).isoformat()
     r = subprocess.run(
@@ -372,6 +376,12 @@ def added(path: str, since: str, until: str | None = None, cwd: Path | None = No
         raise NoSuchMailPath(p)
     rows: list[tuple[int, str]] = []
     cut, base = _cutover()
+    if mode() == "clone" and not base:
+        # Without the catch-up base, the mail repo's history starts at the seed, which would
+        # read as every archived memo "added" at once: refuse, as for a rehearsal (Arch).
+        raise MailNotMeasured(
+            "the cutover base (MAIL_BASE) is not set; clone history can't be read"
+        )
     if mode() == "clone" and cut is not None:
         if lo < cut:
             pub = _toplevel(cwd)
@@ -395,10 +405,9 @@ def added(path: str, since: str, until: str | None = None, cwd: Path | None = No
                 )
             rows += _log_added(pub, rp.stdout.strip(), p, lo, min(hi, cut), cap)
         if hi > cut:
-            rev = f"{base}..{sha}" if base else sha
-            rows += _log_added(repo, rev, p, max(lo, cut), hi, cap)
+            rows += _log_added(repo, f"{base}..{sha}", p, max(lo, cut), hi, cap)
     else:
-        rev = f"{base}..{sha}" if (mode() == "clone" and base) else sha
+        rev = f"{base}..{sha}" if mode() == "clone" else sha
         rows = _log_added(repo, rev, p, lo, hi, cap)
     return [
         datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + "\t" + n

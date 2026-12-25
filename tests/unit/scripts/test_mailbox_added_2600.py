@@ -72,13 +72,16 @@ def make_repo(tmp: Path, name: str):
 @pytest.fixture
 def mail(tmp_path):
     origin, seed = make_repo(tmp_path, "mail")
+    _g("commit", "-q", "--allow-empty", "-m", "root", cwd=seed, when=T0)
+    _g("push", "-q", "origin", "HEAD:main", cwd=seed)
+    root = _g("rev-parse", "HEAD", cwd=seed)
     add(seed, "mailboxes/cio/inbox/a.md", T0 + 1 * DAY)
     add(seed, "mailboxes/cio/inbox/b.md", T0 + 3 * DAY)
     add(seed, "mailboxes/lead/inbox/x.md", T0 + 4 * DAY)
     add(seed, "mailboxes/cio/inbox/c d.md", T0 + 5 * DAY)
     clone = tmp_path / "mailclone"
     _g("clone", "-q", str(origin), str(clone))
-    return {"origin": origin, "seed": seed, "clone": clone, "tmp": tmp_path}
+    return {"origin": origin, "seed": seed, "clone": clone, "tmp": tmp_path, "base": root}
 
 
 def run(*args, env_extra=None, cwd=None):
@@ -90,7 +93,7 @@ def run(*args, env_extra=None, cwd=None):
 
 
 def clone_env(mail, **extra):
-    return {"PIPER_MAILBOX_REPO": str(mail["clone"]), **extra}
+    return {"PIPER_MAILBOX_REPO": str(mail["clone"]), "PIPER_MAIL_BASE": mail["base"], **extra}
 
 
 def test_lists_additions_after_since_oldest_first_with_sha(mail):
@@ -312,3 +315,13 @@ def test_committer_time_not_author_time(mail):
     _g("push", "-q", "origin", "HEAD:main", cwd=s)
     r = run("--added", iso(T0 + 10 * DAY), "mailboxes/cio/inbox", env_extra=clone_env(mail))
     assert r.stdout.splitlines() == [f"{utc(T0 + 11 * DAY)}\tlate.md"]
+
+
+def test_clone_mode_without_a_cutover_base_refuses(mail):
+    """Arch 01MANNHTT6: with no MAIL_BASE, clone history starts at the seed; never read it."""
+    for extra in ({}, {"PIPER_MAIL_CUTOVER_TIME": str(T0)}):
+        env = {"PIPER_MAILBOX_REPO": str(mail["clone"]), **extra}
+        r = run("--added", iso(T0), "mailboxes/cio/inbox", env_extra=env)
+        assert r.returncode == 4
+        assert r.stdout == ""
+        assert "MAIL_BASE" in r.stderr
