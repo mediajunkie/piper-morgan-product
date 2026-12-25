@@ -749,7 +749,7 @@
     // drawn as text by the dialog.
     function deleteFile(fileId, kind) {
       const listed = (window._allFiles || []).find(f => String(f.file_id) === String(fileId)) || {};
-      const fallback = kind === 'artifact' ? 'this artifact' : 'this file';
+      const fallback = 'this document';
       // An artifact is named by its title, as Rename shows it (no .md or .txt).
       const name = kind === 'artifact'
         ? (listed.filename || '').replace(/\.(md|txt)$/i, '')
@@ -791,13 +791,13 @@
       const current = (file.filename || '').replace(/\.(md|txt)$/i, '');
       Dialog.show({
         mode: 'form',
-        title: 'Rename artifact',
+        title: 'Rename document',
         confirmText: 'Rename',
         content: `
           <div class="form-group">
             <label for="rename-title-input">New name</label>
             <input type="text" id="rename-title-input" value="${escapeAttr(current)}"
-                   maxlength="200" aria-label="New artifact name" />
+                   maxlength="200" aria-label="New document name" />
           </div>
         `,
         onConfirm: async () => {

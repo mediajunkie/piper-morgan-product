@@ -103,7 +103,7 @@ class TestHeldFileFirst:
         router.ais_available.assert_not_awaited()  # #2238: the held file is answered before any gate
         assert "Notion" not in result.message
         assert "can't read your Notion pages" not in result.message
-        assert result.message.startswith("I read 'launch-notes-2131.txt' from your files.")
+        assert result.message.startswith("I read 'launch-notes-2131.txt' from your documents.")
         assert "Launch notes." in result.message and "- Ship Friday" in result.message
 
     @pytest.mark.asyncio
@@ -122,7 +122,7 @@ class TestHeldFileFirst:
         ):
             result = await intent_service._handle_analyze_document_notion(intent, "wf", "s")
         router.search_notion.assert_not_called()
-        assert result.message.startswith("I read 'q3-plan.pdf' from your files.")
+        assert result.message.startswith("I read 'q3-plan.pdf' from your documents.")
 
     @pytest.mark.asyncio
     async def test_nothing_held_and_notion_unavailable_names_no_notion(self, intent_service):

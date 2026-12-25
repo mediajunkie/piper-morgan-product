@@ -320,7 +320,7 @@ async def test_whole_or_a_failed_mode_call_renders_todays_analysis(intent_servic
         )
     ask.assert_not_awaited()
     analyze.assert_awaited_once_with("f-1", _USER)
-    assert out.message.startswith("I read 'harbor-report.pdf' from your files.")
+    assert out.message.startswith("I read 'harbor-report.pdf' from your documents.")
     assert "From harbor-report.pdf:" not in out.message
     assert mode["calls"] == [("analyze harbor-report.pdf", _USER)]
 

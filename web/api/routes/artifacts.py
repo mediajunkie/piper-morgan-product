@@ -101,7 +101,7 @@ async def save_artifact(
     return {
         "id": artifact.id,
         "source_type": artifact.source_type.value,
-        "title": body.title or "Saved artifact",
+        "title": body.title or "Saved document",
         "size": len(content),
         "created_at": artifact.created_at.isoformat(),
     }
@@ -129,7 +129,7 @@ async def list_artifacts(
             {
                 "id": a.id,
                 "source_type": a.source_type.value,
-                "title": (a.payload or {}).get("title", "Saved artifact"),
+                "title": (a.payload or {}).get("title", "Saved document"),
                 "size": len(a.content or ""),
                 "created_at": a.created_at.isoformat(),
             }
@@ -184,7 +184,7 @@ async def download_artifact(
             artifact = await repo.get_by_id(artifact_id, owner_id=current_user.sub)
     except Exception as e:
         logger.error("artifact_download_failed", error=str(e), artifact_id=artifact_id)
-        raise HTTPException(status_code=500, detail="Failed to fetch artifact.")
+        raise HTTPException(status_code=500, detail="I couldn't open that document.")
     if artifact is None:
         raise HTTPException(status_code=404, detail="I couldn't find that document.")
 
@@ -211,7 +211,7 @@ async def preview_artifact(
             artifact = await repo.get_by_id(artifact_id, owner_id=current_user.sub)
     except Exception as e:
         logger.error("artifact_preview_failed", error=str(e), artifact_id=artifact_id)
-        raise HTTPException(status_code=500, detail="Failed to fetch artifact.")
+        raise HTTPException(status_code=500, detail="I couldn't open that document.")
     if artifact is None:
         raise HTTPException(status_code=404, detail="I couldn't find that document.")
 
@@ -236,7 +236,7 @@ async def delete_artifact(
             deleted = await repo.delete(artifact_id, owner_id=current_user.sub)
     except Exception as e:
         logger.error("artifact_delete_failed", error=str(e), artifact_id=artifact_id)
-        raise HTTPException(status_code=500, detail="Failed to delete artifact.")
+        raise HTTPException(status_code=500, detail="I couldn't delete that document.")
     if not deleted:
         raise HTTPException(status_code=404, detail="I couldn't find that document.")
     logger.info("artifact_deleted", artifact_id=artifact_id, user_id=current_user.sub)
@@ -260,7 +260,7 @@ async def rename_artifact(
             artifact = await repo.update_title(artifact_id, new_title, owner_id=current_user.sub)
     except Exception as e:
         logger.error("artifact_rename_failed", error=str(e), artifact_id=artifact_id)
-        raise HTTPException(status_code=500, detail="Failed to rename artifact.")
+        raise HTTPException(status_code=500, detail="I couldn't rename that document.")
     if artifact is None:
         raise HTTPException(status_code=404, detail="I couldn't find that document.")
     filename = _artifact_filename((artifact.payload or {}).get("title"), artifact.id)
