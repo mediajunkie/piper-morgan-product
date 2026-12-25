@@ -1,0 +1,254 @@
+diff --git a/scripts/seat_session.py b/scripts/seat_session.py
+index 0b2e7c5964..4bf01ab25b 100755
+--- a/scripts/seat_session.py
++++ b/scripts/seat_session.py
+@@ -554,6 +554,13 @@ def disconnect(account: str, connector: str, send: Transport = http_transport) -
+ # key by Web's record; xian confirms that on his console before the first chat turn (Arch's
+ # condition 1). A closed list: one provider, one file. This mode never saves a session.
+ SAVABLE_KEYS: Mapping[str, str] = {"anthropic": "web-credential-anthropic-test-2026-10-15.txt"}
++# A later rotation names its file with ``--key-file`` instead of a code change (xian's ask via
++# Pard 12-24; HOST 01MANDCAAN). The name must fully match this closed pattern per provider:
++# one folder-less file name with a date, so it cannot hold a slash or ``..`` and cannot
++# reach anything outside the shared folder. A new shape here is a diff HOST reads.
++KEY_FILE_NAMES: Mapping[str, "re.Pattern[str]"] = {
++    "anthropic": re.compile(r"web-credential-anthropic-test-\d{4}-\d{2}-\d{2}\.txt"),
++}
+ # A person's API key only (Arch 01M82BT11P, re-ruled 01M8CN4PR6 on 2026-11-26): the
+ # looser ``sk-ant-`` would also match an admin key, an organisation-level credential that
+ # must never be sent to beta as a user's key. The accepted forms are a CLOSED list: the
+@@ -607,7 +614,14 @@ class KeyNotValidated(Refused):
+     nobody books a sitting on a dead key."""
+ 
+ 
+-def save_key(account: str, provider: str, send: Transport = http_transport) -> str:
++def save_key(
++    account: str,
++    provider: str,
++    send: Transport = http_transport,
++    *,
++    key_file: Optional[str] = None,
++    replace: bool = False,
++) -> str:
+     """Sign in, run bound 2, refuse if the account already has a key for ``provider``, send
+     the fixed file's key to ``POST /api/v1/keys/store`` as the account, read back that a key
+     is on file, and run bound 2 again. Returns a fixed-word line. From the host's replies
+@@ -615,20 +629,34 @@ def save_key(account: str, provider: str, send: Transport = http_transport) -> s
+ 
+     ``validated: no`` (exit 5) means the key is stored but the provider did not accept it.
+     A second run then refuses, because a key is on file. Recovery is ``remove_key``
+-    (``--remove-key``), which clears a key the provider did not accept."""
++    (``--remove-key``), which clears a key the provider did not accept.
++
++    ``key_file`` names a file in the shared folder other than the fixed one; it must fully
++    match ``KEY_FILE_NAMES[provider]``. ``replace`` lets the save go ahead on an account that
++    already holds a key for the provider; it is never on by default, and the old key is not
++    read: the list route is asked only whether a row exists, and a row's value is never used
++    (the route returns no key). Both are named on the command line, and neither changes any
++    other check or refusal."""
+     if account not in ACCOUNTS:
+         raise Refused("that account is not on the list")
+     if provider not in SAVABLE_KEYS:
+         raise Refused("that provider is not on the key list")
+     if provider not in ACCOUNTS[account].provider_keys:
+         raise Refused("that account may not hold that provider's key")
+-    key = read_key_file(shared_dir() / SAVABLE_KEYS[provider])
++    if key_file is None:
++        key_name = SAVABLE_KEYS[provider]
++    elif KEY_FILE_NAMES[provider].fullmatch(key_file):
++        key_name = key_file
++    else:
++        raise Refused("that key file name is not an allowed shape")
++    key = read_key_file(shared_dir() / key_name)
+     user, password = read_credentials(shared_dir() / ACCOUNTS[account].credential_file)
+     cookies = sign_in(account, user, password, send)
+     header = {"Cookie": "; ".join(f"{name}={value}" for name, (value, _) in cookies.items())}
+ 
+     check_holds_nothing_real(account, cookies, send)
+-    if _key_rows(provider, header, send):  # a second run must not replace a key silently
++    # a second run must not replace a key silently: only ``replace`` goes past a key on file
++    if not replace and _key_rows(provider, header, send):
+         raise Refused("the account already has a key for that provider")
+ 
+     body = json.dumps({"provider": provider, "api_key": key, "validate": True}).encode()
+@@ -740,8 +768,11 @@ def place_in_seat_browser(account: str) -> int:
+ 
+ 
+ def main(argv=None) -> int:
++    # No abbreviations: ``--key`` must stay an unknown option (a key is never an argument),
++    # and with ``--key-file`` added it would otherwise be read as that option.
+     parser = argparse.ArgumentParser(
+-        description="Sign a seeded test account in to beta and save its session."
++        description="Sign a seeded test account in to beta and save its session.",
++        allow_abbrev=False,
+     )
+     parser.add_argument("--account", required=True)
+     parser.add_argument(
+@@ -759,7 +790,19 @@ def main(argv=None) -> int:
+         choices=tuple(sorted({p for allowed in KEY_REMOVABLE.values() for p in allowed})),
+         help="clear a key the provider did not accept, through the app's route; saves no session",
+     )
++    parser.add_argument(
++        "--key-file",
++        help="with --save-key: a dated key file name in the shared folder instead of the fixed one",
++    )
++    parser.add_argument(
++        "--replace",
++        action="store_true",
++        help="with --save-key: go ahead on an account that already holds a key for the provider",
++    )
+     args = parser.parse_args(argv)
++    if (args.key_file or args.replace) and not args.save_key:
++        print("seat_session: refused: --key-file and --replace go with --save-key", file=sys.stderr)
++        return 2
+     if sum(bool(mode) for mode in (args.disconnect, args.save_key, args.remove_key)) > 1:
+         print("seat_session: refused: one mode at a time", file=sys.stderr)
+         return 2
+@@ -775,7 +818,7 @@ def main(argv=None) -> int:
+         return 0
+     if args.save_key:
+         try:
+-            print(save_key(args.account, args.save_key))
++            print(save_key(args.account, args.save_key, key_file=args.key_file, replace=args.replace))
+         except KeyNotValidated as outcome:  # fixed words, on stdout like a result
+             print(outcome)
+             return 5
+diff --git a/tests/unit/scripts/test_seat_session_2388.py b/tests/unit/scripts/test_seat_session_2388.py
+index 94d0771f61..c10319e499 100644
+--- a/tests/unit/scripts/test_seat_session_2388.py
++++ b/tests/unit/scripts/test_seat_session_2388.py
+@@ -1910,3 +1910,135 @@ def test_the_setup_start_can_never_be_read_as_a_body_and_its_callback_fits(ss, s
+         sr.read(ACCOUNT, SETUP_CAL_START, StubHost(ss), now=1_800_000_100)
+     shown = sr.host_and_path("https://beta.pipermorgan.ai/api/v1/setup/calendar/oauth/callback")
+     assert shown == "https://beta.pipermorgan.ai/api/v1/setup/calendar/oauth/callback"
++
++
++# A later rotation: ``--key-file`` and ``--replace`` (xian's ask via Pard 12-24, HOST 01MANDCAAN).
++NEW_KEY_FILE = "web-credential-anthropic-test-2026-12-24.txt"
++OLD_KEY = "sk-" + "ant-" + "api03-the-old-key-0123456789-abcdefghij"
++
++
++def _new_key_file(shared, content=None):
++    path = shared / NEW_KEY_FILE
++    path.write_text(content or f"{FAKE_KEY}\n")
++    path.chmod(0o600)
++    return path
++
++
++def test_key_file_names_a_dated_file_and_sends_its_key(ss, tester):
++    _new_key_file(tester, f"{FAKE_KEY}new\n")
++    (tester / KEY_FILE).write_text(f"{OLD_KEY}\n")  # the fixed file must not be read at all
++    (tester / KEY_FILE).chmod(0o600)
++    host = KeyHost(ss)
++    line = ss.save_key(TESTER, "anthropic", host, key_file=NEW_KEY_FILE)
++    assert line == f"{TESTER}: key saved; key on file: yes; validated: yes"
++    store = [c for c in host.calls if c[1] == "/api/v1/keys/store"][0]
++    assert json.loads(store[2])["api_key"] == FAKE_KEY + "new"
++    assert OLD_KEY.encode() not in b"".join(c[2] or b"" for c in host.calls)
++
++
++@pytest.mark.parametrize(
++    "name",
++    [
++        "../web-credential-anthropic-test-2026-12-24.txt",
++        "sub/web-credential-anthropic-test-2026-12-24.txt",
++        "/etc/passwd",
++        "web-credential-anthropic-test-2026-12-24.txt/",
++        "web-credential-anthropic-test-2026-12-24.txt\n",
++        "web-credential-anthropic-test-2026-12-24.txt.bak",
++        "web-credential-openai-test-2026-12-24.txt",
++        "web-credential-anthropic-test-latest.txt",
++        "",
++    ],
++)
++def test_key_file_name_must_fully_match_the_closed_pattern(ss, tester, name):
++    host = KeyHost(ss)
++    with pytest.raises(ss.Refused, match="not an allowed shape"):
++        ss.save_key(TESTER, "anthropic", host, key_file=name)
++    assert host.calls == []
++
++
++def test_a_key_file_refused_by_name_or_by_trust_prints_no_key(ss, tester, capsys):
++    path = _new_key_file(tester)
++    path.chmod(0o644)
++    code, text = _run_main(
++        ss, ["--account", TESTER, "--save-key", "anthropic", "--key-file", NEW_KEY_FILE], capsys
++    )
++    assert code == 2 and "not mode 0600" in text and FAKE_KEY not in text
++
++
++def test_a_missing_key_file_stops_with_no_output_of_any_key(ss, tester, capsys):
++    host = KeyHost(ss)
++    ss.save_key.__defaults__ = (host,)
++    code, text = _run_main(
++        ss, ["--account", TESTER, "--save-key", "anthropic", "--key-file", NEW_KEY_FILE], capsys
++    )
++    assert code == 2 and "not readable" in text
++    assert host.calls == [] and FAKE_KEY not in text and OLD_KEY not in text
++
++
++def test_without_replace_an_account_with_a_key_is_still_refused(ss, tester):
++    _new_key_file(tester)
++    host = KeyHost(ss)
++    host.stored = True
++    with pytest.raises(ss.Refused, match="already has a key"):
++        ss.save_key(TESTER, "anthropic", host, key_file=NEW_KEY_FILE)
++    assert not [c for c in host.calls if c[1] == "/api/v1/keys/store"]
++
++
++def test_replace_goes_past_a_key_on_file_and_never_uses_the_old_one(ss, tester, capsys):
++    _new_key_file(tester)
++    host = KeyHost(ss)
++    host.stored = True  # an old key is on file
++    inner = host.__call__
++
++    def with_old_value(method, path, data, headers):
++        reply = inner(method, path, data, headers)
++        if path.split("?")[0] == "/api/v1/keys/list":  # a canary: were a value ever returned
++            rows = json.loads(reply.body)
++            for row in rows:
++                row["api_key"] = OLD_KEY
++            return ss.Reply(200, json.dumps(rows).encode())
++        return reply
++
++    ss.save_key.__defaults__ = (with_old_value,)
++    code, text = _run_main(
++        ss,
++        ["--account", TESTER, "--save-key", "anthropic", "--key-file", NEW_KEY_FILE, "--replace"],
++        capsys,
++    )
++    assert code == 0 and text.strip().endswith("validated: yes")
++    assert OLD_KEY not in text and FAKE_KEY not in text
++    paths = [c[1].split("?")[0] for c in host.calls]
++    store = paths.index("/api/v1/keys/store")
++    # the only list reads are bound 2's (it reads providers) and the one after the store
++    # for the validated boolean; no row's value goes into the store body or anywhere
++    body = [c for c in host.calls if c[1] == "/api/v1/keys/store"][0][2]
++    assert OLD_KEY.encode() not in body and json.loads(body)["api_key"] == FAKE_KEY
++    for check in ("/api/v1/admin/account-flags", "/api/v1/integrations/health"):
++        positions = [i for i, p in enumerate(paths) if p == check]
++        assert len(positions) == 2 and positions[0] < store < positions[1], check
++    assert not any(c[0] == "DELETE" for c in host.calls)  # no remove step
++
++
++def test_replace_keeps_every_other_refusal(ss, tester):
++    _new_key_file(tester)
++    for account, provider in (("xian", "anthropic"), (TESTER, "openai")):
++        host = KeyHost(ss)
++        with pytest.raises(ss.Refused):
++            ss.save_key(account, provider, host, key_file=NEW_KEY_FILE, replace=True)
++        assert host.calls == []
++
++
++def test_replace_that_the_provider_did_not_accept_says_validated_no(ss, tester):
++    _new_key_file(tester)
++    host = KeyHost(ss, validated=False)
++    host.stored = True
++    with pytest.raises(ss.KeyNotValidated, match="validated: no"):
++        ss.save_key(TESTER, "anthropic", host, key_file=NEW_KEY_FILE, replace=True)
++
++
++def test_the_new_options_go_only_with_save_key(ss, tester, capsys):
++    for extra in (["--key-file", NEW_KEY_FILE], ["--replace"]):
++        code, text = _run_main(ss, ["--account", TESTER, *extra], capsys)
++        assert code == 2 and "go with --save-key" in text
++
