@@ -1,9 +1,48 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-25 09:39 PST",
+ "as_of": "2026-12-25 15:26 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-arch-sends",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Arch",
+   "type": "misc",
+   "essence": "Arch can't send mail: look, then say yes in Arch's session",
+   "hover": "Ten drafted replies are stuck, and four fixes wait on them.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "Four fixes wait on it; nothing on beta is broken by the wait"
+   },
+   "briefing": "Since late this morning, the automatic permission check in Arch's session has refused to let Arch send mail to the other agents. Arch's reviews are written but stuck, so four finished fixes can't go live, including the one for clearing a single to-do. The reason it showed was 'Deception or Mistreatment of Humans'. Exec hasn't seen the refusal or the drafts, so have a quick look before you say yes. Only your word in Arch's own session counts.",
+   "brief": "Since late this morning, the automatic permission check in Arch's session has refused to let Arch send mail to the other agents. Arch's reviews are written but stuck, so four finished fixes can't go live, including the one for clearing a single to-do. The reason it showed was 'Deception or Mistreatment of Humans'. Exec hasn't seen the refusal or the drafts, so have a quick look before you say yes. Only your word in Arch's own session counts.",
+   "steps": [
+    {
+     "text": "In Arch's session, ask to see what's stuck:",
+     "copy": "List the drafted replies you could not send, one line each: who it goes to and what it says. Show me the refusal text too."
+    },
+    {
+     "text": "If they look like ordinary review mail, say yes there:",
+     "copy": "Yes, you may send those drafted replies to the other Piper agents with mail4.py send."
+    },
+    {
+     "text": "If anything looks odd, or it's refused again, stop and tell Exec."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/2026/12/25/2026-12-25-0627-arch-code-log.md",
+   "ctxlabel": "Arch's log for today",
+   "ask": {
+    "done": "Done: I said yes in Arch's session",
+    "prompt": "Or tell Exec what looked odd",
+    "placeholder": "\u2026"
+   },
+   "effort": "minutes",
+   "sprint": 5,
+   "rank": 1
+  },
   {
    "id": "pm-2572-usage-look",
    "project": "Piper",
@@ -25,7 +64,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2683-chat-turn",
@@ -48,7 +87,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2473-looks-2",
@@ -71,7 +110,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2577-rollback-token",
@@ -108,7 +147,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -130,7 +169,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2533-vpn",
@@ -152,7 +191,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-invitation-sent",
@@ -174,7 +213,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2439-write",
@@ -196,7 +235,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-openai-sitting",
@@ -218,7 +257,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2468-sitting",
@@ -240,7 +279,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-2703-hand-counts",
@@ -269,7 +308,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-posture-paper",
@@ -291,7 +330,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-2608-read",
@@ -313,7 +352,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-seat-test-key",
@@ -354,7 +393,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 15
   }
  ]
 }
