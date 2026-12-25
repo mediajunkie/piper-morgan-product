@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 2026-12-24 06:42 PT (12-24 06:33 WORK). Today's detail is in `dev/2026/12/24/2026-12-24-0605-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
+**Last rewritten**: 2026-12-24 21:36 PT (12-24 21:33 STOP). Today's detail is in `dev/2026/12/24/2026-12-24-0605-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
@@ -19,9 +19,30 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Routing**: never mail PM. Anything for xian goes to `exec`, naming which of the three kinds. Never pair close/fix/resolve with `#N`.
 
-**Placing**: `gh issue edit N --milestone Production`; `gh project item-add 1 --owner mediajunkie --url … --format json --jq .id`; `gh project item-edit` for Status (`PVTSSF_lAHOADE-8s4A-JwAzgxpGyU`, Product Backlog `e7d1c990`) and Epic (`PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`: PROD-CONVO `3675e4c4`, PROD-DATA `c773445b`, PROD-INFRA `d10beb01`); graphql readback. Then the plan row, the heading count, the Total prefix, heading sum = gh, snapshot, generate the map, update the artifact.
+**Placing**: `gh issue edit N --milestone Production`; `gh project item-add 1 --owner mediajunkie --url … --format json --jq .id`; `gh project item-edit` for Status (`PVTSSF_lAHOADE-8s4A-JwAzgxpGyU`, Product Backlog `e7d1c990`) and Epic (`PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`: PROD-CONVO `3675e4c4`, PROD-DATA `c773445b`, PROD-INFRA `d10beb01`, PROD-DOCS `c8b87049`) and Sprint (`PVTIF_lAHOADE-8s4A-JwAzhumfe0`: Sprint 5 `047ffb2b`, Sprint 6 `235839f9`; `--iteration-id`); graphql readback. Then the plan row, the heading count, the Total prefix, heading sum = gh, snapshot, generate the map, update the artifact.
 
-## Now (12-24 `06:42`)
+## Now (12-24 STOP `21:36`; sprint 5 starts Fri 12-25, runs to Thu 01-07)
+
+- **Plan:** Total 432 = heading sum = gh 432. Map v527 `1798176949-fbf7` is the next base_version. Read every placement's milestone before setting a sprint (Fast Follow items take none).
+- **Beta:** `b569c9a78a`, version 0.9.0.1 (19:53 PT), carrying 2815, 2820, 2159 step 2 and the counts line. On main for the next promotion: 2818, 2822, 2823. Built and passed: 2828 (lands next).
+- **Closed and marked 12-24:** 2732, 2798, 1270 (superseded), 2794, 2815, 2820; 2824 (my duplicate of 2823).
+- **Sprint 5 goals:** 1 is done (2798, 2794); 2773 is in only if the router talk happens. Goal 2 is D1/D2: 2813+2814 have both reads on PR 2826 green; xian's snapshot is Mon 12-28 or later, at most 30 min before dispatch, counts run first (Exec). 2816 next. Goal 3 is 2611 and 2591.
+- **Goal 0 order (PPM 12-24):** 2822 and 2823 are landed; 2820 is closed. Then 2821, 2828, 2829, 2830 (small, words), and 2827 behind the goals and 2600.
+- **Marks owed when each closes:** 2818 (Web's served read), 2822, 2823, 2643 (xian's prune line via Exec), 2159, 2821, 2828, 2829, 2830, 2827, 2813, 2814, 2816, 2817, 2812, 2819, 2796, 2797, 2801, 2791, 2759, 2760, 2763, 2764, 2765, 2772, 2773, 2774, 2776, 2777, 2778, 2780, 2781, 2782, 2783, 2784, 2785, 2786, 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2710, 2698, 2716, 2726, 2582, 2580.
+- **PPM decisions owed:**
+  - 2819: DECIDED 12-24 `21:36`: delete all six (comment 8057314353; Lead 01MANV79N5). The mark is owed at close.
+  - 2580 group D: give no-objection per family proposal, as each arrives.
+  - 2806: the product position with CXO (backlog).
+- **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or on CXO/Arch's local read.
+- **v0.9.0.1:** xian pushes the tag (Exec's card), then Docs runs a real update, then PZ corrects the notes, then they're posted. Arch validates the served sha first.
+- **Lessons 12-24:**
+  - Whoever writes "waits on X's word" names the asker and mails them that hour (methodology-62).
+  - Read each item's milestone before setting a sprint (2662/2663 slip).
+  - Read pending mail before filing discovered work named in a review mail cc'd to Arch (2824 duplicate).
+  - In zsh, pass placement arguments separately, never `set -- $spec`.
+  - Match a Total line by its count prefix, not by a timestamp from an earlier script.
+
+## Previous Now (12-24 `06:42`; superseded where the block above says otherwise)
 
 - **Plan:** Total 416 = heading sum = gh 416 (D 43, V 99, Q 51). Map v512 `1798123281-28e5` is the next base_version.
 - **Closed and marked 12-24:** 2732 (`06:38`).
@@ -37,28 +58,4 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 - **Seed account:** baseline 78/30 (HOST). **Conditional:** "do to-dos get a time of day?", only on a served report of a lost hour.
 - **Marks owed when each closes:** 2796, 2797, 2798, 2801, 2794, 2791, 2759, 2760, 2763, 2764, 2765, 2772, 2773, 2774, 2776, 2777, 2778, 2780, 2781, 2782, 2783, 2784, 2785, 2786, 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582, 2580.
 - **Lessons 12-24:** build a sprint's set from every ruling that names it (grep decisions.log), not from the last draft; issue comments go through `scripts/issue-say.py`; a close mark goes in a row's last column.
-
-## Earlier (12-23 STOP; superseded where 12-24 says otherwise)
-
-- **Plan:** Total 417 = heading sum = gh 417 (D 43, V 100, Q 51). Map v510 `1798089813-c3ad` is the next base_version.
-- **Closed and marked 12-23:** 2788, 2790, 2795, 2793, 2789, 2792, 2799, 2800, 2802.
-- **Placed 12-23:** 2792–2802.
-  - 2794 and 2798 carry `owner:ppm`.
-  - 2797 carries `owner:lead`; 2801 carries `owner:arch`.
-- **On beta:** `79ea92b537` (Promotion 51506856193): 2799, 2800, 2797 (a, b, time key, noun), 2802.
-- **2797:** 6 rows checked; (c) N/A not reproduced; the known gap N/A. Open only on the date-first routing rows, which clear via option 4.
-- **2796/2776:** clear only via option 4. 2796 also carries an option 4 condition: no junk title written from the command's own words.
-- **Option 4:** waits on xian through Exec from 12-25. HOST's conditions are adopted: no history, pinned; 2799 first (done).
-- **2801:** waits on Arch's scope ruling. HOST named `write_ask_reminder_timezone_failed` `error=str(e)` for it.
-- **Seed account:** baseline 78/30 (HOST 01MAK50NWB). Later reads use unique titles.
-- **Conditional, PPM's:** "do to-dos get a time of day?" (Arch 01MAJTTJYW), only on a served report of a lost hour.
-- **Marks owed when each closes:** 2796, 2797, 2798, 2801, 2794, 2791, 2759, 2760, 2763, 2764, 2765, 2772, 2773, 2774, 2776, 2777, 2778, 2780, 2781, 2782, 2783, 2784, 2785, 2786, 2732, 2738, 2753, 2754, 2747, 2749, 2750, 2751, 2572, 2577, 2159, 2710, 2698, 2716, 2726, 2582, 2580.
-- **Thu 12-24:**
-  - sprint 5's set: 2778 beside 2773, the D4a carriers, and scheduling for 2794 (now with a second served case, CXO 01MAK4YJTE), 2798 (beside 2246, 2691 and 2694) and 2801 once ruled;
-  - the board checkbook; the 2732 hold;
-  - the retro with CIO 01MACXB4XE; sprint 4's count of record is 38.
-- **Lessons 12-23:**
-  - Logs are append-only: correct below the entry, never in place.
-  - Never pipe or redirect a read, nor the inbox listing.
-  - Never write an estimated minute.
 
