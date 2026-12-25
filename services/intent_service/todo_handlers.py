@@ -257,7 +257,8 @@ BATCH_DELETE_LINE_COPIES_KEY = "batch_delete_line_copies"
 # Issue 2794: the confirm's date words (``shared_title_due``), carried to the result.
 BATCH_DELETE_LINE_DUE_KEY = "batch_delete_line_due"
 # Issue 2821: the date words a ONE-row confirm said (``shared_title_one_row_due``: another
-# line shares the title), carried to the result so it can say which one went.
+# line shares the title), carried to the result so it can say which one went. For the
+# undated line of such a title it holds ``NO_DUE_DATE_TAG``.
 BATCH_DELETE_ONE_ROW_DUE_KEY = "batch_delete_one_row_due"
 
 #: Issue 2675: the numbered delete could not ask its question (no session or no offer
@@ -781,6 +782,20 @@ def shared_title_one_row_due(row: Any, rows: Any) -> str:
     return due_short(day) if day is not None else ""
 
 
+#: Issue 2821: the words for the undated line of a title a dated line shares (the same
+#: words :func:`shared_title_line_tag` gives a complete).
+NO_DUE_DATE_TAG = "no due date"
+
+
+def shared_title_one_row_undated_tag(row: Any, rows: Any) -> str:
+    """Issue 2821 (CXO 2026-12-25, 01MAPRB4PR52CB0QW3HRESARGV): ``no due date`` when
+    ``row`` is an undated ONE-row line and a dated line shares its title, so the delete
+    question and its result can say which one. Empty otherwise. Two undated rows of one
+    title are one grouped line and never reach this."""
+    tag = shared_title_line_tag(row, rows, [getattr(row, "id", "")])
+    return tag if tag == NO_DUE_DATE_TAG else ""
+
+
 def grouped_delete_confirm_question(
     title: str, copies: int, noun: str = "todo", due: str = ""
 ) -> str:
@@ -809,7 +824,10 @@ def one_row_deleted_from_shared_title(title: str, due: str, title_left: int, nou
     """Issue 2821 (CXO 2026-12-24, 01MANB33XJ), verbatim: ``Deleted the to-do "quill the
     ferret" (due Dec 24). 1 "quill the ferret" to-do is left.`` The result of deleting a
     ONE-row line whose title another line shares: it says the date the question said and
-    how many of that title are still open."""
+    how many of that title are still open. ``due`` is the question's date words, or
+    :data:`NO_DUE_DATE_TAG` for the undated line (CXO 01MAPRB4PR52CB0QW3HRESARGV):
+    ``Deleted the to-do "quill the ferret" (no due date). 1 "quill the ferret" to-do is
+    left.``"""
     from services.intent_service.reminder_copy import noun_word
 
     left = (
@@ -817,7 +835,8 @@ def one_row_deleted_from_shared_title(title: str, due: str, title_left: int, nou
         if title_left == 1
         else f'{title_left} "{title}" {noun_plural(noun)} are left.'
     )
-    return f'Deleted the {noun_word(noun)} "{title}" (due {due}). {left}'
+    words = due if due == NO_DUE_DATE_TAG else f"due {due}"
+    return f'Deleted the {noun_word(noun)} "{title}" ({words}). {left}'
 
 
 def completed_line_naming_its_line(todo: Any, tag: str) -> str:
@@ -2249,9 +2268,15 @@ class TodoIntentHandlers:
                 # Issue 2821: a ONE-row line whose title another open line shares says
                 # its date, as the gate's and the pick's one-row confirms do (2794).
                 _one_due = shared_title_one_row_due(picked[0], name_pool)
-                if _one_due:
-                    question = delete_confirm_question(picked[0].text, noun, due=_one_due)
-                    bound_ctx[BATCH_DELETE_ONE_ROW_DUE_KEY] = _one_due
+                # The undated line of a title a dated line shares says "no due date".
+                _one_tag = (
+                    "" if _one_due else shared_title_one_row_undated_tag(picked[0], name_pool)
+                )
+                if _one_due or _one_tag:
+                    question = delete_confirm_question(
+                        picked[0].text, noun, due=_one_due, tag=_one_tag
+                    )
+                    bound_ctx[BATCH_DELETE_ONE_ROW_DUE_KEY] = _one_due or _one_tag
         bound = Intent(
             category=intent.category,
             action=intent.action,

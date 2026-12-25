@@ -360,3 +360,87 @@ async def test_a_numbered_delete_of_an_unshared_title_is_unchanged_in_a_whole_tu
     done = await w._turn(service, state, "yes")
     assert state["deleted"] == [state["todos"][2].id]
     assert done.message == 'Deleted the to-do "mend the glimmer".'
+
+
+# ── the undated line of a title a dated line shares (CXO 01MAPRB4PR52CB0QW3HRESARGV) ──
+
+_UNDATED_Q = 'Delete the to-do "quill the ferret" (no due date)? (yes/no)'
+_UNDATED_DONE = (
+    'Deleted the to-do "quill the ferret" (no due date). 1 "quill the ferret" to-do is left.'
+)
+
+
+def test_the_undated_words_are_cxos():
+    from services.intent_service.reminder_copy import delete_confirm_question
+    from services.intent_service.todo_handlers import NO_DUE_DATE_TAG
+
+    assert delete_confirm_question(_FERRET, "todo", tag=NO_DUE_DATE_TAG) == _UNDATED_Q
+    assert one_row_deleted_from_shared_title(_FERRET, NO_DUE_DATE_TAG, 1, "todo") == _UNDATED_DONE
+    # a date wins over the tag, and neither leaves the question as it was
+    assert delete_confirm_question(_FERRET, "todo", due="Dec 24", tag=NO_DUE_DATE_TAG) == (
+        'Delete the to-do "quill the ferret" (due Dec 24)? (yes/no)'
+    )
+    assert (
+        delete_confirm_question(_FERRET, "todo") == 'Delete the to-do "quill the ferret"? (yes/no)'
+    )
+
+
+def test_the_undated_tag_is_only_for_an_undated_row_beside_a_dated_one(rows):
+    from services.intent_service.todo_handlers import shared_title_one_row_undated_tag
+
+    dated, undated, solo = rows
+    assert shared_title_one_row_undated_tag(undated, rows) == "no due date"
+    assert shared_title_one_row_undated_tag(dated, rows) == ""  # it says its date instead
+    assert shared_title_one_row_undated_tag(solo, rows) == ""
+    # two undated rows of one title and no dated one: one grouped line, no tag
+    twin = h._todo(_FERRET)
+    assert shared_title_one_row_undated_tag(undated, [undated, twin, solo]) == ""
+
+
+@pytest.mark.asyncio
+async def test_the_router_path_delete_of_the_undated_line_says_no_due_date(
+    handlers, store, service, rows
+):
+    number = await _line_of(handlers, rows[1], rows)
+    question, armed = await h._delete(handlers, store, number)
+    assert question == _UNDATED_Q and armed is True
+    done, _ = await h._say_yes_to_delete(handlers, store)
+    assert service.deleted_ids == [rows[1].id]
+    assert done == _UNDATED_DONE
+
+
+@pytest.mark.asyncio
+async def test_a_numbered_delete_of_the_undated_line_says_no_due_date(monkeypatch):
+    state = _whole(monkeypatch)
+    service = w._service()
+    confirm = await w._turn(service, state, "delete todo 2")
+    assert confirm.message == _UNDATED_Q and state["deleted"] == []
+    done = await w._turn(service, state, "yes")
+    assert state["deleted"] == [state["todos"][1].id]
+    assert done.message == _UNDATED_DONE
+
+
+@pytest.mark.asyncio
+async def test_a_delete_of_the_undated_line_from_the_pick_says_no_due_date(monkeypatch):
+    state = _whole(monkeypatch)
+    service = w._service()
+    await w._turn(service, state, "delete the quill the ferret todo")
+    confirm = await w._turn(service, state, "2")
+    assert confirm.message == _UNDATED_Q
+    done = await w._turn(service, state, "yes")
+    assert state["deleted"] == [state["todos"][1].id]
+    assert done.message == _UNDATED_DONE
+
+
+@pytest.mark.asyncio
+async def test_no_to_the_undated_question_deletes_nothing(monkeypatch):
+    """The decline is the one-row decline as it stands for the dated line too: it names
+    the title and no date. (CXO is asked whether both should carry the tag.)"""
+    state = _whole(monkeypatch)
+    service = w._service()
+    await w._turn(service, state, "delete todo 2")
+    out = await w._turn(service, state, "no")
+    assert state["deleted"] == []
+    assert out.message == (
+        'Okay — I won\'t delete the to-do "quill the ferret". Nothing has been changed.'
+    )
