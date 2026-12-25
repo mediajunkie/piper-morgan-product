@@ -2594,3 +2594,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2816	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DELETE-FOLLOWS: deleting a file removes its chunks, then its document record, then the file; legacy shared base ids kept while another row holds them (D2)	owner:lead		
 2817	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	artifacts.owner_id has no foreign key to users: count the orphans, then add it	owner:lead		
 2818	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-ONE-WORD: 'document' with one meaning in what a person reads (CXO's census and ruling; D1)	owner:cxo		
+2820	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do's due date is dropped when Piper has to ask which project (the question's record carries titles and priority only)	UX,owner:lead		
