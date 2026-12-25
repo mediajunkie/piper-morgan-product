@@ -77,7 +77,7 @@ A self-hosted install offers the same connectors as the private beta, GitHub and
 
 ## Update later
 
-**(Not yet tested from one release to the next. The first release this updates to, v0.9.0.1, has not been published, and Docs has not run an update between two releases. Until that run is done, treat these steps as untested and back up your database before you try them.)**
+Docs has run this update once, from v0.9.0.0 to v0.9.0.1, on a clean Linux virtual machine that had one account, a to-do, a project and an uploaded file. The database update ran nine steps and Piper started on the new release. The account, the to-do, the project and the file were all still there. That run started from a copy with no update script, so it used the steps under "If you don't have the script yet" below. Back up your database before you try it on your own data anyway.
 
 A self-hosted copy updates to numbered releases, not to whatever is newest on the main branch. A release is a tag with a name like `v0.9.0.1`, cut only on a version the hosted beta has already served. We aim for a new one about every two weeks, and sooner for a security fix.
 
