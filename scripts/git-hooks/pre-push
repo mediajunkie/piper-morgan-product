@@ -309,8 +309,10 @@ push_count=0
 to_main=0
 main_ranges=""
 mig_tips=""
+main_remote=""
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue                   # branch deletion
+  [ "$remote_ref" = "refs/heads/main" ] && main_remote="$remote_sha"
   if [ "$remote_sha" = "$zero" ]; then
     base="$(git merge-base "$local_sha" origin/main 2>/dev/null || true)"
   else
@@ -468,6 +470,39 @@ if [ "$to_main" = 1 ]; then
       red_main_log "red-main-refused" "red=$red"
       exit 1
     fi
+  fi
+fi
+
+# --- Code-push hold (CIO 01MANP3C34; HOST 01MANP5GR8, Arch 01MANPF56C, Lead 01MANP6SZ5). A seat that
+# needs main's code still for a while (Lead, for a promotion's gating Tests run) pushes
+# ops/code-push-hold.md with `who:`, `why:` and `until:` lines, and removes it when that's met. A push
+# to main that touches the smoke's code paths (code_re: one list, Arch) is refused while the file is
+# on main. It's read from the remote main tip git hands this hook, so no fetch. A courtesy hold, not a
+# custody guard: no tip to read, or a tip not here, and the push goes on. A malformed file still
+# holds (it's on main on purpose); the refusal prints its three fields, or its first three lines,
+# and nothing else (HOST). PIPER_RED_MAIN_FIX passes (a red main's fix never waits on a hold; HOST),
+# and PIPER_CODE_HOLD_OVERRIDE="<why>" passes with the seat and reason logged. Docs, logs, mail and
+# branch pushes never reach this. whats-armed.sh flags a hold older than 3 hours.
+if [ "$to_main" = 1 ] && [ -n "$touched" ] && [ -n "$main_remote" ] && [ "$main_remote" != "$zero" ] \
+   && git cat-file -e "$main_remote:ops/code-push-hold.md" 2>/dev/null; then
+  hold_txt="$(git cat-file -p "$main_remote:ops/code-push-hold.md" 2>/dev/null || true)"
+  hold_show="$(printf '%s\n' "$hold_txt" | grep -E '^(who|why|until):' | head -3)"
+  [ "$(printf '%s\n' "$hold_show" | grep -c .)" -eq 3 ] || hold_show="$(printf '%s\n' "$hold_txt" | head -3)"
+  hold_seat="$(git symbolic-ref --short -q HEAD 2>/dev/null || echo detached)"
+  hold_why="$(printf '%s' "${PIPER_CODE_HOLD_OVERRIDE:-}" | tr -d '\r\n')"
+  if [ -n "${PIPER_RED_MAIN_FIX:-}" ]; then
+    echo "⚠️  pre-push: a code-push hold is on main; passing as a red-main fix." >&2
+    red_main_log "code-push-hold-red-fix" "seat=$hold_seat"
+  elif [ -n "$hold_why" ]; then
+    echo "⚠️  pre-push: a code-push hold is on main; overriding it: ${hold_why}" >&2
+    printf '%s\n' "$hold_show" | sed 's/^/     /' >&2
+    red_main_log "code-push-hold-override" "seat=$hold_seat reason=\"${hold_why//\"/\'}\""
+  else
+    echo "❌ pre-push: REFUSED. A code-push hold is on main (ops/code-push-hold.md):" >&2
+    printf '%s\n' "$hold_show" | sed 's/^/     /' >&2
+    echo "   Docs, logs and mail still push. A fix that can't wait: PIPER_CODE_HOLD_OVERRIDE=\"<why>\" git push … (logged); tell the holder." >&2
+    red_main_log "code-push-held" "seat=$hold_seat"
+    exit 1
   fi
 fi
 
