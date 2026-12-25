@@ -58,6 +58,8 @@ MODES = ("in-repo", "clone")
 GIT_ENV_DROP = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")
 REMOTE = os.environ.get("PIPER_MAIL_REMOTE", "origin")
 BRANCH = os.environ.get("PIPER_MAIL_BRANCH", "main")
+# A slow GitHub must not hold a session start (HOST 2): each fetch try gives up after this many seconds.
+FETCH_TIMEOUT = int(os.environ.get("PIPER_MAIL_FETCH_TIMEOUT", "10"))
 
 
 class MailboxRootError(RuntimeError):
@@ -152,12 +154,17 @@ def _fetch(repo: Path) -> str:
     """Fetch, and return the sha read; a clone-mode read names it on stderr (Arch, 01MANBR4XD)."""
     err = ""
     for _ in range(3):
-        r = subprocess.run(
-            ["git", "-C", str(repo), "fetch", "-q", REMOTE, BRANCH],
-            capture_output=True,
-            text=True,
-            env=_git_env(),
-        )
+        try:
+            r = subprocess.run(
+                ["git", "-C", str(repo), "fetch", "-q", REMOTE, BRANCH],
+                capture_output=True,
+                text=True,
+                env=_git_env(),
+                timeout=FETCH_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired:
+            err = f"no answer in {FETCH_TIMEOUT}s"
+            continue
         if r.returncode == 0:
             sha = subprocess.run(
                 ["git", "-C", str(repo), "rev-parse", f"{REMOTE}/{BRANCH}"],

@@ -182,3 +182,16 @@ def test_counts_failed_fetch_is_not_measured(mail):
     r = run("--counts", env_extra=clone_env(mail))
     assert r.returncode == 4
     assert r.stdout == ""
+
+
+def test_hung_fetch_times_out_as_not_measured(mail, tmp_path):
+    """A remote that never answers: each try gives up after PIPER_MAIL_FETCH_TIMEOUT (HOST 2)."""
+    hang = tmp_path / "hang.sh"
+    hang.write_text("#!/bin/sh\nsleep 30\n")
+    hang.chmod(0o755)
+    _g("config", "core.sshCommand", str(hang), cwd=mail["clone"])
+    _g("remote", "set-url", "origin", "ssh://example.invalid/x.git", cwd=mail["clone"])
+    env = clone_env(mail) | {"PIPER_MAIL_FETCH_TIMEOUT": "1"}
+    r = run("--counts", env_extra=env)
+    assert r.returncode == 4
+    assert "no answer in 1s" in r.stderr
