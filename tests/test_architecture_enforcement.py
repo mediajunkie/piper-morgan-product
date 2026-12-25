@@ -5082,7 +5082,7 @@ class TestUnarmedAskSiteRatchet:
                 "services/intent_service/workflow_entries.py",
                 "run_summarize_document_workflow",
                 1,
-                "You've uploaded a few files and I'm not sure which one you m",
+                "You've uploaded a few documents and I'm not sure which one y",
             ),
             # ---- MEASURED 2026-10-12 under the widened predicate (#2000, Arch):
             # a measurement change, not new debt — these asks were always

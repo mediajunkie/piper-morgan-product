@@ -28,8 +28,8 @@ from services.shared_types import IntentCategory
 _USER = "3f7b8a52-2132-4b00-9e00-000000002132"
 # #2138 (CXO 18:5x): Notion connected, nothing bound, no title.
 NO_DOC_LINE = (
-    "I couldn't tell which document you mean. Name an uploaded file or a "
-    "Notion page, or paste the text here and I'll work with it."
+    "I couldn't tell which document you mean. Name a document you've uploaded "
+    "or a Notion page, or paste the text here and I'll work with it."
 )
 
 
@@ -103,7 +103,7 @@ class TestHeldFileFirst:
         router.ais_available.assert_not_awaited()  # #2238: the held file is answered before any gate
         assert "Notion" not in result.message
         assert "can't read your Notion pages" not in result.message
-        assert result.message.startswith("I read 'launch-notes-2131.txt' from your files.")
+        assert result.message.startswith("I read 'launch-notes-2131.txt' from your documents.")
         assert "Launch notes." in result.message and "- Ship Friday" in result.message
 
     @pytest.mark.asyncio
@@ -122,7 +122,7 @@ class TestHeldFileFirst:
         ):
             result = await intent_service._handle_analyze_document_notion(intent, "wf", "s")
         router.search_notion.assert_not_called()
-        assert result.message.startswith("I read 'q3-plan.pdf' from your files.")
+        assert result.message.startswith("I read 'q3-plan.pdf' from your documents.")
 
     @pytest.mark.asyncio
     async def test_nothing_held_and_notion_unavailable_names_no_notion(self, intent_service):
@@ -140,7 +140,7 @@ class TestHeldFileFirst:
         analyze.assert_not_called()
         # #2138 (Arch 18:4x, step 3): Notion not connected → no Notion named.
         assert result.message == (
-            "I don't see that document among your uploads. Paste the text here and I'll work with it."
+            "I don't see that document among the ones you've uploaded. Paste the text here and I'll work with it."
         )
         assert "Notion" not in result.message
 

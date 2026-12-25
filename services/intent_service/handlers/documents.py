@@ -263,7 +263,7 @@ async def handle_analyze_document_notion(
                 # to an account without it is a second false claim. Arch's 18:4x
                 # ruling, step 3: no Notion named, no can't-analyze claim.
                 message=(
-                    "I don't see that document among your uploads. "
+                    "I don't see that document among the ones you've uploaded. "
                     "Paste the text here and I'll work with it."
                 ),
                 intent_data={
@@ -302,8 +302,8 @@ async def handle_analyze_document_notion(
                 # Notion), as an imperative; replaces "in this chat", which stopped
                 # being exact once chat turns were shown to reach uploads.
                 message=(
-                    "I couldn't tell which document you mean. Name an uploaded file or a "
-                    "Notion page, or paste the text here and I'll work with it."
+                    "I couldn't tell which document you mean. Name a document you've uploaded "
+                    "or a Notion page, or paste the text here and I'll work with it."
                 ),
                 intent_data={
                     "category": intent.category.value,
@@ -481,8 +481,8 @@ async def _analyze_bound_held_file(
             # Stated, not asked (the #1730 rule: an ask arms the #846
             # store or isn't made); the user answers with the exact name.
             message=(
-                "You've uploaded a few files and I'm not sure which one you mean:\n"
-                f"{listing}\nTell me the exact file name, or paste the text here."
+                "You've uploaded a few documents and I'm not sure which one you mean:\n"
+                f"{listing}\nTell me the exact name, or paste the text here."
             ),
             intent_data={**intent_data, "candidates": [f["filename"] for f in bound]},
             workflow_id=workflow_id,
@@ -511,7 +511,7 @@ async def _analyze_bound_held_file(
         return IntentProcessingResult(
             success=False,
             message=(
-                f"I found '{held['filename'] or 'that file'}' in your files but couldn't "
+                f"I found '{held['filename'] or 'that document'}' in your documents but couldn't "
                 "read its content. It may have been removed. Try uploading it again."
             ),
             intent_data={**intent_data, "file_id": held["file_id"]},
@@ -534,7 +534,7 @@ async def _analyze_bound_held_file(
 
     from services.intent_service.document_handlers import findings_not_already_in
 
-    parts = [f"I read '{analysis['filename']}' from your files."]
+    parts = [f"I read '{analysis['filename']}' from your documents."]
     if analysis.get("coverage"):
         parts.append(analysis["coverage"])  # issue 2444: said before the summary
     if analysis.get("summary"):
@@ -613,7 +613,7 @@ async def _answer_question_about_held_file(
         result = await handle_question_document(held["file_id"], message, user_id)
     except FileNotFoundError:
         return _said(
-            f"I found '{held['filename'] or 'that file'}' in your files but couldn't "
+            f"I found '{held['filename'] or 'that document'}' in your documents but couldn't "
             "read its content. It may have been removed. Try uploading it again.",
             success=False,
             file_id=held["file_id"],

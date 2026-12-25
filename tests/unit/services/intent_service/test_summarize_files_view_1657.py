@@ -333,7 +333,7 @@ class TestRailWiring:
             )
         # #2151 (CXO 10-23 17:55, line 5): a named file not found says so by name.
         assert result.message == (
-            "I didn't find 'artifact-8b029c94.md' in your uploads. Paste the text here "
+            "I didn't find 'artifact-8b029c94.md' among your documents. Paste the text here "
             "and I'll work with it."
         )
         kwargs = resolver_cls.call_args.kwargs
