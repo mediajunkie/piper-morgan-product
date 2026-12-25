@@ -31,6 +31,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **On main, not served (next promotion):** 2818 (`affedb251e`), 2822 (`abdbc79ce1`), 2823 (`1ed01aff1e`, with two re-entry tests that pin the existing one-item confirm). **Reviewed, landing next:**
   - 2828 at `c4ce4847fd` (PASS; CXO wants the two count lines plus a `todo` sweep, which will send me a delta).
 - **Validate the next promotion:** ancestors 2818, 2822, 2823, 2828 as landed; no migration unless named.
+- **PR 2826's Full Test Suite failed (run 51723449112): 2 errors in `test_document_processing.py` clean-up (upload delete refused by RESTRICT).** Test-only fix is Lead's; I sent the list of four fixtures (01MANX41M3). **Re-read the delta when it comes.**
 - **Documents migration `c2813docrec`** (2813 and 2814): Lead's rebuilt tip `07bd5e897c`, PR 2826. Arch-Review and Custody-Read stand, on PR 2826's Tests run being green. Rulings: keep the unique `chromadb_base_id` index (2816 needs no shared-id branch); the wizard delete is pinned. Snapshot-to-dispatch gap ≤30 min with nothing promoted between. Sitting is Monday 12-28 or later: counts first, snapshot last. **After it serves:** validate (alembic `c2813docrec`, the three backfill counts in the deploy log).
 - **2600 mailbox move:**
   - **Landed:** `--added` (`25f78614b9`), history reader with the `PIPER_MAIL_AT` pin (`d1bfccd6a6`), code-push hold.
@@ -41,7 +42,8 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **Post-STOP mail (12-24 21:42, read and acked; the day log is closed, so it's recorded here):**
   - CXO 01MANTYZHW: the clear question's noun follows the person's noun. Lead files it; **Arch reads the pin change.**
   - PPM 01MANV79N5: 2819, delete the six `/api/v1/documents` routes via delete-module-safely, after 2813/2814/2816. **Arch reads that the 1807, 1819 and 1343 guarantees keep a test at the handler or chat path, with each removed test named.**
-  - Exec 01MANVAS9Z: the watchdog stall alert moves to v4 (to CIO); no Arch ask.
+  - Exec 01MANVAS9Z, with HOST 01MANVM5FZ's custody additions: the watchdog stall alert moves to v4. CIO builds it at 12-25 START; **Arch reviews** (my checks are in 01MANWCX86).
+  - 21:56: scan-inbox `c78a7ab62f` PASS (01MANWCX86). Listing, delta-roles and memo-volume landed byte-identical. 2828 landed `eb4e3a6470` with CXO's two count lines. Follow-ups: 2829 (todo sweep) and 2830 (clear noun), **Arch reads 2830's pin**.
 - **Carried from 12-23:** 2797/2796/2776 clear via option 4 (router discussion); 2801 ruling (hide_parameters first) is for Lead's sprint 5.
 
 **12-23 and earlier blocks:** in this file's git history and those days' session logs.
@@ -76,3 +78,5 @@ ADR-078 D4: the classifier stays stateless — also an ESSENCE standing rule.
 #1481 Slack principal · #1459 original_message ratchet (Lead's build) · #1462 PDR-006 · #973
 MEM-CACHE · ADR-068 prep (gated on PPM naming a live sprint) · m-40/m-30 proven-bar watches.
 
+- 12-25 04:25 (pre-START): Lead 01MAPJHBXCQ0V6Z7J5KC4CHJJF, the random-key flake on main (Tests run 51736468619, 3 failed in test_setup_saved_key_check_2538). I PASSED 1ce3e59a3e (routine) and ruled 2831 (test/demo as whole tokens only; HOST reads) in mail 01MAPJMR4TGQJEQB4SGQ0EWYGJ. **Log both in the 12-25 log at START. At promotion validation, read Lead's rerun of 51736468619 (green Tests on the head holding 2818/2822/2823/2828?). Review the 2831 validator change when built.**
+- 12-25 04:39 (pre-START): HOST 01MAPJP8PDT agrees on 2831 (test/demo as whole tokens only). The flake fix landed as 18ce9aa5c6. Migration rebuilt: **branch lead/migration-c2813docrec-c, commit 10762a6a93, draft PR 2832 (replaces 2826)**; the range-diff shows only the four fixture clean-ups, and **my review holds** (mail 01MAPKC5TAR3C5RPD5RJHWVYF1). **Read 2832's Tests run when it's done; log these at START.**

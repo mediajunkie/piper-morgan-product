@@ -7,16 +7,28 @@ instead — `**From**: HOST · **To**: ...` under an H1. Those show BLANK in a
 frontmatter scan. HOST (18) and CXO (9) are the heaviest header-style senders,
 so the blind spot is concentrated in two of the most active correspondents.
 Comms nearly skipped a HOST memo addressed directly to them because of it.
+
+A folder under mailboxes/ is read through scripts/mailbox_root.py (2600 step 5), so it works in
+either mailbox mode: one listing, then each memo at the same commit (PIPER_MAIL_AT), one fetch in
+clone mode. A failed read prints "mail not measured" and exits 4, never an empty scan. Any other
+folder is read from disk, as before.
 """
 
+import contextlib
 import glob
+import importlib.util
+import io
 import os
 import re
 import sys
+from pathlib import Path
 
 
 def parse(path):
-    txt = open(path, encoding="utf-8", errors="replace").read()
+    return parse_text(open(path, encoding="utf-8", errors="replace").read())
+
+
+def parse_text(txt):
     frm = sub = to = ""
     m = re.match(r"^---\n(.*?)\n---\n", txt, re.DOTALL)
     if m:  # YAML frontmatter
@@ -60,13 +72,44 @@ def parse(path):
     return frm, to, sub
 
 
-d = sys.argv[1] if len(sys.argv) > 1 else "mailboxes/comms/inbox"
-files = [
-    f for f in sorted(glob.glob(os.path.join(d, "*.md"))) if os.path.basename(f) != "MANIFEST.md"
-]
+def mail_memos(d):
+    """[(name, text)] for the memos directly in d (a path under mailboxes/), at one commit."""
+    spec = importlib.util.spec_from_file_location(
+        "mailbox_root", Path(__file__).with_name("mailbox_root.py")
+    )
+    mr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mr)
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        names = [
+            n
+            for n in mr.tree(d)
+            if "/" not in n and n.endswith(".md") and n != "MANIFEST.md" and not n.startswith(".")
+        ]
+    m = re.search(r"read at ([0-9a-f]{40})", err.getvalue())
+    if m:
+        os.environ["PIPER_MAIL_AT"] = m.group(1)
+    with contextlib.redirect_stderr(io.StringIO()):
+        return [(n, mr.show(f"{d}/{n}").decode("utf-8", "replace")) for n in sorted(names)], mr
+
+
+d = (sys.argv[1] if len(sys.argv) > 1 else "mailboxes/comms/inbox").rstrip("/")
+if d == "mailboxes" or d.startswith("mailboxes/"):
+    try:
+        memos, _ = mail_memos(d)
+    except Exception as e:  # MailNotMeasured, NoSuchMailPath, MailboxRootError, a bad path
+        print(f"scan-inbox: mail not measured ({e})", file=sys.stderr)
+        sys.exit(4)
+else:
+    memos = [
+        (os.path.basename(f), open(f, encoding="utf-8", errors="replace").read())
+        for f in sorted(glob.glob(os.path.join(d, "*.md")))
+        if os.path.basename(f) != "MANIFEST.md"
+    ]
+files = [n for n, _ in memos]
 blank = 0
-for i, f in enumerate(files, 1):
-    frm, to, sub = parse(f)
+for i, (f, txt) in enumerate(memos, 1):
+    frm, to, sub = parse_text(txt)
     # ⚠️ WAS `not frm and not sub` — an AND. The H1 fallback always supplies a subject, so a memo
     # with NO sender still counted as parsed and the summary said `unparsed: 0`. That is the same
     # over-permissive-threshold error as a `>=2 copies` check: it reports clean by measuring the
