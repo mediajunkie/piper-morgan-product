@@ -365,7 +365,7 @@
     const btn = document.createElement('button');
     btn.className = 'save-artifact-btn';
     btn.type = 'button';
-    btn.textContent = '💾 Save as artifact';
+    btn.textContent = '💾 Save as document';
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       btn.textContent = 'Saving…';
@@ -386,7 +386,7 @@
       } catch (e) {
         console.error('Save artifact error:', e);
         btn.disabled = false;
-        btn.textContent = '💾 Save as artifact';
+        btn.textContent = '💾 Save as document';
         if (typeof ToastMessages !== 'undefined') {
           ToastMessages.error('save_error');
         }

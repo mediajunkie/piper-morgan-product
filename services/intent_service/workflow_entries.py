@@ -774,7 +774,7 @@ async def run_create_todo_workflow(
     if not todo_user_id:
         return IntentProcessingResult(
             success=False,
-            message="I need you to be logged in to manage todos. Please log in and try again.",
+            message="I need you to be logged in to manage to-dos. Please log in and try again.",
             intent_data={"category": category, "action": intent.action},
             error="User not authenticated",
             error_type="AuthenticationRequired",
@@ -956,7 +956,7 @@ async def run_delete_todo_workflow(
     if not todo_user_id:
         return IntentProcessingResult(
             success=False,
-            message="I need you to be logged in to delete todos. Please log in and try again.",
+            message="I need you to be logged in to delete to-dos. Please log in and try again.",
             intent_data={"category": category, "action": intent.action},
             error="User not authenticated",
             error_type="AuthenticationRequired",
@@ -1120,7 +1120,7 @@ async def run_complete_todo_workflow(
     if not todo_user_id:
         return IntentProcessingResult(
             success=False,
-            message="I need you to be logged in to complete todos. Please log in and try again.",
+            message="I need you to be logged in to complete to-dos. Please log in and try again.",
             intent_data={"category": category, "action": intent.action},
             error="User not authenticated",
             error_type="AuthenticationRequired",

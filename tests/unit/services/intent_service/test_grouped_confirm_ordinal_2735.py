@@ -226,7 +226,9 @@ async def test_a_copy_with_no_due_date_says_no_date(dated):
     service = _service()
     await _turn(service, dated, "delete todo 2")
     one = await _turn(service, dated, "the second one")
-    assert one.message == _ONE
+    # Issue 2821 (CXO 01MAPRB4PR52CB0QW3HRESARGV): an undated row whose title dated rows
+    # share says "no due date". Before: the plain question, _ONE, with no date words.
+    assert one.message == 'Delete the to-do "review prs" (no due date)? (yes/no)'
     await _turn(service, dated, "yes")
     assert dated["deleted"] == [dated["todos"][2].id]
 

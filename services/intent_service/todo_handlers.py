@@ -256,6 +256,10 @@ BATCH_DELETE_LEFT_KEY = "batch_delete_left_texts"
 BATCH_DELETE_LINE_COPIES_KEY = "batch_delete_line_copies"
 # Issue 2794: the confirm's date words (``shared_title_due``), carried to the result.
 BATCH_DELETE_LINE_DUE_KEY = "batch_delete_line_due"
+# Issue 2821: the date words a ONE-row confirm said (``shared_title_one_row_due``: another
+# line shares the title), carried to the result so it can say which one went. For the
+# undated line of such a title it holds ``NO_DUE_DATE_TAG``.
+BATCH_DELETE_ONE_ROW_DUE_KEY = "batch_delete_one_row_due"
 
 #: Issue 2675: the numbered delete could not ask its question (no session or no offer
 #: store to hold the answer). Nothing is deleted. CXO reads this line.
@@ -778,6 +782,32 @@ def shared_title_one_row_due(row: Any, rows: Any) -> str:
     return due_short(day) if day is not None else ""
 
 
+#: Issue 2821: the words for the undated line of a title a dated line shares (the same
+#: words :func:`shared_title_line_tag` gives a complete).
+NO_DUE_DATE_TAG = "no due date"
+
+
+def shared_title_one_row_undated_tag(row: Any, rows: Any) -> str:
+    """Issue 2821 (CXO 2026-12-25, 01MAPRB4PR52CB0QW3HRESARGV): ``no due date`` when
+    ``row`` is an undated ONE-row line and a dated line shares its title, so the delete
+    question and its result can say which one. Empty otherwise. Two undated rows of one
+    title are one grouped line and never reach this."""
+    tag = shared_title_line_tag(row, rows, [getattr(row, "id", "")])
+    return tag if tag == NO_DUE_DATE_TAG else ""
+
+
+def one_row_delete_decline_line(title: str, noun: str, due: str) -> str:
+    """Issue 2821 (CXO 2026-12-25, 01MAPSVTQ7EDKY2B8D8G6QERVB), verbatim: ``Okay — I
+    won't delete the to-do "quill the ferret" (due Dec 28). Nothing has been changed.``
+    The "no" to a ONE-row question that named its line (another line shares the title):
+    it names the line the same way, so the person knows which one they declined.
+    ``due`` is the question's date words, or :data:`NO_DUE_DATE_TAG`."""
+    from services.intent_service.reminder_copy import noun_word
+
+    words = due if due == NO_DUE_DATE_TAG else f"due {due}"
+    return f'Okay — I won\'t delete the {noun_word(noun)} "{title}" ({words}). Nothing has been changed.'
+
+
 def grouped_delete_confirm_question(
     title: str, copies: int, noun: str = "todo", due: str = ""
 ) -> str:
@@ -800,6 +830,37 @@ def one_copy_deleted_from_dated_line(title: str, due: str, title_left: int, noun
     return (
         f'Deleted one "{title}" (due {due}). {title_left} "{title}" {noun_plural(noun)} are left.'
     )
+
+
+def one_row_deleted_from_shared_title(title: str, due: str, title_left: int, noun: str) -> str:
+    """Issue 2821 (CXO 2026-12-24, 01MANB33XJ), verbatim: ``Deleted the to-do "quill the
+    ferret" (due Dec 24). 1 "quill the ferret" to-do is left.`` The result of deleting a
+    ONE-row line whose title another line shares: it says the date the question said and
+    how many of that title are still open. ``due`` is the question's date words, or
+    :data:`NO_DUE_DATE_TAG` for the undated line (CXO 01MAPRB4PR52CB0QW3HRESARGV):
+    ``Deleted the to-do "quill the ferret" (no due date). 1 "quill the ferret" to-do is
+    left.``"""
+    from services.intent_service.reminder_copy import noun_word
+
+    left = (
+        f'1 "{title}" {noun_word(noun)} is left.'
+        if title_left == 1
+        else f'{title_left} "{title}" {noun_plural(noun)} are left.'
+    )
+    words = due if due == NO_DUE_DATE_TAG else f"due {due}"
+    return f'Deleted the {noun_word(noun)} "{title}" ({words}). {left}'
+
+
+def completed_line_naming_its_line(todo: Any, tag: str) -> str:
+    """Issue 2821 (CXO 2026-12-24, 01MANB33XJ), verbatim: ``Nice - I've marked 'mend the
+    glimmer' (no due date) as done. Good progress!`` The ordinary completed line with
+    the line's tag (:func:`shared_title_line_tag`) after the title, when another open
+    line shares the title. No tag: the line as it was."""
+    line = format_todo_completed_conscious(todo)
+    quoted = f"'{todo.text}'"
+    if not tag or line.count(quoted) != 1:
+        return line
+    return line.replace(quoted, f"{quoted} ({tag})")
 
 
 def grouped_delete_decline_line(title: str, copies: int, noun: str = "todo", due: str = "") -> str:
@@ -1667,7 +1728,9 @@ class TodoIntentHandlers:
                 logger.info(
                     "Todo completed via router target", todo_id=str(picked[0].id), user_id=user_id
                 )
-                return format_todo_completed_conscious(completed), False
+                # Issue 2821: say which line it was when another open line shares the title.
+                tag = shared_title_line_tag(picked[0], name_pool, [picked[0].id])
+                return completed_line_naming_its_line(completed, tag), False
             return ("I couldn't complete that to-do. It might have been deleted.", False)
 
         # ── two or more, a carve-out, or one loosely bound item: the mutation
@@ -1977,6 +2040,13 @@ class TodoIntentHandlers:
                 # #2219 Gap A (CXO 11-06 08:3x): one copy of a grouped line went; say
                 # how many are left, from the count the confirm carried.
                 return one_copy_result("delete", done_texts[0], int(copies) - 1), False
+            if len(done_texts) == 1 and not failed and not left:
+                # Issue 2821: the one-row confirm said its date; the result says it too.
+                shared = await self._one_row_shared_title_delete_result(
+                    done_texts[0], ctx.get(BATCH_DELETE_ONE_ROW_DUE_KEY), noun, user_id
+                )
+                if shared is not None:
+                    return shared, False
             logger.info(
                 "Todo batch deleted via router targets",
                 deleted=len(done_texts),
@@ -2206,6 +2276,22 @@ class TodoIntentHandlers:
             decline = grouped_delete_decline_line(picked[0].text, len(line), noun, _due)
         else:
             decline = _delete_decline_message([t.text for t in picked])
+            if len(picked) == 1 and not exclude:
+                # Issue 2821: a ONE-row line whose title another open line shares says
+                # its date, as the gate's and the pick's one-row confirms do (2794).
+                _one_due = shared_title_one_row_due(picked[0], name_pool)
+                # The undated line of a title a dated line shares says "no due date".
+                _one_tag = (
+                    "" if _one_due else shared_title_one_row_undated_tag(picked[0], name_pool)
+                )
+                if _one_due or _one_tag:
+                    question = delete_confirm_question(
+                        picked[0].text, noun, due=_one_due, tag=_one_tag
+                    )
+                    bound_ctx[BATCH_DELETE_ONE_ROW_DUE_KEY] = _one_due or _one_tag
+                    decline = one_row_delete_decline_line(
+                        picked[0].text, noun, _one_due or _one_tag
+                    )
         bound = Intent(
             category=intent.category,
             action=intent.action,
@@ -3611,6 +3697,30 @@ class TodoIntentHandlers:
             return None
         return one_copy_deleted_from_dated_line(title, str(due), left, noun)
 
+    async def _one_row_shared_title_delete_result(
+        self, title: str, due: Any, noun: str, user_id: Any
+    ) -> Optional[str]:
+        """Issue 2821 (CXO): the result line after a ONE-row line was deleted, when its
+        question said its date (``due``) because another line shares the title: the
+        count is of open rows with that title, read now. None when the question carried
+        no date, the read fails, the page read is capped (more rows matched than it
+        holds), or none is left: the caller's own words stand."""
+        if not due:
+            return None
+        try:
+            rows = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
+        except Exception as e:  # silent-ok: logged by type; the caller's own result line stands
+            logger.warning("one_row_delete_count_failed", error_type=type(e).__name__)
+            return None
+        if getattr(rows, "capped", False):
+            # Arch (01MAPRDWE5SJDA45YZCM7EJ523): a capped page holds only part of the
+            # list, so a count from it can be short. Say no number: the old line stands.
+            return None
+        left = sum(1 for t in rows or [] if getattr(t, "text", None) == title)
+        if left < 1:
+            return None
+        return one_row_deleted_from_shared_title(title, str(due), left, noun)
+
     async def _resolve_list_selection(self, message: str, user_id: Any):
         """#2219 / #2295: the op-local selector call (``todo_select_resolve``). Its own
         failures are outcome ``failed`` (today's list); this guards the client's build."""
@@ -3968,6 +4078,13 @@ class TodoIntentHandlers:
                         return _dated
                     # #2219 (CXO 11-06 08:30): one copy of a grouped line; say what's left.
                     return one_copy_result("delete", _resolved["text"], _copies - 1)
+                from services.intent_service.destructive_confirm import ONE_ROW_DUE_KEY
+
+                _shared = await self._one_row_shared_title_delete_result(
+                    _resolved["text"], _resolved.get(ONE_ROW_DUE_KEY), _noun, user_id
+                )
+                if _shared is not None:
+                    return _shared
                 return _delete_summary([_resolved["text"]], [], [], _noun)
             return _delete_summary([], [(_resolved["text"], "already gone")], [], _noun)
 

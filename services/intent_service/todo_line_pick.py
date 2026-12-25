@@ -377,7 +377,7 @@ async def _overdue_answer(
         logger.error("todo_group_line_list_failed", error_type=type(e).__name__)
         return {
             "message": (
-                "I couldn't look up your todos just now, so I haven't changed anything. "
+                "I couldn't look up your to-dos just now, so I haven't changed anything. "
                 "Try again in a moment."
             ),
             "intent_data": data,
@@ -402,7 +402,7 @@ async def _overdue_answer(
             return {
                 "message": (
                     f'I can\'t find "{text}" on your list anymore. '
-                    "Say 'show my todos' to see the list — nothing has been changed."
+                    "Say 'show my to-dos' to see the list — nothing has been changed."
                 ),
                 "intent_data": {**data, "line_target_gone": True},
             }
@@ -489,7 +489,7 @@ async def _act(
         todo_user_id = UUID(str(principal))
     except (ValueError, TypeError):
         return {
-            "message": f"I need you to be logged in to {verb} todos. Nothing has been changed.",
+            "message": f"I need you to be logged in to {verb} to-dos. Nothing has been changed.",
             "intent_data": {**data, "error_type": "AuthenticationRequired"},
         }
     service = intent_service.todo_handlers.todo_service
@@ -501,7 +501,7 @@ async def _act(
         logger.error("todo_group_line_list_failed", error=str(e), exc_info=True)
         return {
             "message": (
-                "I couldn't look up your todos just now, so I haven't changed anything. "
+                "I couldn't look up your to-dos just now, so I haven't changed anything. "
                 "Try again in a moment."
             ),
             "intent_data": data,
@@ -513,7 +513,7 @@ async def _act(
         return {
             "message": (
                 f'I can\'t find "{text}" on your list anymore. '
-                "Say 'show my todos' to see the list — nothing has been changed."
+                "Say 'show my to-dos' to see the list — nothing has been changed."
             ),
             "intent_data": {**data, "line_target_gone": True},
         }

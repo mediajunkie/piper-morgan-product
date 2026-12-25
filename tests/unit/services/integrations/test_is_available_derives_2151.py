@@ -363,7 +363,7 @@ class TestGateLine:
         assert svc._github_gate_failed(rf, "create_issue", "create that issue").message == (
             "Your GitHub connection isn't working anymore. Reconnect it in Settings → "
             "Integrations, and I can create that issue. Nothing was added. If you meant a "
-            'todo, say "add a todo: …" and I\'ll add it.'
+            'to-do, say "add a to-do: …" and I\'ll add it.'
         )
         for other in ("close_issue", "reopen_issue", "comment_issue", "update_issue"):
             assert "todo" not in svc._github_gate_failed(rf, other, "do that").message
@@ -382,7 +382,7 @@ class TestGateLine:
         )
         if action == "create_issue":
             # Issue 2411 (CXO 11-22, 01M82HRJC4): only this route can answer "add a task".
-            expected += ' If you meant a todo, say "add a todo: …" and I\'ll add it.'
+            expected += ' If you meant a to-do, say "add a to-do: …" and I\'ll add it.'
         assert said == expected
 
     def test_the_never_connected_create_issue_reply_is_cxos(self):
@@ -413,7 +413,7 @@ class TestGateLine:
             "I can create GitHub issues for you. "
         ]
         assert ISSUE_NOT_WORKING_TODO_HINT == (
-            'Nothing was added. If you meant a todo, say "add a todo: …" and I\'ll add it.'
+            'Nothing was added. If you meant a to-do, say "add a to-do: …" and I\'ll add it.'
         )
         assert "I can create and manage GitHub issues for you!" not in source
 
