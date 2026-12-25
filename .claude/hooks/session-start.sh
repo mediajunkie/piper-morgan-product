@@ -106,21 +106,26 @@ if [ "$CUR_BRANCH" = "main" ]; then
 fi
 
 # ─── 2. Mailbox Check (all role inboxes) ─────────────────────────────────────
-MAILBOXES_DIR="$PROJECT_ROOT/mailboxes"
+# Counts come from scripts/mailbox_root.py --counts (2600 step 5), which reads wherever the mail lives:
+# this worktree before cutover, the private clone's origin/main after. Called with an explicit cwd AND
+# the git environment cleared (Arch 01MAMYAFR3: a hook says which; this one does both). Counts only,
+# never a memo's text (HOST 01MANBMQC6). A failed read prints "not measured", never "all empty".
 UNREAD_SUMMARY=""
-
-if [ -d "$MAILBOXES_DIR" ]; then
-    for inbox in "$MAILBOXES_DIR"/*/inbox; do
-        [ -d "$inbox" ] || continue
-        role=$(basename "$(dirname "$inbox")")
-        count=$(find "$inbox" -maxdepth 1 -type f ! -name '.*' ! -name 'MANIFEST.md' 2>/dev/null | wc -l | tr -d ' ')
-        if [ "$count" -gt 0 ]; then
-            UNREAD_SUMMARY+="$role:$count "
-        fi
-    done
+MAIL_RC=0
+COUNTS=""
+if [ -f "$PROJECT_ROOT/scripts/mailbox_root.py" ]; then
+    COUNTS=$(cd "$PROJECT_ROOT" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
+        python3 "$PROJECT_ROOT/scripts/mailbox_root.py" --counts 2>/dev/null) || MAIL_RC=$?
+else
+    MAIL_RC=127
 fi
+while IFS=$'\t' read -r role count; do
+    [ -n "$role" ] && UNREAD_SUMMARY+="$role:$count "
+done <<< "$COUNTS"
 
-if [ -n "$UNREAD_SUMMARY" ]; then
+if [ "$MAIL_RC" -ne 0 ]; then
+    output+="MAILBOXES: mail not measured (mailbox_root.py exit $MAIL_RC)"$'\n'
+elif [ -n "$UNREAD_SUMMARY" ]; then
     output+="MAILBOXES WITH UNREAD: ${UNREAD_SUMMARY% }"$'\n'
 else
     output+="MAILBOXES: all empty"$'\n'
