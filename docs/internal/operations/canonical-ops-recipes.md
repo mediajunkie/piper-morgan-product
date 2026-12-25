@@ -754,6 +754,13 @@ python -m pytest tests/ -m "not llm" -q
 - **Migrations:** the seat whose push adds a migration runs `alembic upgrade head` against `piper_morgan`
   as point 1 says, and then `scripts/ensure-test-db.sh 1` and `scripts/ensure-test-db.sh 2`. A test
   database left behind fails its own check, and a suite on it fails on the missing column.
+- **Pushing a migration branch (point 5) before main has the migration** (Lead, 12-24, 2813's branch): the
+  pre-push smoke set runs on suite 1, which the branch's migration has not reached, so a test that needs
+  the new schema fails and the push is refused. Migrate suite 2 to the branch's head, select it for the
+  push (`set -a; . ~/.piper-shared/test-db-2.env; set +a`, then push from that shell), and then put it
+  back at once: `alembic downgrade <main's head>` on suite 2, and `scripts/ensure-test-db.sh --check 2`
+  reads READY. Quote the three in the log. While suite 2 stands at an unlanded revision, any other
+  seat's suite on it fails on an unknown revision, so the window stays as short as the push.
 - **On a machine with no test database** (the settings file is missing), a plain test run stops and says
   so. Run `scripts/ensure-test-db.sh 1` once; it needs the local `piper-postgres` container.
 - **A new test must not spell out a database address.** Build it with `tests.db_url.local_db_url()`;

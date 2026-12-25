@@ -2597,3 +2597,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2820	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do's due date is dropped when Piper has to ask which project (the question's record carries titles and priority only)	UX,owner:lead		
 2821	OPEN	Production	PROD-CONVO - Conversation Reliability	After picking a one-row to-do line whose title another line shares, the delete and complete replies don't say which one (2794 follow-up)	owner:lead		
 2822	OPEN	Production	PROD-CONVO - Conversation Reliability	'Mark X as done' on an open to-do is answered from due reminders when one is pending ('I couldn't find "X" in your due reminders')	UX,owner:lead		
+2824	CLOSED	Production	PROD-CONVO - Conversation Reliability	Delete and clear by name may fail for every other to-do while a reminder is due (2822's pool choice, in two more verbs)	owner:lead		NOT_PLANNED
+2823	OPEN	Production	PROD-CONVO - Conversation Reliability	Delete and clear by name may miss a to-do while a reminder is due (2822's pool, other verbs)	owner:lead		
