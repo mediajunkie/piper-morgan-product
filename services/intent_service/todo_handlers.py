@@ -311,6 +311,7 @@ def resolve_router_targets(
     *,
     loose: Optional[set] = None,
     said: Optional[str] = None,
+    name_candidates: Optional[List[Todo]] = None,
 ) -> Tuple[List[Todo], List[str]]:
     """Resolve mini-grammar tokens against ``candidates`` (list order = the
     order the user saw). Returns (resolved, unresolved-tokens). Never guesses:
@@ -334,8 +335,15 @@ def resolve_router_targets(
     context and can pass a whole one for a fragment the person typed: served on beta
     1804c804d2, "mark the room done" completed "zz book the room" at once. That was
     the right todo; 2506 was the wrong-expansion case of the same thing. "The person
-    named it exactly" means their words held the title, not the router's."""
+    named it exactly" means their words held the title, not the router's.
+
+    ``name_candidates`` (issue 2822, Arch 2026-12-24, mail 01MANGJX2ZA05ADBKABJWWNHE7):
+    the rows a NAME is looked up in, when they differ from ``candidates``. ``all``
+    still takes ``candidates``, and positions still index the list shown. A caller
+    whose ``candidates`` are only the due reminders passes every open to-do here, so
+    an exact title anywhere beats a partial match to a reminder."""
     said_norm = _norm_for_containment(said) if said is not None else None
+    named_in: List[Todo] = candidates if name_candidates is None else name_candidates
     picked: List[Todo] = []
     unresolved: List[str] = []
     seen: set = set()
@@ -396,18 +404,18 @@ def resolve_router_targets(
                 unresolved.append(raw)
             continue
         name = tok[5:].strip().strip("\"'“”‘’").lower() if low.startswith("name:") else low
-        exact = [t for t in candidates if (t.text or "").strip().lower() == name]
+        exact = [t for t in named_in if (t.text or "").strip().lower() == name]
         bound_by_exact_title = bool(exact)
         if not exact:
             partial = [
                 t
-                for t in candidates
+                for t in named_in
                 if name in (t.text or "").lower() or (t.text or "").strip().lower() in name
             ]
             if len({(t.text or "").strip().lower() for t in partial}) == 1:
                 exact = partial
             elif not partial:
-                exact = resolve_named_todo_target(name, candidates)
+                exact = resolve_named_todo_target(name, named_in)
                 if len({(t.text or "").strip().lower() for t in exact}) > 1:
                     exact = []
         if exact:
@@ -529,6 +537,12 @@ def filled_slots(slots: Sequence[Optional[Todo]]) -> List[Todo]:
 def _is_positional(token: str) -> bool:
     t = token.strip().strip("\"'“”‘’").lower()
     return t == "last" or bool(_ORDINAL_TOKEN_RE.match(t)) or bool(_RANGE_TOKEN_RE.match(t))
+
+
+def _names_only(tokens: List[str]) -> bool:
+    """Issue 2822: every token is a NAME: none is ``all``, a position or a range."""
+    cleaned = [t.strip().strip("\"'“”‘’").strip().lower() for t in tokens if t and t.strip()]
+    return bool(cleaned) and not any(t == "all" or _is_positional(t) for t in cleaned)
 
 
 # #2328: words that point at something without naming it. A completion target made
@@ -1428,12 +1442,24 @@ class TodoIntentHandlers:
                 )
 
         # ── candidate sets: what names/"all" index, and what ordinals may index ──
+        # Issue 2822 (Arch 2026-12-24, mail 01MANGJX2ZA05ADBKABJWWNHE7): a NAME is looked
+        # up among every open to-do, due or not. Before, any due reminder made the due
+        # reminders the only rows a name could reach, so "mark sort the plinth as done"
+        # was answered "couldn't find it in your due reminders" while it sat open.
+        # ``all``, positions and ranges are unchanged: ``all`` still means the due
+        # reminders when any are due (CXO 2026-10-06). A re-entry from a clear ask
+        # (issue 2785) keeps the pool its ids were bound in.
         due = await self._due_reminder_todos(user_id)
-        if due:
+        open_rows = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
+        clear_reentry = _clear_bound_ids(ctx) is not None
+        if due and (clear_reentry or not _names_only(list(targets) + list(exclude))):
             name_pool, pool_kind = due, "due reminders"
         else:
-            name_pool = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
-            pool_kind = "active todos"
+            name_pool, pool_kind = open_rows, "active todos"
+        # A clear re-entry resolves exactly as the clear ask did (``clear_todos.
+        # _candidate_pools``), so its names stay in the pool; every other turn's names
+        # read every open to-do.
+        named_in: Optional[List[Todo]] = None if clear_reentry else list(open_rows or [])
         if not name_pool:
             return (f"You have no {kind_words(pool_kind)} to mark done.", False)
         numbered = self._recall_numbered_list(session_id, principal or user_id)
@@ -1488,9 +1514,12 @@ class TodoIntentHandlers:
             loose=loosely_bound,
             # Issue 2513: a title the person's own words did not contain is loose.
             said=intent.original_message or ctx.get("original_message") or "",
+            name_candidates=named_in,  # issue 2822
         )
         excluded, unresolved_ex = (
-            resolve_router_targets(exclude, name_pool, ordinal_candidates=ordinal_pool)
+            resolve_router_targets(
+                exclude, name_pool, ordinal_candidates=ordinal_pool, name_candidates=named_in
+            )
             if exclude
             else ([], [])
         )
@@ -1556,7 +1585,9 @@ class TodoIntentHandlers:
                 head = positional_miss_head(first, ordinal_pool, listing_kind, len(listing_pool))
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
-                head = f'I couldn\'t find "{name}" in your {kind_words(listing_kind)}. You have:'
+                # Issue 2822 (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ): the miss names what
+                # the person asked for, never a pool they did not say.
+                head = f'I couldn\'t find a to-do called "{name}". You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
