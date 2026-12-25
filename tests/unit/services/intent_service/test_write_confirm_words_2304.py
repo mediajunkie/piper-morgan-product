@@ -130,7 +130,7 @@ async def _ask(action, message="", *, session_id=None, service=None, **context):
             'create an issue titled "Login bug" in acme/web',
             {},
             'Create an issue titled "Login bug" in acme/web? (yes/no)'
-            " If you meant a todo for your list, say no and ask again with the word todo.",
+            " If you meant a to-do for your list, say no and ask again with the word to-do.",
             'create an issue titled "Login bug" in acme/web',
         ),
         (
@@ -138,7 +138,7 @@ async def _ask(action, message="", *, session_id=None, service=None, **context):
             "file it",
             {"title": "Login bug", "repository": "acme/web"},
             'Create an issue titled "Login bug" in acme/web? (yes/no)'
-            " If you meant a todo for your list, say no and ask again with the word todo.",
+            " If you meant a to-do for your list, say no and ask again with the word to-do.",
             'create an issue titled "Login bug" in acme/web',
         ),
         (

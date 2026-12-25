@@ -546,7 +546,7 @@ async def get_project_todos(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve project todos",
+            detail="Failed to retrieve project to-dos",
         )
 
 

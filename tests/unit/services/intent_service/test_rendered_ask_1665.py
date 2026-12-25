@@ -178,7 +178,7 @@ class TestBuilderCarriedAsks:
     def test_standup_todo_offer_stores_its_question(self):
         built = build_overdue_todo_offer(_USER, _SESSION, _todo(), more_overdue=0)
         assert built.offer["question"] == built.question
-        assert "Want me to mark that overdue todo done? (yes/no)" in built.question
+        assert "Want me to mark that overdue to-do done? (yes/no)" in built.question
 
     def test_interview_invitation_stores_caller_rendered_lead(self):
         """The two invitation surfaces render DIFFERENT leads; the caller

@@ -336,7 +336,7 @@ async def handle_attention_query(
             if todo_reads_failed:
                 # #1069 / m-44: a read that failed is not a verified-empty
                 # list; say so instead of the exact empty line.
-                lines.append("I couldn't check your todos just now — ask me again in a moment.")
+                lines.append("I couldn't check your to-dos just now — ask me again in a moment.")
             else:
                 lines.append("Nothing due today and nothing overdue.")
         else:
@@ -373,14 +373,14 @@ async def handle_attention_query(
             # name what was checked, never assert a positive state.
             # #2151 (CXO 10-23 19:12): name only the sources actually read; with
             # none read OK beyond the todos' own lines, no "Nothing from…" at all.
-            checked = ["your flagged todos"]
+            checked = ["your flagged to-dos"]
             if calendar_unchecked is None:
                 checked.append("upcoming meetings")
             if not stale_read_failed:
                 checked.append("stale projects")
             if len(checked) == 3:
                 lines.append(
-                    "Nothing from your flagged todos, upcoming meetings or stale projects either."
+                    "Nothing from your flagged to-dos, upcoming meetings or stale projects either."
                 )
             else:
                 lines.append("Nothing from " + " or ".join(checked) + " either.")

@@ -204,7 +204,7 @@ class TestAcceptanceEntryPoint:
                 "user_id": user,
                 "todo_id": str(todo.id),
                 "todo_text": todo.text,
-                "summary": f'mark the overdue todo "{todo.text}" done',
+                "summary": f'mark the overdue to-do "{todo.text}" done',
             },
             "intent_service": service_stub,
         }
@@ -397,8 +397,8 @@ class TestEndToEndStandupOfferTurns:
         sid = "e2e-1617-state-q"
         armed = await _standup_turn(live_service, sid)
         offer_line = (
-            'Also: your todo "important thing" is overdue (was due 2026-08-10), '
-            "and 8 more todos are overdue behind it. "
+            'Also: your to-do "important thing" is overdue (was due 2026-08-10), '
+            "and 8 more to-dos are overdue behind it. "
             'Want me to mark "important thing" done? (yes/no)'
         )
         assert offer_line in armed.message  # PM's transcript, verbatim
