@@ -28,8 +28,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 **12-24 STOP (21:28). Full record: `dev/2026/12/24/2026-12-24-0627-arch-code-log.md`; every ruling is in decisions.log.**
 - **Beta serves `b569c9a78a`, v0.9.0.1** (validated by me 19:56; promotion 100). Main CI is 14/14 green at STOP.
 - **The v0.9.0.1 tag** is prepared locally by PZ, read by me and HOST, and carded for xian (no date; holiday). The order after the push: Docs runs a real update from v0.9.0.0 (seeded copy ready on piper-clean), then PZ corrects the notes, then the notes go on the GitHub release. When Exec says the tag is pushed, nothing is owed by Arch beyond reading Docs' result.
-- **On main, not served (next promotion):** 2818 (`affedb251e`), 2822 (`abdbc79ce1`). **Reviewed, landing next:**
-  - 2823 at `176c01e6be` (PASS; asked for a bare-confirm re-entry test);
+- **On main, not served (next promotion):** 2818 (`affedb251e`), 2822 (`abdbc79ce1`), 2823 (`1ed01aff1e`, with two re-entry tests that pin the existing one-item confirm). **Reviewed, landing next:**
   - 2828 at `c4ce4847fd` (PASS; CXO wants the two count lines plus a `todo` sweep, which will send me a delta).
 - **Validate the next promotion:** ancestors 2818, 2822, 2823, 2828 as landed; no migration unless named.
 - **Documents migration `c2813docrec`** (2813 and 2814): Lead's rebuilt tip `07bd5e897c`, PR 2826. Arch-Review and Custody-Read stand, on PR 2826's Tests run being green. Rulings: keep the unique `chromadb_base_id` index (2816 needs no shared-id branch); the wizard delete is pinned. Snapshot-to-dispatch gap ≤30 min with nothing promoted between. Sitting is Monday 12-28 or later: counts first, snapshot last. **After it serves:** validate (alembic `c2813docrec`, the three backfill counts in the deploy log).
