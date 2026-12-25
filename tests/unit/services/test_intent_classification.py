@@ -13,7 +13,6 @@ def classifier():
     mock_llm = AsyncMock()
     mock_knowledge_graph = MagicMock()
     ingester_mock = MagicMock()
-    ingester_mock.search_with_context = AsyncMock(return_value=[])
     mock_knowledge_graph.get_ingester = MagicMock(return_value=ingester_mock)
 
     classifier_instance = IntentClassifier(

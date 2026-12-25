@@ -34,6 +34,8 @@ These models support business capabilities by combining domain logic with necess
 ## Knowledge Management
 
 ### Document
+> **Removed in issue 2815 (2026-12-24).** This class had no user outside its own tests and was deleted from `services/domain/models.py`. The section is kept as history.
+
 **Purpose**: Core document entity for document memory system
 **Layer**: Supporting Domain Model
 **Tags**: #knowledge #documents

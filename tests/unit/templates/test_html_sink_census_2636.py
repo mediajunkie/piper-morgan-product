@@ -46,13 +46,11 @@ _SINK = re.compile(
 SINKS: dict[str, tuple[int, str]] = {
     "templates/components/channel_continuity.html": (4, "fixed markup; clears"),
     "templates/components/command_palette.html": (2, "the file's own fixed command list"),
-    "templates/components/document_window.html": (2, "fixed markup"),
     "templates/components/history_sidebar.html": (3, "fixed markup and two fixed lines"),
     "templates/components/project_config_panel.html": (
         12,
         "escaped at the build site; built-in type and field definitions",
     ),
-    "templates/documents.html": (2, "fixed markup"),
     "templates/files.html": (
         4,
         "escaped at the build site; the preview body is escaped by its two callers "
