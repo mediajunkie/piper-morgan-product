@@ -2463,6 +2463,21 @@ class ConversationalFloor:
                 confidence=ctx.intent_confidence,
                 user_message=ctx.user_message,
             )
+        # Issues 2835 and 2841 (Arch, decisions.log 2026-12-25 13:29): a write verb
+        # with no noun that the router answered "clarify" is not the model's to
+        # answer. Code's fixed line, no model, no write.
+        from services.intent_service.write_verb_guard import write_verb_guard_line
+
+        guarded = write_verb_guard_line(ctx.user_message)
+        if guarded is not None:
+            return FloorResponse(
+                message=guarded,
+                floor_hit=True,
+                original_category=ctx.intent_category,
+                original_action=ctx.intent_action,
+                confidence=ctx.intent_confidence,
+                user_message=ctx.user_message,
+            )
         ctx = await with_shown_list_view(ctx)  # issue 2747: the list the person saw
         system_prompt = await self._get_system_prompt(ctx)
         # #2236 (ADR-080): on the capability answer, code renders the capability
