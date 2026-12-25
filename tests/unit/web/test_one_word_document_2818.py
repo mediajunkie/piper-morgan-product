@@ -290,7 +290,6 @@ _INTERPOLATED = re.compile(r"\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}")
 #: computer is a file; once Piper holds it, it is a document.
 PAGE_KEPT = {
     "Drop files to upload": "choosing from the computer (CXO 01MANGBYNYA)",
-    "Add a File": "choosing from the computer (CXO 01MANGBYNYA)",
     "Select File": "choosing from the computer (CXO 01MANGBYNYA)",
     "Choose file": "choosing from the computer (CXO 01MANGPQS2H)",
     "Please select a file": "choosing from the computer (CXO 01MANGPQS2H)",
