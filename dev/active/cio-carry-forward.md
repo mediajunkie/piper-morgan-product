@@ -10,11 +10,11 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-25, after the 11:13 mail wake).** Mail 0; owed: `tools-python-land` (install part).
-- **2833 LANDED** `fa787d5f2c` (origin/main `b9618a3f1f`). Pard has the go (mediajunkie `b4b6744eab`). Until Pard runs the four lines, bare python3 is still 3.15 without yaml, so use `python3.14` or the private PATH shim. Next: Pard's whats-armed row (ARMED), then the stopgap out and a mail-wake read time. Then HOST checks bare `import yaml`, I send a line to every seat, Exec is told, and the issue closes with evidence. Then 2834 (hash pins).
-- **Main's Tests run on `b9618a3f1f`:** not read yet; Lead reads it too.
-- **Watchdog on v4 (row 11l):** HOST yes with six conditions (01MAQ6MZMX), Arch's early read met (01MAQ6QZYE). Build is banked to the next compaction or a fresh session.
-- **Haiku re-recording:** Lead runs it after HOST's ledger figure. I compare after.
+**Now (12-25, afternoon mail wakes).** Mail 0; owed 0 open (tools-python-land closed).
+- **2833 CLOSED** (three seats verified bare python3; board Done). Bare python3 is the tools venv at every seat.
+- **2834** branch `cio/2834-tools-python-hashes` `b5dfd3de50`, reviews asked 01MAQBP781 (HOST custody, Arch). After both: squash-land with trailers, Pard runs `--build` (one line), I read the freeze against the file and whats-armed, then close.
+- **Piper Local:** stage 1 PASS for the 27B with the tuned prompt against the fresh Haiku (fork `22349e8068`); Exec told 01MAQBR1NG for xian's talk.
+- **Watchdog on v4 (row 11l):** HOST yes, six conditions; build banked to the next compaction or a fresh session.
 - **2600 step 5 left:** skills' v3 steps and class (b) writers (banked likewise).
 - **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q).
 
