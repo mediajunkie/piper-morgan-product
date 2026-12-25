@@ -12,6 +12,7 @@
 #   C7 MAIL_EDIT_EXISTING is refused in clone mode
 #   C8 the roster check runs on the snapshot, against MAIL (made-up names)
 #   C9 in-repo mode is unchanged: with no clone named, a send lands on SRC's origin
+#   C10 a memo changed after the read is kept with a warning, and the pushed copy is the snapshot (Arch)
 set -uo pipefail
 
 V3="$(cd "$(dirname "$0")" && pwd)/mail-send.sh"
@@ -120,6 +121,17 @@ git clone -q "$MAIL_ORIGIN" "$T/s9"; mkdir -p "$T/s9/scripts"; cp "$T/s1/scripts
 printf 'in repo\n' > "$T/s9/mailboxes/cxo/inbox/c9.md"
 out=$(env -u PIPER_MAILBOX_REPO PIPER_REPO="$T/s9" bash "$V3" "mail(t): C9" mailboxes/cxo/inbox/c9.md 2>&1); rc=$?
 [ "$rc" -eq 0 ] && on "$T/s9" mailboxes/cxo/inbox/c9.md && ok "lands on the repo's own origin" || { no "in-repo send failed (rc $rc)"; echo "$out" | sed 's/^/      /'; }
+
+echo "── C10: a memo changed after the read is kept, with a warning (Arch) ──"
+seat s10
+# session_trailers.sh runs after the snapshot and before the push: use it as the hook that edits the memo.
+printf '#!/usr/bin/env bash\nprintf "edited later\\n" > "%s"\n' "$T/s10/mailboxes/cxo/inbox/c10.md" > "$T/s10/scripts/session_trailers.sh"
+printf 'first\n' > "$T/s10/mailboxes/cxo/inbox/c10.md"
+out=$(PIPER_REPO="$T/s10" bash "$V3" "mail(t): C10" mailboxes/cxo/inbox/c10.md 2>&1); rc=$?
+[ "$rc" -eq 0 ] && on "$T/mailclone" mailboxes/cxo/inbox/c10.md && ok "sent" || { no "not sent (rc $rc)"; echo "$out" | sed 's/^/      /'; }
+[ "$(git -C "$T/mailclone" show origin/main:mailboxes/cxo/inbox/c10.md)" = "first" ] && ok "the pushed copy is the snapshot" || no "pushed copy is not the snapshot"
+[ "$(cat "$T/s10/mailboxes/cxo/inbox/c10.md" 2>/dev/null)" = "edited later" ] && ok "the changed file survives" || no "the changed file was deleted"
+echo "$out" | grep -q "kept 'mailboxes/cxo/inbox/c10.md'" && ok "a warning names it" || no "no warning"
 
 echo "════════ RESULT: $PASS passed, $FAIL failed ════════"
 [ "$FAIL" -eq 0 ]

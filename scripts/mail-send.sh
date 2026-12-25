@@ -490,8 +490,16 @@ while :; do
         reconcile_failed=""
         if clone_mode; then
             # The sender's copy is an ignored file in its own worktree, and origin/main now holds it: delete it (CIO's answer to Arch, 12-24).
+            # Only if it still holds what was pushed (Arch, 01MANA3AA1): a file changed after the snapshot
+            # exists nowhere else, so it is kept and named.
             for f in "$@"; do
-                err=$(rm -f "$SRC/$f" 2>&1) || reconcile_failed="${reconcile_failed}${f}: ${err}"$'\n'
+                pushed=$(M rev-parse -q --verify "$tree:$f" 2>/dev/null || true)
+                ondisk=$(M hash-object -- "$SRC/$f" 2>/dev/null || true)
+                if [ -n "$pushed" ] && [ "$pushed" = "$ondisk" ]; then
+                    err=$(rm -f "$SRC/$f" 2>&1) || reconcile_failed="${reconcile_failed}${f}: ${err}"$'\n'
+                else
+                    echo "mail-send: WARNING — kept '$f': it changed after it was read for this send, so the pushed copy is the earlier one. Send the new version under a new name if it matters." >&2
+                fi
             done
         fi
         for f in "$@"; do
