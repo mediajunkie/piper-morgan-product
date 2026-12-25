@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 17:32 PST",
+ "as_of": "2026-12-24 17:37 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -74,6 +74,43 @@
    "rank": 3
   },
   {
+   "id": "pm-2577-rollback-token",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "write",
+   "essence": "Make the rollback token: one paste, two minutes (2577)",
+   "hover": "HOST has said go. The token itself never shows on screen.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "No date; it finishes the rollback setup"
+   },
+   "briefing": "HOST checked your three settings and says go. One paste in a terminal on Amber makes a one-year deploy token for beta's app only and stores it straight in the beta-rollback environment on GitHub. The paste is on Exec's own card page and board. It prints a tick line, then only the token's first and last four characters. Send those eight characters and nothing else. If anything longer appears, or an error, stop and tell Exec.",
+   "brief": "HOST checked your three settings and says go. This one paste makes a one-year deploy token for beta's app only and stores it straight in the beta-rollback environment on GitHub. The token itself never shows on screen.",
+   "steps": [
+    {
+     "text": "In a terminal on Amber, paste this whole line:",
+     "copy": "T=\"$(FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h)\" && [ -n \"$T\" ] && printf %s \"$T\" | gh secret set FLY_API_TOKEN_BETA_ROLLBACK --env beta-rollback -R mediajunkie/piper-morgan-product && echo \"${T:0:4}...${T: -4}\"; unset T"
+    },
+    {
+     "text": "You should see a tick beside 'Set Actions secret FLY_API_TOKEN_BETA_ROLLBACK', then four characters, three dots and four characters."
+    },
+    {
+     "text": "Paste only that short last line below. If you see an error, or anything longer that looks like a token, stop and tell Exec without pasting it."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2577",
+   "ctxlabel": "The issue (GitHub)",
+   "ask": {
+    "prompt": "The first and last four characters",
+    "placeholder": "ABCD...WXYZ"
+   },
+   "effort": "minutes",
+   "sprint": 5,
+   "rank": 4
+  },
+  {
    "id": "pm-vision-talk",
    "project": "Piper",
    "poc": "Exec",
@@ -93,7 +130,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2533-vpn",
@@ -115,7 +152,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-invitation-sent",
@@ -137,7 +174,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2439-write",
@@ -159,7 +196,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-openai-sitting",
@@ -181,7 +218,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-2468-sitting",
@@ -203,7 +240,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2703-hand-counts",
@@ -232,7 +269,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-posture-paper",
@@ -254,7 +291,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-2608-read",
@@ -276,7 +313,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-seat-test-key",
@@ -317,7 +354,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 14
   }
  ]
 }
