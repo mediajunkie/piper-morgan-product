@@ -110,11 +110,13 @@ fi
 # this worktree before cutover, the private clone's origin/main after. Called with an explicit cwd AND
 # the git environment cleared (Arch 01MAMYAFR3: a hook says which; this one does both). Counts only,
 # never a memo's text (HOST 01MANBMQC6). A failed read prints "not measured", never "all empty".
+# One fetch try, not three: at most PIPER_MAIL_FETCH_TIMEOUT (10 s) when GitHub doesn't answer
+# (HOST 01MANDEEY3, Arch 01MANE1P1B).
 UNREAD_SUMMARY=""
 MAIL_RC=0
 COUNTS=""
 if [ -f "$PROJECT_ROOT/scripts/mailbox_root.py" ]; then
-    COUNTS=$(cd "$PROJECT_ROOT" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE \
+    COUNTS=$(cd "$PROJECT_ROOT" && env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE PIPER_MAIL_FETCH_TRIES=1 \
         python3 "$PROJECT_ROOT/scripts/mailbox_root.py" --counts 2>/dev/null) || MAIL_RC=$?
 else
     MAIL_RC=127
