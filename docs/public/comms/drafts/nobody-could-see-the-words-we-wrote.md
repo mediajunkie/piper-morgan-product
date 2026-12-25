@@ -55,7 +55,7 @@ caption: ''
 
 ---
 
-*Next on Building Piper Morgan: [TEASE: next non-Ship post. Nothing is on the calendar after this one yet (checked 12-25). Fill in, or cut the line, once the next slot is set.]*
+*Next on Building Piper Morgan: [TEASE: "Naming the Version" (Thu 01-07, a working title). Swap in the final title once you set it.]*
 
 *[Reader question, yours to write. A start: "When did you last see your error messages on a real screen?"]*
 
