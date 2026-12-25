@@ -152,6 +152,15 @@ def test_non_memo_names_refused(mail, bad):
     assert tip(mail) == before
 
 
+@pytest.mark.parametrize("role", ["../x", "cio/inbox", ".hidden", "xian (ceo)"])
+def test_non_plain_roles_refused(mail, role):
+    before = tip(mail)
+    r = run(mail, role, "a.md")
+    assert r.returncode == 1
+    assert "plain role folder name" in r.stderr
+    assert tip(mail) == before
+
+
 def test_usage(mail):
     assert run(mail).returncode == 2
     assert run(mail, "cio").returncode == 2

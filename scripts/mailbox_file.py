@@ -14,6 +14,10 @@ force, and no delete except the inbox half of a move. An SSH remote is refused, 
 loudly with no fallback. Every git call clears an inherited GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE
 (Arch: a hook's GIT_DIR wins over -C).
 
+ROLE must be a plain folder name (letters, digits and hyphens; HOST 01MANA5ZWA), since the tool deletes the
+inbox half. It does not check that the caller IS that role: any seat can file any role's mail, as with
+`git mv` today. Fencing that would need a sender check like mail4.py's branch-name check.
+
 A NAME already in read/ with the same content is filed by removing the inbox copy; with other content it
 is refused. A NAME not in the inbox is refused. Nothing is sent unless every NAME passes.
 
@@ -24,6 +28,7 @@ Concept: docs/internal/operations/mailboxes-private-move-plan-2026-12.md (step 5
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -45,6 +50,9 @@ AUTH_SIGNS = (
     "could not read username",
     "returned error: 403",
 )
+
+
+ROLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*$")
 
 
 class Refused(Exception):
@@ -101,6 +109,8 @@ def _trailers() -> str:
 
 def plan(repo: Path, base: str, role: str, names: list[str]) -> list[tuple[str, str, str, bool]]:
     """(src, dst, blob, dst_already_same) per NAME, or Refused. Reads only origin/main."""
+    if not ROLE_RE.match(role):
+        raise Refused(f"'{role}' is not a plain role folder name (letters, digits, hyphens)")
     out = []
     for name in names:
         if not name or "/" in name or name in (".", "..") or name == "MANIFEST.md":
