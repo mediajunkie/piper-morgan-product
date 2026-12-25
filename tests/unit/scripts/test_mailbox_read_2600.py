@@ -160,6 +160,9 @@ def test_same_output_in_both_modes(mail):
         ("--ls", "mailboxes"),
         ("--show", "mailboxes/cio/inbox/a.md"),
         ("--show", "mailboxes/cio/inbox/b c.md"),
+        ("--tree", "mailboxes/cio"),
+        ("--tree", "mailboxes/cio", "-z"),
+        ("--tree", "mailboxes"),
         ("--counts",),
     ):
         a = run(*args, env_extra=in_repo, cwd=mail["seed"])
@@ -223,3 +226,60 @@ def test_unresolvable_ref_after_good_fetch_is_not_measured(mail):
         assert r.returncode == 4, (args, r.stderr)
         assert "mail not measured" in r.stderr
         assert r.stdout == ""
+
+
+def test_tree_lists_files_recursively_relative_to_path(mail):
+    _commit_memo(mail["seed"], "mailboxes/cio/read/old.md", "old\n")
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/sub/deep.md", "d\n")
+    _commit_memo(mail["seed"], "mailboxes/lead/inbox/x.md", "x\n")
+    r = run("--tree", "mailboxes/cio", env_extra=clone_env(mail))
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines() == ["inbox/a.md", "inbox/sub/deep.md", "read/old.md"]
+
+
+def test_tree_one_fetch_for_the_whole_walk(mail):
+    _commit_memo(mail["seed"], "mailboxes/cio/read/old.md", "old\n")
+    r = run("--tree", "mailboxes", env_extra=clone_env(mail))
+    assert r.returncode == 0, r.stderr
+    assert r.stderr.count("read at ") == 1
+
+
+def test_tree_z_is_nul_terminated(mail):
+    _commit_memo(mail["seed"], "mailboxes/cio/inbox/été — x.md", "n\n")
+    r = run("--tree", "mailboxes/cio/inbox", "-z", env_extra=clone_env(mail))
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split("\0") == ["a.md", "été — x.md", ""]
+
+
+def test_tree_missing_path_is_exit_5_and_bad_path_exit_2(mail):
+    assert run("--tree", "mailboxes/nobody", env_extra=clone_env(mail)).returncode == 5
+    assert run("--tree", "mailboxes/../x", env_extra=clone_env(mail)).returncode == 2
+
+
+def test_tree_failed_fetch_is_not_measured(mail):
+    _g("remote", "set-url", "origin", str(mail["tmp"] / "gone.git"), cwd=mail["clone"])
+    r = run("--tree", "mailboxes", env_extra=clone_env(mail))
+    assert r.returncode == 4
+    assert r.stdout == ""
+
+
+def _counting_remote(mail, tmp_path):
+    """A remote whose transport logs each try and then hangs."""
+    log = tmp_path / "tries.log"
+    hang = tmp_path / "hang.sh"
+    hang.write_text(f"#!/bin/sh\necho try >> {log}\nsleep 30\n")
+    hang.chmod(0o755)
+    _g("config", "core.sshCommand", str(hang), cwd=mail["clone"])
+    _g("remote", "set-url", "origin", "ssh://example.invalid/x.git", cwd=mail["clone"])
+    return log
+
+
+@pytest.mark.parametrize("tries,expected", [("1", 1), ("2", 2), ("0", 1), ("x", 3)])
+def test_fetch_tries_from_the_environment(mail, tmp_path, tries, expected):
+    """PIPER_MAIL_FETCH_TRIES (HOST 01MANDEEY3, Arch 01MANE1P1B): a hook sets 1. At least one try;
+    a value that isn't a number means the default, 3."""
+    log = _counting_remote(mail, tmp_path)
+    env = clone_env(mail) | {"PIPER_MAIL_FETCH_TIMEOUT": "1", "PIPER_MAIL_FETCH_TRIES": tries}
+    r = run("--counts", env_extra=env)
+    assert r.returncode == 4
+    assert log.read_text().count("try") == expected
