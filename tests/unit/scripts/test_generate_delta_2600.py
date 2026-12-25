@@ -141,7 +141,9 @@ def test_single_role_signal_counts_memos(repo):
     assert ", 2 new memos," in r.stdout
 
 
-@pytest.mark.parametrize("bad", ["cio opus-log.md", "  "])
+@pytest.mark.parametrize(
+    "bad", ["cio opus-log.md", "  ", "cio a/b", "../x", "cio -rf", "xian (ceo)", "x.md"]
+)
 def test_bad_roles_refused(repo, bad):
     assert run(repo, "--roles", bad).returncode == 1
 
@@ -156,3 +158,16 @@ def test_each_role_keeps_its_own_cutoff(repo):
     assert r.returncode == 0, r.stderr
     assert "- inbox: `new.md`" in delta(repo, "cio")  # cio: no log, the 24h fallback
     assert "## New memos (0)" in delta(repo, "lead")  # l.md landed before lead's log
+
+
+def test_an_old_cutoff_is_clamped_not_unmeasured(repo):
+    """Arch 01MANSD096: a cutoff past the 92-day read window is held to 14 days and says so."""
+    old = (dt.datetime.now() - dt.timedelta(days=200)).strftime("%Y-%m-%dT%H:%M:%S")
+    r = run(repo, "--roles", "cio lead", "--cutoff", old)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == ["cio", "lead"]
+    for role in ("cio", "lead"):
+        text = delta(repo, role)
+        assert "window clamped to 14 days; last session " in text
+        assert "not measured" not in text
+    assert "## New memos (3)" in delta(repo, "cio")  # old.md is 2 days old: inside 14 days

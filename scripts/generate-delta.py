@@ -87,7 +87,14 @@ def _fallback_cutoff() -> datetime:
 # Valid role-slug charset (matches the mailbox/log convention: lowercase, digits,
 # spaces, parens, hyphens — e.g. "cio", "xian (ceo)"). Notably excludes ".", so a
 # filename fragment like "opus-log.md" (the #1153 mis-parse) is rejected.
-ROLE_SLUG_RE = re.compile(r"[a-z0-9 ()-]+$")
+# Tightened 12-24 (HOST 01MANSBAXA): the script writes and prunes files named by the role, so a
+# role is a letter or digit then letters, digits and hyphens, as the filing tool requires.
+ROLE_SLUG_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
+
+# One read serves every role from the oldest cutoff, and mailbox_root.py refuses a window over 92
+# days; a dormant seat's old log would make every role "not measured". So each role's cutoff is
+# held to at most this many days back, and its file says so (Arch 01MANSD096).
+MAX_CUTOFF_DAYS = 14
 
 
 def prune_old_deltas(role: str, out_dir: Path, retention_days: int = 7) -> int:
@@ -211,7 +218,9 @@ def write_delta_file(
     lines.append(f"# Delta — {role} — {today}")
     lines.append("")
     src = (
-        f"from session log `{cutoff_source}`"
+        cutoff_source
+        if cutoff_source and cutoff_source.startswith(("window clamped", "manual override"))
+        else f"from session log `{cutoff_source}`"
         if cutoff_source
         else "24h fallback (no recent log found)"
     )
@@ -328,15 +337,22 @@ def main() -> int:
             return 1
 
     cutoffs: dict[str, tuple[datetime, str | None]] = {}
+    floor = datetime.now() - timedelta(days=MAX_CUTOFF_DAYS)
     for role in roles:
         if args.cutoff:
             try:
-                cutoffs[role] = (datetime.fromisoformat(args.cutoff), "manual override")
+                c, src = datetime.fromisoformat(args.cutoff), "manual override"
             except ValueError:
                 print(f"error: invalid --cutoff value: {args.cutoff}", file=sys.stderr)
                 return 1
         else:
-            cutoffs[role] = find_last_session_cutoff(role)
+            c, src = find_last_session_cutoff(role)
+        if c.tzinfo is not None:
+            c = c.astimezone().replace(tzinfo=None)
+        if c < floor:
+            src = f"window clamped to {MAX_CUTOFF_DAYS} days; last session {c:%Y-%m-%d} ({src or 'none'})"
+            c = floor
+        cutoffs[role] = (c, src)
 
     memos, memo_source = new_memos_since({r: c for r, (c, _) in cutoffs.items()})
 
