@@ -134,6 +134,10 @@ r=$(scripts/ensure-ruff.sh 2>/dev/null | tail -1)
 if [ -n "$r" ] && [ -x "$r" ]; then row ARMED file "ruff (ensure-ruff.sh)" "$r"; else row "NOT ARMED" file "ruff (ensure-ruff.sh)" "did not resolve"; fi
 p=$(scripts/ensure-pytest-env.sh 2>/dev/null | tail -1)
 if [ -n "$p" ] && [ -x "$p" ]; then row ARMED file "pytest env (ensure-pytest-env.sh)" "$p"; else row "NOT ARMED" file "pytest env (ensure-pytest-env.sh)" "did not resolve (pre-push smoke runs unchecked)"; fi
+# 2833: bare python3 must be the cohort's tools venv (the ~/.local/bin/python3 shim), or mail4.py and
+# every yaml-importing script fail for every seat, as on 12-25 when Homebrew moved python3 to 3.15.
+t=$(scripts/ensure-tools-python.sh 2>/dev/null | tail -1)
+if [ -n "$t" ] && [ -x "$t" ] && [ "$(python3 -c 'import sys; print(sys.prefix)' 2>/dev/null)" = "$("$t" -c 'import sys; print(sys.prefix)' 2>/dev/null)" ]; then row ARMED file "tools python (ensure-tools-python.sh; bare python3)" "$t"; else row "NOT ARMED" file "tools python (ensure-tools-python.sh; bare python3)" "venv not built, or bare python3 is not it (issue 2833; Pard: --build, --install-shim)"; fi
 
 # 6. Code-push hold (ops/code-push-hold.md; HOST 01MANP5GR8): a hold older than 3 hours is flagged, so a
 # forgotten one doesn't freeze code pushes. Read from origin/main as fetched; prints the who: line only.
