@@ -183,6 +183,12 @@ async def two_accounts(tmp_path):
         yield SimpleNamespace(ids=ids, files=files)
     finally:
         async with AsyncSessionFactory.session_scope() as session:
+            # Issue 2813: a document record links to its upload with RESTRICT, so any
+            # record goes before the upload.
+            await session.execute(
+                text("DELETE FROM documents WHERE uploaded_file_id = ANY(:ids)"),
+                {"ids": list(files.values())},
+            )
             await session.execute(
                 text("DELETE FROM uploaded_files WHERE id = ANY(:ids)"),
                 {"ids": list(files.values())},

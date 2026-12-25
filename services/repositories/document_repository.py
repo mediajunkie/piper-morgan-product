@@ -97,7 +97,9 @@ class DocumentRepository:
             )
         row = await self.get_by_base_id(chromadb_base_id)
         if row is None:
-            row = DocumentDB(chromadb_base_id=chromadb_base_id)
+            # Issue 2813: a row written by base id alone is an operator ingest's. (D3b
+            # will index an upload through its own row, which already has a kind.)
+            row = DocumentDB(chromadb_base_id=chromadb_base_id, source_kind="operator")
             self.session.add(row)
         elif row.owner_id is not None and _as_uuid_or_none(row.owner_id) != owner_uuid:
             # Issue 2465 (Arch, 2026-12-04): the row is one per base id, and the base id
@@ -135,7 +137,9 @@ class DocumentRepository:
         query results.
         """
         principal = _as_uuid_or_none(principal_owner_id)
-        stmt = select(DocumentDB.chromadb_base_id)
+        # Issue 2813: only a row in the index has a base id. Rows for uploads and saved
+        # outputs that are not indexed are not this reader's.
+        stmt = select(DocumentDB.chromadb_base_id).where(DocumentDB.chromadb_base_id.isnot(None))
         if principal is None:
             stmt = stmt.where(DocumentDB.is_global_pm_domain.is_(True))
         else:
@@ -143,7 +147,7 @@ class DocumentRepository:
                 (DocumentDB.is_global_pm_domain.is_(True)) | (DocumentDB.owner_id == principal)
             )
         result = await self.session.execute(stmt)
-        return set(result.scalars().all())
+        return {base_id for base_id in result.scalars().all() if base_id}
 
     async def list_for_owner(self, principal_owner_id: Union[str, UUID, None]) -> List[DocumentDB]:
         """The principal's OWN documents (owner == principal), newest-first.
@@ -153,6 +157,10 @@ class DocumentRepository:
         reasoning-context for the reads, not personal-radar items; a user's Radar shows
         their own docs, not the global PM knowledge base). None/non-UUID principal → []
         (m-40 graceful — a non-UUID can't own anything).
+
+        Issue 2813: indexed rows only, which is what this returned before every upload
+        and saved output had a row. Whether Radar should show those is a later product
+        decision (Arch, CXO, PPM, 2026-12-24), not a side effect of the record.
         """
         principal = _as_uuid_or_none(principal_owner_id)
         if principal is None:
@@ -160,6 +168,85 @@ class DocumentRepository:
         result = await self.session.execute(
             select(DocumentDB)
             .where(DocumentDB.owner_id == principal)
+            .where(DocumentDB.chromadb_base_id.isnot(None))
             .order_by(DocumentDB.updated_at.desc())
         )
         return list(result.scalars().all())
+
+    # --- issue 2814: the record of an upload and of a saved output -------------------
+    # Each adds to the caller's session and flushes; the caller commits, so the record
+    # and the row it records are written together or not at all.
+
+    async def record_upload(
+        self,
+        uploaded_file_id: str,
+        owner_id: Union[str, UUID, None],
+        content_sha256: Optional[str] = None,
+    ) -> DocumentDB:
+        """The ``documents`` row of a new upload. Never global, never indexed here."""
+        owner_uuid = _as_uuid_or_none(owner_id)
+        if owner_uuid is None:
+            raise ValueError("documents.owner_id is NOT NULL: an upload's owner is not a user id")
+        row = DocumentDB(
+            owner_id=owner_uuid,
+            is_global_pm_domain=False,
+            source_kind="uploaded",
+            uploaded_file_id=uploaded_file_id,
+            content_sha256=content_sha256,
+        )
+        self.session.add(row)
+        await self.session.flush()
+        return row
+
+    async def record_saved_output(
+        self, artifact_id: str, owner_id: Union[str, UUID, None]
+    ) -> DocumentDB:
+        """The ``documents`` row of a new saved output. Never global, never indexed here."""
+        owner_uuid = _as_uuid_or_none(owner_id)
+        if owner_uuid is None:
+            raise ValueError(
+                "documents.owner_id is NOT NULL: a saved output's owner is not a user id"
+            )
+        row = DocumentDB(
+            owner_id=owner_uuid,
+            is_global_pm_domain=False,
+            source_kind="generated",
+            artifact_id=artifact_id,
+        )
+        self.session.add(row)
+        await self.session.flush()
+        return row
+
+    async def delete_for_upload(
+        self, uploaded_file_id: str, owner_id: Union[str, UUID, None]
+    ) -> Optional[str]:
+        """Delete an upload's record before the upload itself (the link is RESTRICT).
+
+        ``owner_id`` is the upload's own owner, which the caller has in hand: the record
+        is found by its link and its owner together. Returns the row's index base id, or
+        None when it has none or there is no row.
+        """
+        return await self._delete_linked(DocumentDB.uploaded_file_id == uploaded_file_id, owner_id)
+
+    async def delete_for_saved_output(
+        self, artifact_id: str, owner_id: Union[str, UUID, None]
+    ) -> Optional[str]:
+        """Delete a saved output's record before the saved output itself. ``owner_id`` is
+        the saved output's own owner."""
+        return await self._delete_linked(DocumentDB.artifact_id == artifact_id, owner_id)
+
+    async def _delete_linked(self, link, owner_id: Union[str, UUID, None]) -> Optional[str]:
+        owner_uuid = _as_uuid_or_none(owner_id)
+        if owner_uuid is None:
+            return None  # an owner that is not a user's id cannot own a record
+        row = (
+            await self.session.execute(
+                select(DocumentDB).where(DocumentDB.owner_id == owner_uuid).where(link)
+            )
+        ).scalar_one_or_none()
+        if row is None:
+            return None
+        base_id = row.chromadb_base_id
+        await self.session.delete(row)
+        await self.session.flush()
+        return base_id
