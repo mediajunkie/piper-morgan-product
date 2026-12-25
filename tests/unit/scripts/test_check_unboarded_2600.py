@@ -125,3 +125,35 @@ def test_measured_scan_records_the_marker(repo):
     assert r.returncode == 0
     assert "recorded scan time" in r.stdout
     assert marker.exists()
+
+
+def test_one_fetch_per_scan(repo, tmp_path):
+    """Arch 01MANQXKYH: the first read pins the sha; every later --added and --show uses it."""
+    real = subprocess.run(["which", "git"], capture_output=True, text=True).stdout.strip()
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    log = tmp_path / "git-calls"
+    wrapper = bindir / "git"
+    wrapper.write_text(
+        f'#!/bin/sh\nfor a in "$@"; do [ "$a" = fetch ] && echo fetch >> "{log}"; done\nexec "{real}" "$@"\n'
+    )
+    wrapper.chmod(0o755)
+    r = run(
+        repo,
+        since=day_ago(),
+        extra={"PATH": f"{bindir}:{os.environ['PATH']}"},
+    )
+    assert r.returncode == 0, r.stderr
+    assert "→ 1 of 2 triaged memos name PM" in r.stdout
+    assert log.read_text().count("fetch") == 1
+
+
+def test_a_memo_on_origin_not_yet_merged_is_read_at_the_pinned_sha(repo, tmp_path):
+    """In-repo, --show unpinned reads the worktree; pinned, it reads the commit --added listed."""
+    other = tmp_path / "other"
+    _g("clone", "-q", str(repo.parent / "pub.git"), str(other))
+    memo(other, "mailboxes/cio/read/c-from-elsewhere.md", "xian")
+    r = run(repo, since=day_ago())
+    assert r.returncode == 0, r.stderr
+    assert "c-from-elsewhere.md" in r.stdout
+    assert "→ 2 of 3 triaged memos name PM" in r.stdout

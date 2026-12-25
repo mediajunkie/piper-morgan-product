@@ -103,9 +103,9 @@ echo
 # the FILENAME, and because `cc-pm` is the cohort's default habit it flagged 88 of 88 memos — a
 # check that fires on everything is identical in value to one that fires on nothing.
 # The memo is read through mailbox_root.py --show (2600 step 5), so this works in either mailbox
-# mode. A memo no longer at that path (filed on since) reads as not addressed, as before.
+# mode, at the scan's pinned sha (MAIL_AT below). A memo not at that path reads as not addressed.
 addressed_to_pm() {
-  python3 scripts/mailbox_root.py --show "$1" 2>/dev/null \
+  PIPER_MAIL_AT="$MAIL_AT" python3 scripts/mailbox_root.py --show "$1" 2>/dev/null \
     | awk '/^---[[:space:]]*$/{n++; next} n==1 && /^[Tt][Oo]:/{print; exit}' \
     | grep -qiE 'xian|\bpm\b|ceo'
 }
@@ -114,10 +114,15 @@ addressed_to_pm() {
 # ADDED; ADDED_RC is mailbox_root.py --added's exit (2600 step 5, plan "History readers"). It reads
 # commit time on origin/main (fetched), in whichever repo holds the mail. 4 is "mail not measured":
 # never read that as no mail. 5 (no such folder) is an empty box, as a git log of it was before.
+# One fetch per scan, one snapshot (Arch 01MANQXKYH): the first read's "read at <sha>" line pins
+# every later --added and --show to that commit through PIPER_MAIL_AT.
 UNMEASURED=0
+MAIL_AT=""
+ERRF=$(mktemp "${TMPDIR:-/tmp}/unboarded.XXXXXX"); trap 'rm -f "$ERRF"' EXIT
 added_since() {
   local out
-  out=$(python3 scripts/mailbox_root.py --added "$SINCE" "$1" 2>/dev/null); ADDED_RC=$?
+  out=$(PIPER_MAIL_AT="$MAIL_AT" python3 scripts/mailbox_root.py --added "$SINCE" "$1" 2>"$ERRF"); ADDED_RC=$?
+  [[ -n "$MAIL_AT" ]] || MAIL_AT=$(sed -nE 's/^mailbox_root: read at ([0-9a-f]{40})$/\1/p' "$ERRF" | head -1)
   ADDED=""
   if [[ "$ADDED_RC" -eq 0 ]]; then
     ADDED=$(printf '%s\n' "$out" | cut -f2- | sed '/^$/d' | sed "s|^|$1/|" | sort -u)
