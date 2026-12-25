@@ -102,10 +102,28 @@ echo
 # on an exchange with someone else does not brief them. The first version of this script matched on
 # the FILENAME, and because `cc-pm` is the cohort's default habit it flagged 88 of 88 memos — a
 # check that fires on everything is identical in value to one that fires on nothing.
+# The memo is read through mailbox_root.py --show (2600 step 5), so this works in either mailbox
+# mode. A memo no longer at that path (filed on since) reads as not addressed, as before.
 addressed_to_pm() {
-  local f="$1"; [[ -r "$f" ]] || return 1
-  awk '/^---[[:space:]]*$/{n++; next} n==1 && /^[Tt][Oo]:/{print; exit}' "$f" 2>/dev/null \
+  python3 scripts/mailbox_root.py --show "$1" 2>/dev/null \
+    | awk '/^---[[:space:]]*$/{n++; next} n==1 && /^[Tt][Oo]:/{print; exit}' \
     | grep -qiE 'xian|\bpm\b|ceo'
+}
+
+# added_since <box>: the memos added under <box> after $SINCE, one repo-relative path per line, in
+# ADDED; ADDED_RC is mailbox_root.py --added's exit (2600 step 5, plan "History readers"). It reads
+# commit time on origin/main (fetched), in whichever repo holds the mail. 4 is "mail not measured":
+# never read that as no mail. 5 (no such folder) is an empty box, as a git log of it was before.
+UNMEASURED=0
+added_since() {
+  local out
+  out=$(python3 scripts/mailbox_root.py --added "$SINCE" "$1" 2>/dev/null); ADDED_RC=$?
+  ADDED=""
+  if [[ "$ADDED_RC" -eq 0 ]]; then
+    ADDED=$(printf '%s\n' "$out" | cut -f2- | sed '/^$/d' | sed "s|^|$1/|" | sort -u)
+  elif [[ "$ADDED_RC" -ne 5 ]]; then
+    UNMEASURED=1
+  fi
 }
 
 N1=0; N1_ALL=0; N2=0; N2_ALL=0; N3=0; N3U=0; N4=0
@@ -114,33 +132,41 @@ RAN1=0; RAN2=0; RAN3=0; RAN4=0
 if [[ "$SCOPE" != "global" ]]; then
 RAN1=1
 echo "1. MAIL TRIAGED TO read/ IN THE WINDOW — the surface triage moves things TO"
-TRIAGED=$(git log --since="$SINCE" --diff-filter=A --name-only --format= -- "$READ_BOX" 2>/dev/null | sed '/^$/d' | sort -u)
+added_since "$READ_BOX"; TRIAGED="$ADDED"
 N1_ALL=$(printf '%s' "$TRIAGED" | grep -c . || true); N1=0
-if [[ "$N1_ALL" -gt 0 ]]; then
+if [[ "$ADDED_RC" -ne 0 && "$ADDED_RC" -ne 5 ]]; then
+  N1="not measured"; N1_ALL="not measured"
+  echo "   ⚠️ mail not measured (mailbox_root.py --added exit ${ADDED_RC}): NOT a clear."
+elif [[ "$N1_ALL" -gt 0 ]]; then
   while IFS= read -r f; do
     [[ -z "$f" ]] && continue
     addressed_to_pm "$f" || continue           # to: PM only — cc is not briefing
     N1=$((N1+1)); printf '   %s\n' "$(basename "$f")"
   done <<< "$TRIAGED"
 fi
-[[ "$N1" -eq 0 ]] && echo "   none addressed to PM."
-echo "   → ${N1} of ${N1_ALL} triaged memos name PM in \`to:\` (cc-only deliberately excluded)."
+[[ "$N1" == "0" ]] && echo "   none addressed to PM."
+[[ "$N1" == "not measured" ]] || echo "   → ${N1} of ${N1_ALL} triaged memos name PM in \`to:\` (cc-only deliberately excluded)."
 echo
 fi
 
 if [[ "$SCOPE" != "role" ]]; then
 RAN2=1
 echo "2. MEMOS LANDED IN PM'S INBOX IN THE WINDOW, ADDRESSED TO PM"
-PMNEW=$(git log --since="$SINCE" --diff-filter=A --name-only --format= -- "$PM_BOX" 2>/dev/null | sed '/^$/d' | sort -u)
+added_since "$PM_BOX"; PMNEW="$ADDED"
 N2_ALL=$(printf '%s' "$PMNEW" | grep -c . || true); N2=0
-if [[ "$N2_ALL" -gt 0 ]]; then
+if [[ "$ADDED_RC" -ne 0 && "$ADDED_RC" -ne 5 ]]; then
+  N2="not measured"; N2_ALL="not measured"
+  echo "   ⚠️ mail not measured (mailbox_root.py --added exit ${ADDED_RC}): NOT a clear."
+elif [[ "$N2_ALL" -gt 0 ]]; then
   while IFS= read -r f; do
     [[ -z "$f" ]] && continue
     addressed_to_pm "$f" || continue
     N2=$((N2+1)); printf '   %s\n' "$(basename "$f")"
   done <<< "$PMNEW"
 fi
-if [[ "$N2" -eq 0 ]]; then
+if [[ "$N2" == "not measured" ]]; then
+  :
+elif [[ "$N2" -eq 0 ]]; then
   echo "   ⚠️ RETIRED SURFACE (PM retired their mailbox 2026-10-03): zero here means NOTHING NOW — nobody writes to it."
   echo "      PM-bound mail arrives in Exec's own inbox; that is read at every fire, not by this scan. A gap, not a clear."
 else
@@ -204,7 +230,10 @@ echo
 fi
 
 # ---- marker ---------------------------------------------------------------------------------------
-if [[ "$RECORD" -eq 1 ]]; then
+if [[ "$RECORD" -eq 1 && "$UNMEASURED" -eq 1 ]]; then
+  echo "NOT recording the scan time: a mail surface was not measured, so the next scan keeps this window."
+  echo
+elif [[ "$RECORD" -eq 1 ]]; then
   date -u +%Y-%m-%dT%H:%M:%SZ > "$MARKER"
   echo "recorded scan time to ${MARKER} ($(cat "$MARKER"))"
   echo
