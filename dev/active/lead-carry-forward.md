@@ -2,6 +2,14 @@
 
 Times, hashes and mail ids are from tool output in the session log `dev/2026/12/24/2026-12-24-0605-lead-code-log.md`. Older blocks were dropped at this rewrite; they are in the session logs of 12-21 to 12-23.
 
+## Morning of 12-25 (written after the mail wakes, before the 06:46 fire): what changed overnight
+
+- Main's Tests run went red on a chance key draw in a test, not on code. Re-run green on `dcba4f0a71` (holds 2818, 2822, 2823, 2828). Test fix on main: `18ce9aa5c6`; its Tests run is 51786055181.
+- Item 3 below is superseded: the migration is one commit on `lead/migration-c2813docrec-c`, draft pull request 2832 (run 51785888329). Reviews hold (Arch 01MAPKC5TAR3C5RPD5RJHWVYF1, HOST 01MAPKDT97W6NT05WA6SEE9R2M). Next: read the run whole, send Exec the day's notice, close 2826.
+- New: issue 2831 built on `lead/2831-short-words-whole-token`, review asked in 01MAPKPR0CHA4X0QTF21FQ7YR5.
+- Workstream review for Ship 075 sent: 01MAPKTEW5J1V36SE5R3QRK77C.
+- Item 1 (the promotion) is unchanged and next at 07:00 PT.
+
 ## At STOP 12-24 (written at the 21:46 fire): tomorrow's order, read this first
 
 1. **Promote** once the window opens (07:00 PT) and main's Tests run is green on a head holding all four: **2818 (`affedb251e`), 2822 (`abdbc79ce1`), 2823 (`1ed01aff1e`), 2828 (`eb4e3a6470`)**. No migration in it. Precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST at dispatch (name the image staging held at the precheck) and when served. If CIO's code-push hold is on main by then, write `ops/code-push-hold.md` before the gating Tests run and remove it after the served read.
