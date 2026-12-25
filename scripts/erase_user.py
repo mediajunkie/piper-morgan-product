@@ -397,7 +397,12 @@ def chroma_base_ids(conn, uid: str, present: set) -> List[str]:
     return [
         b
         for (b,) in conn.execute(
-            text("SELECT chromadb_base_id FROM documents WHERE owner_id::text = :uid"), {"uid": uid}
+            # Issue 2813: only a row in the index has a base id.
+            text(
+                "SELECT chromadb_base_id FROM documents "
+                "WHERE owner_id::text = :uid AND chromadb_base_id IS NOT NULL"
+            ),
+            {"uid": uid},
         ).fetchall()
     ]
 

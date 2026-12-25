@@ -119,6 +119,12 @@ async def file_owner():
         yield uid, uid_s, email, file_id
     finally:
         async with factory() as s:
+            # Issue 2813: a document record links to its upload with RESTRICT, so the
+            # person's records go before their uploads.
+            await s.execute(
+                text("DELETE FROM documents WHERE owner_id = CAST(:u AS uuid)"),
+                {"u": uid_s},
+            )
             await s.execute(
                 text("DELETE FROM uploaded_files WHERE owner_id = CAST(:u AS uuid)"),
                 {"u": uid_s},

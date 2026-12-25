@@ -51,6 +51,7 @@ class TestDocumentModel1238:
             is_global_pm_domain=True,
             title="chapter.pdf",
             source="/tests/fixtures/chapter.pdf",
+            source_kind="operator",
         )
         session.add(doc)
         await session.commit()
@@ -65,7 +66,9 @@ class TestDocumentModel1238:
 
     async def test_is_global_pm_domain_defaults_false(self, session):
         # Omitting the marker: it defaults False (not global).
-        doc = DocumentDB(chromadb_base_id="pdf_local", owner_id=uuid.UUID(_OWNER))
+        doc = DocumentDB(
+            chromadb_base_id="pdf_local", owner_id=uuid.UUID(_OWNER), source_kind="operator"
+        )
         session.add(doc)
         await session.commit()
         row = (await session.execute(select(DocumentDB))).scalar_one()
@@ -76,16 +79,16 @@ class TestDocumentModel1238:
         # an orphan, so the insert fails rather than storing NULL (was m-40 nullable).
         from sqlalchemy.exc import IntegrityError
 
-        session.add(DocumentDB(chromadb_base_id="pdf_no_owner"))
+        session.add(DocumentDB(chromadb_base_id="pdf_no_owner", source_kind="operator"))
         with pytest.raises(IntegrityError):
             await session.commit()
         await session.rollback()
 
     async def test_chromadb_base_id_unique(self, session):
         owner = uuid.UUID(_OWNER)
-        session.add(DocumentDB(chromadb_base_id="dup", owner_id=owner))
+        session.add(DocumentDB(chromadb_base_id="dup", owner_id=owner, source_kind="operator"))
         await session.commit()
-        session.add(DocumentDB(chromadb_base_id="dup", owner_id=owner))
+        session.add(DocumentDB(chromadb_base_id="dup", owner_id=owner, source_kind="operator"))
         with pytest.raises(Exception):  # IntegrityError — unique constraint
             await session.commit()
         await session.rollback()
