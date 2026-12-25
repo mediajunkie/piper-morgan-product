@@ -1,9 +1,42 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 21:24 PST",
+ "as_of": "2026-12-25 05:23 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-docs-snapshot-day",
+   "sprint": 5,
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Lead",
+   "type": "pick",
+   "essence": "Pick a day for the documents update: Mon 12-28 or Tue 12-29",
+   "hover": "About 15 minutes of your time that day, in two short sittings, in a terminal on Amber.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "Answer by Mon 12-28; nothing before then"
+   },
+   "briefing": "The documents change is built, reviewed and fully tested. It gives every upload and saved output one record, which the later documents work builds on. It changes beta's database, so you take a snapshot just before it goes live. You approved database changes like this on 12-07. On the day, Lead needs about an hour to get ready (from 07:00, or from your answer if you pick that morning). Then, any time before 20:00, you run the counts and take the snapshot, Lead does the update within 30 minutes, and you run the counts once more to confirm nothing was missed. Exec sends the exact steps that morning. A later day is fine too, but the second documents part may then miss 01-07. If a time suits you best, add it as a note.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/pull/2832",
+   "ctxlabel": "The change (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Mon 12-28"
+     },
+     {
+      "label": "Tue 12-29"
+     },
+     {
+      "label": "A later day"
+     }
+    ]
+   },
+   "effort": "minutes",
+   "rank": 1
+  },
   {
    "id": "pm-2572-usage-look",
    "project": "Piper",
@@ -25,7 +58,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2683-chat-turn",
@@ -48,7 +81,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2473-looks-2",
@@ -71,7 +104,7 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-tag-push-0901",
@@ -103,7 +136,7 @@
     "done": "Pushed"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-counts-run-2",
@@ -139,7 +172,7 @@
     "done": "Pasted to Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2577-rollback-token",
@@ -176,7 +209,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-vision-talk",
@@ -198,7 +231,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2533-vpn",
@@ -220,7 +253,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-invitation-sent",
@@ -242,7 +275,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2439-write",
@@ -264,7 +297,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-openai-sitting",
@@ -286,7 +319,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-2468-sitting",
@@ -308,7 +341,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-2703-hand-counts",
@@ -337,7 +370,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-posture-paper",
@@ -359,7 +392,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 14
+   "rank": 15
   },
   {
    "id": "pm-2608-read",
@@ -381,7 +414,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 16
   },
   {
    "id": "pm-seat-test-key",
@@ -422,7 +455,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 16
+   "rank": 17
   }
  ]
 }
