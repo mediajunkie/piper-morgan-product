@@ -31,6 +31,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **On main, not served (next promotion):** 2818 (`affedb251e`), 2822 (`abdbc79ce1`), 2823 (`1ed01aff1e`, with two re-entry tests that pin the existing one-item confirm). **Reviewed, landing next:**
   - 2828 at `c4ce4847fd` (PASS; CXO wants the two count lines plus a `todo` sweep, which will send me a delta).
 - **Validate the next promotion:** ancestors 2818, 2822, 2823, 2828 as landed; no migration unless named.
+- **PR 2826's Full Test Suite failed (run 51723449112): 2 errors in `test_document_processing.py` clean-up (upload delete refused by RESTRICT).** Test-only fix is Lead's; I sent the list of four fixtures (01MANX41M3). **Re-read the delta when it comes.**
 - **Documents migration `c2813docrec`** (2813 and 2814): Lead's rebuilt tip `07bd5e897c`, PR 2826. Arch-Review and Custody-Read stand, on PR 2826's Tests run being green. Rulings: keep the unique `chromadb_base_id` index (2816 needs no shared-id branch); the wizard delete is pinned. Snapshot-to-dispatch gap ≤30 min with nothing promoted between. Sitting is Monday 12-28 or later: counts first, snapshot last. **After it serves:** validate (alembic `c2813docrec`, the three backfill counts in the deploy log).
 - **2600 mailbox move:**
   - **Landed:** `--added` (`25f78614b9`), history reader with the `PIPER_MAIL_AT` pin (`d1bfccd6a6`), code-push hold.
