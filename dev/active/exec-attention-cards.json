@@ -1,87 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-24 17:21 PST",
+ "as_of": "2026-12-24 17:26 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-router-rewrite-arm",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Arch",
-   "type": "approve",
-   "essence": "Add a third version to the router measurement?",
-   "hover": "Rewrite the follow-up first, then route it. Made-up messages only.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "Asked Thu 12-24; the first two versions go ahead either way"
-   },
-   "briefing": "You approved measuring today's router on made-up follow-ups, with and without the previous exchange. CIO suggests a third version: a small AI call turns 'make it Friday instead' into a full request, and the router sees only that. The earlier words never reach the router, though the small call sees them. It uses the same made-up messages, and HOST approves the cost of each run. Exec recommends it; Arch thinks it's worth running, and CXO and HOST don't object. Yes covers the measurement only, not beta.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2811",
-   "ctxlabel": "The measurement and its plan (GitHub)",
-   "ask": {
-    "what": "Add the rewrite version to the router measurement, on made-up messages only."
-   },
-   "effort": "click",
-   "sprint": 5,
-   "rank": 1
-  },
-  {
-   "id": "pm-invitation-sent",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "misc",
-   "essence": "Tell Exec when the alpha tester's invitation is sent",
-   "hover": "HOST updates its count of who is in. Your Tuesday email to host@ bounced.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "You promised it Tue 12-22"
-   },
-   "briefing": "There is no host@ address, and HOST and Exec agree not to make one. HOST already has the gist. All that is missing is the word that the invitation went out.",
-   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
-   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
-   "ask": {
-    "done": "Sent"
-   },
-   "effort": "click",
-   "rank": 2
-  },
-  {
-   "id": "pm-slack-secret-names",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "Which Slack secrets does beta have? Names only (2764)",
-   "hover": "One line in a terminal on Amber. It prints names, not values.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date"
-   },
-   "briefing": "Run FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan and say whether SLACK_APP_TOKEN and SLACK_SIGNING_SECRET are in the list. That tells Lead which way beta takes Slack messages. Don't paste the whole list.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2764",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "prompt": "What it printed",
-    "placeholder": "The names it printed, or 'none'"
-   },
-   "effort": "minutes",
-   "rank": 3,
-   "brief": "It tells Lead which way beta takes Slack messages. The list shows names, not the secrets themselves. Don't paste the whole list.",
-   "steps": [
-    {
-     "text": "In a terminal on Amber:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly secrets list -a piper-morgan | grep -o -E 'SLACK_(APP_TOKEN|SIGNING_SECRET)'"
-    },
-    {
-     "text": "It prints whichever of the two names beta has. Paste that here, or type none."
-    }
-   ]
-  },
   {
    "id": "pm-mcp-deploy",
    "project": "Piper",
@@ -102,7 +24,7 @@
     "done": "The deploy ran"
    },
    "effort": "minutes",
-   "rank": 4,
+   "rank": 1,
    "brief": "It carries three things: your assistant is told when Piper couldn't read something (2614), an old GitHub sign-in path goes (2503), and the image is about 2 GB smaller (2578). PZ then checks what your assistant sees.",
    "steps": [
     {
@@ -135,7 +57,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 2
   },
   {
    "id": "pm-2683-chat-turn",
@@ -158,7 +80,7 @@
     "placeholder": "…"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 3
   },
   {
    "id": "pm-2473-looks-2",
@@ -181,7 +103,7 @@
     "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 4
   },
   {
    "id": "pm-2533-vpn",
@@ -203,7 +125,29 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 5
+  },
+  {
+   "id": "pm-invitation-sent",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "misc",
+   "essence": "Tell Exec when the alpha tester's invitation is sent",
+   "hover": "You said on 12-24 that it hasn't gone out yet. No rush.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "After the holiday weekend; nobody expects it sooner"
+   },
+   "briefing": "There is no host@ address, and HOST and Exec agree not to make one. HOST already has the gist. All that is missing is the word that the invitation went out.",
+   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
+   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
+   "ask": {
+    "done": "Sent"
+   },
+   "effort": "click",
+   "rank": 6
   },
   {
    "id": "pm-2439-write",
@@ -225,7 +169,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 9
+   "rank": 7
   },
   {
    "id": "pm-openai-sitting",
@@ -247,7 +191,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 8
   },
   {
    "id": "pm-2468-sitting",
@@ -269,7 +213,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 9
   },
   {
    "id": "pm-2703-hand-counts",
@@ -298,7 +242,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 10
   },
   {
    "id": "pm-posture-paper",
@@ -320,7 +264,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 11
   },
   {
    "id": "pm-2608-read",
@@ -342,7 +286,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 14
+   "rank": 12
   },
   {
    "id": "pm-seat-test-key",
@@ -383,7 +327,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 15
+   "rank": 13
   }
  ]
 }
