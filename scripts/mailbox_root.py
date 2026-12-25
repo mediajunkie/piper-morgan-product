@@ -30,6 +30,9 @@ CLI:
   python3 scripts/mailbox_root.py --tree PATH [-z]
                                                lists every file under PATH, recursively, as a path
                                                relative to PATH, in one read (-z: NUL-terminated)
+  python3 scripts/mailbox_root.py --added SINCE [--until UNTIL] PATH [-z]
+                                               files added under PATH in that window, from git
+                                               history: "<committer time UTC>\\t<path>", oldest first
   python3 scripts/mailbox_root.py --counts     prints "<role>\t<n>" (a tab: a role folder may hold a
                                                space) for each inbox holding mail, in one read
 Exit 0 on success; 3 if in-repo mode finds no git toplevel, or clone mode finds no clone at its
@@ -55,6 +58,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Flipped to "clone" by the cutover commit (plan step 8), and nowhere else.
@@ -67,6 +71,31 @@ REMOTE = os.environ.get("PIPER_MAIL_REMOTE", "origin")
 BRANCH = os.environ.get("PIPER_MAIL_BRANCH", "main")
 # A slow GitHub must not hold a session start (HOST 2): each fetch try gives up after this many seconds.
 FETCH_TIMEOUT = int(os.environ.get("PIPER_MAIL_FETCH_TIMEOUT", "10"))
+
+
+# History reads (--added), 2600 step 5 (design agreed: HOST 01MANMFW8B, Arch 01MANMMR6S).
+# Set in the cutover commit (plan step 8), and nowhere else: CUTOVER_TIME is the committer time
+# (Unix seconds) of the public repo's commit that removes mailboxes/; MAIL_BASE is the mail
+# repo's catch-up commit. The seed and catch-up commits are never read as additions. The
+# PIPER_MAIL_CUTOVER_TIME and PIPER_MAIL_BASE variables exist for tests and the rehearsal.
+CUTOVER_TIME: int | None = None
+MAIL_BASE: str | None = None
+ADDED_WINDOW_DAYS = 92
+ADDED_MAX_COMMITS = 10000
+
+
+def _cutover() -> tuple[int | None, str | None]:
+    t = os.environ.get("PIPER_MAIL_CUTOVER_TIME")
+    base = os.environ.get("PIPER_MAIL_BASE") or MAIL_BASE
+    return (int(t) if t else CUTOVER_TIME), base
+
+
+def _max_commits() -> int:
+    """At most ADDED_MAX_COMMITS; PIPER_MAIL_ADDED_MAX can only lower it (a test sets it low)."""
+    try:
+        return max(1, min(ADDED_MAX_COMMITS, int(os.environ.get("PIPER_MAIL_ADDED_MAX", ""))))
+    except ValueError:
+        return ADDED_MAX_COMMITS
 
 
 def _tries() -> int:
@@ -249,6 +278,145 @@ def tree(path: str, cwd: Path | None = None) -> list[str]:
     return sorted(n for n in r.stdout.decode("utf-8", "surrogateescape").split("\0") if n)
 
 
+def _when(text: str) -> int:
+    """An ISO 8601 time as Unix seconds; a time with no zone is local time, as git reads it."""
+    try:
+        t = datetime.fromisoformat(text)
+    except ValueError as e:
+        raise ValueError(f"{text!r} is not an ISO 8601 time") from e
+    if t.tzinfo is None:
+        t = t.astimezone()
+    return int(t.timestamp())
+
+
+def _log_added(repo: Path, rev: str, p: str, lo: int, hi: int, cap: int) -> list[tuple[int, str]]:
+    """(committer time, path) for each file added under p by a non-merge commit in rev with
+    lo < time <= hi. Only %ct and the names are read: never a subject, author or body (HOST)."""
+    # git stops its walk at commits older than --since, so a merged side whose committer times
+    # are older than the merge can be cut short, and the filter below can't recover what git
+    # didn't print. Commit-tree sends and squashes stamp landing time, so none is expected; if
+    # a reader ever undercounts, look here first (Arch 01MANNHTT6).
+    since = datetime.fromtimestamp(lo - 1, timezone.utc).isoformat()
+    until = datetime.fromtimestamp(hi + 1, timezone.utc).isoformat()
+    r = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repo),
+            "log",
+            rev,
+            "--no-merges",
+            "--full-history",
+            "--no-renames",
+            "--diff-filter=A",
+            "-z",
+            "--format=@%ct",
+            "--name-only",
+            f"--since={since}",
+            f"--until={until}",
+            f"-n{cap + 1}",
+            "--",
+            p + "/",
+        ],
+        capture_output=True,
+        env=_git_env(),
+    )
+    if r.returncode != 0:
+        # git's own words are not printed: they could quote a commit (HOST).
+        raise MailNotMeasured(f"git log in {repo.name} failed (exit {r.returncode})")
+    out: list[tuple[int, str]] = []
+    commits = 0
+    when = None
+    for tok in r.stdout.decode("utf-8", "surrogateescape").split("\0"):
+        tok = tok.strip("\n")
+        if tok.startswith("@") and tok[1:].isdigit():
+            commits += 1
+            when = int(tok[1:])
+        elif tok.startswith(p + "/") and when is not None and lo < when <= hi:
+            out.append((when, tok[len(p) + 1 :]))
+    if commits > cap:
+        raise MailNotMeasured(f"more than {cap} commits in the window; narrow it")
+    return out
+
+
+def added(path: str, since: str, until: str | None = None, cwd: Path | None = None) -> list[str]:
+    """Files added under PATH after SINCE (and at or before UNTIL, default now), as
+    "<committer time ISO UTC>\\t<path relative to PATH>", oldest first. A commit's time and its
+    paths only. Both modes fetch and name the sha; the window is at most ADDED_WINDOW_DAYS and
+    the log at most ADDED_MAX_COMMITS commits (past it: MailNotMeasured, never a short answer).
+
+    A memo that reaches main through a merge is counted once, at its own non-merge commit: git
+    lists no files for a merge here (no -m), and --no-merges says so in the command too; the
+    merge test pins it (Arch). --full-history is required: with a pathspec, git otherwise drops
+    the side of a merge whose result matches the other parent, and with it a memo added and
+    filed there (found on the real repo, 12-24). --no-renames makes filing a
+    memo (inbox to read) an addition under read/. Committer time, not author time: a rebased
+    commit keeps its author time, and "new since" means when it landed (Arch).
+
+    Clone mode with the cutover set reads the part of the window up to CUTOVER_TIME from the
+    caller's public checkout (origin/main, which still holds mailboxes/ history up to the
+    cutover) and the part after from the mail repo as MAIL_BASE..sha, so the seed and catch-up
+    commits never read as additions (Arch)."""
+    p = check_path(path)
+    lo = _when(since)
+    hi = _when(until) if until else int(datetime.now(timezone.utc).timestamp())
+    if hi < lo:
+        raise ValueError("UNTIL is before SINCE")
+    if hi - lo > ADDED_WINDOW_DAYS * 86400:
+        raise ValueError(f"the window is over {ADDED_WINDOW_DAYS} days; narrow it")
+    cap = _max_commits()
+    repo = mailbox_repo(cwd)
+    sha = _fetch(repo)
+    if (
+        subprocess.run(
+            ["git", "-C", str(repo), "cat-file", "-e", f"{sha}:{p}"],
+            capture_output=True,
+            env=_git_env(),
+        ).returncode
+        != 0
+    ):
+        raise NoSuchMailPath(p)
+    rows: list[tuple[int, str]] = []
+    cut, base = _cutover()
+    if mode() == "clone" and not base:
+        # Without the catch-up base, the mail repo's history starts at the seed, which would
+        # read as every archived memo "added" at once: refuse, as for a rehearsal (Arch).
+        raise MailNotMeasured(
+            "the cutover base (MAIL_BASE) is not set; clone history can't be read"
+        )
+    if mode() == "clone" and cut is not None:
+        if lo < cut:
+            pub = _toplevel(cwd)
+            rp = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(pub),
+                    "rev-parse",
+                    "-q",
+                    "--verify",
+                    f"{REMOTE}/{BRANCH}^{{commit}}",
+                ],
+                capture_output=True,
+                text=True,
+                env=_git_env(),
+            )
+            if rp.returncode != 0 or not rp.stdout.strip():
+                raise MailNotMeasured(
+                    "the public checkout has no origin/main to read before the cutover"
+                )
+            rows += _log_added(pub, rp.stdout.strip(), p, lo, min(hi, cut), cap)
+        if hi > cut:
+            rows += _log_added(repo, f"{base}..{sha}", p, max(lo, cut), hi, cap)
+    else:
+        rev = f"{base}..{sha}" if mode() == "clone" else sha
+        rows = _log_added(repo, rev, p, lo, hi, cap)
+    return [
+        datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + "\t" + n
+        for t, n in sorted(rows)
+    ]
+
+
 def _is_memo(name: str) -> bool:
     return not name.startswith(".") and name != "MANIFEST.md"
 
@@ -345,6 +513,32 @@ def main(argv: list[str]) -> int:
             except NoSuchMailPath as e:
                 print(f"mailbox_root: no {e} in the {mode()} mailboxes", file=sys.stderr)
                 return 5
+        elif args[:1] == ["--added"]:
+            rest = args[1:]
+            z = rest[-1:] == ["-z"]
+            rest = rest[:-1] if z else rest
+            until = None
+            if len(rest) == 4 and rest[1] == "--until":
+                since, until, path = rest[0], rest[2], rest[3]
+            elif len(rest) == 2:
+                since, path = rest
+            else:
+                print("mailbox_root: --added SINCE [--until UNTIL] PATH [-z]", file=sys.stderr)
+                return 2
+            try:
+                lines = added(path, since, until)
+            except ValueError as e:
+                print(f"mailbox_root: {e}", file=sys.stderr)
+                return 2
+            except MailNotMeasured as e:
+                print(f"mailbox_root: mail not measured ({e})", file=sys.stderr)
+                return 4
+            except NoSuchMailPath as e:
+                print(f"mailbox_root: no {e} in the {mode()} mailboxes", file=sys.stderr)
+                return 5
+            end = b"\0" if z else b"\n"
+            for line in lines:
+                sys.stdout.buffer.write(line.encode("utf-8", "surrogateescape") + end)
         elif not args:
             print(mailbox_root())
         else:
