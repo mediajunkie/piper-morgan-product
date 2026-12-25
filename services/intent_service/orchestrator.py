@@ -531,7 +531,7 @@ def _intent_topic_label(intent: Intent) -> Optional[str]:
         "get_contextual_guidance": "guidance",
         "get_identity": "that",
         "get_capabilities": "that",
-        "list_todos_query": "your todos",
+        "list_todos_query": "your to-dos",
         "github_query": "GitHub",
         "productivity_query": "productivity",
         "get_current_time": "the time",

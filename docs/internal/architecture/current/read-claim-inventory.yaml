@@ -974,7 +974,7 @@ surfaces:
   handler: services/intent/intent_service.py:IntentService._handle_attention_query
   states: {verified: distinct, failed: conflated:verified, narrowed: distinct, not_performed: conflated:verified, substituted: n/a}
   texts:
-    verified: '"Nothing due today and nothing overdue." + "Nothing from your flagged todos, upcoming meetings or stale projects either."'
+    verified: '"Nothing due today and nothing overdue." + "Nothing from your flagged to-dos, upcoming meetings or stale projects either."'
     failed: same second line when the calendar or stale-projects read failed
     not_performed: same second line when the calendar is not connected
   verdict: red

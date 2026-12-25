@@ -112,13 +112,13 @@ GATE_FAILED_BEFORE = [
         "create_issue",
         "create that issue",
         "STALE_TOKEN",
-        "Your GitHub connection isn't working anymore. Reconnect it in Settings → Integrations, and I can create that issue. Nothing was added. If you meant a todo, say \"add a todo: …\" and I'll add it.",
+        "Your GitHub connection isn't working anymore. Reconnect it in Settings → Integrations, and I can create that issue. Nothing was added. If you meant a to-do, say \"add a to-do: …\" and I'll add it.",
     ),
     (
         "create_issue",
         "create that issue",
         "UNREACHABLE",
-        "I couldn't check your GitHub connection just now, so I can't create that issue yet. Nothing was changed. Try again in a moment; if it keeps failing, tell us. If you meant a todo, say \"add a todo: …\" and I'll add it.",
+        "I couldn't check your GitHub connection just now, so I can't create that issue yet. Nothing was changed. Try again in a moment; if it keeps failing, tell us. If you meant a to-do, say \"add a to-do: …\" and I'll add it.",
     ),
     (
         "update_issue",

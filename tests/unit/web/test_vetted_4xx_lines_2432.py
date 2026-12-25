@@ -392,7 +392,7 @@ TABLE = [
         "Write the GitHub repository as owner/repo.",
         CXO,
     ),
-    ("web.api.routes.todos", "TODO_TITLE_NEEDED_LINE", "Give the todo a title first.", CXO),
+    ("web.api.routes.todos", "TODO_TITLE_NEEDED_LINE", "Give the to-do a title first.", CXO),
     (
         "web.api.routes.todos",
         "DUE_DATE_NOT_READABLE_LINE",

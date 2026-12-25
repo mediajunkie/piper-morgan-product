@@ -24,7 +24,7 @@ router = APIRouter(prefix="/api/v1/todos", tags=["todos"])
 logger = structlog.get_logger(__name__)
 
 # Issue 2432 (CXO, comment 7144095698): reworded, marked.
-TODO_TITLE_NEEDED_LINE = "Give the todo a title first."
+TODO_TITLE_NEEDED_LINE = "Give the to-do a title first."
 DUE_DATE_NOT_READABLE_LINE = "I couldn't read that due date. Use a date like 2026-12-01."
 
 
@@ -127,7 +127,7 @@ async def create_todo(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to create todo",
+            detail="Failed to create to-do",
         )
 
 
@@ -162,7 +162,7 @@ async def get_todo(
         if not todo_obj:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Todo not found: {todo_id}",
+                detail=f"To-do not found: {todo_id}",
             )
 
         logger.info(
@@ -194,7 +194,7 @@ async def get_todo(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve todo",
+            detail="Failed to retrieve to-do",
         )
 
 
@@ -260,7 +260,7 @@ async def list_todos(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to retrieve todos",
+            detail="Failed to retrieve to-dos",
         )
 
 
@@ -316,7 +316,7 @@ async def update_todo(
         if not todo_obj:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Todo not found: {todo_id}",
+                detail=f"To-do not found: {todo_id}",
             )
 
         # Build the updates dict in the repository's field vocabulary.
@@ -347,7 +347,7 @@ async def update_todo(
             # report the failure honestly instead of claiming success.
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Failed to update todo",
+                detail="Failed to update to-do",
             )
 
         logger.info(
@@ -377,7 +377,7 @@ async def update_todo(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to update todo",
+            detail="Failed to update to-do",
         )
 
 
@@ -413,7 +413,7 @@ async def delete_todo(
         if not todo_obj:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Todo not found: {todo_id}",
+                detail=f"To-do not found: {todo_id}",
             )
 
         await todo_repo.delete_todo(todo_id, owner_id=current_user.sub)
@@ -441,7 +441,7 @@ async def delete_todo(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to delete todo",
+            detail="Failed to delete to-do",
         )
 
 
@@ -481,7 +481,7 @@ async def complete_todo(
         if not todo_obj:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Todo not found: {todo_id}",
+                detail=f"To-do not found: {todo_id}",
             )
 
         completed = await todo_repo.complete_todo(todo_id, owner_id=current_user.sub)
@@ -491,7 +491,7 @@ async def complete_todo(
             # report the failure honestly instead of claiming completion.
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Failed to complete todo",
+                detail="Failed to complete to-do",
             )
 
         logger.info(
@@ -521,5 +521,5 @@ async def complete_todo(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to complete todo",
+            detail="Failed to complete to-do",
         )

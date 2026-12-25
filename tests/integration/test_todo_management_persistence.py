@@ -271,11 +271,11 @@ class TestTodoManagementPersistence:
         Verify validation errors are raised properly.
         """
         # Empty text should raise ValueError
-        with pytest.raises(ValueError, match="Todo text cannot be empty"):
+        with pytest.raises(ValueError, match="To-do text cannot be empty"):
             await service.create_todo(user_id=test_user_id, text="", priority="medium")
 
         # Whitespace-only text should raise ValueError
-        with pytest.raises(ValueError, match="Todo text cannot be empty"):
+        with pytest.raises(ValueError, match="To-do text cannot be empty"):
             await service.create_todo(user_id=test_user_id, text="   ", priority="medium")
 
         # Invalid priority should raise ValueError
