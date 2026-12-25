@@ -220,7 +220,7 @@ TABLE = [
     (
         "web.api.routes.files",
         "FILE_NO_LONGER_AVAILABLE_LINE",
-        "This file is no longer available. Please upload it again.",
+        "This document is no longer available. Please upload it again.",
         CXO,
     ),
     # Issue 2712: the knowledge graph's three "needed" lines left with the write routes.

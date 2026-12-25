@@ -16,8 +16,8 @@ from services.shared_types import IntentCategory
 
 # #2138 (CXO 18:5x): Notion connected, nothing bound, no title.
 NO_DOC_LINE = (
-    "I couldn't tell which document you mean. Name an uploaded file or a "
-    "Notion page, or paste the text here and I'll work with it."
+    "I couldn't tell which document you mean. Name a document you've uploaded "
+    "or a Notion page, or paste the text here and I'll work with it."
 )
 
 

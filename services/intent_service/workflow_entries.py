@@ -1501,7 +1501,7 @@ async def run_summarize_document_workflow(
         except AmbiguousFileReferenceError as e:
             candidates = "\n".join(f"- {f.filename}" for f in e.files)
             return _result(
-                "You've uploaded a few files and I'm not sure which one you "
+                "You've uploaded a few documents and I'm not sure which one you "
                 f"mean — which should I summarize?\n{candidates}",
                 clarify=True,
                 reason="ambiguous_file_reference",
@@ -1528,7 +1528,7 @@ async def run_summarize_document_workflow(
             named = _FILENAME_TOKEN_RE.search(message or "")
             if named:
                 return _result(
-                    f"I didn't find '{named.group(0)}' in your uploads. Paste the text "
+                    f"I didn't find '{named.group(0)}' among your documents. Paste the text "
                     "here and I'll work with it.",
                     reason="named_file_not_found",
                 )
@@ -1536,7 +1536,7 @@ async def run_summarize_document_workflow(
             # isn't there, never hand the turn to floor improvisation.
             return _result(
                 "I don't see any uploaded documents I can summarize. Upload "
-                "the file on the Files page and ask me again — or paste the "
+                "one on the Documents page and ask me again — or paste the "
                 "text into the chat and I'll summarize that directly.",
                 reason="no_uploaded_documents",
             )
@@ -1597,7 +1597,7 @@ async def run_summarize_document_workflow(
 # follows. Kept as module constants so the pins quote the exact words.
 NO_TWO_DOCUMENTS_LINE = (
     # #2138 (CXO 18:5x): names only what was checked, as an imperative.
-    "I need two documents to compare. Name two uploaded files, or paste the text of both here."
+    "I need two documents to compare. Name two you've uploaded, or paste the text of both here."
 )
 
 
@@ -1655,7 +1655,7 @@ async def run_compare_documents_workflow(
         except Exception as e:  # silent-ok: error-logged; a failed read is not "no documents" — honest degrade, success=False (#1425)
             logger.error("compare_documents_resolve_failed", error=str(e), user_id=user_id)
             return _result(
-                "I had trouble reading your files just now. You can try again in a moment.",
+                "I had trouble reading your documents just now. You can try again in a moment.",
                 success=False,
                 reason="resolve_failed",
             )
@@ -1673,7 +1673,7 @@ async def run_compare_documents_workflow(
         compared = await handle_compare_documents([f["file_id"] for f in bound], user_id=user_id)
     except FileNotFoundError:
         return _result(
-            "I found those files but couldn't read the content of one of them. It "
+            "I found those documents but couldn't read the content of one of them. It "
             "may have been removed. Try uploading it again.",
             success=False,
             reason="file_content_missing",
@@ -1688,7 +1688,7 @@ async def run_compare_documents_workflow(
 
     names_read = ", ".join(f"'{n}'" for n in compared["filenames"])
     return _result(
-        f"I compared {names_read} from your files.\n\n{compared['comparison']}",
+        f"I compared {names_read} from your documents.\n\n{compared['comparison']}",
         extra={"file_ids": compared["file_ids"], "filenames": compared["filenames"]},
     )
 

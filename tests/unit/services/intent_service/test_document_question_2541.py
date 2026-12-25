@@ -253,7 +253,7 @@ async def test_several_files_are_listed_and_none_is_picked(intent_service):
         patch(_ASK, new=AsyncMock()) as ask,
     ):
         out = await intent_service._analyze_bound_held_file(_intent(), "wf-1")
-    assert out.message.startswith("You've uploaded a few files and I'm not sure which one")
+    assert out.message.startswith("You've uploaded a few documents and I'm not sure which one")
     assert out.intent_data["candidates"] == ["harbor-report.pdf", "harbor-report.pdf"]
     ask.assert_not_awaited()
 

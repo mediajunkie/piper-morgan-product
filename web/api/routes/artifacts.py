@@ -88,7 +88,7 @@ async def save_artifact(
         logger.error("artifact_save_failed", error=str(e), user_id=current_user.sub)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to save artifact.",
+            detail="I couldn't save that document.",
         )
 
     logger.info(
@@ -121,7 +121,7 @@ async def list_artifacts(
         logger.error("artifact_list_failed", error=str(e), user_id=current_user.sub)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to list artifacts.",
+            detail="I couldn't list your documents.",
         )
 
     return {
@@ -186,7 +186,7 @@ async def download_artifact(
         logger.error("artifact_download_failed", error=str(e), artifact_id=artifact_id)
         raise HTTPException(status_code=500, detail="Failed to fetch artifact.")
     if artifact is None:
-        raise HTTPException(status_code=404, detail="Artifact not found.")
+        raise HTTPException(status_code=404, detail="I couldn't find that document.")
 
     base = _artifact_filename((artifact.payload or {}).get("title"), artifact.id)  # always .md
     filename = (base[:-3] + ext) if base.endswith(".md") else base
@@ -213,7 +213,7 @@ async def preview_artifact(
         logger.error("artifact_preview_failed", error=str(e), artifact_id=artifact_id)
         raise HTTPException(status_code=500, detail="Failed to fetch artifact.")
     if artifact is None:
-        raise HTTPException(status_code=404, detail="Artifact not found.")
+        raise HTTPException(status_code=404, detail="I couldn't find that document.")
 
     filename = _artifact_filename((artifact.payload or {}).get("title"), artifact.id)
     return {
@@ -238,7 +238,7 @@ async def delete_artifact(
         logger.error("artifact_delete_failed", error=str(e), artifact_id=artifact_id)
         raise HTTPException(status_code=500, detail="Failed to delete artifact.")
     if not deleted:
-        raise HTTPException(status_code=404, detail="Artifact not found.")
+        raise HTTPException(status_code=404, detail="I couldn't find that document.")
     logger.info("artifact_deleted", artifact_id=artifact_id, user_id=current_user.sub)
     return {"deleted": True, "id": artifact_id}
 
@@ -262,7 +262,7 @@ async def rename_artifact(
         logger.error("artifact_rename_failed", error=str(e), artifact_id=artifact_id)
         raise HTTPException(status_code=500, detail="Failed to rename artifact.")
     if artifact is None:
-        raise HTTPException(status_code=404, detail="Artifact not found.")
+        raise HTTPException(status_code=404, detail="I couldn't find that document.")
     filename = _artifact_filename((artifact.payload or {}).get("title"), artifact.id)
     logger.info("artifact_renamed", artifact_id=artifact_id, user_id=current_user.sub)
     return {"id": artifact.id, "title": new_title, "filename": filename}
