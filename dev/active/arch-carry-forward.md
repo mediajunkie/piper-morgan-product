@@ -78,3 +78,4 @@ ADR-078 D4: the classifier stays stateless — also an ESSENCE standing rule.
 #1481 Slack principal · #1459 original_message ratchet (Lead's build) · #1462 PDR-006 · #973
 MEM-CACHE · ADR-068 prep (gated on PPM naming a live sprint) · m-40/m-30 proven-bar watches.
 
+- 12-25 04:25 (pre-START): Lead 01MAPJHBXCQ0V6Z7J5KC4CHJJF, the random-key flake on main (Tests run 51736468619, 3 failed in test_setup_saved_key_check_2538). I PASSED 1ce3e59a3e (routine) and ruled 2831 (test/demo as whole tokens only; HOST reads) in mail 01MAPJMR4TGQJEQB4SGQ0EWYGJ. **Log both in the 12-25 log at START. At promotion validation, read Lead's rerun of 51736468619 (green Tests on the head holding 2818/2822/2823/2828?). Review the 2831 validator change when built.**
