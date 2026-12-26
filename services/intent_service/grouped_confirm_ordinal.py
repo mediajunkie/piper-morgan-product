@@ -35,6 +35,7 @@ import structlog
 
 from services.intent_service.destructive_confirm import DESTRUCTIVE_CONFIRM_KIND
 from services.intent_service.overdue_copy_complete import COMPLETE_COPY_KIND
+from services.intent_service.overdue_line_offer import OVERDUE_LINE_OFFER_KIND
 from services.intent_service.released_question import (
     note_read_claimed,
     note_released,
@@ -47,7 +48,10 @@ logger = structlog.get_logger(__name__)
 # The pending kinds whose answer turn the chat module sends here, in one branch (the
 # module is at its line ceiling, issue 2580): the one-or-all question of a grouped
 # list line (todo_line_pick's own handler, unchanged) and the destructive confirm.
-GROUP_ANSWER_KINDS = frozenset({GROUP_LINE_KIND, DESTRUCTIVE_CONFIRM_KIND, COMPLETE_COPY_KIND})
+# Issue 2808: and the offer of the overdue same-titled line.
+GROUP_ANSWER_KINDS = frozenset(
+    {GROUP_LINE_KIND, DESTRUCTIVE_CONFIRM_KIND, COMPLETE_COPY_KIND, OVERDUE_LINE_OFFER_KIND}
+)
 
 
 async def handle_group_answer_turn(
@@ -75,6 +79,16 @@ async def handle_group_answer_turn(
         from services.intent_service import overdue_copy_complete
 
         return await overdue_copy_complete.handle_complete_copy_confirm_turn(
+            pending_offer,
+            message,
+            session_id=session_id,
+            user_id=user_id,
+            intent_service=intent_service,
+        )
+    if kind == OVERDUE_LINE_OFFER_KIND:
+        from services.intent_service import overdue_line_offer
+
+        return await overdue_line_offer.handle_overdue_line_offer_turn(
             pending_offer,
             message,
             session_id=session_id,
