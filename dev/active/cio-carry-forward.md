@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -10,6 +10,15 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
+**Now (12-26, after the 10:07 START).** Main green (14 of 14); mail 0; owed 1 open (watchdog-v4, trigger: the three reads); 0 NOT ARMED.
+- **Out for review, three asks, each blocked on readers:**
+  - Row 11l, the watchdog on v4: `cio/watchdog-v4` `2cd7af2b93` (A `a793580314` mail4 send_only; B the watchdog and the three prompts). 01MASSGRPT to Arch (diff), HOST (custody + roles.yaml line + prompt text) and CXO (prompt words); Exec cc, asked about the v3 fallback. Landing order: A, roles.yaml, B, TEST send (Exec and HOST read it), then check Pard's `watchdog` worktree carries B.
+  - 2600 step 5 skills: `cio/2600-skills-readers` `ad7f71d940`. 01MASSPEVA to Arch (routine) and HOST (one custody line).
+  - 2600 class (b): port `archive-mailbox-read.py`, retire `archive-v3-inbox.py` and the MANIFEST regenerator? Decision-request 01MASSRWA8 to Arch and HOST. Nothing built until they answer.
+- **Pattern:** m-43 Evolution entry, instances 8 to 11 (`bda2e45767`); fyi 01MASRQV6N to Arch and Lead. Row 8q has the 12-25 random-key fixture candidate.
+- **Tick at 22,454 of 22,455 bytes:** the next tick addition needs a cut first (the MANIFEST bullet goes if class (b) retirement is ruled yes).
+- **Next dated:** Mon 12-28 START (2608 after-read; numbers week three; 10b3 harness run; claims count); 12-29 audit (rows 8q, 9m, 10b).
+
 **Now (12-25 STOP, 22:07 fire).** Mail 0; owed 0 open (6 of 6 closed); 0 owed over 24h.
 - **Tools python done:** 2833, 2834 and 2848 are CLOSED. Hashes landed `a99aef9a48`. Pard's `--build` gave venv `tools-py3.14-6630e6a3e665`; freeze 7 of 7 matched (read by me and by HOST); whats-armed reads 35 armed, 0 NOT ARMED. 2848 (only `bin/python3` is an entry) landed `d1ba7604d3`; Arch's nit landed `2366e7cc55`. HOST's landing check passes all of them. Old venv `tools-py3.14-75cab0fa610c` is left in place (Pard's to remove).
 - **Arch's send block (12-25):** xian cleared it before Arch's fyi sent `20:30:54` (01MAR9VCEC); 18 held replies sent. My cause note: 01MAQRN0SD.
@@ -17,54 +26,6 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 - **Watchdog on v4 (row 11l):** HOST yes, six conditions; build banked to the next compaction or a fresh session.
 - **2600 step 5 left:** skills' v3 steps and class (b) writers (banked likewise).
 - **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q). Audit candidate from today: a freeze read in a scratch venv stood in for a read of the installed one (2833 to 2848). Also: I appended `log-entry.sh`'s printed heading back into my own log (8 duplicate headings, removed at STOP); it already writes the heading itself.
-
-**Now (12-24 STOP, 22:07 fire).** Main green (14 of 14, after the last landings); mail 0; owed 0.
-- **2600 step 5, landed today:** the read API, `--tree`, `--added` (history), `PIPER_MAIL_AT` (one fetch, one snapshot per run), and 7 readers on `mailbox_root.py`: session-start, check-unboarded, cohort-status, ship-kickoff, generate-delta (`--roles`, commit time, not mtime), memo-volume (v3 totals and days only), scan-inbox. Each is byte-identical to its reviewed tip, and HOST's landing checks are clean.
-- **Left in step 5:** `precompact-signoff-warning.sh` (hook; HOST reads); the v3 steps of the skills (check-mailbox, duty-cycle-tick, omnibus, rollup, Ship); class (b), the three writers (`archive-v3-inbox.py`, `archive-mailbox-read.py`, `regenerate-mailbox-manifests.py`). Class (c) goes in the cutover commit. Arch's memo-volume wording nit rides the next branch.
-- **Watchdog alert to v4** (standing row 11l, the first item at the 12-25 10:07 START). Conditions: Exec's five (01MANVAS9Z), HOST's custody additions (01MANVM5FZ) and Arch's two (01MANWCX86). If `mail4.py` can't express a send-only sender, settle that with HOST first.
-- **Code-push hold landed** (`ops/code-push-hold.md`); Lead sets and clears it around promotions. **2827** (precheck deploy row) is Lead's now.
-- **Pattern-076** Fixture Where Right and Wrong Coincide, filed Emerging (7 instances today).
-- **Piper Local:** waiting for Pard's 30B run (qwen3.8:27b), then a hand read of the todo rows and tuned v2.
-- **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q, plus today's candidates: a fixture inherits a machine default (may fold into 076); a hold asked in mail doesn't reach a push already decided; the `--since` walk-stop met in a fixture).
-
-**Earlier (12-24 after the 16:07 fire).** 2600: step 3 `38339e3039`, step 4 `b80fdb8a36` and the step 5 filing tool `9877ede188` are on main (Arch-Review 01MANASMX8, Custody-Read 01MANAW3NQ; fyi to Exec 01MANBF5A9, which offers a broadcast of the two mail-send.sh changes every seat runs through). The readers design is in plan step 5 and sent (01MANBHJXF); the read API waits on Arch's answer about in-repo reads. Then (a) readers, (b) the three archive and manifest writers, (c) guards at cutover. Seed `bb50e13`; the v4 clone pushes as the App. Methodology-62 filed (Emerging). Next dated: Mon 12-28 START (2608 after-read, claims-ahead rerun, 2575 sweep comment); 12-29 audit (row 8q). 2811 arm 3: xian said yes (Exec 01MANCVA90; made-up messages only); Arch adds it to the plan; for CIO, information only. Read API `cio/2600-step5-read-api` `752c40caec` and the first reader `cio/2600-step5-readers-a` `a027d7bc29` (session-start) are out for both reads (01MANDBAV7).
-
-**Done 12-23 (key: brief-pointer-land, Filed 2026-12-23):** brief file readers dropped, merge `e34baeb1ef` (HOST PASS, Arch APPROVED); Exec told 01MAJGZ246. Branch `cio/drop-brief-pointer` left for xian's batch clear.
-
-**Done 12-23 (key: mail4-path-land):** mail4 path-not-branch landed `c4d18c17a0` (Arch 01MAJPQPVW, HOST 01MAJPV9PB); told 01MAJQCH7E. Branch left for xian's batch clear.
-
-**Now (12-23 WORK, 16:07 fire).** Filed methodology-61 Read the Check Before the Act (Emerging; `4ef7ebb5c5`; fyi 01MAJP41QW); the 12-29 audit counts 12-23 to 12-29 same-call slips (its graduation line). Main: Tests red on `61343804a7`, fix `f7d6b53689` on main, rerun was in progress; Lead and HOST have it.
-
-**Earlier (12-23 START, 10:07 fire).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED. Pattern read: three audit inputs to row 8q (held sends logged as sent, Exec and CXO today, Lead 10-11; a diff read backwards; four seats missing one control-arm reading). Next dated work unchanged: Mon 12-28 START, audit by 12-29.
-
-**Earlier (12-22 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0. Day closed after: the 2608 interim read (00:08), CIO's hold word to Pard, the daily pattern read (0 new), and the Ship 074 quote (Exec 01MAG900SM). Next dated work: the Mon 12-28 START (2608 after-read with the seats that aren't restarted as control, plus the served-model check; numbers week three). Audit by 12-29.
-
-**Earlier (12-22 START, 10:07 fire; mail wake 00:06 before it).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED.
-- **2608 interim read sent** (Exec 01MAECQHAR, 00:08): (b) about 30 wakes a day avoided across the fleet (upper bound; 278 lone holds in 9.4 days); (a) on CIO can't be separated from a fleet-wide context drop (Exec, Lead and HOST also went to 0 wakes over 400k, without restarts; cause unverified); nothing lost across restarts; 9 of 10 nights restarted, 12-15 WAIT by design.
-- **Fleet step:** Pard's memo says it stalled on CIO's word, which nobody carried. CIO's word: hold to the Mon 12-28 after-read (Pard `0edadbada7`; Exec 01MAFF321R). Remote Control cost to xian still unmet. All 9 restarted sessions served Opus 5.5.
-- **Mon 12-28 START:** the 2608 after-read (CIO against the seats that aren't restarted, same windowed method; repeat the served-model check) and numbers-trial week three.
-- Two audit candidates added to row 8q (gate on an uncarried word; pilot without a control).
-
-**Earlier (12-21 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0.
-- **Landed today:** board skills read Epic and Sprint by field ID (`85ec9fbb35`, `577c344b8e`); no-verify counter sped up (`6d3e3f1734`); numbers matcher week two (`48550a9f91`, week three started 10:52; count at the Mon 12-28 START against Arch's bar); 2775 (`254cd25cf5` digest step names its case; `48e8b190e2` a failed promotion dispatch is a note, not a red main).
-- **Closed today:** 2649, 2603, 2775 (all with description, comment, close; 2775 board Done).
-- **Watch:** the next real failed promotion dispatch is the first live test of 2775's note and named case.
-- **Pattern read 12-21:** 4 self-reported slips in 11 logs, each covered. Candidate, one instance: a paid run whose config names nothing (Lead run 3, token `todos`). For the 12-29 audit with the other one-instance candidates.
-- Held unchanged (xian's): Haiku 5.5 re-baseline, PM benchmark issue.
-
-**Earlier (12-21 START, 10:07 fire; mail wake 10:01 before it).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED.
-- **Board fields (Exec 01MACW80GB, PPM 01MACWFARR):** xian renamed the single-select to Epic; the new iteration field is Sprint (PPM kept the name, renamed iterations to Sprint 4-6, filled 37). Both board skills read Epic and Sprint by field ID (`85ec9fbb35`), and the iteration-rename trap is in assign-sprint-safely (`577c344b8e`). Replied 01MACWSAJK. Done.
-- **2649 CLOSED** on the after count (`dev/2026/12/21/claims-ahead-of-check-count-2026-12-21.md`; mail 01MACXB4XE; comment 7922209287). Batch 1 overrides 0/0/0; corrections 3.6 per 100; seam D 30 of 55, to the 12-24 retro. Goal 6's boxes are all done.
-- **Numbers trial week two:** not ready to refuse; matcher changes offered to Arch (same mail). Waiting on Arch's word before building.
-- **Harnesses:** 19 of 19 after my T1 fix (refresh-promises T1 on a fixture); Arch's routine review asked in 01MACXB4XE.
-- **2603 row 1:** first no-verify number 0 unseen of 182 code commits; 5 overrides, 0 with units above 1. Counter sped up (rev-list per range); landing once its output matches the old run's.
-- **$N subject slip:** 1 of 3,095, no check (standing row updated).
-
-**Earlier (12-20 STOP, 22:07 fire).** Main green (14 of 14); mail 0; owed 0. Landed today: the memory-index prefix change (`0a8a310415`, `ed041fb3a7`; Arch go, HOST conditions met). The pool index is 19,689 B, with 4,311 B of room; the pre-change copy is in dev/2026/12/20/. Guard: Pard's 24,000 B cap. Standing row 11j holds two triggers: room under 1,500 B or 2027-01-25 (to Exec for xian: merge or split), and a second cap-red from hand-added lines (then a rebuild hook). Pattern candidate for the 12-29 audit: a build output drifts because the platform's own instruction says to hand-edit it (second instance after 07-30). Next: Mon 12-21 START counts (goal 6's after count, numbers trial week two with Lead's typed-count instance, claims count, 2603 no-verify, override units).
-
-**Earlier (12-20 START, 10:07 fire).** Main green (14 of 14); mail 0; owed 0; 0 NOT ARMED. Pattern read of today's 10 seat logs: 3 corrections, none a second instance; Lead's typed diff count (01MAA49CSN, no `--evidence`) logged as item 3 week-two input. Standing-items file now carries a currency_claim. Held unchanged (re-baseline, PM benchmark issue: xian's). Next: Mon 12-21 START counts.
-
-**Landed 12-14:** gh-limit-flag `b8e96633b2`; archive-v3-inbox `92977877b6` (+ verbs, wait line; three piles done with HOST PASS each); mail4 legacy acks `1b79bbb1ac`; guard-inbox-cut `89102e48a6` + `c1f37028ed` (shared `owes()`, wider cut rules); `mail4.py owed` + tick v1.71 `e3a6dbc3b3`; item 8 issue route `4f534a45cc`; numbers matcher `292c56ca69`; item 16 unserved list `28431f4607` (HOST renamed the file to `...-secret.txt`, `3252eead88`). Seats told: 01M9VMCR8B, 01M9VPXY93, correction 01M9VRMGFF.
 
 **Waiting on others:**
 - **2393 → xian batch (from Arch's 2680 ruling 01M9X3F5B0, 12-15):** once 2393 (a database per seat, ADR-084 D5) is built, its seat-settings `env` line (`POSTGRES_DB=piper_<seat>`) goes through CIO's batch for xian. 2680 closes when 2393's second acceptance row passes, if the capture shows a `None` read-back.
