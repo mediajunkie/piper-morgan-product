@@ -149,13 +149,19 @@ def fuzzy_todo_match_score(query: str, candidate: str) -> float:
 
 
 _KIND_NOUN_WORDS = frozenset({"reminder", "reminders", "todos"})
+# Arch and CXO, 2026-12-26: a polite exact title completes. Taken off the named side
+# only, in ``named_title_exactly`` only; the shared ``_STOPWORDS`` is left alone because
+# matching uses it. ("for" and "me" are already stopwords.)
+_EXACT_CLOSING_WORDS = frozenset({"please", "thanks", "thank", "you", "now"})
 
 
 def named_title_exactly(named: str, title: str) -> bool:
     """Issue 2854 (Arch 2026-12-26): the exact tier, one test for both roads. True when
     the meaningful words named equal the title's (case, punctuation and stopwords
     aside), or the two strings are the same. The kind's own noun ("reminder") in what
-    was named does not count against it. No words at all is never exact."""
+    was named does not count against it, and neither does a closing word ("please",
+    "thanks", "now"); a title that has such a word still has to be named with it. No
+    words at all is never exact."""
     if (named or "").strip().lower() == (title or "").strip().lower() and (named or "").strip():
         return True
     named_words = _meaningful_words(named)
@@ -164,7 +170,16 @@ def named_title_exactly(named: str, title: str) -> bool:
         return False
     # "complete my hydrate reminder" names "hydrate": the kind's own noun is not part
     # of the name unless the title has it. ("todo" is already a stopword.)
-    return named_words == title_words or (named_words - _KIND_NOUN_WORDS) == title_words
+    if named_words == title_words:
+        return True
+    return any(
+        (named_words - aside) == title_words
+        for aside in (
+            _KIND_NOUN_WORDS,
+            _EXACT_CLOSING_WORDS,
+            _KIND_NOUN_WORDS | _EXACT_CLOSING_WORDS,
+        )
+    )
 
 
 def match_todos_by_text(search_text: str, todos: List[Todo]) -> List[Tuple[float, Todo]]:
@@ -1851,8 +1866,8 @@ class TodoIntentHandlers:
 
         if offer_service is None or not session_id:
             return (
-                f'I found "{todo.text}", but I need a session to confirm before '
-                "marking it done. Nothing has been changed.",
+                f'I found "{todo.text}", but I can\'t ask you to confirm here, so I '
+                "haven't marked it done. Nothing has been changed.",
                 False,
             )
         question = complete_confirm_question(todo.text)

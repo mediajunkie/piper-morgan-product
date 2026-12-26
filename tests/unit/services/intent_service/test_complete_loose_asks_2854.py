@@ -118,6 +118,28 @@ async def test_an_exact_title_completes_at_once(monkeypatch, service, todos, roa
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("road", ROADS)
+@pytest.mark.parametrize(
+    "message,target",
+    [
+        ("complete renew the domain please", "name:renew the domain please"),
+        ("mark renew the domain done, thanks", "name:renew the domain, thanks"),
+        ("complete renew the domain now", "name:renew the domain now"),
+    ],
+)
+async def test_a_polite_exact_title_completes_at_once(
+    monkeypatch, service, todos, road, message, target
+):
+    """Arch and CXO, 2026-12-26: a person who is polite does not get a question that
+    the same message without the closing word skips."""
+    sid = _session()
+    _turn(monkeypatch, service, message, road, target)
+    out = await _say(service, sid, message)
+    assert todos["completed"] == ["renew the domain"]
+    assert not out.message.endswith("(yes/no)")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("road", ROADS)
 async def test_a_shown_line_number_completes_at_once(monkeypatch, service, todos, road):
     sid = _session()
     _show_the_list(sid, todos)
@@ -140,7 +162,16 @@ async def test_a_shown_line_number_completes_at_once(monkeypatch, service, todos
         # The kind's own noun is not part of the name, unless the title has it.
         ("my hydrate reminder", "hydrate", True),
         ("hydrate reminder", "hydrate reminder", True),
-        ("hydrate please", "hydrate", False),
+        # A closing word is not part of the name, unless the title has it.
+        ("hydrate please", "hydrate", True),
+        ("hydrate, thanks", "hydrate", True),
+        ("hydrate thank you", "hydrate", True),
+        ("hydrate now", "hydrate", True),
+        ("my hydrate reminder please", "hydrate", True),
+        ("pay rent now", "pay rent now", True),
+        ("pay rent", "pay rent now", False),
+        ("pay rent please", "pay rent now", False),
+        ("hydrate soon", "hydrate", False),
         ("the", "the", True),
         ("the", "a", False),
     ],
