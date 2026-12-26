@@ -491,6 +491,27 @@ async def _overdue_answer(
         if narrowed is not None:
             logger.info("todo_group_line_overdue_narrowed", session_id=session_id)
             return narrowed
+    if not hits and payload.get("line_tag"):
+        # Issue 2808: none of this line's copies is overdue, and another line shares
+        # the title. When exactly one other line of it is overdue, offer that line
+        # (a yes/no bound to its ids); otherwise 2794's reply below stands.
+        from services.intent_service.overdue_line_offer import (
+            arm_overdue_line_offer,
+            other_overdue_line,
+        )
+
+        other = other_overdue_line(todos or [], ids, text, user_today, user_zone)
+        offered = other and arm_overdue_line_offer(
+            payload,
+            other,
+            session_id=session_id,
+            user_id=user_id,
+            user_today=user_today,
+            user_zone=user_zone,
+            intent_service=intent_service,
+        )
+        if offered:
+            return offered
     if payload.get("line_reasked"):
         # The no-loop rule: a second unresolved answer in a row releases.
         logger.info("todo_group_line_release_after_reask", session_id=session_id)
