@@ -11,12 +11,12 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
   - 2839 with 2840 `lead/2839-document-name`, tip `4693491705`. CXO-Review 01MAQC7909BGYG97SR3M2306YZ.
   - 2837 `lead/2837-todo-not-found`, tip `40c1d59d21`. CXO-Review 01MAQGBPKMMNMKJ8VZ5J5AXXGN.
   - 2842 `lead/2842-named-clear`, tip `8ca51e100d`. Custody-Read 01MAQK4W0A8Z8P8F0NXD9WYTE5. No CXO line owed.
-  - 2835 and 2841 floor guard `lead/2835-write-verb-guard`, tip `92a2c7359e`. CXO-Review 01MAQSNG2QT5CFF8ZFJFMM4D6F, Custody-Read 01MAQT74KC5FP513B5Q4FD6QWS. **Also waits on CXO's answer** to whether the clear flow's verb question counts for the line's `clear` example (asked 01MAQTGCDEQ733J4KK7C3YNXRV).
+  - 2835 and 2841 floor guard `lead/2835-write-verb-guard`, tip `92a2c7359e`. CXO-Review 01MAQSNG2QT5CFF8ZFJFMM4D6F, Custody-Read 01MAQT74KC5FP513B5Q4FD6QWS. CXO ruled the clear verb question counts (01MAQV4SH6Q0S1C8PPHSXMZZM6): the line stands as built; only Arch's mail id is missing.
   - 2844 `lead/2844-remove-names-todo`, tip `6184f728a4`. CXO-Review 01MAQTE1G15ABNCNHGHM1BRM93, Custody-Read 01MAQT99MYBCJ07C88JYRBX238.
 - **After the landings:** one promotion (precheck read whole, inbox re-read, dispatch in its own call, tell HOST at dispatch and when served), then Web's served reads as CXO and PPM wrote them in those mails, then the closes. 2835 closes on the guard (PPM); 2841 stays open for the router fix; 2818 closes after 2839 is served and re-read.
 - **Router fix for 2841** (after the guard, rule 7, bars in its PLANNED: a x6 sentinel table plus the full corpus x1, no row moving). Measured 12-25: `remove <title>` with no noun is routed to the delete confirm 6 of 6, while `delete <title>` and `clear <title>` are "clarify" 6 of 6. Table on issue 2841.
-- **2843** (a written date is not stored): cause named on the issue. Waiting on Arch's ruling on the forms and the year (asked 01MAQT98XE16JF6KR54HMTDX4M). CXO's words for the one changed reply are in 01MAQTE1G15ABNCNHGHM1BRM93.
-- **Paid runs:** none pending. The guard's example read cost $0.2445 of a $0.90 cap; COST mail 01MAQTE88PH4BH21VZ3M976QR4; HOST's ledger match not yet received when this was written. Any run needs PLANNED, HOST's GO, then COST in its own mail.
+- **2843** built on `lead/2843-written-dates`, tip `0d3f132f43`, pushed; review asked 01MAQWJJX0SMTP45QWS5GEYWG1 (Arch, CXO, PPM). Month-and-day and ISO dates read. **The bare weekday is not built**: 2524 pins it as staying in the title, and Arch rules whether that changes. Seventh branch waiting on Arch's mail id; needs CXO-Review too.
+- **Paid runs:** none pending. The guard's example read cost $0.2445 of a $0.90 cap and HOST matched it to the ledger (01MAQTY1RYC83XNQQXGA13AAAA). Any run needs PLANNED, HOST's GO, then COST in its own mail.
 - **2806 row 4:** build after sprint 5 work (learn-a-pattern lead line from CXO 01MAQ4G3WCYJDN48235F9MB04F; a draft ask reaches a draft).
 - **The v0.9.0.1 tag push is xian's own hand.** Nothing for Lead.
 - **2764 local Slack read:** blocked, no seat has a test Slack workspace; clears: xian through Exec.
@@ -33,7 +33,7 @@ The six landings above; the router fix for 2841; 2843 once ruled; D2 (2554); 281
 ## Trees
 
 - `../lead-2730`: on `lead/2827-precheck-deploy-row` (issue closed, branch held, one local-only commit). Free to reuse; the branch can be left.
-- `../lead-2732`: on `lead/2844-remove-names-todo` at `6184f728a4`, clean, pushed. Free to reuse.
+- `../lead-2732`: on `lead/2843-written-dates` at `0d3f132f43`, clean, pushed. Free to reuse.
 - `../lead-2696`: on `lead/2816-document-delete` at `4a8d43ba70`, clean, pushed.
 - Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/`.
 
