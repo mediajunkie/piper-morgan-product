@@ -57,6 +57,8 @@ def run(m4, monkeypatch, msgs, **kw):
     monkeypatch.setattr(m4, "fetch_tip", lambda: "tip")
     monkeypatch.setattr(m4, "all_messages", lambda tip: msgs)
     monkeypatch.setattr(m4, "acks", lambda tip, role: set())
+    # owed reads roles.yaml since row 11l, to refuse a send_only role.
+    monkeypatch.setattr(m4, "load_roles", lambda tip: {"cio": {"pilot": True}})
     a = argparse.Namespace(role="cio", hours=kw.get("hours", 24.0), max=kw.get("max", 10))
     return m4.cmd_owed(a)
 
