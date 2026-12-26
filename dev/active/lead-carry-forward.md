@@ -2,17 +2,21 @@
 
 Hashes, run numbers and mail ids are from tool output in the session log `dev/2026/12/25/2026-12-25-0417-lead-code-log.md`. Older blocks were dropped at this rewrite; they are in the session logs of 12-21 to 12-25.
 
-## State at 2026-12-25 12:08 PST (written during the 09:46 fire's drain)
+## State at 2026-12-25 16:03 PST (written during the 15:46 fire's drain)
 
-- **Beta serves `59ffbfee68`, 0.9.0.1, revision `c2813docrec`** (promotion run 51833669147 on 12-25, after xian's snapshot). The documents migration is served. **2813 and 2814 are closed** on HOST's full pass of the counts comparison.
-- **On main, not yet on beta: issues 2821, 2830, 2829, 2836** (landed as four squashes). Promotion waits for a green Tests run on `b9618a3f1f` or later (run 51835241675 was in progress when this was written). Then: precheck read whole, inbox re-read, dispatch in its own call, dispatch and served notes to HOST, ask Web for served reads (CXO names the turns). "Landed, not served" comments are on all four issues.
-- **Issue 2839 with 2840** on `lead/2839-document-name`, tip `4693491705`, pushed. CXO words PASS (01MAQC7909BGYG97SR3M2306YZ); PPM and CXO: no alias for the old `artifact-<id>` name. **Waiting on Arch-Review at that tip** (asked 01MAQCNCQ2Q25NM1AN1JHGW78X). Land as one squash with both review ids; if it lands before the promotion, one promotion carries it. **2818 closes** after 2836 and 2839 are served and Web re-reads the page.
-- **Issue 2816** (the document delete service) in build in `../lead-2696` on `lead/2816-document-delete`, uncommitted when this was written: `services/repositories/document_delete.py`, `document_chunk_index.py`, the three call sites, the erase script's shared-base-id condition, `tests/unit/services/repositories/test_document_delete_2816.py`. 11 fail-once breaks each caught. **Asked Arch** about the premise (two rows can't hold one base id; 01MAQC2M5SCVWS0H633V2K90CD). **HOST's custody conditions** (01MAQC4XDRTFDHR5BVNGXJ5RS1): fail closed, comment on the pin, erase keeps its counts-only dry run; HOST reads the diff whole before it lands. Still to do in it: the ingest chain's chunk ids from the row's own id, written record first (the issue's "what this builds"; decide whether it is its own commit).
-- **Issue 2835** (clear by name says cleared, row unchanged): stateless router trace run, all three phrases CLARIFY 6 of 6 (comment on the issue). The answering path is still unnamed. Next is one traced turn with state: a new PLANNED to HOST first. 2823 stays open on it.
-- **Code-push hold is off main.** Main is open.
-- **Paid runs:** none pending. The Haiku 5.5 re-recording and the 2835 trace are both closed and matched to the ledger by HOST. Any run needs PLANNED, HOST's GO, then COST in its own mail.
-- **Bare `python3` works again** (issue 2833); no PATH workaround.
-- **2828:** closed 2026-12-25. Two count lines (`to {project}`, `without a project`) are unread on beta and named on the issue; not owed.
+- **Beta serves `b08a72ade0`** (Web's reads today). Issues 2821, 2830, 2829, 2836, 2828 are closed on served rows. 2827 is closed as not planned (Arch, `decisions.log` 2026-12-25 13:40); its follow-up is issue 2845 (does `docs/` need to be in the image), owner:lead, not started.
+- **Arch's `mail4.py send` is refused in Arch's session** (the auto-mode classifier; since before 12:02 PST on 12-25). Exec is asking xian; only xian's word in Arch's session clears it. Escalation: 01MAQRAX1EC16VRH90MAS0BAAC. **No `decisions.log` line stands in for an Arch-Review mail id, and no seat sends as Arch** (Exec, HOST). Rulings Arch writes to `decisions.log` are rulings and can be built from.
+- **Six branches wait for Arch's review mail id. Land each as ONE SQUASH with its trailers; HOST runs a landing check on each.**
+  - 2816 `lead/2816-document-delete`, tip `4a8d43ba70`. Custody-Read 01MAQFVV5V4F7FKV7CW1MKZG2G.
+  - 2839 with 2840 `lead/2839-document-name`, tip `4693491705`. CXO-Review 01MAQC7909BGYG97SR3M2306YZ.
+  - 2837 `lead/2837-todo-not-found`, tip `40c1d59d21`. CXO-Review 01MAQGBPKMMNMKJ8VZ5J5AXXGN.
+  - 2842 `lead/2842-named-clear`, tip `8ca51e100d`. Custody-Read 01MAQK4W0A8Z8P8F0NXD9WYTE5. No CXO line owed.
+  - 2835 and 2841 floor guard `lead/2835-write-verb-guard`, tip `92a2c7359e`. CXO-Review 01MAQSNG2QT5CFF8ZFJFMM4D6F, Custody-Read 01MAQT74KC5FP513B5Q4FD6QWS. **Also waits on CXO's answer** to whether the clear flow's verb question counts for the line's `clear` example (asked 01MAQTGCDEQ733J4KK7C3YNXRV).
+  - 2844 `lead/2844-remove-names-todo`, tip `6184f728a4`. CXO-Review 01MAQTE1G15ABNCNHGHM1BRM93, Custody-Read 01MAQT99MYBCJ07C88JYRBX238.
+- **After the landings:** one promotion (precheck read whole, inbox re-read, dispatch in its own call, tell HOST at dispatch and when served), then Web's served reads as CXO and PPM wrote them in those mails, then the closes. 2835 closes on the guard (PPM); 2841 stays open for the router fix; 2818 closes after 2839 is served and re-read.
+- **Router fix for 2841** (after the guard, rule 7, bars in its PLANNED: a x6 sentinel table plus the full corpus x1, no row moving). Measured 12-25: `remove <title>` with no noun is routed to the delete confirm 6 of 6, while `delete <title>` and `clear <title>` are "clarify" 6 of 6. Table on issue 2841.
+- **2843** (a written date is not stored): cause named on the issue. Waiting on Arch's ruling on the forms and the year (asked 01MAQT98XE16JF6KR54HMTDX4M). CXO's words for the one changed reply are in 01MAQTE1G15ABNCNHGHM1BRM93.
+- **Paid runs:** none pending. The guard's example read cost $0.2445 of a $0.90 cap; COST mail 01MAQTE88PH4BH21VZ3M976QR4; HOST's ledger match not yet received when this was written. Any run needs PLANNED, HOST's GO, then COST in its own mail.
 - **2806 row 4:** build after sprint 5 work (learn-a-pattern lead line from CXO 01MAQ4G3WCYJDN48235F9MB04F; a draft ask reaches a draft).
 - **The v0.9.0.1 tag push is xian's own hand.** Nothing for Lead.
 - **2764 local Slack read:** blocked, no seat has a test Slack workspace; clears: xian through Exec.
@@ -20,7 +24,7 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 
 ## Next, in PPM's order
 
-2816, then D2 (2554); 2837 (toast words for a missing to-do); the router-path delete decline unified to CXO's line, as its own small change; 2827 (precheck deploy row; HOST's read and xian's yes through Exec before landing); 2819 (delete the six documents routes, after 2816; skill `delete-module-safely`); 2807; 2808; 2812; 2810; 2809; 2811 arms (rule 7); 2838 with the next paid router run.
+The six landings above; the router fix for 2841; 2843 once ruled; D2 (2554); 2819 (the six documents routes, after 2816 lands; skill `delete-module-safely`); 2807; 2808; 2812; 2810; 2809; 2811 arms (rule 7); 2838; 2845; 2806 row 4.
 
 ## Criteria line (step 2b)
 
@@ -28,9 +32,9 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 
 ## Trees
 
-- `../lead-2730`: on `lead/2839-document-name` at `4693491705`, clean, pushed.
-- `../lead-2732`: on `lead/land-1225` (landed), clean. Free.
-- `../lead-2696`: on `lead/2816-document-delete`, work in progress.
+- `../lead-2730`: on `lead/2827-precheck-deploy-row` (issue closed, branch held, one local-only commit). Free to reuse; the branch can be left.
+- `../lead-2732`: on `lead/2844-remove-names-todo` at `6184f728a4`, clean, pushed. Free to reuse.
+- `../lead-2696`: on `lead/2816-document-delete` at `4a8d43ba70`, clean, pushed.
 - Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/`.
 
 ## Rules I slipped on (re-read before acting)
@@ -42,3 +46,4 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 - A first census with a loose pattern missed strings ending in a full stop; the pin's stricter scan found them. Run the pin's own scan as the census.
 - No realistic made-up full name in a test (Arch, 12-25): use a plain stand-in.
 - Before naming test directories in a pytest call, check each exists: a missing one makes pytest exit 4 with nothing run (twice on 12-25).
+- A new call added to `services/intent/intent_service.py` fails the line-count ratchet (issue 2580): put the code in its own module and call it from a module that is not ratcheted. Run both enforcement files before the wide run.
