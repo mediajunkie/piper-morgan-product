@@ -6,12 +6,13 @@
 # `.dockerignore` and nothing else. Two hand-maintained lists that must agree will drift; Arch's point
 # 5 was to make the agreement checkable rather than remembered.
 #
-# THE TRAP THIS EXISTS TO PREVENT, measured before the trigger was changed: between staging's sha and
-# origin/main one morning, 224 files changed. 179 were image-neutral. The other 45 were ALL `docs/` --
-# and `docs/` is deliberately NOT in `.dockerignore`, because services/domain/pm_number_manager.py
-# reads `docs/planning/*` AT RUNTIME. Ignoring docs/ would let staging serve stale runtime files behind
-# a plausible sha. "Non-code" is not the same category as "not in the image", and only .dockerignore
-# knows the difference.
+# THE TRAP THIS EXISTS TO PREVENT: a path the trigger ignores that still reaches the image, so
+# staging serves stale files behind a plausible sha. "Non-code" is not the same category as "not in
+# the image", and only .dockerignore knows the difference. The first example was `docs/`: one
+# morning 45 of 224 drifted files were under it, and it was then kept in the image on the premise
+# that services/domain/pm_number_manager.py read `docs/planning/*` at runtime. Issue 2845
+# (2026-12-25) measured that no entry point in the image reads docs/, and `docs/` went into BOTH
+# lists in one commit. This script is what makes "both, together" checkable.
 #
 # TWO DIRECTIONS, NOT ONE (issue 2369; CIO's placement and Arch's ruling, 2026-11-13):
 #   * DANGEROUS: a pattern the trigger ignores that is NOT in .dockerignore. Such a push can change

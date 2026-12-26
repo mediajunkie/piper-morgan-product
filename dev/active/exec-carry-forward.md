@@ -13,7 +13,7 @@
 
 ## Resume here (Sat 12-26 START)
 - **xian is off for the holiday weekend** but worked lightly on 12-25. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta bda2e45767 since 10:17 on 12-26 (dbaf230b2e at 07:04 carried the eight landings), 0.9.0.1, alembic c2813docrec, healthy. Main 14 of 14 green.
+- **Served:** beta 23cd7f6188 (2808, the overdue-line offer) since about 12:25 on 12-26; Web's five-case read pending. 2845 lands next, with its own promotion. Rollup's beta line changes when Web has read 2808, 0.9.0.1, alembic c2813docrec, healthy. Main 14 of 14 green.
 - **Beta serves bda2e45767 since 10:17 on 12-26** (2807, 2843's title key). Web read three dated phrasings: all save (one sample each). 2843 is open for Lead's close; the "for friday" half is 2851 (written, untested). 2808 going to review.
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Web read dbaf230b2e (12-26 07:23).** 2842 closed, but only partly what xian was told: a titled clear now asks "which one?" over the list and never offers the whole list; using the name is 2847. 2843 stays open ("for friday" becomes a title). 2835, 2844, 2839, 2840, 2818, 2812 pass. xian told in chat 12-26.
@@ -35,7 +35,7 @@
 - **`pm-seat-test-key`** (by Fri 01-15; Pard's check goes red 01-08): tell Web before xian starts; Web checks after.
 - **`pm-invitation-sent`:** on "sent", a one-line name-free fyi to HOST. Not before the holiday weekend is over.
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
-- **`pm-2533-vpn`:** ready; Docs reset the machine. xian says "ready for 2533" first, so Docs is there.
+- **`pm-2533-vpn`:** RUNNING since 12-26 late morning, xian with Docs in Docs' session. Docs sends me one line when done or stopped; then drop the card, tell Janus, and remind xian to delete the run's key and the throwaway network.
 - The rest: 2572, 2683, 2473 (answer to Lead), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team

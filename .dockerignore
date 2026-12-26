@@ -1,9 +1,16 @@
 # build-context hygiene (#1278): none of these are runtime surfaces.
-# docs/ + knowledge/ + config/ + templates/ + web/static stay IN — runtime reads.
+# knowledge/ + config/ + templates/ + web/static stay IN — runtime reads.
+# docs/ is OUT (issue 2845, 2026-12-25): no entry point in the image reads it. Traced with docs/
+# moved out of the tree: main.py (boot and signed-in turns), alembic upgrade head and main_mcp.py
+# each made 0 file-system touches under docs/. The earlier reason (pm_number_manager.py reads
+# docs/planning/*) no longer held: neither file it names is tracked, and only a cli command run
+# from a checkout imports it. If served code ever needs a file under docs/, move that file out of
+# docs/ or take this row and its paths-ignore twin out together.
 .git
 .github
 .claude
 dev/
+docs/
 mailboxes/
 tests/
 venv/
