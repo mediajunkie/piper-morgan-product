@@ -485,6 +485,19 @@ it is as it stands:" (CXO 18:23: the no-list opening is false once a list was sh
 names only pronouns and no exclude (`TodoIntentHandlers._pronoun_target_pick`). "All of
 them" is not in the set (a bulk ask is a different question). Regression:
 `test_pronoun_target_pick_2328.py`.
+**Issue 2854: one binding rule for a complete, both roads (2026-12-26, Arch's ruling, PPM's
+product call, CXO's words)**: a lone row completes at once only when it is bound by a line
+number on a list the person was shown, or by the exact tier
+(`todo_handlers.named_title_exactly`: the meaningful words named equal the title's; the
+kind's own noun, "reminder", does not count against it). Any other single match is a guess
+and arms the one-item confirm of issue 2506 (`Mark "<title>" as done? (yes/no)`), the same
+record on both roads, so nothing is completed before the yes. Before this the classifier's
+road (`handle_complete_todo`, no router arguments) completed a row on one loose word match
+(a third of the named words was enough). A number with no list shown binds nothing on
+either road: the classifier's road now gives the 2046 reply (the list, numbered and bound)
+where it used to complete the row at that position in stored order. The router road's exact
+test moved from string equality to the same word-set test. Regression:
+`test_complete_loose_asks_2854.py`.
 **Issue 2046 ordinals need a list, one noun (2026-10-16, CXO's lines)**: an
 ordinal/range target with NO numbered list bound on the session
 (`last_numbered_list is None`) used to answer "There's no number 1 in your

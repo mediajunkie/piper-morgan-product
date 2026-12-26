@@ -148,6 +148,25 @@ def fuzzy_todo_match_score(query: str, candidate: str) -> float:
     return len(overlap) / len(query_words)
 
 
+_KIND_NOUN_WORDS = frozenset({"reminder", "reminders", "todos"})
+
+
+def named_title_exactly(named: str, title: str) -> bool:
+    """Issue 2854 (Arch 2026-12-26): the exact tier, one test for both roads. True when
+    the meaningful words named equal the title's (case, punctuation and stopwords
+    aside), or the two strings are the same. The kind's own noun ("reminder") in what
+    was named does not count against it. No words at all is never exact."""
+    if (named or "").strip().lower() == (title or "").strip().lower() and (named or "").strip():
+        return True
+    named_words = _meaningful_words(named)
+    title_words = _meaningful_words(title)
+    if not named_words:
+        return False
+    # "complete my hydrate reminder" names "hydrate": the kind's own noun is not part
+    # of the name unless the title has it. ("todo" is already a stopword.)
+    return named_words == title_words or (named_words - _KIND_NOUN_WORDS) == title_words
+
+
 def match_todos_by_text(search_text: str, todos: List[Todo]) -> List[Tuple[float, Todo]]:
     """All todos scoring >= _FUZZY_MATCH_THRESHOLD against ``search_text``,
     best first (stable sort: list order breaks ties)."""
@@ -408,7 +427,8 @@ def resolve_router_targets(
                 unresolved.append(raw)
             continue
         name = tok[5:].strip().strip("\"'“”‘’").lower() if low.startswith("name:") else low
-        exact = [t for t in named_in if (t.text or "").strip().lower() == name]
+        # Issue 2854: word-set equality, so "Call Mom!" and "call mom" bind alike.
+        exact = [t for t in named_in if named_title_exactly(name, t.text or "")]
         bound_by_exact_title = bool(exact)
         if not exact:
             partial = [
@@ -1805,6 +1825,71 @@ class TodoIntentHandlers:
             "Todo batch confirm armed via router targets",
             picked=len(picked),
             left=len(left),
+            session_id=session_id,
+        )
+        return question, True
+
+    def _ask_before_loose_complete(
+        self,
+        intent: Intent,
+        todo: Todo,
+        left: List[str],
+        session_id: Optional[str],
+        offer_service: Any,
+        principal: Optional[str],
+    ) -> Tuple[str, bool]:
+        """Issue 2854: the one-item confirm of issue 2506, for the classifier's road.
+
+        The same record the router road arms for one loosely bound row (CXO's words
+        of 11-06 and 12-04, verbatim; the title as stored), so the yes and the no are
+        answered by the same handler. Nothing is completed here. Returns
+        ``(reply, armed)``."""
+        from services.intent_service.destructive_confirm import (
+            CONFIRM_PENDING_ACTION_WORKFLOW,
+        )
+        from services.intent_service.floor_write_ask import complete_confirm_question
+
+        if offer_service is None or not session_id:
+            return (
+                f'I found "{todo.text}", but I need a session to confirm before '
+                "marking it done. Nothing has been changed.",
+                False,
+            )
+        question = complete_confirm_question(todo.text)
+        ctx = dict(intent.context or {})
+        bound = Intent(
+            category=intent.category,
+            action="complete_todo",
+            original_message=intent.original_message,
+            confidence=intent.confidence,
+            context={
+                **{k: v for k, v in ctx.items() if k != ONE_ITEM_CONFIRM_KEY},
+                ONE_ITEM_CONFIRM_KEY: True,
+                BATCH_COMPLETE_IDS_KEY: [todo.id],
+                BATCH_COMPLETE_TEXTS_KEY: [todo.text],
+                BATCH_COMPLETE_LEFT_KEY: left,
+            },
+        )
+        offer_service.set_pending_offer(
+            session_id,
+            {
+                "workflow_type": CONFIRM_PENDING_ACTION_WORKFLOW,
+                "question": question,
+                "pending_action": {
+                    "kind": "todo_batch_complete",
+                    "action": "complete_todo",
+                    "intent": bound,
+                    "summary": "complete 1 items",
+                },
+                "decline_message": (
+                    f'Okay — I won\'t mark "{todo.text}" done. Nothing has been changed.'
+                ),
+            },
+            user_id=principal,
+        )
+        logger.info(
+            "Todo one-item confirm armed on a loose match (2854)",
+            todo_id=str(todo.id),
             session_id=session_id,
         )
         return question, True
@@ -3849,19 +3934,21 @@ class TodoIntentHandlers:
                     return question
                 todo = line[0]
             elif todo_number is not None:
-                try:
-                    idx = int(todo_number) - 1
-                    if idx < 0 or idx >= len(todos):
-                        return _reply(
-                            f"I couldn't find to-do #{todo_number}. "
-                            f"You have {len(todos)} active to-do{'s' if len(todos) != 1 else ''}."  # #2129
-                        )
-                    todo = todos[idx]
-                except ValueError:
-                    return _reply(
-                        f"'{todo_number}' doesn't look like a number. "
-                        "Try: 'mark to-do 1 as complete'"
-                    )
+                # Issue 2854 (Arch 2026-12-26, mail 01MAT2H9PREXJ8PH61RMEDXW9B): a number
+                # with no list shown points at nothing the person saw, so it never binds
+                # a row in stored order. The router road's reply (issue 2046, armed by
+                # 2318): nothing changes, and the list is shown numbered and bound.
+                no_list_reply, _armed = self._no_list_ordinal_pick(
+                    todos,
+                    conversation_noun(original_message, None),
+                    "complete",
+                    "",
+                    original_message,
+                    session_id,
+                    principal or user_id,
+                    offer_service,
+                )
+                return _reply(no_list_reply)
             else:
                 # Path 2: Fuzzy text matching (Issue #904)
                 completion_text = self._extract_completion_text(primary_message)
@@ -3988,6 +4075,19 @@ class TodoIntentHandlers:
                         )
                         return pick or _reply(named_line_pick_unarmable(len(lines), "complete"))
                     todo = matches[0] if matches else None
+                    if todo is not None and not named_title_exactly(completion_text, todo.text):
+                        # Issue 2854 (Arch 2026-12-26): a lone row completes at once only
+                        # when the words named equal its title's. Any other single match
+                        # is a guess, and gets the router road's one-item confirm.
+                        question, _armed = self._ask_before_loose_complete(
+                            intent,
+                            todo,
+                            [t.text for t in todos if t.id != todo.id],
+                            session_id,
+                            offer_service,
+                            principal,
+                        )
+                        return _reply(question)
 
                 if todo is None and shown_lines:
                     # #2219 Gap A follow-up (CXO 11-06 18:32): after the list, the miss
