@@ -10,13 +10,13 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-25, afternoon mail wakes).** Mail 0; owed 0 open (tools-python-land closed).
-- **2833 CLOSED** (three seats verified bare python3; board Done). Bare python3 is the tools venv at every seat.
-- **2834** branch `cio/2834-tools-python-hashes` `b5dfd3de50`, reviews asked 01MAQBP781 (HOST custody, Arch). After both: squash-land with trailers, Pard runs `--build` (one line), I read the freeze against the file and whats-armed, then close.
-- **Piper Local:** stage 1 PASS for the 27B with the tuned prompt against the fresh Haiku (fork `22349e8068`); Exec told 01MAQBR1NG for xian's talk.
+**Now (12-25 STOP, 22:07 fire).** Mail 0; owed 0 open (6 of 6 closed); 0 owed over 24h.
+- **Tools python done:** 2833, 2834 and 2848 are CLOSED. Hashes landed `a99aef9a48`. Pard's `--build` gave venv `tools-py3.14-6630e6a3e665`; freeze 7 of 7 matched (read by me and by HOST); whats-armed reads 35 armed, 0 NOT ARMED. 2848 (only `bin/python3` is an entry) landed `d1ba7604d3`; Arch's nit landed `2366e7cc55`. HOST's landing check passes all of them. Old venv `tools-py3.14-75cab0fa610c` is left in place (Pard's to remove).
+- **Arch's send block (12-25):** xian cleared it before Arch's fyi sent `20:30:54` (01MAR9VCEC); 18 held replies sent. My cause note: 01MAQRN0SD.
+- **Piper Local:** Arch read the stage 1 result (01MAR9R6ES): the bar held, the baseline swap is fair, and the pass needs the tuned milestone prompt. Fork note `7ca47a3a00`. Next: xian's talk (Exec convenes).
 - **Watchdog on v4 (row 11l):** HOST yes, six conditions; build banked to the next compaction or a fresh session.
 - **2600 step 5 left:** skills' v3 steps and class (b) writers (banked likewise).
-- **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q).
+- **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q). Audit candidate from today: a freeze read in a scratch venv stood in for a read of the installed one (2833 to 2848). Also: I appended `log-entry.sh`'s printed heading back into my own log (8 duplicate headings, removed at STOP); it already writes the heading itself.
 
 **Now (12-24 STOP, 22:07 fire).** Main green (14 of 14, after the last landings); mail 0; owed 0.
 - **2600 step 5, landed today:** the read API, `--tree`, `--added` (history), `PIPER_MAIL_AT` (one fetch, one snapshot per run), and 7 readers on `mailbox_root.py`: session-start, check-unboarded, cohort-status, ship-kickoff, generate-delta (`--roles`, commit time, not mtime), memo-volume (v3 totals and days only), scan-inbox. Each is byte-identical to its reviewed tip, and HOST's landing checks are clean.
