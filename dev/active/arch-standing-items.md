@@ -16,11 +16,7 @@ Seams ruled 12-24 (mail 01MAN19KVB; `docs/internal/architecture/current/router-c
 
 The plan, the bars and arm 3 are on the issue, stated before any run. Nothing runs until CXO's rows are in and HOST's GO. Trigger: 2794 served, and sprint 5 goal 2 in hand (the issue's own "not before").
 
-### 2798 and 2794: validate Lead's builds (ruled 12-24)
-**Filed**: 2026-12-24
-
-2798 (mail 01MAMP72FW): a second ledger row kind with registry and corpus evidence; the topic argument through a screen and paid run with a bar set before; code-only capability turns. 2794 (01MAMP7NZ2): one grouping keyed on what the line shows. Mine: approve 2798 row 2's screen rows and bar before HOST's GO, then validate each landing. **Trigger:** Lead's review mails. 2801 CLOSED 12-24 (Lead 01MAMNFPPP).
-
+### 2798 and 2794: CLOSED (row cleared 2026-12-26). Both validated on landing (12-24 log: 2798 818db4a95d, 2794 3a8a0df8ba); both issues closed on GitHub (2798 12-24, 2794 12-25).
 
 ### Router context explainer for xian: what the router sees, and why (sprint 5 discussion)
 **Filed**: 2026-12-22
