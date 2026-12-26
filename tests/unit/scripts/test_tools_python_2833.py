@@ -104,7 +104,7 @@ def test_only_python3_is_run_from_the_tools_venv():
         *sorted((ROOT / "scripts").rglob("*")),
         *sorted((ROOT / ".claude" / "hooks").rglob("*")),
     ]
-    entry = re.compile(r"tools-python/bin/([A-Za-z0-9_.-]+)")
+    entry = re.compile(r"(?:tools-python|tools-py[0-9.]+-[0-9a-f]+)/bin/([A-Za-z0-9_.-]+)")
     bad = []
     for f in files:
         if not f.is_file():
@@ -115,6 +115,6 @@ def test_only_python3_is_run_from_the_tools_venv():
             continue
         for name in entry.findall(text):
             if name != "python3":
-                bad.append(f"{f.relative_to(ROOT)}: tools-python/bin/{name}")
+                bad.append(f"{f.relative_to(ROOT)}: bin/{name}")
     assert not bad, bad
     assert "tools-python/bin/python3 -m pip freeze" in doc.read_text()
