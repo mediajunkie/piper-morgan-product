@@ -23,9 +23,9 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-25 STOP `21:34`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 438 = heading sum = gh 438 (D 44, V 114, Q 52). Map v540 `1798262132-2bcc` is the next base_version. Bare `python3` works again (CIO 01MAQAXK8Q).
+- **Plan:** Total 431 = heading sum = gh 431 after seven closes 12-26 (2812, 2818, 2835, 2837, 2839, 2840, 2844). Map v541 `1798299127-4838` is the next base_version.
 - **Beta:** `dbaf230b2e` (promoted 12-26 07:04 PST, run 51965028173; Lead 01MASE545J). It carries the eight 12-25 landings plus CIO's 2834 and 2848; Arch validated the commit layer (01MASEACB6).
-- **Served 12-26 07:04, awaiting Web's served reads** (asked by Lead 01MASE545J): 2812, 2816, floor guard for 2835 (2835 closes on it plus CXO's read; row 2 amended 12-26, OWED closed), 2837, 2839+2840 (2818 closes after 2839's read), 2842, 2843, 2844. Mark each close only after CLOSED and board Done.
+- **Served 12-26 on `dbaf230b2e`; still open:** 2842 (PPM: close with row 2 moved to 2847; Lead closes, naming the corpus row), 2843 (rows 3 and 4 not met; Lead's 36-call measurement first, PPM product GO 01MASFJRWV, HOST's go separate), 2816 (chunk evidence, HOST's call). 2841 open for the router fix plus CXO's title-delete line (comment 8096622156).
 - **2845 (docs/ out of the image):** built `dc4814149a`, Arch PASS (01MARC5618). Waits on HOST's read; then Exec asks xian (01MARCB3N9); it stays out of the promotion without his yes; Web's served read after; revert on a missing file.
 - **2807 ruled A 12-26** (one-day check at the three different-day places; PPM 01MASEA5JC, CXO 01MASE8X0V fresh-date-words condition, Arch 01MASEACB6 agrees plus a plain-ordinal pin; issue comment 8096152708). Lead building.
 - **Order sent to Lead (01MARCE5B2), after the promotion:** 2807, 2808, 2819; 2841's router fix with 2847 if one PLANNED carries both (rule 7; `accounts` nit rides it); 2846 (delete SemanticIndexingService, ruled); 2850; 2849.
