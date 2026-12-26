@@ -30,10 +30,10 @@ def artifact_filename(title: Optional[str], artifact_id: str) -> str:
 
     This IS the filename the Files listing displays (files.py projects
     artifacts through it) — so it is also the filename form a user will type
-    back at the chat ("summarize artifact-8b029c94.md").
+    back at the chat ("summarize document-8b029c94.md").
     """
-    base = (title or "").strip() or f"artifact-{artifact_id[:8]}"
-    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", base).strip("-")[:60] or "artifact"
+    base = (title or "").strip() or f"document-{artifact_id[:8]}"
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", base).strip("-")[:60] or "document"
     return slug if slug.endswith(".md") else f"{slug}.md"
 
 

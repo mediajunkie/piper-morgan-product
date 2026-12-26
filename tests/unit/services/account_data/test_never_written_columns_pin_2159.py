@@ -93,7 +93,6 @@ FEEDER_CALLS = {
     "add_turn": None,
     "create_edge": {"metadata"},
     "create_edges_bulk": None,
-    "TodoKnowledgeService": None,
 }
 # A keyword with one of these names, in ANY call, is listed: the names are specific
 # enough to mean the pinned field wherever they appear.
@@ -105,7 +104,6 @@ SPECIFIC_KEYWORDS = frozenset(
         "conversation_context",
         "entities_mentioned",
         "external_refs",
-        "knowledge_service",
         "list_metadata",
         "node_metadata",
     }
@@ -755,7 +753,7 @@ FEEDER_SITES = {
         "KnowledgeEdge.metadata",
     ): (
         1,
-        "create_edge's metadata parameter, or the empty object. Its one keyword caller is unreachable (below)",
+        "create_edge's metadata parameter, or the empty object. No call passes it: its one keyword caller, TodoKnowledgeService, was deleted (issue 2812), and a new create_edge call with metadata= is listed by this census and fails it",
     ),
     (
         "services/knowledge/knowledge_graph_service.py",
@@ -955,15 +953,6 @@ FEEDER_SITES = {
         "THE append for standup_conversations.turns, inside the standup manager's add_turn. Nothing outside tests calls it: every add_turn call in this census is on another class (Lead's trace, 01MAN5J5G1RMAZ5KA4F9Y6BCWS)",
     ),
     (
-        "services/todo/todo_knowledge_service.py",
-        "TodoKnowledgeService.update_todo_relationships",
-        "call-keyword",
-        "create_edge.metadata",
-    ): (
-        1,
-        "the one caller that passes edge metadata. It is unreachable: nothing constructs TodoKnowledgeService and nothing passes knowledge_service= (neither appears in this census). Either appearing is the writer for knowledge_edges.node_metadata",
-    ),
-    (
         "services/todo/todo_management_service.py",
         "TodoManagementService.create_todo",
         "domain-star",
@@ -1040,11 +1029,9 @@ def test_the_feeders_that_must_stay_absent_are_absent():
         "capture_feedback.categories",
         "capture_feedback.conversation_context",
         "upsert.capability_profile",  # connector_bindings
-        "TodoKnowledgeService",  # knowledge_edges.node_metadata
     ):
         assert absent not in whats, absent
     forms = {(key[2], key[3].rsplit(".", 1)[-1]) for key in found}
-    assert ("any-keyword", "knowledge_service") not in forms
     assert ("any-keyword", "capability_profile") not in forms
     assert ("any-keyword", "additional_types") not in forms
     assert ("any-keyword", "list_metadata") not in forms

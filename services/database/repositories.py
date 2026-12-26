@@ -3134,11 +3134,10 @@ class ArtifactRepository(BaseRepository):
             return False
         if owner_id and not is_admin and str(row.owner_id) != str(owner_id):
             return False  # not the owner → refuse (no cross-owner delete)
-        from services.repositories.document_repository import DocumentRepository
+        from services.repositories.document_delete import delete_saved_output
 
-        # Issue 2813: the document record first (its link is RESTRICT), in one commit.
-        await DocumentRepository(self.session).delete_for_saved_output(artifact_id, row.owner_id)
-        await self.session.delete(row)
+        # Issue 2816: the one delete path (record, saved output, chunks), in one commit.
+        await delete_saved_output(self.session, row)
         await self.session.commit()
         return True
 

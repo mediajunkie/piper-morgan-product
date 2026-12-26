@@ -40,6 +40,7 @@ from services.file_context.storage import (  # #1306: the single byte seam
     save_file_to_storage,
     write_file_to_storage,
 )
+from services.repositories.document_delete import delete_upload
 from services.repositories.document_repository import DocumentRepository
 
 router = APIRouter(prefix="/api/v1/files", tags=["files"])
@@ -553,33 +554,10 @@ async def delete_file(
                     detail="I couldn't find that document.",
                 )
 
-            # Delete from storage
-            # #1436: storage_path is a nullable column — a NULL row must not
-            # 500 on Path(None); it just has no bytes to remove.
-            file_path = Path(file.storage_path) if file.storage_path else None
-            if file_path is not None and file_path.exists():
-                try:
-                    file_path.unlink()
-                    logger.info(
-                        "file_deleted_from_storage",
-                        user_id=current_user.sub,
-                        file_id=file_id,
-                        path=file.storage_path,
-                    )
-                except OSError as e:
-                    logger.warning(
-                        "file_delete_from_storage_failed",
-                        user_id=current_user.sub,
-                        file_id=file_id,
-                        path=file.storage_path,
-                        error=str(e),
-                    )
-                    # Continue to delete from database even if file deletion fails
-
-            # Delete from database. Issue 2813: the document record first (its link to
-            # the upload is RESTRICT), then the upload, in one commit.
-            await DocumentRepository(session).delete_for_upload(file_id, file.owner_id)
-            await session.delete(file)
+            # Issue 2816: the one delete path. It removes the document record and the
+            # upload (the record's link is RESTRICT), then the document's chunks, then
+            # its bytes; a step that fails raises and nothing is committed.
+            await delete_upload(session, file)
             await session.commit()
 
             logger.info(
@@ -945,8 +923,8 @@ def _artifact_zip_name(title, artifact_id: str) -> str:
     """Safe .md name for an artifact inside the bulk zip (mirrors artifacts.py)."""
     import re as _re
 
-    base = (title or "").strip() or f"artifact-{artifact_id[:8]}"
-    slug = _re.sub(r"[^A-Za-z0-9._-]+", "-", base).strip("-")[:60] or "artifact"
+    base = (title or "").strip() or f"document-{artifact_id[:8]}"
+    slug = _re.sub(r"[^A-Za-z0-9._-]+", "-", base).strip("-")[:60] or "document"
     return slug if slug.endswith(".md") else f"{slug}.md"
 
 

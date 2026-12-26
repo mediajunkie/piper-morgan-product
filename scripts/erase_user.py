@@ -398,9 +398,18 @@ def chroma_base_ids(conn, uid: str, present: set) -> List[str]:
         b
         for (b,) in conn.execute(
             # Issue 2813: only a row in the index has a base id.
+            # Issue 2816: and only a base id that no other person's row holds. The column
+            # is unique today, so the second condition removes nothing; it is here for an
+            # index restored from a backup, where two rows could share a base id and the
+            # chunks must stay for the row that remains. The count runs this query
+            # first, before anything is erased, so if it cannot be answered the run
+            # stops with nothing deleted (HOST: fail closed).
             text(
-                "SELECT chromadb_base_id FROM documents "
-                "WHERE owner_id::text = :uid AND chromadb_base_id IS NOT NULL"
+                "SELECT d.chromadb_base_id FROM documents d "
+                "WHERE d.owner_id::text = :uid AND d.chromadb_base_id IS NOT NULL "
+                "AND NOT EXISTS (SELECT 1 FROM documents o "
+                "WHERE o.chromadb_base_id = d.chromadb_base_id "
+                "AND o.owner_id::text <> :uid)"
             ),
             {"uid": uid},
         ).fetchall()
@@ -459,7 +468,9 @@ def _chroma_collection(path: Optional[Path] = None):
         from services.infrastructure.data_paths import data_root, document_index_path
 
         path = document_index_path() if data_root() is not None else _ROOT / "data" / "chromadb"
-    if not path.is_dir():
+    # Issue 2816 (HOST): a chromadb client opened on a folder with no store creates one,
+    # so look for the store's own file. No file means no store, and nothing is written.
+    if not (path / "chroma.sqlite3").is_file():
         return None
     import chromadb  # noqa: PLC0415
 
