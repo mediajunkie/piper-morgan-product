@@ -25,12 +25,46 @@ NO_TITLE_LINE = _LEAD + _EXAMPLE
 # ``TodoIntentHandlers.ROUTER_TODO_DUE_KEYS`` (issue 2788: one list; no copy here).
 
 
+# Issue 2843 (CXO, mail 01MAQTE1G15ABNCNHGHM1BRM93): date words nothing reads. Saying
+# them again would get the same reply, so the line names the forms that do read.
+_UNREAD_DATE_LINE = (
+    "I haven't added anything yet. I couldn't read \"{date_words}\" as a date. Tell me "
+    'what it should say in one message, with the date as a day or like "Dec 28"' + _EXAMPLE
+)
+
+
+def _nothing_reads(date_words: str) -> bool:
+    """True when neither the due-date reader nor the core time reader reads the words.
+    Words with a clock time ("tomorrow at 3pm") are read by the core and keep the
+    say-it-again line. So do words made only of the due vocabulary, such as a bare
+    "friday": the line would tell the person to give "a day", which they did, and
+    whether a bare weekday reads is Arch's open ruling (issue 2524 pins it unread)."""
+    import string
+
+    from services.intent_service.temporal_utils import (
+        DUE_DATE_WORDS,
+        read_due_date,
+        read_time_expression,
+    )
+
+    words = [w.strip(string.punctuation).lower() for w in date_words.split()]
+    if all(w in DUE_DATE_WORDS or w.isdigit() for w in words if w):
+        return False
+    try:
+        return read_due_date(date_words) is None and read_time_expression(date_words) is None
+    except Exception:  # silent-ok: a reader fault keeps the say-it-again line
+        return False
+
+
 def no_title_line(date_words: str = "") -> str:
     """The statement. ``date_words``: the router's date words, the person's own, as
-    given and never trimmed, so they say the date again. Readable as a date or not:
-    quoted either way, never dropped."""
+    given and never trimmed. Words a reader takes: say the date again. Words nothing
+    reads (issue 2843): say so and name the forms that work. Quoted either way, never
+    dropped."""
     if not date_words:
         return NO_TITLE_LINE
+    if _nothing_reads(date_words):
+        return _UNREAD_DATE_LINE.format(date_words=date_words)
     return f"{_LEAD}, and say the date ({date_words}) again{_EXAMPLE}"
 
 

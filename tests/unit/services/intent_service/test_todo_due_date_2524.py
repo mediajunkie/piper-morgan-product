@@ -68,8 +68,14 @@ def test_the_wrapper_is_the_core_plus_the_fallback_and_holds_no_pattern():
     wrapper = inspect.getsource(temporal_utils.parse_reminder_time)
     assert "read_time_expression(" in wrapper
     assert "re." not in wrapper.split('"""')[2]
+    # Issue 2843: the relative reading moved, unchanged, into ``_read_relative_due``;
+    # the written-date reading beside it holds no pattern either.
     due = inspect.getsource(temporal_utils.read_due_date)
-    assert "read_time_expression(" in due and "re." not in due.split('"""')[2]
+    relative = inspect.getsource(temporal_utils._read_relative_due)
+    written = inspect.getsource(temporal_utils._read_written_due)
+    assert "_read_relative_due(" in due and "read_time_expression(" in relative
+    for src in (due, relative, written):
+        assert "re." not in src.split('"""')[2]
 
 
 @pytest.mark.parametrize(
@@ -96,7 +102,6 @@ def test_a_due_phrase_reads_as_a_calendar_date_at_midnight_utc(friday, phrase, d
     [
         "friday",
         "by friday",
-        "december 24",
         "12/24",
         "eod",
         "soon",
