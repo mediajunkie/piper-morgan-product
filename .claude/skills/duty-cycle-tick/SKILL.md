@@ -133,7 +133,7 @@ Read the carry-forward (and cycle-log tail if you keep one). At START, if your c
    4. Repeat 1–3.
    5. **Idle only after two consecutive empty rounds.** A round is one pass through 1, 2, 2b and 3. An empty round is one that found nothing in any source.
 
-   Report the drain with its denominators: `mail: N direct, read in full; M cc, skimmed; file inbox K` (`ls`, this round), plus standing items and the criteria line (`checked M eligible, actioned …`).
+   Report the drain with its denominators: `mail: N direct, read in full; M cc, skimmed; file inbox K` (`mailbox_root.py --ls`, this round), plus standing items and the criteria line (`checked M eligible, actioned …`).
 
 ### Step 4 — Execute
 

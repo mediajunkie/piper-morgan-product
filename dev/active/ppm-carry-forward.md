@@ -23,7 +23,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-25 STOP `21:34`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 429 = heading sum = gh 429 (ten closes 12-26 incl. 2807; 2851 placed). Map v545 `1798307671-f019` is the next base_version.
+- **Plan:** Total 430 = heading sum = gh 430 (ten closes 12-26; 2851 and 2852 placed). Map v546 `1798310057-2cba` is the next base_version. Beta `bda2e45767` (promotion 105, 10:17 PST: 2807 and the 2843 title key).
 - **Beta:** `dbaf230b2e` (promoted 12-26 07:04 PST, run 51965028173; Lead 01MASE545J). It carries the eight 12-25 landings plus CIO's 2834 and 2848; Arch validated the commit layer (01MASEACB6).
 - **Served 12-26 on `dbaf230b2e`; still open:** 2843 (measured: row 1 is the unread `title` key, fix ruled and building, plus a 3-phrase fresh-chat served read; rows 3 and 4 wait on Arch's free in-process trace, then PPM homes them on 2843 or a new issue, 01MASH368Q), 2808: complete only, CXO's six lines, builds after 2807 lands. 2841 open for the router fix plus CXO's title-delete line (comment 8096622156).
 - **2845 (docs/ out of the image):** built `dc4814149a`, Arch PASS (01MARC5618). Waits on HOST's read; then Exec asks xian (01MARCB3N9); it stays out of the promotion without his yes; Web's served read after; revert on a missing file.

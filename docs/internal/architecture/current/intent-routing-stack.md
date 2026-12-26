@@ -7093,6 +7093,25 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   answer turn (`todo_line_pick._with_fresh_line_tag`). A grouped delete confirm whose stored
   `line_due` is no longer the line's day is not said again on a past-size ordinal: the
   list-changed reply instead (`grouped_confirm_ordinal._stored_line_due_still_true`).
+- **"The overdue one" on a line with none overdue offers the overdue line** (issue 2808; Arch's
+  mechanics, mail 01MASFVHSX6KZ5M3B8CDYP15WS; CXO's words, mail 01MASG22QS9JRPX046JTAMFVQM).
+  Complete only. In `todo_line_pick._overdue_answer`, when no copy of the asked line is overdue,
+  the line has a tag (another line shares its title) and exactly one other open line of the title
+  is overdue, `overdue_line_offer` asks a yes/no after 2794's sentence and records that line's
+  open ids (kind `todo_overdue_line_offer`, answered through
+  `grouped_confirm_ordinal.handle_group_answer_turn`). Yes on a one-copy offer completes that id;
+  yes on a several-copy offer arms the one-or-all question over those ids and completes nothing.
+  The yes is checked as 2807 checks a line (a copy closed since, or copies no longer on one day:
+  the list-changed reply). No re-arms the first line's recorded one-or-all question. Neither is
+  asked once more, then closed in code with the existing release line. No date word or line
+  number is stored: both are worked out on the turn that says them, and the line is named by
+  number only while the last numbered list shown still holds it (`shown_line_number`).
+  After the offer's yes, the one-or-all question names the line in the list's own words
+  (`overdue, was due Mon, Dec 21`; `todo_line_pick.listed_line_tag`, CXO's mail
+  01MASQG8KHEE7XQ5CZCX43DPZG) and its record carries `line_tag_as_listed`, so a later turn says
+  the same words. This is for the offer's path only: `shared_title_line_tag` still gives the date
+  and never the word "overdue" (2794), on the lone-ordinal complete and the delete questions. The
+  "no" reply arms the question it says (`_decline` stores that sentence, issue 1665's rule).
 - **Words that depend on a shared title** (`todo_handlers.shared_title_due`,
   `shared_title_one_row_due`, `shared_title_line_tag`, `delete_todo_pick.same_title_tail`): a
   confirm and its decline say the line's date, the result after a delete counts the title, a pick
