@@ -40,13 +40,34 @@ logger = structlog.get_logger(__name__)
 LINE_DAY_CHANGED_FLAG = "line_day_changed"
 
 
+def zone_in_force(user_zone: Any) -> Any:
+    """The zone the list's grouping reads this turn. ``user_zone`` when the caller has
+    one (``reminder_clear.answer_day`` gives the person's zone for a to-do). Else the
+    zone this turn's read of the to-dos set (``todo_consciousness.turn_day``), which is
+    what ``group_todo_lines`` falls back to itself. Else UTC, as the grouping does.
+
+    Arch's review condition (mail 01MASGXDE0JKQ89FQQFBAN14D0): ``answer_day`` gives no
+    zone when the person said "reminder", because its overdue test compares instants.
+    The reminders list is one row a line (``_no_list_lines``), so a line of several
+    copies answered with the word "reminder" came from the to-do list, which groups by
+    day in the turn's zone whatever noun the person uses next. The check must not fall
+    straight to UTC there: a line the list showed correctly would get a false
+    list-changed reply."""
+    if user_zone is not None:
+        return user_zone
+    from services.consciousness.todo_consciousness import turn_day
+
+    return turn_day()[1] or timezone.utc
+
+
 def copies_share_one_day(rows: Iterable[Any], user_zone: Any) -> bool:
     """Do these rows (the open copies of one recorded line) all fall on one due day in
-    the zone in force this turn? A row with no due date is a day of its own, as the
-    list's own grouping reads it. No rows, or one: True."""
+    the zone the list's grouping reads this turn (:func:`zone_in_force`)? A row with no
+    due date is a day of its own, as the grouping reads it. No rows, or one: True."""
     from services.intent_service.temporal_utils import due_day_of
 
-    days = {due_day_of(getattr(r, "due_date", None), user_zone or timezone.utc) for r in rows}
+    zone = zone_in_force(user_zone)
+    days = {due_day_of(getattr(r, "due_date", None), zone) for r in rows}
     return len(days) <= 1
 
 
@@ -71,7 +92,7 @@ async def line_day_now(
         logger.warning("line_day_now_read_failed", error_type=type(e).__name__)
         return None
     today, zone = await answer_day(principal, noun)
-    zone = zone or timezone.utc
+    zone = zone_in_force(zone)
     own = {str(i) for i in line_ids}
     rows = [t for t in todos or [] if str(t.id) in own]
     if not rows:

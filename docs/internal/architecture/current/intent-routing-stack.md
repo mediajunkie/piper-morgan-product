@@ -7082,7 +7082,7 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   case found is a change of the person's zone between the list and the answer. It gets the
   list-changed reply (`LIST_CHANGED_OPENING`, the list as it stands, a pick armed over it) and
   nothing is written. `line_day_check.copies_share_one_day` is the check, with `due_day_of` in
-  the zone `answer_day` gives, as the grouping reads it. It runs at the three places that used
+  the zone `answer_day` gives, as the grouping reads it. When the person said "reminder", `answer_day` gives no zone, and the check reads the turn's zone (`line_day_check.zone_in_force`), which is what the to-do list grouped the line in; the reminders list is one row a line. It runs at the three places that used
   to branch on a line's days: `narrow_overdue_copies`, `todo_line_pick._overdue_answer` and the
   ordinal on a grouped delete confirm. No day is recorded with a line, so a zone change that
   moves every copy of a line to the same new day keeps the line. The three places that rebuild

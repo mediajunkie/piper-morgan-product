@@ -64,6 +64,14 @@ def _copies(rows):
 # removed forms; they now assert the ruled reply on the same lines.
 
 
+# The one-or-all question's own answer when no copy is overdue, in the noun the person
+# used. (A reminder's overdue test reads its reminder date; these rows have none.)
+REMINDER_LINE_ANSWER = (
+    'None of your "review prs" reminders is overdue.\n\n'
+    '"review prs" is on your list 2 times. Complete one, or both?'
+)
+
+
 def _arm_one_line(rows, store, copies=None):
     """Arm the question over these copies as ONE line, whatever their dates."""
     copies = copies or _copies(rows)
@@ -140,6 +148,55 @@ async def test_a_zone_change_between_the_list_and_the_answer_2807(
     else:
         assert out["message"] == 'Mark one of your 2 overdue "review prs" to-dos as done? (yes/no)'
         assert "line_day_changed" not in out["intent_data"]
+    assert service.completed_ids == []
+    assert [r.completed for r in _copies(rows)] == [False, False, False]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "turn_zone,changed",
+    [("America/Los_Angeles", False), ("UTC", True), (None, True)],
+    ids=["the_lists_zone", "utc", "no_turn_zone_reads_utc_as_the_grouping_does"],
+)
+async def test_a_reminder_line_is_checked_in_the_zone_the_list_grouped_it_in_2807(
+    handlers, store, service, rows, intent_service, turn_zone, changed
+):
+    """Arch's review condition (mail 01MASGXDE0JKQ89FQQFBAN14D0). The person said
+    "reminder", so ``answer_day`` gives no zone (a reminder's overdue test compares
+    instants). A line of several copies can only have come from the to-do list, which
+    groups by day in the turn's zone whatever noun the person uses next (the reminders
+    list is one row a line). Two copies either side of midnight UTC are one line for a
+    person in Los Angeles, and "the overdue one" gets the question's ordinary answer
+    there, not a false list-changed reply. In UTC they are two lines, so the turn takes
+    the list-changed road; with no zone set for the turn the check reads UTC, as
+    ``group_todo_lines`` does itself. On that road the list shown again is the
+    reminders list (the person's noun), and these rows have no reminder date, so it
+    says the existing no-reminders sentence. Nothing is written in any case."""
+    from zoneinfo import ZoneInfo
+
+    from services.consciousness import todo_consciousness as tc
+
+    two = _copies(rows)[:2]
+    two[0].due_date = datetime(2020, 12, 19, 20, 0, tzinfo=timezone.utc)  # 12:00 Dec 19 in LA
+    two[1].due_date = datetime(2020, 12, 20, 4, 0, tzinfo=timezone.utc)  # 20:00 Dec 19 in LA
+    tlp.arm_group_line_question(
+        "complete", two, "reminder", "complete the first one", h._SESSION, store, h._USER
+    )
+    token = tc._TURN_DAY.set(
+        (datetime(2020, 12, 21).date(), ZoneInfo(turn_zone)) if turn_zone else None
+    )
+    try:
+        out = await h._answer("the overdue one", intent_service, store)
+    finally:
+        tc._TURN_DAY.reset(token)
+    if changed:
+        from services.intent_service.delete_todo_pick import no_reminders_statement
+
+        assert out["intent_data"]["line_day_changed"] is True
+        assert out["message"] == no_reminders_statement("complete")
+    else:
+        assert "line_day_changed" not in out["intent_data"]
+        assert out["message"] == REMINDER_LINE_ANSWER
     assert service.completed_ids == []
     assert [r.completed for r in _copies(rows)] == [False, False, False]
 
