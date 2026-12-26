@@ -36,6 +36,18 @@ The `brew tab` line keeps `brew autoremove` from deleting the base Python. `what
 
 Nobody runs `pip install` into the tools venv by hand. A new package is a new pinned row in the requirements file, with its `# import:` name, then `--build`. With the shim in place, `python3 -m pip install x` lands in the venv without anyone seeing it, and the check, which imports only the listed names, would not notice. Hand installs into a global interpreter are how the tools and Homebrew got tangled in the first place (Arch's design read, 01MAQ49JHM).
 
+## Hashes, and who watches the PyPI install (issue 2834)
+
+Every row pins its version and also the sha256 of each file pip may choose for it on Amber: the CPython 3.14 macOS arm64 wheels and the pure-Python wheels. `--build` installs with `--require-hashes`. So a file changed on PyPI under the same version, or a fallback to a source build, fails the build, and nothing is put in place. A test (`test_build_installs_with_require_hashes`) holds the flag in the script.
+
+**Changing a pin** (a version bump, or a new row under "Adding a package"):
+1. Read the hashes from PyPI's JSON for the exact version: `curl -s https://pypi.org/pypi/<name>/<version>/json`, then each `urls[]` entry's `digests.sha256` whose `filename` is a `cp314-cp314-macosx…arm64` (or `universal2`) wheel or a `py3-none-any` wheel. Leave out yanked files and the free-threaded `cp314t` wheels.
+2. Check that no new dependency came in. In a scratch venv (never the live one), install with `pip install --require-hashes -r scripts/tools-python-requirements.txt`. Pip refuses an unhashed dependency, so a new one shows there. Then run `pip check`, and `pip freeze` must list exactly the file's rows.
+3. Send the diff for review. It is an install-set change, so HOST reads it for custody. Then Pard runs `--build`.
+4. A changed file means a new venv folder (`tools-py3.14-<sha12>`). The old one stays until Pard removes it.
+
+**Owner of the PyPI install: CIO.** CIO produces and checks the hashes for any pin change (steps 1 and 2), and reads what Pard's `--build` installed (`pip freeze` of the new venv against the file) before calling a rebuild done. Pard runs the build and sends its output. HOST reads each change for custody.
+
 ## When it breaks again
 
 - **The base Python is removed or upgraded to a new minor:** the check fails, and whats-armed shows NOT ARMED. Install the base, or change the `# python:` line to an installed minor (that is a requirements change, reviewed like any other), then `--build`.
