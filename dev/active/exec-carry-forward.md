@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-25 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/25/2026-12-25-0438-exec-code-log.md` (closed). Rollup: v1735. Card page: 15 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-25 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/25/2026-12-25-0438-exec-code-log.md` (closed). START 12-26 ran at 06:01: nothing new. Rollup: v1736. Card page: 15 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
