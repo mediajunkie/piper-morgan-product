@@ -12,8 +12,9 @@ What "clear" means is the person's stored choice (``_clear_bound`` in
 - no stored meaning: clear's existing verb question over ONE copy's id. With several
   overdue copies on one day it names the count (CXO), over the first overdue copy.
 
-Several overdue copies on different days ask the pick over copies whatever the stored
-meaning; the number then comes back here through ``clear_copy_bound``.
+Issue 2807 removed the pick over one line's copies on different days: since issue
+2794 a line's copies share one due day, and a recorded line whose copies no longer do
+gets the list-changed reply (``line_day_check``).
 """
 
 from typing import Any, Dict, List, Optional
@@ -149,8 +150,8 @@ async def clear_copy_bound(
     intent_service: Any,
     meaning: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """ONE copy, bound by id (the only overdue copy, or a number on the pick over
-    copies): clear's three branches on it."""
+    """ONE copy, bound by id (the line's only overdue copy): clear's three branches
+    on it."""
     from services.intent_service.delete_todo_pick import _arm_bound_delete
     from services.intent_service.overdue_copy_complete import complete_copy_now
 
