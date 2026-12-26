@@ -15,7 +15,7 @@
 - **xian is off for the holiday weekend** but worked lightly on 12-25. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
 - **Served:** beta bda2e45767 since 10:17 on 12-26 (dbaf230b2e at 07:04 carried the eight landings), 0.9.0.1, alembic c2813docrec, healthy. Main 14 of 14 green.
 - **Beta serves bda2e45767 since 10:17 on 12-26** (2807, 2843's title key). Web read three dated phrasings: all save (one sample each). 2843 is open for Lead's close; the "for friday" half is 2851 (written, untested). 2808 going to review.
-- **CIO's 2600 step 5 and row 11l (01MAST1QMK46DRSJ3TMCX3B24G):** I agreed to dropping the watchdog's v3 fallback and the MANIFEST column. Owed: read the watchdog's TEST alert when it comes and tell CIO (trigger: the alert).
+- **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Web read dbaf230b2e (12-26 07:23).** 2842 closed, but only partly what xian was told: a titled clear now asks "which one?" over the list and never offers the whole list; using the name is 2847. 2843 stays open ("for friday" becomes a title). 2835, 2844, 2839, 2840, 2818, 2812 pass. xian told in chat 12-26.
 - **HOST's two chunk counts: settled 12-26, no card.** There is no index collection on beta, and uploads have no chunks until 2555, which now carries 2816's served chunk row. PPM closes 2816.
 - **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
