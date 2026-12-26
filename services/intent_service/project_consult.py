@@ -45,8 +45,8 @@ How this module holds each item:
   with 2297's own comparison (``todo_project_attach.exact_matches``), never against the
   sanitised prompt text. It also requires that the two downstream readers will see what
   was accepted: 2297's ``router_project_name`` (the word-set guard) must return the
-  stored name, and the handler's ``_router_todo_text`` (keys ``text`` then ``task``)
-  must return a non-empty title. On acceptance the decision is copied with the
+  stored name, and the handler's ``_router_todo_text`` (the keys of
+  ``ROUTER_TODO_TEXT_KEYS``, in its order) must return a non-empty title. On acceptance the decision is copied with the
   ``project`` arg set to the stored spelling; nothing is written here.
 - (5) one deadline of ``PROJECT_CONSULT_CEILING_S`` covers the project read and the
   second call together; a timeout or any error keeps the first decision object itself.
