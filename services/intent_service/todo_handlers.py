@@ -3229,15 +3229,23 @@ class TodoIntentHandlers:
     async def _person_today(user_id: Any, due_date: Any) -> Optional[Any]:
         """Issue 2855: the date on the person's own clock, for a reply that says
         whether a stored due day is already past. ``None`` when there is no due date
-        (nothing to compare), or the zone cannot be read (the day is then said as
-        "due", never wrongly as overdue)."""
+        (nothing to compare), when the person has no zone set, or when the zone cannot
+        be read or built. The day is then said as "due", never as overdue: with no
+        zone the only clock left is the server's, and a day that has ended there may
+        not have ended for the person."""
         if due_date is None:
             return None
+        from zoneinfo import ZoneInfo
+
         from services.intent_service.temporal_utils import _anchor_now
         from services.utils.user_timezone import get_user_timezone
 
         try:
-            return _anchor_now(await get_user_timezone(user_id)).date()
+            zone = await get_user_timezone(user_id)
+            if not zone:
+                return None
+            ZoneInfo(zone)  # a zone that cannot be built is no zone
+            return _anchor_now(zone).date()
         except Exception as e:  # silent-ok: logged; the reply says "due", as before 2855
             logger.warning("person_today_read_failed", error=type(e).__name__)
             return None

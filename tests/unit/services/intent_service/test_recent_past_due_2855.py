@@ -28,8 +28,15 @@ DEC_26 = datetime(2026, 12, 26, 10, 0, tzinfo=timezone.utc)
 JAN_5 = datetime(2027, 1, 5, 10, 0, tzinfo=timezone.utc)
 
 
-def _at(monkeypatch, now):
+def _at(monkeypatch, now, zone="UTC"):
+    """The clock, and the zone the person has set (``None`` for a person with none).
+    A reply says a day is overdue only against a zone the person set."""
+    from unittest.mock import AsyncMock
+
+    import services.utils.user_timezone as tz_mod
+
     monkeypatch.setattr(tu, "_anchor_now", lambda user_timezone=None: now)
+    monkeypatch.setattr(tz_mod, "get_user_timezone", AsyncMock(return_value=zone))
 
 
 def _day(phrase):
@@ -136,6 +143,76 @@ async def test_due_dec_28_written_on_jan_5_is_last_year_and_said_as_overdue(
     assert (
         out.message
         == "I've added 'review prs' to your to-dos, overdue, was due Monday, December 28, 2026."
+    )
+
+
+# --- no zone: never overdue (Arch's condition) ------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_with_no_zone_a_day_is_said_as_due_even_when_the_server_clock_is_past_it(
+    monkeypatch, service, todos, created
+):
+    """A person with no zone set writes at 17:00 Pacific on Dec 26; the server (UTC) is
+    already on Dec 27. The day has not ended for the person, and the only clock left is
+    the server's, so the reply says "due". The stored date is unchanged."""
+    server = datetime(2026, 12, 27, 1, 0, tzinfo=timezone.utc)
+    _at(monkeypatch, server, zone=None)
+    out = await _send(
+        monkeypatch,
+        service,
+        _sid(),
+        "add a to-do to review prs due Dec 26",
+        {"text": "review prs", "due": "Dec 26"},
+    )
+    assert created[0]["due_date"].date() == date(2026, 12, 26)
+    assert out.message == "I've added 'review prs' to your to-dos, due Saturday, December 26."
+    assert "overdue" not in out.message
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("zone", [None, "", "Not/AZone"])
+async def test_person_today_is_none_without_a_zone_that_builds(monkeypatch, zone):
+    from unittest.mock import AsyncMock
+
+    import services.utils.user_timezone as tz_mod
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    asked = []
+    monkeypatch.setattr(tu, "_anchor_now", lambda z=None: asked.append(z) or DEC_26)
+    monkeypatch.setattr(tz_mod, "get_user_timezone", AsyncMock(return_value=zone))
+    assert await TodoIntentHandlers._person_today("u", date(2026, 12, 20)) is None
+    assert asked == []  # the server clock is never read for this
+
+
+@pytest.mark.asyncio
+async def test_person_today_reads_the_clock_in_the_zone_the_person_set(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    import services.utils.user_timezone as tz_mod
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    asked = []
+    monkeypatch.setattr(tu, "_anchor_now", lambda z=None: asked.append(z) or DEC_26)
+    monkeypatch.setattr(tz_mod, "get_user_timezone", AsyncMock(return_value="America/Los_Angeles"))
+    assert await TodoIntentHandlers._person_today("u", date(2026, 12, 20)) == DEC_26.date()
+    assert asked == ["America/Los_Angeles"]
+    assert await TodoIntentHandlers._person_today("u", None) is None
+
+
+@pytest.mark.asyncio
+async def test_the_dated_question_with_no_zone_says_due(monkeypatch):
+    from tests.unit.services.intent_service.test_dated_consent_2797 import _ask
+    from tests.unit.services.intent_service.test_floor_category_write_2219 import _service
+
+    _at(monkeypatch, DEC_26, zone=None)
+    _, ask = await _ask(
+        _service(action="create_todo"),
+        "add a to-do to review prs due Dec 20",
+        {"text": "review prs", "due": "Dec 20"},
+    )
+    assert ask.words.question == (
+        'Add "review prs" to your to-dos, due Sunday, December 20? (yes/no)'
     )
 
 
