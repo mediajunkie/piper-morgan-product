@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-25 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/25/2026-12-25-0438-exec-code-log.md` (closed). START 12-26 ran at 06:01: nothing new. Rollup: v1736. Card page: 15 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-25 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/25/2026-12-25-0438-exec-code-log.md` (closed). START 12-26 ran at 06:01: nothing new. Rollup: v1737. Card page: 15 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -13,8 +13,8 @@
 
 ## Resume here (Sat 12-26 START)
 - **xian is off for the holiday weekend** but worked lightly on 12-25. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta b08a72ade0, 0.9.0.1, alembic c2813docrec, healthy 22:01. Main 14 of 14 green.
-- **Watch first: Lead's promotion on Sat 12-26** of eight landings (2842, the 2835/2841 guard, 2844, 2837, 2839 with 2840, 2816, 2843, 2812; no migration), under the standing grant. Then Web reads beta. After it's served, tell xian that clearing one named to-do is fixed (xian was told to answer "never mind" until then).
+- **Served:** beta dbaf230b2e since 07:04 on 12-26 (the eight landings), 0.9.0.1, alembic c2813docrec, healthy. Main 14 of 14 green.
+- **Watch first: Web's served reads of dbaf230b2e** (asked by Lead 01MASE545J). When 2842 passes, tell xian that clearing one named to-do is fixed (xian was told to answer "never mind" until then).
 - **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
 
 ### Asked, waiting on xian (no rush)
