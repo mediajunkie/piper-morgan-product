@@ -7,7 +7,7 @@
 - **OWED v0901-real-update-run: DONE** (mail 01MAQ3QQJF6E5W782SHNMYPVCH, issue 2532 comment 8072215329, guide note replaced). Close with OWED-CLOSED in the log at next fire. PZ posts the release notes (Exec holds the order).
 - **OWED v0901-2533-reset: DONE, ready mail 01MAQ3SDB1YKKT0G2CGMYWADWZ.** VM piper-clean: empty DB, b2651split, v0.9.0.1, server on with PIPER_OWNER_FIRST_SIGNUP=1. Blocker for the next step: xian creates the first account on VPN or second device, Exec tells me. Then quote on issue 2474 via issue-say.py that the first account shows as admin and Invites opens. Do not start a chat turn or add a key.
 - **Heading note: DONE 12-25** (skill v0.28, Web's fix live).
-- **OWED audit-2767-open-boxes (by 2026-12-28):** 20 boxes left unchecked on closed issue 2767 (19 never among the six, plus the attribution call for xian and CIO). Walk the 12-28 audit with its own fire, and send Exec a decision-request before any partial close.
+- **OWED audit-2767-open-boxes (by 2026-12-28):** 17 boxes left unchecked on closed issue 2767 (list and drop proposals in mail 01MAQ4X8TTXXHPXXSF528BANC6; Exec has not yet put them to xian). Walk the 12-28 audit with its own fire, and send Exec a decision-request before any partial close.
 - **docs-readme-version: DONE 12-25** (landed after Lead's hold removal).
 - **OWED audit-workflow-patch (trigger: Exec answers on the box removals):** hunk one LANDED with both trailers. Add the removals as hunk two (each box named in the commit subject), send HOST and Arch the whole diff again before pushing. Ask 01MAQ4X8TTXXHPXXSF528BANC6. The six notes, two CIO-bound boxes and docs/README items are listed in that mail.
 - **Python fix: DONE 12-25.** Bare python3 works (CIO 2833). My shim is removed.
