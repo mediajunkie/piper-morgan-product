@@ -14,6 +14,7 @@ from typing import Any, Dict, Optional
 import structlog
 from sqlalchemy.exc import SQLAlchemyError
 
+from services.intent_service import below_floor_create as _bfc
 from services.intent_service import overdue_copy_complete as _occ
 from services.intent_service import project_todos_read as _ptr
 from services.intent_service import todo_project_attach as _attach
@@ -3559,6 +3560,10 @@ def register_default_workflows() -> None:
         requires_context=["intent", "intent_service"],
         action_triggered=True,
         write_ask=_words.create_todo_write_ask,  # #2304
+        # Issue 2851 (Arch 01MASMHWQSDT7CFC54X5HTDWPP): a create on the classifier's
+        # road because the router answered under its floor asks the question above
+        # before it writes. The field is the rail's one "ask first on this turn" hook.
+        router_filled_values=_bfc.create_reached_below_floor,
         flip_write_allowlist_key="create_todo",
     )
 

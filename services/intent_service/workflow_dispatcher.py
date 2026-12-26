@@ -649,6 +649,9 @@ class WorkflowEntry:
     # entry's write_ask shows the values before anything is written. It reads the same
     # inputs as that write_ask, so the two cannot disagree. Like tightening it only
     # ever adds a check. None (the default) leaves every verdict as it was.
+    # Issue 2851 (Arch 2026-12-26): the to-do create declares a second use of the same
+    # hook, for a turn the router was unsure of (``below_floor_create``). The name is
+    # kept; what the hook does is "on this turn, show the values and ask first".
     router_filled_values: Optional[Callable[[Any], bool]] = None
     # Issue 2786 (Arch, mail 01MAG4Y2FD1AS7Z4KYVPCY0X4N): for a QUESTION entry, the
     # effect of the operation its answer leads to, when that differs from ``effect``.

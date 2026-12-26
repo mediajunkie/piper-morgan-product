@@ -326,8 +326,11 @@ def test_the_predicate_reads_what_the_ask_reads():
     assert update_issue_router_filled(_rail_intent(RENAME, invented)) is False
 
 
-def test_only_update_issue_declares_the_predicate():
-    """The field is off by default; a second entry that sets it is a reviewed change."""
+def test_only_update_issue_and_the_to_do_create_declare_the_predicate():
+    """The field is off by default; another entry that sets it is a reviewed change.
+    Issue 2851 (Arch, 2026-12-26) is the second: the to-do create declares it for a
+    turn the router answered under its floor. Until then this test asserted that
+    ``update_issue`` was the only one."""
     register_default_workflows()
     declared = {
         id(e): name
@@ -335,8 +338,10 @@ def test_only_update_issue_declares_the_predicate():
         if e.router_filled_values is not None
     }
     update = get_action_workflows()["update_issue"]
-    assert set(declared) == {id(update)}
+    create = get_action_workflows()["create_todo"]
+    assert set(declared) == {id(update), id(create)}
     assert update.router_filled_values.__name__ == "update_issue_router_filled"
+    assert create.router_filled_values.__name__ == "create_reached_below_floor"
 
 
 # --- the repository comes from the person's own default, as the handler takes it -------
