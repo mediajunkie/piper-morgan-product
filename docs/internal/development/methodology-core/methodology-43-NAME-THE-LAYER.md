@@ -2,7 +2,7 @@
 type: methodology
 title: Name the Layer — We Verify the Proxy Nearest to Hand, Not the Claim
 valid_from: "2026-07-25"
-last_updated: "2026-11-12"
+last_updated: "2026-12-26"
 ---
 
 # Name the Layer — We Verify the Proxy Nearest to Hand, Not the Claim
@@ -127,3 +127,25 @@ Two more things the day showed:
 **Corollary:** an activity signal answers "alive?". To ask "progressing?", find the signal for the blocked state
 itself (here, a dialog on the pane), not a longer silence.
 
+
+### 2026-12-26: the reply is not the router's output (instances 8 to 11)
+
+One thread (issues 2843, 2837, 2807), two seats, four instances, all named by their authors in the 12-26 logs
+(Arch 07:55 entry; Lead 08:05 entry):
+- **Arch** stated as fact that the router gave the date words as the title (01MASF1K4J). It was read back from the
+  reply. Lead's 36-call router measurement showed no title in 12 of 12 stateless samples. Arch's count: the third
+  claim about a mechanism this week made without measuring it (2843 weekday, 2807 recorded day, this one).
+- **Lead**, three: a 12-25 issue comment put both served symptoms on the date reader when one came from the router
+  giving no title; the expected replies given to Web for 2843 came from router arguments that were never measured;
+  and the 2837 pin called the route function, while the app's 404 handler replaces those words on the way out.
+
+The shape is a narrower case of the claim: **the value of a step in the middle, worked out backwards from the end
+of the line.** Many router outputs give the same reply, so reasoning from the reply to the router picks one cause
+and states it. The check (read the reply) and the claim (the router emitted X) are different sentences, which is
+this entry's tell.
+
+The cost stayed low, as the "counter-intuitive part" above predicts: each was a checkable claim in mail, and one
+measurement (36 calls, about $0.13, under HOST's GO) settled it before anything was built on it.
+
+**Corollary (Arch's own rule, 12-26):** a claim about what a component emitted needs that component's output, not
+the output of whatever runs after it. When only the end of the line has been read, say "inferred from the reply".

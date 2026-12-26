@@ -2,24 +2,22 @@
 
 Hashes, run numbers and mail ids are from tool output in the session log `dev/2026/12/26/2026-12-26-0647-lead-code-log.md`. Older blocks were dropped at this rewrite; they are in the session logs of 12-21 to 12-26.
 
-## State at 2026-12-26 07:31 PST (written during the 06:46 fire's drain)
+## State at 2026-12-26 09:52 PST (written during the 09:46 fire's drain)
 
-- **Beta serves `dbaf230b2e`** (promotion 104, run 51965028173; HOST's row 01MASEV410HSDDQ0KE6X9K5V7A). No migration. 2845 is not in it.
-- **Closed 12-26 on Web's served reads** (01MASEZD44HJYHPM7JRJD3ZHRM, 01MASF639SPBD684NK699EYSVS; CXO 01MASFAX3CGQ0NW3TCTD94NFZE): 2844, 2839, 2840, 2812, 2818, 2837 (CXO chose the app's general not-found sentence), 2835 (on the guard).
-- **Also closed 12-26:** 2842 (PPM: row 2 moved to 2847) and 2816 (PPM: the served chunk row moved to 2555; nothing calls the ingest, so no upload has chunks).
-- **Open from that promotion:** 2843 and 2841.
-- **2843, measured:** the router gives a create's title under the key `title` (21 of 24 titled samples) and the create path reads `text` and `task` only, so a titled, dated add gets the say-it-again reply. Proposed to Arch: read `title` (01MASGNQMNPZ53MN4YVWYWK8Z8; count corrected in 01MASGPFXH70HYF39PA5GY3PW5). Not built. Before building, read why the list is `text` and `task` only (issue 2411). The served turns that stored `for 12/28` and `for friday` as titles are not explained by the run; a traced turn with state would be its own PLANNED. The six phrases go in the 2841 and 2847 sentinel list (Arch).
-- **2807:** branch `lead/2807-one-line-one-day` at `d9598b23b1` in `../lead-2732`, pushed. Review asked 01MASGGVEBGDH8AFQ72K7JDBF9. Lands as one squash with Arch-Review, and Custody-Read from HOST. The wide run was not repeated after the two-test fix; run it on the landing stack.
-- **2808:** words and mechanics are in (CXO 01MASG22QS9JRPX046JTAMFVQM, Arch 01MASFVHSX6KZ5M3B8CDYP15WS, PPM 01MASGAQ6ZSGX5DHP4GVFRNT96). Build after 2807 lands. Send CXO the rendered six cases before landing.
-- **2845** (`docs/` out of the image): unchanged. Branch `lead/2845-docs-out-of-image`, `dc4814149a`. Arch-Review 01MARC56189C9DN7EVPV5GEVW0, Custody-Read 01MARCGP4Y0SDTAK581BYNCYDK. Waits only on xian's yes through Exec (asked 01MARC2H24B86D6KR3ZT0Q4JXD). Tell Exec first if the tip changes.
-- **Router fix for 2841, with 2847:** the guard is served, so the PLANNED can be written (x6 sentinel table plus the full corpus x1, bars set before the run, HOST's GO). Measured 12-25: `remove <title>` routes 6 of 6; `delete <title>` and `clear <title>` are clarify 6 of 6. CXO's words for the kind question on a title-bearing delete ride 2841's acceptance. Arch's `accounts` nit rides its tip.
-- **A lesson from today's reads:** a pin on a route's words must go through the app when the app's error handler can replace them (2837); and a served-read list must not state expected replies that depend on router arguments nobody measured (2843).
-- **Paid runs:** none pending, none authorised. The 2843 measurement ran once on 12-26 ($0.1333; COST mail 01MASGN2Z4Q6MYVPSG6HB5QXB7). Any run needs PLANNED, HOST's GO, then COST in its own mail.
-- **2806 row 4**, **2764** (blocked on xian through Exec), **the v0.9.0.1 tag** (xian's hand), **counts from xian's beta runs** (private mail only): unchanged.
+- **Beta serves `dbaf230b2e`** (promotion 104). Main is ahead of it by 2807 and the 2843 title key.
+- **2807: landed `83f76d10b7`, CLOSED 12-26.** No served row.
+- **2843 title key: landed as squash `1912f3268f`** (Arch 01MASP14WHF2C74WCFBB6J07JC, HOST 01MASNVGF6WFJME8E4SFGE9J22, CXO 01MASNSCFXKNMAWDJJ2X915QZN); Arch and HOST validated the landing (01MASQ79N6552ECE95JBWKZYA2, 01MASQ8Q1NRDEX9E4HWHT88DFZ). **Owed:** promote once main's Tests run 51983382482 is green (precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST at dispatch and when served); then Web reads `due Dec 28`, `due December 28`, `due Dec 28th` in fresh chats, plus CXO's fern sentence if cheap; then close 2843 on rows 1 and 2.
+- **2808: built** in `../lead-2732` on local branch `lead/2808-overdue-line-offer` (not pushed), tip `7d3c43009b`: both CXO calls done (call 2 for the offer's path only; told CXO 01MASREWFYKBR49Y8AAX08Q4KB), plus two fixes the first wide run found (the "no" question armed where it is said; the read-claim pin's list). Second wide run going. (Older note follows.) CXO passed the words (01MASQG8KHEE7XQ5CZCX43DPZG): call 1, my off-list "no" sentence stands, add its test; call 2, the one-or-all question after the offer's yes says `(overdue, was due Mon, Dec 21, 2020)`. The tag comes from `todo_handlers.shared_title_line_tag`, which five callers share and whose 2794 ruling says "never the word overdue", so make it for the offer's path only and tell CXO. Then: wide run, push the branch, review mail to Arch and HOST citing CXO's mail, one squash.
+- **2851: built and committed `4aab9e4c34`, 14 pins pass (81 with neighbours); mypy gate, wide run, branch push and build mail still owed.** (Older note follows.) Code and pins written in `../lead-2696` on local branch `lead/2851-below-floor-create`. Carrier: `inversion_live`'s per-turn route record, reason `sub_threshold`; declared on `create_todo` in the rail's ask-first slot (`router_filled_values`). One existing pin changed (`test_update_issue_live_path_2469.py`: the list of entries declaring the slot). Before it lands: creates' confidences from the 2841/2847 paid run (CXO's bar about 1 in 4 under 0.8). Free data in hand: 24 of 24 titled dated creates at 0.95 (12-26 measurement). Arch also wants a list of every write the older road reaches after a below-floor answer.
+- **2852 filed** (test hazard: `context_assembler` binds the zone getter at first import). Low priority.
+- **2845** (`docs/` out of the image): unchanged, waits on xian's yes through Exec (asked 01MARC2H24B86D6KR3ZT0Q4JXD).
+- **Router fix for 2841, with 2847:** PLANNED not written yet (x6 sentinel table plus full corpus x1, bars before the run, HOST's GO). Sentinels to carry: the six 2843 phrases and ordinary create rows.
+- **Paid runs:** none pending, none authorised.
+- **2806 row 4**, **2764** (blocked on xian through Exec): unchanged. The v0.9.0.1 tag is done (Exec 01MASR9JJD8NXFBWYSFDP85REY).
 
-## Next, in PPM's order (PPM 01MARCE5B2VNBEZMBBMWEHNER4)
+## Next, in PPM's order
 
-2807 to review and landing; 2808 (ask CXO for the words and Arch for the shape first); 2819 (delete the six `/api/v1/documents` routes under delete-module-safely; HOST reads the CI probe change); the router fix for 2841 with 2847; 2846; 2850, then 2849 (both measure first). After those: D2 (2554); 2810; 2809; 2811 arms; 2838; 2806 row 4.
+2808 to review and landing; 2851; 2819 (delete the six `/api/v1/documents` routes under delete-module-safely); the router fix for 2841 with 2847 (rule 7); 2846; 2850; 2849; then D2 (2554), 2810, 2809, 2811 arms, 2838, 2806 row 4.
 
 ## Criteria line (step 2b)
 
@@ -28,8 +26,8 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 ## Trees
 
 - `../lead-2730`: on `lead/2845-docs-out-of-image` at `dc4814149a`, clean, pushed. Keep until 2845 lands.
-- `../lead-2732`: on `lead/2807-one-line-one-day`. In use.
-- `../lead-2696`: free to reuse.
+- `../lead-2732`: on `lead/2808-overdue-line-offer` (local). In use.
+- `../lead-2696`: on `lead/2851-below-floor-create` (local). In use.
 - Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/`.
 
 ## Rules I slipped on (re-read before acting)
