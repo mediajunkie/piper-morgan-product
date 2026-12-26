@@ -92,3 +92,29 @@ def test_unknown_flag_is_a_usage_error():
     r = _run(["bash", str(ENSURE), "--bogus"], {})
     assert r.returncode == 2
     assert "usage:" in r.stderr
+
+
+def test_only_python3_is_run_from_the_tools_venv():
+    """2848: --build moves the venv out of a staging folder, so its console scripts and
+    bin/activate name a path that no longer exists. Every caller in scripts/, and the owner's
+    read in tools-python.md, runs the venv's bin/python3 (pip as `python3 -m pip`)."""
+    doc = ROOT / "docs" / "internal" / "operations" / "tools-python.md"
+    files = [
+        doc,
+        *sorted((ROOT / "scripts").rglob("*")),
+        *sorted((ROOT / ".claude" / "hooks").rglob("*")),
+    ]
+    entry = re.compile(r"tools-python/bin/([A-Za-z0-9_.-]+)")
+    bad = []
+    for f in files:
+        if not f.is_file():
+            continue
+        try:
+            text = f.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        for name in entry.findall(text):
+            if name != "python3":
+                bad.append(f"{f.relative_to(ROOT)}: tools-python/bin/{name}")
+    assert not bad, bad
+    assert "tools-python/bin/python3 -m pip freeze" in doc.read_text()
