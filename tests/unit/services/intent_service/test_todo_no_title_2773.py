@@ -110,14 +110,30 @@ def test_the_lines_are_the_ruled_statements_and_not_questions():
         # the key the router used 5 of 6 on 12-22, then the one it used once
         (MESSAGE, {"when": "tomorrow"}, line_with("tomorrow")),
         (MESSAGE, {"due_date": "tomorrow"}, line_with("tomorrow")),
-        ("create a to-do for friday", {"due": "friday"}, line_with("friday")),
+        # Issue 2843 (CXO, mail 01MAQWKWW4546YNJY5G6PNB6PQ): a bare weekday is not read
+        # and "on friday" is, so the line gives that form; saying it again would loop.
+        (
+            "create a to-do for friday",
+            {"due": "friday"},
+            "I haven't added anything yet. Tell me what it should say in one message, "
+            'and say the date as "on friday" or like "Dec 28", '
+            "for example: 'add a to-do to call the dentist tomorrow'.",
+        ),
         # words the date reader refuses are still quoted, whole, never dropped
         (
             "create a to-do for tomorrow at 3pm",
             {"due": "tomorrow at 3pm"},
             line_with("tomorrow at 3pm"),
         ),
-        ("create a to-do for sometime", {"when": "sometime"}, line_with("sometime")),
+        # Issue 2843 (CXO, mail 01MAQTE1G15ABNCNHGHM1BRM93): words nothing reads now get
+        # the line that names the forms that work; saying them again would loop.
+        (
+            "create a to-do for sometime",
+            {"when": "sometime"},
+            "I haven't added anything yet. I couldn't read \"sometime\" as a date. Tell me "
+            'what it should say in one message, with the date as a day or like "Dec 28", '
+            "for example: 'add a to-do to call the dentist tomorrow'.",
+        ),
         # no date words at all
         ("add a to-do", {}, LINE),
         # a date word the person did not say is not said back to them

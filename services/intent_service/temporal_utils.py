@@ -489,7 +489,22 @@ def read_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[dat
     """
     words = [w.strip(string.punctuation).lower() for w in (due or "").split()]
     words = [w for w in words if w]
-    if not words or not all(w in DUE_DATE_WORDS or w.isdigit() for w in words):
+    if not words:
+        return None
+    # Issue 2843 (Arch, decisions.log 2026-12-25 16:11): the written forms are this
+    # function's own step, ahead of the core reader. That reader is unchanged, and a
+    # reminder never takes this path. Nothing the core read before is taken by this step.
+    day = _read_written_due(words, user_timezone)
+    if day is None:
+        day = _read_relative_due(words, user_timezone)
+    if day is None:
+        return None
+    return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+
+
+def _read_relative_due(words: list, user_timezone: Optional[str]) -> Optional[date]:
+    """Issue 2524's reading, unchanged: the closed vocabulary, through the core."""
+    if not all(w in DUE_DATE_WORDS or w.isdigit() for w in words):
         return None
     read = read_time_expression(" ".join(words), user_timezone)
     if read is None:
@@ -501,7 +516,97 @@ def read_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[dat
         if label != "today":
             return None
         when = _anchor_now(user_timezone)
-    return datetime(when.year, when.month, when.day, tzinfo=timezone.utc)
+    return date(when.year, when.month, when.day)
+
+
+# Issue 2843 (PPM's scope, issue comment 8079711268): the written dates a due phrase may
+# hold. Closed sets read word by word; no pattern. Slash forms ("12/28") stay unread:
+# which number is the month depends on where the person is, and nothing stored says.
+_DUE_FILLER_WORDS = frozenset({"on", "by", "due"})
+_MONTH_WORDS = {
+    "jan": 1,
+    "january": 1,
+    "feb": 2,
+    "february": 2,
+    "mar": 3,
+    "march": 3,
+    "apr": 4,
+    "april": 4,
+    "may": 5,
+    "jun": 6,
+    "june": 6,
+    "jul": 7,
+    "july": 7,
+    "aug": 8,
+    "august": 8,
+    "sep": 9,
+    "sept": 9,
+    "september": 9,
+    "oct": 10,
+    "october": 10,
+    "nov": 11,
+    "november": 11,
+    "dec": 12,
+    "december": 12,
+}
+# A month and day with no year is the next such date. Eight years ahead is far enough
+# to reach the next 29 February from any day.
+_YEARS_AHEAD = 8
+
+
+_ORDINAL_SUFFIXES = ("st", "nd", "rd", "th")
+
+
+def _day_number(word: str) -> Optional[int]:
+    """A day number as written beside a month word: digits, with or without one of the
+    four ordinal endings ("28", "28th", "1st"). ``None`` for anything else. PPM's scope
+    (mail 01MAQY4BRZ7613WCGCY81R1PRJ); a closed set of endings, no pattern."""
+    if word.isdigit():
+        return int(word)
+    if len(word) > 2 and word[-2:] in _ORDINAL_SUFFIXES and word[:-2].isdigit():
+        return int(word[:-2])
+    return None
+
+
+def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[date]:
+    """Issue 2843: the day a written date names, or ``None``.
+
+    Two forms, after the filler words ``on``, ``by`` and ``due`` are set aside:
+
+    - one ISO date ("2026-12-28"): that date as written, past or not, since the person
+      gave the year;
+    - a month word and a day number in either order ("Dec 28", "28 December"; the
+      day may carry an ordinal ending, "Dec 28th"): the
+      next such date on the person's own calendar, today included, never one in the
+      past. A day the month does not have ("Feb 30") reads as nothing.
+
+    Anything else is ``None``: more words, a time, a slash form, "the 28th". A bare
+    weekday ("friday") is not read: PPM took it out of this issue's scope (comment
+    8080363367) because issue 2524 pins it as staying in the title."""
+    core = [w for w in words if w not in _DUE_FILLER_WORDS]
+    if len(core) == 1:
+        word = core[0]
+        if len(word) == 10 and word[4] == "-" and word[7] == "-":
+            try:
+                return date.fromisoformat(word)
+            except ValueError:
+                return None
+        return None
+    if len(core) != 2:
+        return None
+    months = [_MONTH_WORDS[w] for w in core if w in _MONTH_WORDS]
+    days = [n for n in (_day_number(w) for w in core) if n is not None]
+    if len(months) != 1 or len(days) != 1:
+        return None
+    today = _anchor_now(user_timezone).date()
+    for year in range(today.year, today.year + _YEARS_AHEAD + 1):
+        try:
+            candidate = date(year, months[0], days[0])
+        except ValueError:
+            continue
+        if candidate >= today:
+            return candidate
+    return None
 
 
 class DueDayReading(NamedTuple):
