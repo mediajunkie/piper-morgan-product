@@ -52,12 +52,13 @@ on:
     # skipping it changes nothing anyone can observe. The sha-label lag costs §4f nothing, because
     # promotion reuses staging's image by digest rather than rebuilding from a tag.
     #
-    # ⚠️ `docs/` IS DELIBERATELY ABSENT FROM THIS LIST. It is absent from .dockerignore too, because
-    # services/domain/pm_number_manager.py reads `docs/planning/*` AT RUNTIME. Measured before this
-    # change: of 224 files that had drifted between staging and main one morning, 179 were image-
-    # neutral and the other 45 were ALL docs/. Ignoring them would let staging serve stale runtime
-    # files behind a plausible sha -- the exact small lie this design exists to prevent. "Non-code" is
-    # not the same category as "not in the image", and only .dockerignore knows the difference.
+    # `docs/` IS IN THIS LIST SINCE 2026-12-25 (issue 2845), and in .dockerignore with it. Until then
+    # it was deliberately absent from both, on the premise that services/domain/pm_number_manager.py
+    # read `docs/planning/*` at runtime. Measured for 2845, that premise did not hold: with docs/
+    # moved out of the tree, main.py, `alembic upgrade head` and main_mcp.py each made 0 file-system
+    # touches under docs/, and the manager is imported only by a cli command run from a checkout.
+    # The rule itself is unchanged: "non-code" is not the same category as "not in the image", and
+    # only .dockerignore knows the difference. The two rows leave together or not at all.
     #
     # `.dockerignore` itself is also absent, on purpose: it is not copied into the image, but changing
     # it changes which other files are, so a push touching it must still deploy.
@@ -70,6 +71,7 @@ on:
       - '**/*.log'
       - 'deploy/fly/**'
       - 'dev/**'
+      - 'docs/**'
       - 'mailboxes/**'
       - 'node_modules/**'
       - 'tests/**'
@@ -141,8 +143,9 @@ jobs:
       #      Tests' path filter is an allowlist (services/ tests/ web/ *.py alembic/ scripts/
       #      .github/workflows/); this file's is a denylist mirroring .dockerignore. They are not
       #      complements, and the gap is almost entirely `docs/`: 187 of the image-relevant files in
-      #      that set. docs/ is DELIBERATELY absent from paths-ignore (see the trigger comment
-      #      above) because services/domain/pm_number_manager.py reads docs/planning/* AT RUNTIME.
+      #      that set. At the time of this measurement docs/ was absent from paths-ignore, on the
+      #      premise of a runtime read of docs/planning/*; since 2026-12-25 (issue 2845) docs/ is
+      #      out of the image and in paths-ignore, so this point 1 describes the trigger as it was.
       #      So `workflow_run` would not merely fail to carry the paths-ignore invariant -- it would
       #      INVERT it, silently freezing staging's runtime docs. That is the exact small lie the
       #      header says this design exists to prevent, arriving through the gate meant to harden it.
