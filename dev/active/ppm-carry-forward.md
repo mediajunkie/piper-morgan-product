@@ -23,11 +23,11 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-25 STOP `21:34`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 430 = heading sum = gh 430 (ten closes 12-26; 2851 and 2852 placed). Map v546 `1798310057-2cba` is the next base_version. Beta `bda2e45767` (promotion 105, 10:17 PST: 2807 and the 2843 title key).
+- **Plan:** Total 432 = heading sum = gh 432 (ten closes 12-26; 2851, 2852, 2853, 2854 placed). Map v547 `1798312362-9612` is the next base_version. Beta `bda2e45767` (promotion 105).
 - **Beta:** `dbaf230b2e` (promoted 12-26 07:04 PST, run 51965028173; Lead 01MASE545J). It carries the eight 12-25 landings plus CIO's 2834 and 2848; Arch validated the commit layer (01MASEACB6).
 - **Served 12-26 on `dbaf230b2e`; still open:** 2843 (measured: row 1 is the unread `title` key, fix ruled and building, plus a 3-phrase fresh-chat served read; rows 3 and 4 wait on Arch's free in-process trace, then PPM homes them on 2843 or a new issue, 01MASH368Q), 2808: complete only, CXO's six lines, builds after 2807 lands. 2841 open for the router fix plus CXO's title-delete line (comment 8096622156).
-- **2845 (docs/ out of the image):** built `dc4814149a`, Arch PASS (01MARC5618). Waits on HOST's read; then Exec asks xian (01MARCB3N9); it stays out of the promotion without his yes; Web's served read after; revert on a missing file.
-- **2807 closed 12-26 (no served row). 2843 title key landed `1912f3268f`**, promotion after main's CI, then Web's four fresh-chat reads (three `due Dec 28` forms plus the fern sentence); 2843 closes on those. 2851: a below-floor create asks first (Arch 01MASMHWQS); landing bar is CXO's "more than about 1 in 4 ordinary creates under 0.8" check from the 2841/2847 table. 2808 built, words pass (CXO 01MASQG8KH; PPM 01MASQRZE5), review next. Order after: 2851, then 2846, 2850, 2849.
+- **2845 (docs/ out of the image):** xian said yes 12-26 (Exec 01MASW22V5). Lead's order (01MASW6YSF): promote 2808 first, then land 2845 with its own promotion and Web's real-model read; revert on any missing file. Mark when CLOSED + Done.
+- **2807 closed 12-26. 2843:** served PASS (CXO 01MASSG3WF); stays open until its four corpus rows land (Lead, Arch routine). **2808** landed `eb4865872d`; promotion next, then Web's read incl. `no` and an off-list case. **2851** built and passed review (Arch with plan pin, CXO); cost bar passed 12-26: 0 of 72 under 0.8 (Lead 01MASWJHHD); no hold (Arch, PPM 01MASWQWJT); lands after 2845 is served and read, then Web reads the three probe messages. **Order:** 2851, 2854 (delete_todo and complete_todo first), 2846, 2850, 2849, 2852, 2853.
 - **Order sent to Lead (01MARCE5B2), after the promotion:** 2807, 2808, 2819; 2841's router fix with 2847 if one PLANNED carries both (rule 7; `accounts` nit rides it); 2846 (delete SemanticIndexingService, ruled); 2850; 2849.
 - **Acceptance calls made 12-25 (on the issues):** 2835 closes on the guard plus CXO's served read; row 2 wording to amend on landing (OWED, trigger: 2835 served). 2841 closes only on the first-message delete confirm. 2843 scope: month-day either order, ISO, ordinal suffix; bare weekday out (2524's pins). 2816's ingest chunk-id item moved to 2555 (comment 8084670746).
 - **Closed and marked 12-25:** 2794, 2813, 2814, 2815, 2820, 2821, 2822, 2824, 2827, 2828, 2829, 2830, 2831, 2836.
@@ -40,4 +40,4 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Read the pins and rulings an earlier issue set before ruling a scope form (the bare weekday reversed 2524; I withdrew it on the issue).
   - A mail id goes into a plan row only from the send output, never before the send.
   - In zsh, split field pairs with `${pair%%:*}` / `${pair##*:}`, never `set -- $f`.
-  - Read mail plain: no pipe, not even `cut`.
+  - Read mail plain: no pipe, not even `cut`, `head` in a loop, or `>/dev/null` (12-26: four mails went unmarked that way).

@@ -51,6 +51,33 @@ The layout stays identical (`mailboxes/<role>/{inbox,read,sent}/…`), so every 
      - **One read API, in `mailbox_root.py`:** `--ls <path under mailboxes/>` lists names and `--show <path>` prints one file. In-repo mode reads the worktree, as every reader does today, so nothing changes before cutover. Clone mode does a fetch (3 tries), then `ls-tree` and `show` on `origin/main` (Arch's rule). The git environment is cleared and the repo is named by argument.
      - **(a) Readers switch to the API:** inbox listers and counters. Likely `session-start.sh`, `precompact-signoff-warning.sh`, `check-mailbox`, the v3 step of `duty-cycle-tick`, `cohort-status.sh`, `ship-kickoff.sh`, `check-unboarded-pm-items.sh`, `scan-inbox.py`, `duty-cycle-watchdog.sh`, `memo-volume.py`, `generate-delta.py`, and the omnibus, rollup and Ship skills.
      - **(b) Writers move to push-to-ref:** `archive-v3-inbox.py`, `archive-mailbox-read.py` and `regenerate-mailbox-manifests.py` build their commit in the repo the helper names, the way `mailbox_file.py` does, and never write the clone's working tree.
+       - **12-26 ruling (CIO 01MASSRWA8; Arch 01MASSW7QP, HOST 01MAST781RE, Exec 01MAST1QMK):** `archive-v3-inbox.py` is retired, not ported: its one-time sweep finished 12-14, and the script is deleted. `regenerate-mailbox-manifests.py` and the MANIFEST files retire in the cutover commit, after a table of the 20 files that name MANIFEST (`cohort-status.sh`'s `m` column and `manifest-stale` flag go with them). `archive-mailbox-read.py` is ported to push-to-ref and runs on a seat (CIO, on the quarter date); `quarterly-maintenance.yml` changes only its checklist text.
+       - **MANIFEST readers table (CIO 12-26, Arch's and HOST's condition before the cutover commit).** `git grep -c MANIFEST origin/main -- scripts/ .claude/` at `861ac416a4` lists 23 files, not 20: the 12-26 skills landing added two check-mailbox example lines, and the archive-v3-inbox delete removed one file. Kinds: **W** writes the MANIFEST, **R** reads its text, **S** skips the name, **M** mentions it in a comment or prose, **N** is a different "manifest".
+
+         | File | Kind | What it does with MANIFEST | After the cutover |
+         |---|---|---|---|
+         | `scripts/regenerate-mailbox-manifests.py` | W | builds every role's MANIFEST.md | deleted in the cutover commit |
+         | `.claude/hooks/session-start.sh` | W (calls the above) | runs the regenerator, on branch `main` only | the regen block goes with the script |
+         | `.claude/skills/duty-cycle-tick/SKILL.md` | W (procedure) and M | line 92: `git checkout --` of the MANIFESTs in the sync; line 128: "regenerate your own MANIFESTs" | both lines go (128 frees about 150 bytes under the cap) |
+         | `scripts/cohort-status.sh` | R and S | line 109 skips it in the inbox count; line 111 shows the curated note and feeds the `m` column and the `manifest-stale` flag | the `m` column and the flag go (Exec 01MAST1QMK: no objection); the count and `backlog` stay |
+         | `scripts/sync-pm-local.sh` | S | Tier 1 treats MANIFEST drift in PM's checkout as always safe | the path case goes, or stays harmless (no `mailboxes/` after the cutover) |
+         | `.claude/hooks/precompact-signoff-warning.sh` | S | filters MANIFEST noise out of `git status` | class (d): matches nothing after the cutover; prose fix rides (c) |
+         | `scripts/mail-send.sh` | S and M | skips MANIFEST in a move; comments on recipient-owned MANIFESTs | the comments go; the skip is harmless |
+         | `scripts/mailbox_root.py` | S | `_is_memo` excludes it from listings and counts | keep: harmless, guards a stray file |
+         | `scripts/mailbox_file.py` | S | refuses MANIFEST.md as a NAME to file | keep |
+         | `scripts/generate-delta.py`, `scripts/memo-volume.py`, `scripts/scan-inbox.py`, `scripts/v4_route_hint.py` | S | skip the name in counts and listings | keep |
+         | `scripts/mailbox_bearer_lint.py` | S | `_SKIP_NAMES`: never carries body text | keep |
+         | `scripts/archive-mailbox-read.py` | S and M | skips it; the docstring says the archive/ folder is invisible to the regen (the port on `cio/2600-archive-read-port` drops the regen hint) | the docstring line goes with the port or the cutover |
+         | `scripts/mailbox_filename_lint.py` | M | prose about the regen and #1743 | reword in the cutover commit |
+         | `scripts/belt-mechanical-reasoning-proxy.py` | M | classes "MANIFEST regen" commits as mechanical | keep: still right for history |
+         | `.claude/skills/check-mailbox/SKILL.md` | M | example outputs list `MANIFEST.md` | the examples change to an empty listing |
+         | `.claude/skills/deliver-mail/SKILL.md` | M | a retired skill's prose | none (retired 2026-06-19) |
+         | `scripts/test-mail-send.sh`, `scripts/test-mail-send-reconcile.sh`, `scripts/test-sync-pm-local.sh` | test fixtures | build or assert MANIFEST files in temp repos | each fixture follows its script's change in the same commit |
+         | `scripts/floor_prompt_rerun.py` | N | `_CAPABILITY_MANIFEST_STATIC`, the floor prompt, not a mailbox | untouched |
+
+         **Arch's addition (01MASWSAAW, 12-26):** `tests/unit/test_regenerate_mailbox_manifests.py`, the regenerator's own test, leaves in the cutover commit with it. The three reader tests that seed a `MANIFEST.md` to prove it is skipped (`test_listing_readers_2600.py`, `test_memo_volume_2600.py`, `test_scan_inbox_2600.py`) stay. HOST accepted the table (01MASWWVY2); the cutover diff goes to both with the delete-module-safely sweep.
+
+         No reader is left without a source: the one R (`cohort-status.sh` 111) loses its column with the MANIFEST, by Exec's word; every S keeps working with the file gone. Verified how: `git grep -n MANIFEST` per file at origin/main `861ac416a4`, each hit read; the two hooks and cohort-status read around the hits.
      - **(c) Public-repo guards:** `check-branch.sh`'s mailbox rule, `guard_inbox_cut.py`, `pre-commit-broad-staging-warn.sh`, `mailbox_filename_lint.py`, `staged_credential_scan.py` and `key_in_docs_lint.py`. Until cutover they stay as they are. At cutover `check-branch.sh` refuses any `mailboxes/` path (step 8), and the others find nothing to scan; the send-time checks in `mail-send.sh` carry the credential and filename rules (HOST 2).
      - **(d) Mentions only** (comments, exclude lists, path patterns that already skip `mailboxes/`): left alone, and named in the change so the count closes.
      - **Order:** the API and its tests first, then (a), then (b). (c) goes in the cutover commit. Each is its own branch with Arch's and HOST's reads, since hooks and guards change.
