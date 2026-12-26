@@ -50,43 +50,30 @@ class TestFuzzyTodoMatching:
             todos.append(todo)
         return todos
 
+    # Issue 2854 (Arch 2026-12-26, mail 01MAT2H9PREXJ8PH61RMEDXW9B): a lone row completes
+    # at once only on the exact tier or a shown line number. The four tests here used to
+    # assert that a partial name, a keyword and a number with no list shown each
+    # completed a row at once; each now asserts nothing is completed.
+
+    @staticmethod
+    def _intent(message):
+        return Intent(
+            category=IntentCategory.EXECUTION,
+            action="complete_todo",
+            original_message=message,
+            confidence=0.9,
+        )
+
     @pytest.mark.asyncio
-    async def test_complete_by_text_exact_match(self, handlers, sample_todos):
-        """'complete the Review the PR' matches 'Review the PR for auth module'."""
+    async def test_complete_by_exact_title_completes_at_once(self, handlers, sample_todos):
+        """The whole title named: completes, no question."""
         handlers.todo_service.list_todos = AsyncMock(return_value=sample_todos)
         completed = Todo(text=sample_todos[0].text, status="completed", completed=True)
         handlers.todo_service.complete_todo = AsyncMock(return_value=completed)
 
-        intent = Intent(
-            category=IntentCategory.EXECUTION,
-            action="complete_todo",
-            original_message="complete the Review the PR todo",
-            confidence=0.9,
+        result = await handlers.handle_complete_todo(
+            self._intent("complete the Review the PR for auth module todo"), "session1", uuid4()
         )
-        user_id = uuid4()
-        result = await handlers.handle_complete_todo(intent, "session1", user_id)
-
-        # Should complete the PR review todo, not ask for a number
-        assert (
-            "done" in result.lower() or "marked" in result.lower() or "complete" in result.lower()
-        )
-        handlers.todo_service.complete_todo.assert_called_once()
-
-    @pytest.mark.asyncio
-    async def test_complete_by_partial_text(self, handlers, sample_todos):
-        """'complete the PR review' matches 'Review the PR for auth module'."""
-        handlers.todo_service.list_todos = AsyncMock(return_value=sample_todos)
-        completed = Todo(text=sample_todos[0].text, status="completed", completed=True)
-        handlers.todo_service.complete_todo = AsyncMock(return_value=completed)
-
-        intent = Intent(
-            category=IntentCategory.EXECUTION,
-            action="complete_todo",
-            original_message="complete the PR review",
-            confidence=0.9,
-        )
-        user_id = uuid4()
-        result = await handlers.handle_complete_todo(intent, "session1", user_id)
 
         assert (
             "done" in result.lower() or "marked" in result.lower() or "complete" in result.lower()
@@ -94,46 +81,42 @@ class TestFuzzyTodoMatching:
         handlers.todo_service.complete_todo.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_complete_by_keyword_match(self, handlers, sample_todos):
-        """'finish the deployment thing' matches 'Fix deployment pipeline bug'."""
+    @pytest.mark.parametrize(
+        "message,title",
+        [
+            ("complete the Review the PR todo", "Review the PR for auth module"),
+            ("complete the PR review", "Review the PR for auth module"),
+            ("finish the deployment thing", "Fix deployment pipeline bug"),
+        ],
+    )
+    async def test_a_partial_name_completes_nothing_2854(
+        self, handlers, sample_todos, message, title
+    ):
+        """Some of the title's words name one row: that row is found and named, and
+        nothing is completed (no session here to hold the question, so the reply says
+        so; with one, it is the one-item confirm)."""
         handlers.todo_service.list_todos = AsyncMock(return_value=sample_todos)
-        completed = Todo(text=sample_todos[1].text, status="completed", completed=True)
-        handlers.todo_service.complete_todo = AsyncMock(return_value=completed)
+        handlers.todo_service.complete_todo = AsyncMock()
 
-        intent = Intent(
-            category=IntentCategory.EXECUTION,
-            action="complete_todo",
-            original_message="finish the deployment thing",
-            confidence=0.9,
-        )
-        user_id = uuid4()
-        result = await handlers.handle_complete_todo(intent, "session1", user_id)
+        result = await handlers.handle_complete_todo(self._intent(message), "session1", uuid4())
 
-        assert (
-            "done" in result.lower() or "marked" in result.lower() or "complete" in result.lower()
-        )
-        handlers.todo_service.complete_todo.assert_called_once()
+        handlers.todo_service.complete_todo.assert_not_called()
+        assert f'"{title}"' in result
+        assert "Nothing has been changed." in result
 
     @pytest.mark.asyncio
-    async def test_complete_by_number_still_works(self, handlers, sample_todos):
-        """'mark todo 2 as complete' still works by number."""
+    async def test_a_number_with_no_list_shown_completes_nothing_2854(self, handlers, sample_todos):
+        """'mark todo 2 as complete' with no list shown: the list, numbered; no write."""
         handlers.todo_service.list_todos = AsyncMock(return_value=sample_todos)
-        completed = Todo(text=sample_todos[1].text, status="completed", completed=True)
-        handlers.todo_service.complete_todo = AsyncMock(return_value=completed)
+        handlers.todo_service.complete_todo = AsyncMock()
 
-        intent = Intent(
-            category=IntentCategory.EXECUTION,
-            action="complete_todo",
-            original_message="mark todo 2 as complete",
-            confidence=0.9,
+        result = await handlers.handle_complete_todo(
+            self._intent("mark todo 2 as complete"), f"session-{uuid4()}", uuid4()
         )
-        user_id = uuid4()
-        result = await handlers.handle_complete_todo(intent, "session1", user_id)
 
-        assert (
-            "done" in result.lower() or "marked" in result.lower() or "complete" in result.lower()
-        )
-        handlers.todo_service.complete_todo.assert_called_once()
+        handlers.todo_service.complete_todo.assert_not_called()
+        assert result.startswith("I haven't shown you a numbered list yet.")
+        assert '2. "Fix deployment pipeline bug"' in result
 
     @pytest.mark.asyncio
     async def test_no_match_returns_helpful_message(self, handlers, sample_todos):
