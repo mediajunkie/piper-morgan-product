@@ -2628,3 +2628,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2855	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do can't be given a recently passed date in chat: 'due Dec 20' (written Dec 26) moves to next year	owner:lead		
 2856	OPEN	Production	PROD-CONVO - Conversation Reliability	A pending write question (e.g. 2808's 'Complete it? (yes/no)') can survive an unrelated turn without being restated; a later 'yes' still acts	owner:lead		
 2857	OPEN	Production	PROD-CONVO - Conversation Reliability	'Which should I do first?' ranks the first 5 of 30 to-dos; honest about it, but the answer is thin	UX,owner:cxo		
+2858	OPEN	Production	PROD-CONVO - Conversation Reliability	Five replies say 'I need a session': reword in CXO's words (not reachable in chat; rides with the next change there)	owner:lead		
