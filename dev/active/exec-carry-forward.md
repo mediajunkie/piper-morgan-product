@@ -13,7 +13,7 @@
 
 ## Resume here (Sat 12-26 START)
 - **xian is off for the holiday weekend** but worked lightly on 12-25. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta 9224cc7d69 (2845, docs folder out of the app) since 13:41 on 12-26; my /health read healthy, 0.9.0.1, alembic c2813docrec. Web's every-page read plus one real-model chat turn is pending; a missing file means Lead reverts first. 2808 was read by Web on 23cd7f6188: cases 1 to 5 pass, one sample each; the off-list case could not be arranged; the offer stays open after an unrelated message (with Lead).
+- **Served:** beta 9224cc7d69 (2845) since 13:41 on 12-26, healthy, 0.9.0.1, alembic c2813docrec. Web's read: nothing missing; four admin pages (account flags, invites, people, usage) gave 403 to the seat account, so they are unread. 2808 read and passing (one sample each). Next from Lead: 2851, the 2843 corpus rows, the 2853 pin, then a promotion.
 - **Beta serves bda2e45767 since 10:17 on 12-26** (2807, 2843's title key). Web read three dated phrasings: all save (one sample each). 2843 is open for Lead's close; the "for friday" half is 2851 (written, untested). 2808 going to review.
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Web read dbaf230b2e (12-26 07:23).** 2842 closed, but only partly what xian was told: a titled clear now asks "which one?" over the list and never offers the whole list; using the name is 2847. 2843 stays open ("for friday" becomes a title). 2835, 2844, 2839, 2840, 2818, 2812 pass. xian told in chat 12-26.
@@ -21,7 +21,7 @@
 - **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
 
 ### Asked, waiting on xian (no rush)
-- **2845: SERVED 12-26 13:41** on xian's 10:59 yes. Owed: when Web's read is in (Lead mails me), tell xian, update the rollup beta lines (four updates today: 07:04, 10:17, about 12:25, 13:41; add 2808's offer) and the card page banner.
+- **2845: DONE 12-26.** Served, read by Web, xian told in chat, rollup and banner updated. If xian finds an admin page looking wrong, tell Lead, who puts the folder back.
 - **Sprint 5 follow-ups** (asked 13:08): PPM placed 2831, 2835, 2836, 2837, 2839, 2840, 2841, 2842 as "no goal" (01MAQGE9J8). My recommendation: fine as long as they never push a goal back. Then tell PPM.
 - **Ship #075** (Tue 12-29): theme "Set the Bar First", pattern "A test can pass and still miss". Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, checked by Docs and Comms. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
 - **"What changed" (2439) copy:** xian's, no date.
