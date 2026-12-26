@@ -182,7 +182,8 @@ class TestCompleteTodoClauseSplitAndOrdinalBinding:
         completed = Todo(text=todo.text, status="completed", completed=True)
         handlers.todo_service.complete_todo = AsyncMock(return_value=completed)
 
-        intent = self._intent("complete the PR review")
+        # Issue 2854: the whole title (a partial name now asks first).
+        intent = self._intent("complete Review the PR for auth module")
         result = await handlers.handle_complete_todo(intent, "session1", uuid4())
 
         handlers.todo_service.complete_todo.assert_called_once()
