@@ -104,6 +104,7 @@ def _offer(
     question: str,
     reasked: bool = False,
     tag: str = "",
+    tag_as_listed: bool = False,
 ) -> Dict[str, Any]:
     return {
         "workflow_type": CLARIFY_GROUP_LINE_WORKFLOW,
@@ -116,6 +117,9 @@ def _offer(
             "line_ids": list(ids),
             "line_text": text,
             "line_tag": tag,  # issue 2794: the words that name this line, or ""
+            # Issue 2808 (CXO, mail 01MASQG8KHEE7XQ5CZCX43DPZG): this question followed
+            # "the overdue one", so an overdue line's tag is the list's own words.
+            "line_tag_as_listed": tag_as_listed,
             "noun": noun,
             "original_message": original_message,
             "line_reasked": reasked,
@@ -144,6 +148,7 @@ def _rearm(offer_service: Any, session_id: Optional[str], user_id: Any, payload:
             question,
             reasked=kw.get("reasked", bool(payload.get("line_reasked"))),
             tag=payload.get("line_tag") or "",
+            tag_as_listed=bool(payload.get("line_tag_as_listed")),
         ),
         user_id=user_id,
     )
@@ -159,11 +164,14 @@ def arm_group_line_question(
     offer_service: Any,
     principal: Optional[str],
     tag: str = "",
+    tag_as_listed: bool = False,
 ) -> Optional[str]:
     """The ARM half, called by the todo target handlers when a lone ordinal
     names a line with more than one copy. Returns the question, or ``None``
     when nothing could pop an answer (no session or no store). ``tag`` (issue 2794):
-    the words naming this line when another line shares its title."""
+    the words naming this line when another line shares its title. ``tag_as_listed``
+    (issue 2808): the tag was given in the list's own words (:func:`listed_line_tag`),
+    and a later turn that says it again works it out the same way."""
     if verb != VERB_COMPLETE:
         # Arch 11-06 09:17: no path around xian's #2019 delete cap lives here.
         raise ValueError(f"todo_line_pick arms complete only, not {verb!r}")
@@ -182,11 +190,28 @@ def arm_group_line_question(
             original_message,
             question,
             tag=tag,
+            tag_as_listed=tag_as_listed,
         ),
         user_id=principal,
     )
     logger.info("todo_group_line_armed", session_id=session_id, verb=verb, copies=len(rows))
     return question
+
+
+def listed_line_tag(day: Any, today: Any) -> str:
+    """Issue 2808 (CXO, mail 01MASQG8KHEE7XQ5CZCX43DPZG): the tag of a line reached by
+    "the overdue one", in the words the list gave that line (``overdue, was due Mon,
+    Dec 21``), so the person does not read "due" for what they just called overdue.
+    Only an overdue day is said this way; any other day keeps 2794's tag. The words are
+    ``todo_consciousness.due_tag``'s own for an overdue day."""
+    from services.consciousness.todo_consciousness import short_date
+    from services.intent_service.reminder_copy import due_short
+
+    if day is None:
+        return "no due date"
+    if today is not None and day < today:
+        return f"overdue, was due {short_date(day, today.year)}"
+    return f"due {due_short(day, today.year if today is not None else None)}"
 
 
 async def _with_fresh_line_tag(
@@ -212,11 +237,14 @@ async def _with_fresh_line_tag(
     tag = ""
     if now is not None and now[1]:
         day, _shared, today = now
-        tag = (
-            f"due {due_short(day, today.year if today is not None else None)}"
-            if day is not None
-            else "no due date"
-        )
+        if payload.get("line_tag_as_listed"):
+            tag = listed_line_tag(day, today)  # issue 2808
+        else:
+            tag = (
+                f"due {due_short(day, today.year if today is not None else None)}"
+                if day is not None
+                else "no due date"
+            )
     return {**payload, "line_tag": tag}
 
 
@@ -491,6 +519,27 @@ async def _overdue_answer(
         if narrowed is not None:
             logger.info("todo_group_line_overdue_narrowed", session_id=session_id)
             return narrowed
+    if not hits and payload.get("line_tag"):
+        # Issue 2808: none of this line's copies is overdue, and another line shares
+        # the title. When exactly one other line of it is overdue, offer that line
+        # (a yes/no bound to its ids); otherwise 2794's reply below stands.
+        from services.intent_service.overdue_line_offer import (
+            arm_overdue_line_offer,
+            other_overdue_line,
+        )
+
+        other = other_overdue_line(todos or [], ids, text, user_today, user_zone)
+        offered = other and arm_overdue_line_offer(
+            payload,
+            other,
+            session_id=session_id,
+            user_id=user_id,
+            user_today=user_today,
+            user_zone=user_zone,
+            intent_service=intent_service,
+        )
+        if offered:
+            return offered
     if payload.get("line_reasked"):
         # The no-loop rule: a second unresolved answer in a row releases.
         logger.info("todo_group_line_release_after_reask", session_id=session_id)

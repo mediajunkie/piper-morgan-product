@@ -340,11 +340,29 @@ async def test_the_undated_line_is_named_and_the_overdue_one_there_is_answered_t
     assert record["line_ids"] == [r.id for r in _copies(rows)[:2]]
     assert record["line_tag"] == "no due date"
     out = await h._answer("the overdue one", intent_service, store)
+    # Issue 2808: this is the case that issue was filed for. Until it, the reply ended
+    # "… is overdue. Complete one, or both?" and re-armed line 3's question (this test
+    # asserted that, with ``line_reasked`` True). Line 4 is the one other line of the
+    # title and it is overdue, so 2794's sentence is now followed by the offer of it.
+    # 2794's reply with no offer is still pinned by the two tests below and by
+    # test_overdue_line_offer_2808.py (two other overdue lines; none overdue).
+    from services.intent_service import grouped_confirm_ordinal as gco
+    from services.intent_service.overdue_line_offer import OVERDUE_LINE_OFFER_KIND
+
     assert out["message"] == (
-        'Neither of the 2 "review prs" (no due date) is overdue. Complete one, or both?'
+        'Neither of the 2 "review prs" (no due date) is overdue. '
+        "Line 4 is the overdue one. Complete it? (yes/no)"
     )
     assert service.completed_ids == []
-    assert store.slot["pending_action"]["line_reasked"] is True
+    assert store.slot["pending_action"]["kind"] == OVERDUE_LINE_OFFER_KIND
+    # "no" asks line 3's question again, over the ids it recorded.
+    out = await gco.handle_group_answer_turn(
+        store.get_and_clear_pending_offer(h._SESSION),
+        "no",
+        session_id=h._SESSION,
+        user_id=h._USER,
+        intent_service=intent_service,
+    )
     assert store.slot["pending_action"]["line_tag"] == "no due date"
     # "both" then means the two the question named; the overdue row is untouched.
     await h._answer("both", intent_service, store)
