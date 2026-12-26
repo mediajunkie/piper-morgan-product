@@ -57,19 +57,34 @@ def _intent(action: str, message: str) -> Intent:
 
 
 @pytest.mark.asyncio
-async def test_complete_todo_1_succeeds_via_real_repository(repro_user):
-    """The exact shape PM ran three times: bare 'complete todo 1'."""
+async def test_complete_by_title_succeeds_via_real_repository(repro_user):
+    """The chat handler's completion reaches the real repository with its UUID-typed
+    call (the #1603 contract).
+
+    Issue 2854: this test used to send bare 'complete todo 1' with no list shown and
+    expect the row completed. That bound a row by its position in stored order, which
+    the ruling on 2854 ended: a number completes only a line on a list the person was
+    shown. So the id contract is pinned on the road that still completes at once (the
+    exact title), and the bare number is pinned to complete nothing."""
     th = TodoIntentHandlers()
     created = await th.todo_service.create_todo(text="repro-1603 stretch", user_id=repro_user)
     assert created is not None
 
-    out = await th.handle_complete_todo(
+    unshown = await th.handle_complete_todo(
         _intent("complete_todo", "complete todo 1"),
         session_id="s-1603",
         user_id=repro_user,
     )
+    # The failure mode #1603 pins: the broad catch rendering "I had trouble".
+    assert "had trouble" not in unshown, unshown
+    todos = await th.todo_service.list_todos(user_id=repro_user, include_completed=False)
+    assert [t.text for t in todos] == ["repro-1603 stretch"]  # no list was shown
 
-    # The failure mode this pins: the broad catch rendering "I had trouble".
+    out = await th.handle_complete_todo(
+        _intent("complete_todo", "complete the repro-1603 stretch todo"),
+        session_id="s-1603",
+        user_id=repro_user,
+    )
     assert "had trouble" not in out, out
     # And the positive claim must be true in the DB, not just in the prose:
     todos = await th.todo_service.list_todos(user_id=repro_user, include_completed=False)
