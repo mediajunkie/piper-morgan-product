@@ -181,6 +181,25 @@ never took a base (row L, 2026-11-20) and is unchanged. Pins:
 
 **Router argument keys differ by provider; only five write paths read them (issue 2510's census, 2026-12-05).** The router prompt names no argument keys, so each model picks its own. Measured on main the same morning (OpenAI's router model, six samples of the 635-row corpus; Anthropic's, one): `create_todo` returns a title as `text` or `task` on Anthropic and as `name` on OpenAI, and a list of titles as `items` on Anthropic and `targets` on OpenAI. Only five write paths read the router's args at all: `create_todo` (`text`, `task`, `title`, `items`, `titles`, `targets`, `project`; `title` since issue 2843, Arch 2026-12-26: Anthropic's router named the title `title` in 21 of 24 titled create samples that day, and a create with `title` and a date was counted as having no title), `complete_todo`, `delete_todo` and `clear_todos` (`targets`, `exclude`), `add_project` (`name`, `description`, `repo`) and `update_issue` (`title`, `body` or `description`, `state`, `labels`, `assignees`). Every other write path reads the person's message, so a key it is handed changes nothing. Arch's rulings (12-05): `name` stays unread on `create_todo` (a free offline measure found one title worse, `re: send the contract`, and none better, because the message path already stores those titles whole; revisit on a phrase where the message path stores no title and `name` holds it). `targets` is read as a list of new titles on `create_todo`, only when `items` and `titles` are absent, with the items' word-set guard; one reference token (`all`, `last`, an ordinal, a range, by the resolver's own `_is_positional`) refuses the whole list, since on every other todo op `targets` names stored todos (issue 2525; before it, `Add three todos for the launch: …` on OpenAI stored nothing and said it didn't catch the ask). `status` does not join `state` on `update_issue`: a status is the project board's column, not open or closed. A new key is ruled from a census like this one, with a free measure of every recorded landing before it lands, not one sighting at a time. Records: `dev/2026/12/05/2510-openai-screen/`.
 
+**Issue 2851, a to-do create the router was unsure of asks first (2026-12-26, Arch's ruling, mail
+01MASMHWQSDT7CFC54X5HTDWPP).** The live router's answer is used at or above
+`live_min_confidence()` (0.8). Below it the turn takes the classifier's road with no router
+arguments, and the consult records `reason="sub_threshold"` on the turn's route record
+(`inversion_live.LiveRouteProvenance`: per turn, in memory, never stored). On that road a
+`create_todo` stored the words after the noun as the title (`create a to-do for 12/28` stored
+`for 12/28`, served 12-26), which issues 2524 and 2773 had removed on the router's road only.
+`create_todo`'s entry now declares `below_floor_create.create_reached_below_floor` in the
+`router_filled_values` slot (the rail's one "ask first on this turn" hook, described next): when
+the record says below-floor and the turn carries no router arguments, PROCEED becomes
+COLLABORATE and the entry's existing question is asked (`Add "for 12/28" to your to-dos?
+(yes/no)`). Nothing is stored without a yes, and the yes stores what the question showed, with
+no date. Create only. A plan with a step under the floor (`plan_sub_threshold`: the whole turn
+goes to the older road) asks the same way (Arch's review, mail 01MASVYTZHYE5PY3VVGENDTMYG); the
+other `plan_*` reasons are not confidence signals and do not. **Not done, by the ruling:** the floor is not lowered, the router's
+below-floor arguments are not read, and no code decides that words are a date. **Unchanged:** a
+turn at or above the floor; a turn the router was never asked about; a turn whose operation is
+not live (another reason on the record). Pins: `test_below_floor_create_2851.py`.
+
 **Issue 2469, router-filled values raise PROCEED to COLLABORATE (2026-12-01, Arch's ruling, mail
 01M8SBB58J).** A `WorkflowEntry` may declare `router_filled_values`, a predicate over the turn's
 intent that is true when a value this op would write came only from the router's args (not the
@@ -487,6 +506,19 @@ it is as it stands:" (CXO 18:23: the no-list opening is false once a list was sh
 names only pronouns and no exclude (`TodoIntentHandlers._pronoun_target_pick`). "All of
 them" is not in the set (a bulk ask is a different question). Regression:
 `test_pronoun_target_pick_2328.py`.
+**Issue 2854: one binding rule for a complete, both roads (2026-12-26, Arch's ruling, PPM's
+product call, CXO's words)**: a lone row completes at once only when it is bound by a line
+number on a list the person was shown, or by the exact tier
+(`todo_handlers.named_title_exactly`: the meaningful words named equal the title's; the
+kind's own noun, "reminder", does not count against it). Any other single match is a guess
+and arms the one-item confirm of issue 2506 (`Mark "<title>" as done? (yes/no)`), the same
+record on both roads, so nothing is completed before the yes. Before this the classifier's
+road (`handle_complete_todo`, no router arguments) completed a row on one loose word match
+(a third of the named words was enough). A number with no list shown binds nothing on
+either road: the classifier's road now gives the 2046 reply (the list, numbered and bound)
+where it used to complete the row at that position in stored order. The router road's exact
+test moved from string equality to the same word-set test. Regression:
+`test_complete_loose_asks_2854.py`.
 **Issue 2046 ordinals need a list, one noun (2026-10-16, CXO's lines)**: an
 ordinal/range target with NO numbered list bound on the session
 (`last_numbered_list is None`) used to answer "There's no number 1 in your

@@ -649,6 +649,11 @@ class WorkflowEntry:
     # entry's write_ask shows the values before anything is written. It reads the same
     # inputs as that write_ask, so the two cannot disagree. Like tightening it only
     # ever adds a check. None (the default) leaves every verdict as it was.
+    # The slot has TWO uses, and its name describes only the first:
+    #   1. issue 2469, ``update_issue``: a value to be written came only from the router.
+    #   2. issue 2851 (Arch 2026-12-26), ``create_todo``: the router answered under its
+    #      confidence floor, so the turn is on the older road (``below_floor_create``).
+    # What the slot does in both: on this turn, show the values and ask first.
     router_filled_values: Optional[Callable[[Any], bool]] = None
     # Issue 2786 (Arch, mail 01MAG4Y2FD1AS7Z4KYVPCY0X4N): for a QUESTION entry, the
     # effect of the operation its answer leads to, when that differs from ``effect``.
