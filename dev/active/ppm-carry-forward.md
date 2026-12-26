@@ -40,4 +40,4 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Read the pins and rulings an earlier issue set before ruling a scope form (the bare weekday reversed 2524; I withdrew it on the issue).
   - A mail id goes into a plan row only from the send output, never before the send.
   - In zsh, split field pairs with `${pair%%:*}` / `${pair##*:}`, never `set -- $f`.
-  - Read mail plain: no pipe, not even `cut`.
+  - Read mail plain: no pipe, not even `cut`, `head` in a loop, or `>/dev/null` (12-26: four mails went unmarked that way).
