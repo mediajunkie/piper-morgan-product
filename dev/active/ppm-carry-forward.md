@@ -23,7 +23,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-25 STOP `21:34`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 434 = heading sum = gh 434 (12-26: placed 2855, 2856, 2857, 2858; closed 2808 13:20, 2845 13:48; 2859 filed then closed into 2796, never placed). Map v551 `1798325179-53a9` is the next base_version. Beta `e341af4643` (promotion 108: 2851, the 2843 rows, 2853), served and read. Mark the 2851, 2843 and 2853 closes after CLOSED + Done.
+- **Plan:** Total 432 = heading sum = gh 432 (12-26: placed 2855, 2856, 2857, 2858; closed 2808 13:20, 2845 13:48, 2853 15:35, 2851 15:49; 2859 filed then closed into 2796, never placed). Map v552 `1798329260-3cfa` is the next base_version. Beta `e341af4643` (promotion 108: 2851, the 2843 rows, 2853), served and read. Mark 2843 close after CLOSED + Done.
 - **Beta:** `dbaf230b2e` (promoted 12-26 07:04 PST, run 51965028173; Lead 01MASE545J). It carries the eight 12-25 landings plus CIO's 2834 and 2848; Arch validated the commit layer (01MASEACB6).
 - **Served 12-26 on `dbaf230b2e`; still open:** 2843 (measured: row 1 is the unread `title` key, fix ruled and building, plus a 3-phrase fresh-chat served read; rows 3 and 4 wait on Arch's free in-process trace, then PPM homes them on 2843 or a new issue, 01MASH368Q), 2808: complete only, CXO's six lines, builds after 2807 lands. 2841 open for the router fix plus CXO's title-delete line (comment 8096622156).
 - **2845:** CLOSED 12-26 13:48 (marked). 2854's landing tip is `7aa0c9f2d3`, with all three reviews; it lands after the promotion of 2851, the 2843 rows and 2853. 2858 (no-session wording) rides with the next change in that handler.
