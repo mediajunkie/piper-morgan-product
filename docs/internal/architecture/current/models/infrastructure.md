@@ -511,7 +511,7 @@ todo.progress_percentage = 100
 ```
 
 **Cross-References**:
-- Service: [todo_knowledge_service.py](../../../../../services/todo/todo_knowledge_service.py)
+- Service: todo_knowledge_service.py *(deleted 2026-12-25, issue 2812: nothing constructed it; Arch-ruled)*
 - Repository: [todo_repository.py](../../../../../services/repositories/todo_repository.py)
 - API: todo_management.py *(deleted 2026-08-30, Batch-3 Family D disposal — unmounted todos REST surface; Arch-ruled)*
 
@@ -597,7 +597,7 @@ todo_list.activity_count += 1
 ```
 
 **Cross-References**:
-- Service: [todo_knowledge_service.py](../../../../../services/todo/todo_knowledge_service.py)
+- Service: todo_knowledge_service.py *(deleted 2026-12-25, issue 2812: nothing constructed it; Arch-ruled)*
 - Repository: [universal_list_repository.py](../../../../../services/repositories/universal_list_repository.py)
 
 ---

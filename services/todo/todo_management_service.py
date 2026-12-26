@@ -2,14 +2,13 @@
 Todo Management Service
 
 Business logic layer for todo operations.
-Orchestrates TodoService, TodoRepository, and TodoKnowledgeService.
+Orchestrates TodoService and TodoRepository.
 
 Architecture:
 - Manages transactions (AsyncSessionFactory.session_scope)
 - Validates business rules (ownership, permissions)
 - Coordinates domain operations via TodoService
 - Handles persistence via TodoRepository
-- Optional: Knowledge graph integration via TodoKnowledgeService
 
 Examples:
     >>> service = TodoManagementService()
@@ -22,7 +21,7 @@ Examples:
 """
 
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, List, Optional
+from typing import List, Optional
 from uuid import UUID, uuid4
 
 import structlog
@@ -47,10 +46,6 @@ class TodoPage(List[Todo]):
         self.capped = capped
 
 
-if TYPE_CHECKING:
-    from services.todo.todo_knowledge_service import TodoKnowledgeService
-
-
 class TodoManagementService:
     """Service for managing todo operations with business logic.
 
@@ -71,16 +66,13 @@ class TodoManagementService:
     def __init__(
         self,
         todo_service: Optional[TodoService] = None,
-        knowledge_service: Optional["TodoKnowledgeService"] = None,
     ):
         """Initialize service with dependencies.
 
         Args:
             todo_service: Optional TodoService (created if not provided)
-            knowledge_service: Optional knowledge graph service
         """
         self.todo_service = todo_service or TodoService()
-        self.knowledge_service = knowledge_service
 
     async def create_todo(
         self,
@@ -157,22 +149,6 @@ class TodoManagementService:
 
             # Commit the transaction to persist to database
             await session.commit()
-
-            # Optional: Create knowledge node
-            if self.knowledge_service:
-                try:
-                    # #1436 B8: user_id was missing — the TypeError was swallowed
-                    # below (via print!, census F14), so the KG never received a
-                    # single node here; downstream KG-backed features starved.
-                    await self.knowledge_service.create_todo_knowledge_node(
-                        saved_todo, str(user_id)
-                    )
-                except Exception as e:  # silent-ok: KG side-write is best-effort by design — todo creation itself succeeded and says so; failure is WARN-logged (#1436 B8)
-                    logger.warning(
-                        "todo_knowledge_node_creation_failed",
-                        todo_id=saved_todo.id,
-                        error=str(e),
-                    )
 
             # #984: Invalidate cached todo lists so the next floor query
             # reflects this new todo immediately.

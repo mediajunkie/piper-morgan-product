@@ -55,7 +55,7 @@ async def test_exact_caller_kwargs_are_accepted():
     repo.get_nodes_by_type.return_value = []
     svc = SemanticIndexingService(knowledge_graph_repository=repo)
 
-    # todo_knowledge_service.py:127 shape
+    # the shape TodoKnowledgeService called it with (that module is deleted, issue 2812)
     out1 = await svc.similarity_search(
         query_node=_query_node("user-a"),
         top_k=5,
