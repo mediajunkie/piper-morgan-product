@@ -199,38 +199,128 @@ async def test_no_after_the_one_row_confirm_deletes_nothing(store):
     assert store["deleted"] == [] and _armed(service, store) is None
 
 
-# ── CXO: the date, in the page's form, only when the copies differ ──
+# ── issue 2807: a group whose copies differ in due date ──
+#
+# CXO's ruling on 2735 gave such a group the copy's date in the one-row confirm. Since
+# issue 2794 a list line is one title and one due day, so no list shows that group.
+# Issue 2807 (Arch) removed the date words: when the recorded copies no longer fall on
+# one day, the ordinal gets the list-changed reply and no copy is armed. The three
+# tests that asserted the dated confirm are replaced by this one.
 
 
 @pytest.mark.asyncio
-async def test_copies_that_differ_in_due_date_say_the_copy_s_date(dated):
+@pytest.mark.parametrize("answer", ["the first one", "the second one", "the third one"])
+async def test_an_ordinal_on_a_group_whose_copies_differ_in_day_gets_the_list_changed_reply(
+    dated, answer
+):
+    from services.intent_service.line_day_check import LINE_DAY_CHANGED_FLAG
+    from services.intent_service.reminder_copy import LIST_CHANGED_OPENING
+
     service = _service()
     assert (await _turn(service, dated, "delete todo 2")).message == _GROUP
-    one = await _turn(service, dated, "the third one")
-    assert one.message == 'Delete the to-do "review prs" (due Dec 19)? (yes/no)'
-    assert "2026" not in one.message
+    out = await _turn(service, dated, answer)
+    assert out.message.startswith(LIST_CHANGED_OPENING)
+    assert out.intent_data[LINE_DAY_CHANGED_FLAG] is True
+    assert "(yes/no)" not in out.message  # no confirm on a copy
+    # The list as it stands: the three copies are three lines now.
+    assert out.message.count('"review prs"') == 3
+    assert dated["deleted"] == []
+    # What is armed is a delete pick over the fresh list, never a confirm on a copy.
+    armed = _armed(service, dated)
+    assert armed["workflow_type"] != "confirm_pending_action"
     await _turn(service, dated, "yes")
-    assert dated["deleted"] == [dated["todos"][3].id]
+    assert dated["deleted"] == []
 
 
 @pytest.mark.asyncio
-async def test_the_first_copy_of_a_differing_group_says_its_own_date(dated):
+@pytest.mark.parametrize("zone_now, changed", [("America/Los_Angeles", False), ("UTC", True)])
+async def test_a_zone_change_between_the_confirm_and_the_ordinal_2807(
+    monkeypatch, zone_now, changed
+):
+    """Arch's test on this path. Three copies due at 20:00 UTC on Dec 27 and at 04:00
+    and 05:00 UTC on Dec 28 all fall on Dec 27 in Los Angeles: one line. Answered
+    there, the ordinal asks the one-row confirm for that copy. Answered after the zone
+    changed to UTC they fall on two days: the list-changed reply. Nothing is deleted
+    either way, and after the change no copy is armed."""
+    from services.intent_service.line_day_check import LINE_DAY_CHANGED_FLAG
+    from services.intent_service.reminder_copy import LIST_CHANGED_OPENING
+    from services.utils import datetime_utils
+
+    zone = {"name": "America/Los_Angeles"}
+
+    async def _zone(user_id):
+        return zone["name"]
+
+    monkeypatch.setattr(datetime_utils, "user_timezone_name", _zone)
+    state = _store(
+        monkeypatch,
+        dues=(
+            datetime(2026, 12, 27, 20, 0, tzinfo=timezone.utc),
+            datetime(2026, 12, 28, 4, 0, tzinfo=timezone.utc),
+            datetime(2026, 12, 28, 5, 0, tzinfo=timezone.utc),
+        ),
+    )
     service = _service()
-    await _turn(service, dated, "delete todo 2")
-    one = await _turn(service, dated, "the first one")
-    assert one.message == 'Delete the to-do "review prs" (due Dec 17)? (yes/no)'
+    assert (await _turn(service, state, "delete todo 2")).message == _GROUP
+    zone["name"] = zone_now
+    out = await _turn(service, state, "the second one")
+    if changed:
+        assert out.message.startswith(LIST_CHANGED_OPENING)
+        assert out.intent_data[LINE_DAY_CHANGED_FLAG] is True
+        assert _armed(service, state)["workflow_type"] != "confirm_pending_action"
+    else:
+        assert out.message == _ONE
+        assert _record(service, state)["todo_id"] == state["todos"][2].id
+    assert state["deleted"] == []
+
+
+# ── issue 2807 (CXO, mail 01MASE8X0V35HA8X0P9F5P2TCT): the group's confirm is never
+# said again with date words that are no longer the line's day ──
+
+_GROUP_DATED = 'Delete one of your 3 "review prs" to-dos (due Dec 19)? (yes/no)'
+
+
+def _shared_title_store(monkeypatch):
+    """The three copies on Dec 19 and a fourth "review prs" on Dec 25: another line
+    shares the title, so the group's confirm names its line by date."""
+    state = _store(monkeypatch, dues=(_day(19), _day(19), _day(19)))
+    state["todos"].append(_todo("review prs", _day(25)))
+    return state
 
 
 @pytest.mark.asyncio
-async def test_a_copy_with_no_due_date_says_no_date(dated):
+async def test_a_past_size_ordinal_says_the_dated_confirm_again_while_its_day_is_true(
+    monkeypatch,
+):
+    state = _shared_title_store(monkeypatch)
     service = _service()
-    await _turn(service, dated, "delete todo 2")
-    one = await _turn(service, dated, "the second one")
-    # Issue 2821 (CXO 01MAPRB4PR52CB0QW3HRESARGV): an undated row whose title dated rows
-    # share says "no due date". Before: the plain question, _ONE, with no date words.
-    assert one.message == 'Delete the to-do "review prs" (no due date)? (yes/no)'
-    await _turn(service, dated, "yes")
-    assert dated["deleted"] == [dated["todos"][2].id]
+    assert (await _turn(service, state, "delete todo 2")).message == _GROUP_DATED
+    again = await _turn(service, state, "the tenth one")
+    assert again.message == _GROUP_DATED
+    assert state["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_a_past_size_ordinal_does_not_repeat_a_stored_day_that_is_no_longer_true(
+    monkeypatch,
+):
+    """The line's copies all move to Dec 20 after the confirm is armed (what a zone
+    change does to a whole line; the dates are set here directly). The confirm's
+    stored question says Dec 19. It is not said again: the list as it stands, with the
+    day as it is now, and nothing deleted."""
+    from services.intent_service.line_day_check import LINE_DAY_CHANGED_FLAG
+    from services.intent_service.reminder_copy import LIST_CHANGED_OPENING
+
+    state = _shared_title_store(monkeypatch)
+    service = _service()
+    assert (await _turn(service, state, "delete todo 2")).message == _GROUP_DATED
+    for copy in state["todos"][1:4]:
+        copy.due_date = _day(20)
+    out = await _turn(service, state, "the tenth one")
+    assert out.message.startswith(LIST_CHANGED_OPENING)
+    assert out.intent_data[LINE_DAY_CHANGED_FLAG] is True
+    assert "Dec 19" not in out.message and "Dec 20" in out.message
+    assert state["deleted"] == []
 
 
 # ── CXO / Arch (b): an ordinal past the group re-asks the group's confirm ──

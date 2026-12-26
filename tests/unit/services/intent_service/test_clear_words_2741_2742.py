@@ -101,7 +101,9 @@ async def _number_on_the_clear_pick(monkeypatch, first):
     state = h._store(monkeypatch, (h._past(19), h._LATER, h._past(19), h._LATER), VALUE_DELETE)
     service = h._service()
     h._arm_clear_pick(service, state, first)
-    confirm = await h._turn(service, state, "2")
+    # Issue 2807: the shared fixture arms the lines a list shows (one per title and due
+    # day), so the two dated "call mom" lines are 1 and 2 and "call mom tomorrow" is 3.
+    confirm = await h._turn(service, state, "3")
     done = await h._turn(service, state, "yes")
     return confirm.message, done.message, state
 

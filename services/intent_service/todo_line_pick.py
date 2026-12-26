@@ -189,6 +189,37 @@ def arm_group_line_question(
     return question
 
 
+async def _with_fresh_line_tag(
+    payload: Dict[str, Any], user_id: Optional[str], intent_service: Any
+) -> Dict[str, Any]:
+    """Issue 2807 (CXO, mail 01MASE8X0V35HA8X0P9F5P2TCT): ``line_tag`` is date words
+    stored when the question was armed (``due Dec 26``). If the person's zone has
+    changed since, those words can name a day the line is no longer on. So an answer
+    turn that may say the tag again computes it this turn, by the rule that wrote it
+    (``todo_handlers.shared_title_line_tag``): the line's day when another line shares
+    the title, ``no due date`` for an undated line, nothing when no line shares it.
+    Rows that cannot be read: no tag, so no day is said. A record with no tag is
+    returned as it is, with no read."""
+    if not payload.get("line_tag"):
+        return payload
+    from services.intent_service.line_day_check import line_day_now
+    from services.intent_service.reminder_copy import due_short
+
+    principal = str(user_id) if user_id else payload.get("user_id")
+    now = await line_day_now(
+        payload.get("line_ids") or [], principal, payload.get("noun") or "todo", intent_service
+    )
+    tag = ""
+    if now is not None and now[1]:
+        day, _shared, today = now
+        tag = (
+            f"due {due_short(day, today.year if today is not None else None)}"
+            if day is not None
+            else "no due date"
+        )
+    return {**payload, "line_tag": tag}
+
+
 def _answer_scope(text: str, count: int) -> Optional[str]:
     """ "one" or "all" when the answer says exactly one of them and nothing else but
     filler, else ``None`` (issue 2743: a qualified answer is not a scope answer)."""
@@ -261,6 +292,7 @@ async def handle_todo_group_line_turn(
         logger.info("todo_group_line_generic_seam", session_id=session_id, verdict=verdict.name)
         return None
 
+    payload = await _with_fresh_line_tag(payload, user_id, intent_service)  # issue 2807
     ids = [str(i) for i in payload.get("line_ids") or []]
     offer_service = intent_service.workflow_offer_service
     from services.intent_service.reminder_clear import _asks_for_overdue
@@ -354,10 +386,12 @@ async def _overdue_answer(
     user_id: Optional[str],
     intent_service: Any,
 ) -> Optional[Dict[str, Any]]:
-    """ "The overdue one" on the one-or-all question. One overdue copy is completed by
-    id; several on one day ask the counted yes/no; several days ask the pick over
-    copies (all three are ``overdue_copy_narrowing``'s complete arms). No overdue copy:
-    said, then the same question again; a second unresolved answer then releases."""
+    """ "The overdue one" on the one-or-all question. A line's copies share one due
+    day (issue 2794), so they are overdue together: several ask the counted yes/no
+    (``overdue_copy_narrowing``'s complete arm); a line with one open copy left
+    completes it by id. No overdue copy: said, then the same question again; a second
+    unresolved answer then releases. Copies that no longer share a day: the
+    list-changed reply (issue 2807)."""
     from services.intent_service.overdue_copy_narrowing import narrow_overdue_copies
     from services.intent_service.reminder_clear import answer_day
 
@@ -389,9 +423,29 @@ async def _overdue_answer(
     user_today, user_zone = await answer_day(principal, noun)
     by_id = {str(t.id): t for t in todos or []}
     rows = [by_id[i] for i in ids if i in by_id]
+    from services.intent_service.line_day_check import copies_share_one_day, list_changed_reply
+
+    if not copies_share_one_day(rows, user_zone):
+        # Issue 2807 (Arch): the line's copies no longer fall on one due day (the
+        # person's zone changed since the list), so "the overdue one" would name a
+        # copy the list never showed apart. The list-changed reply; nothing is
+        # completed. Before 2807 one overdue copy among others was completed here and
+        # overdue copies on several days asked a pick over the copies.
+        logger.info("todo_group_line_day_changed", session_id=session_id)
+        return await list_changed_reply(
+            VERB_COMPLETE,
+            noun,
+            payload.get("original_message") or "",
+            session_id=session_id,
+            user_id=user_id,
+            principal=payload.get("user_id"),
+            intent_service=intent_service,
+            action=f"{VERB_COMPLETE}_todo",
+        )
     hits = overdue_indices([_due_iso(r, noun) for r in rows], noun, user_today, user_zone)
     if len(hits) == 1:
-        # One overdue copy: completed by id, and the line says which (CXO's words).
+        # The line's one open copy, overdue (its other copies have closed since the
+        # question): completed by id, and the line says which (CXO's words).
         row = rows[hits[0]]
         try:
             ok = await service.complete_todo(todo_id=UUID(str(row.id)), user_id=todo_user_id)
@@ -420,8 +474,8 @@ async def _overdue_answer(
             "intent_data": data,
         }
     if len(hits) > 1:
-        # Several overdue: the counted yes/no (one day) or the pick over copies
-        # (several days), as the complete pick asks them (issue 2735).
+        # Several overdue, on the line's one day: the counted yes/no, as the complete
+        # pick asks it (issue 2735).
         narrowed = await narrow_overdue_copies(
             {**payload, "verb": VERB_COMPLETE, "pick_line_ids": [list(ids)]},
             ids=ids[:1],
@@ -559,6 +613,7 @@ async def run_clarify_todo_group_line_workflow(
             has_intent_service=intent_service is not None,
         )
         return None
+    payload = await _with_fresh_line_tag(payload, user_id, intent_service)  # issue 2807
     question = _rearm(intent_service.workflow_offer_service, session_id, user_id, payload)
     return {
         "message": "Just so I get it right: " + question,

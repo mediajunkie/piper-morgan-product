@@ -11,8 +11,10 @@ CXO's forms (mail 01MAABZ7RRV7FFVS5ZWRE7ZSWV), for the ONE line that holds overd
 copies when that line is a group:
 1. several overdue copies on the same due day: one confirm that says what was narrowed,
    ``Delete one of your 2 overdue "call mom" to-dos (due Dec 19)? (yes/no)``;
-2. several on different days: a pick over those copies, numbered 1..n, each line with
-   its date, the tail without "or the name" (the titles are the same);
+2. (removed by issue 2807) several on different days asked a pick over those copies.
+   Since issue 2794 a line is one title and one due day, so a line's copies cannot
+   fall on different days; when a recorded line's copies do (the person's zone
+   changed since the list), the reply is the list-changed one (``line_day_check``);
 3. one overdue copy: the one-row confirm with its date,
    ``Delete the to-do "call mom" (due Dec 19)? (yes/no)``.
 Overdue copies in several lines: issue 2729's subset pick over those lines, each with
@@ -37,11 +39,9 @@ import structlog
 
 logger = structlog.get_logger(__name__)
 
-# CXO, form 2: the titles are identical, so the name is not offered as an answer.
+# CXO (issue 2735): on a pick whose titles are identical the name is not offered as an
+# answer. Read by ``delete_todo_pick.same_title_tail``.
 NUMBER_ONLY_TAIL = "Say the number, or 'never mind' to leave them alone."
-# On a pick over copies: each candidate's date words, so the one-row confirm for the
-# copy the person picks carries its date (form 3's line).
-PICK_DUE_WORDS_KEY = "pick_due_words"
 
 
 def grouped_overdue_delete_confirm_question(title: str, overdue: int, noun: str, due: str) -> str:
@@ -83,12 +83,14 @@ async def narrow_overdue_copies(
     to the pick's own path. ``only_line``: the person picked that line from the 2729
     subset pick, so only its copies are read."""
     from services.intent_service.delete_todo_pick import (
+        CLARIFY_DELETE_PICK_WORKFLOW,
         VERB_CLEAR,
         VERB_COMPLETE,
         VERB_DELETE,
         _arm_bound_delete,
         _arm_overdue_subset_pick,
     )
+    from services.intent_service.line_day_check import copies_share_one_day, list_changed_reply
     from services.intent_service.reminder_clear import _due_iso, overdue_indices
     from services.intent_service.reminder_copy import copy_noun, due_short
     from services.intent_service.temporal_utils import due_day_of
@@ -140,6 +142,21 @@ async def narrow_overdue_copies(
             due_by_index={i: _due_iso(overdue[i][0], noun) for i in with_overdue},
         )
     line = with_overdue[0]
+    if not copies_share_one_day([by_id[str(i)] for i in lines[line] if str(i) in by_id], user_zone):
+        # Issue 2807 (Arch): the recorded line's copies no longer fall on one due day
+        # (the person's zone changed since the list). The list-changed reply; nothing
+        # is bound and nothing is written. Before 2807 this asked a pick over the copies.
+        logger.info("overdue_copy_narrowing_line_day_changed", session_id=session_id)
+        return await list_changed_reply(
+            verb,
+            noun,
+            payload.get("original_message") or "",
+            session_id=session_id,
+            user_id=user_id,
+            principal=principal,
+            intent_service=intent_service,
+            action=CLARIFY_DELETE_PICK_WORKFLOW,
+        )
     title_here = texts[line] if line < len(texts) else ""
     if len(lines[line]) < 2 and texts.count(title_here) < 2:
         return None  # a single row with a title of its own: the pick's own path binds it
@@ -154,19 +171,13 @@ async def narrow_overdue_copies(
         session_id=session_id,
         copies=len(lines[line]),
         overdue=len(rows),
-        days=len(set(days)),
     )
     act = verb
     if verb == VERB_CLEAR:
         # Issue 2735, the clear pick (overdue_copy_clear): narrowed first, then clear's
-        # three branches by the person's stored meaning. The pick over copies stays a
-        # clear pick; its number comes back through clear_copy_bound.
+        # three branches by the person's stored meaning.
         from services.intent_service import overdue_copy_clear as _clear
 
-        if len(set(days)) > 1:
-            return _arm_copy_pick(
-                rows, title, words, payload, session_id, user_id, intent_service, verb=VERB_CLEAR
-            )
         meaning = await _clear.stored_clear_meaning(user_id)
         if len(rows) == 1:
             return await _clear.clear_copy_bound(
@@ -194,7 +205,7 @@ async def narrow_overdue_copies(
         act = VERB_COMPLETE if meaning == _clear.CLEAR_AS_COMPLETE else VERB_DELETE
     if act == VERB_COMPLETE:
         # Issue 2735, the complete pick (overdue_copy_complete): one copy completes at
-        # once by id; several on one day ask the yes/no; several days, the copy pick.
+        # once by id; several (one day, issue 2807) ask the yes/no.
         from services.intent_service.overdue_copy_complete import (
             arm_complete_copy_confirm,
             complete_copy_now,
@@ -210,22 +221,18 @@ async def narrow_overdue_copies(
                 payload=payload,
                 intent_service=intent_service,
             )
-        if len(set(days)) == 1:
-            copy = "reminder" if noun == "reminder" else copy_noun(original_message)
-            return arm_complete_copy_confirm(
-                str(rows[0].id),
-                title,
-                len(rows),
-                words[0],
-                noun,
-                copy,
-                session_id=session_id,
-                user_id=user_id,
-                principal=principal,
-                intent_service=intent_service,
-            )
-        return _arm_copy_pick(
-            rows, title, words, payload, session_id, user_id, intent_service, verb=VERB_COMPLETE
+        copy = "reminder" if noun == "reminder" else copy_noun(original_message)
+        return arm_complete_copy_confirm(
+            str(rows[0].id),
+            title,
+            len(rows),
+            words[0],
+            noun,
+            copy,
+            session_id=session_id,
+            user_id=user_id,
+            principal=principal,
+            intent_service=intent_service,
         )
     if len(rows) == 1:
         return await _arm_bound_delete(
@@ -241,75 +248,20 @@ async def narrow_overdue_copies(
             due=words[0],
             clear_resolved=verb == VERB_CLEAR,
         )
-    if len(set(days)) == 1:
-        # Arch: the FIRST overdue copy in list order, by id, named now.
-        copy = "reminder" if noun == "reminder" else copy_noun(original_message)
-        return await _arm_bound_delete(
-            str(rows[0].id),
-            title,
-            noun,
-            original_message,
-            session_id,
-            user_id,
-            payload,
-            intent_service,
-            copies=sum(1 for i in lines[line] if str(i) in by_id),
-            copy_ids=[str(r.id) for r in rows],
-            question=grouped_overdue_delete_confirm_question(title, len(rows), copy, words[0]),
-            decline=grouped_overdue_delete_decline_line(title, len(rows), copy),
-            clear_resolved=verb == VERB_CLEAR,
-        )
-    return _arm_copy_pick(rows, title, words, payload, session_id, user_id, intent_service)
-
-
-def _arm_copy_pick(
-    rows: List[Any],
-    title: str,
-    words: List[str],
-    payload: Dict[str, Any],
-    session_id: Optional[str],
-    user_id: Optional[str],
-    intent_service: Any,
-    verb: str = "delete",
-) -> Dict[str, Any]:
-    """Form 2: a fresh pick over the overdue COPIES of one group, bound by id, numbered
-    1..n, each line carrying its date."""
-    from services.intent_service.delete_todo_pick import (
-        CLARIFY_DELETE_PICK_WORKFLOW,
-        PICK_PENDING_FLAG,
-        _pick_offer,
-        render_pick_question,
-    )
-    from services.intent_service.reminder_clear import _due_iso
-
-    noun = payload.get("noun") or "todo"
-    display = [f"{title} (due {w})" if w else title for w in words]
-    question = render_pick_question(
-        noun, display, 0, verb=verb, overdue_subset=True, tail=NUMBER_ONLY_TAIL
-    )
-    record = _pick_offer(
-        payload.get("user_id"),
+    # Arch: the FIRST overdue copy in list order, by id, named now.
+    copy = "reminder" if noun == "reminder" else copy_noun(original_message)
+    return await _arm_bound_delete(
+        str(rows[0].id),
+        title,
         noun,
-        [str(r.id) for r in rows],
-        [title] * len(rows),
-        [_due_iso(r, noun) for r in rows],
-        payload.get("original_message") or "",
-        question,
-        reasked=False,
-        display=display,
-        verb=verb,
-        overdue_subset=True,
-        due_words=words,
+        original_message,
+        session_id,
+        user_id,
+        payload,
+        intent_service,
+        copies=sum(1 for i in lines[line] if str(i) in by_id),
+        copy_ids=[str(r.id) for r in rows],
+        question=grouped_overdue_delete_confirm_question(title, len(rows), copy, words[0]),
+        decline=grouped_overdue_delete_decline_line(title, len(rows), copy),
+        clear_resolved=verb == VERB_CLEAR,
     )
-    intent_service.workflow_offer_service.set_pending_offer(session_id, record, user_id=user_id)
-    return {
-        "message": question,
-        "intent_data": {
-            "category": "execution",
-            "action": CLARIFY_DELETE_PICK_WORKFLOW,
-            PICK_PENDING_FLAG: True,
-            "pick_overdue_subset": True,
-            "pick_over_copies": True,
-        },
-        "requires_clarification": True,
-    }
