@@ -15,7 +15,8 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
   - 2844 `lead/2844-remove-names-todo`, tip `6184f728a4`. CXO-Review 01MAQTE1G15ABNCNHGHM1BRM93, Custody-Read 01MAQT99MYBCJ07C88JYRBX238.
 - **After the landings:** one promotion (precheck read whole, inbox re-read, dispatch in its own call, tell HOST at dispatch and when served), then Web's served reads as CXO and PPM wrote them in those mails, then the closes. 2835 closes on the guard (PPM); 2841 stays open for the router fix; 2818 closes after 2839 is served and re-read.
 - **Router fix for 2841** (after the guard, rule 7, bars in its PLANNED: a x6 sentinel table plus the full corpus x1, no row moving). Measured 12-25: `remove <title>` with no noun is routed to the delete confirm 6 of 6, while `delete <title>` and `clear <title>` are "clarify" 6 of 6. Table on issue 2841.
-- **2843** on `lead/2843-written-dates`, tip `90b6f328fb` (two commits), pushed. Month-and-day and ISO read; Arch's placement built (decisions.log 12-25 16:11); **no bare weekday** (PPM's amended scope, issue comment 8080363367); CXO's "on friday" line added. CXO-Review 01MAQWKWW4546YNJY5G6PNB6PQ covers the first commit's words; the weekday line as built is asked in 01MAQY113HKBCG7H6EWYNDY9T1. Waits on Arch's mail id. The withdrawn weekday reading is a patch in the session scratch folder only.
+- **2843** on `lead/2843-written-dates`, tip `3460270c3b` (three commits), pushed. Month-and-day (with or without an ordinal ending) and ISO read; Arch's placement built (decisions.log 12-25 16:11); no bare weekday (PPM, issue comment 8080363367). CXO-Review 01MAQWKWW4546YNJY5G6PNB6PQ (couldn't-read line) and 01MAQY4J8VNZHJYS846W1TKZ1C (weekday line). Served-read list in 01MAR0PT97N4HCMK0KJWNDR1CX. Waits on Arch's mail id.
+- **2812** on `lead/2812-delete-todo-knowledge-service`, tip `b8a22528e1`, pushed. Review asked 01MAQZW9N4VXWVPR9WXKQJTCRT. Needs Arch's mail id AND HOST's Custody-Read (ceilings file and architecture file change). The full unit run was before the two knock-on fixes; enforcement was re-run whole after.
 - **Paid runs:** none pending. The guard's example read cost $0.2445 of a $0.90 cap and HOST matched it to the ledger (01MAQTY1RYC83XNQQXGA13AAAA). Any run needs PLANNED, HOST's GO, then COST in its own mail.
 - **2806 row 4:** build after sprint 5 work (learn-a-pattern lead line from CXO 01MAQ4G3WCYJDN48235F9MB04F; a draft ask reaches a draft).
 - **The v0.9.0.1 tag push is xian's own hand.** Nothing for Lead.
@@ -33,8 +34,8 @@ The six landings above; the router fix for 2841; 2843 once ruled; D2 (2554); 281
 ## Trees
 
 - `../lead-2730`: on `lead/2827-precheck-deploy-row` (issue closed, branch held, one local-only commit). Free to reuse; the branch can be left.
-- `../lead-2732`: on `lead/2843-written-dates` at `90b6f328fb`, clean, pushed. Free to reuse.
-- `../lead-2696`: on `lead/2816-document-delete` at `4a8d43ba70`, clean, pushed.
+- `../lead-2732`: on `lead/2812-delete-todo-knowledge-service` at `b8a22528e1`, clean, pushed. Free to reuse.
+- `../lead-2696`: on `lead/2843-written-dates` at `3460270c3b`, clean, pushed. (`lead/2816-document-delete` is at `4a8d43ba70` on origin.)
 - Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/`.
 
 ## Rules I slipped on (re-read before acting)
