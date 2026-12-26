@@ -60,6 +60,12 @@ def _day(phrase):
         ("by Dec. 28,", date(2026, 12, 28)),
         ("on Jan 2", date(2027, 1, 2)),
         ("sept 3", date(2027, 9, 3)),
+        # an ordinal ending on the day (PPM, mail 01MAQY4BRZ7613WCGCY81R1PRJ)
+        ("Dec 28th", date(2026, 12, 28)),
+        ("28th December", date(2026, 12, 28)),
+        ("due Dec 31st", date(2026, 12, 31)),
+        ("Jan 2nd", date(2027, 1, 2)),
+        ("jan 3rd", date(2027, 1, 3)),
         ("2026-12-28", date(2026, 12, 28)),
         ("due 2027-03-01", date(2027, 3, 1)),
     ],
@@ -99,7 +105,10 @@ def test_a_bare_weekday_is_still_not_read(phrase):
         "12/28",  # which number is the month depends on where the person is
         "28/12",
         "the 28th",
-        "Dec 28th",
+        "28th",
+        "Dec 28thh",
+        "Dec th",
+        "Feb 30th",
         "Dec 28 at 3pm",  # a time: storing only the date would drop it
         "Dec 28 2026",
         "Dec",
@@ -170,6 +179,7 @@ def test_an_unread_form_stays_in_the_title():
         ("add a to-do to mend the glimmer due Dec 28", "Dec 28", date(2026, 12, 28)),
         ("add a to-do to mend the glimmer by 28 December", "28 December", date(2026, 12, 28)),
         ("add a to-do to mend the glimmer due 2026-12-28", "2026-12-28", date(2026, 12, 28)),
+        ("add a to-do to mend the glimmer due Dec 28th", "Dec 28th", date(2026, 12, 28)),
     ],
 )
 async def test_a_create_stores_the_title_and_the_written_date(
@@ -196,7 +206,7 @@ AGAIN = (
 )
 
 
-@pytest.mark.parametrize("words", ["12/28", "the 28th", "Dec 28th", "sometime"])
+@pytest.mark.parametrize("words", ["12/28", "the 28th", "28/12", "sometime"])
 def test_words_nothing_reads_get_the_line_that_names_the_forms(words):
     assert todo_no_title.no_title_line(words) == UNREAD.format(w=words)
 

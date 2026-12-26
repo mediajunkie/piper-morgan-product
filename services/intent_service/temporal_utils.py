@@ -554,6 +554,20 @@ _MONTH_WORDS = {
 _YEARS_AHEAD = 8
 
 
+_ORDINAL_SUFFIXES = ("st", "nd", "rd", "th")
+
+
+def _day_number(word: str) -> Optional[int]:
+    """A day number as written beside a month word: digits, with or without one of the
+    four ordinal endings ("28", "28th", "1st"). ``None`` for anything else. PPM's scope
+    (mail 01MAQY4BRZ7613WCGCY81R1PRJ); a closed set of endings, no pattern."""
+    if word.isdigit():
+        return int(word)
+    if len(word) > 2 and word[-2:] in _ORDINAL_SUFFIXES and word[:-2].isdigit():
+        return int(word[:-2])
+    return None
+
+
 def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[date]:
     """Issue 2843: the day a written date names, or ``None``.
 
@@ -561,7 +575,8 @@ def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[dat
 
     - one ISO date ("2026-12-28"): that date as written, past or not, since the person
       gave the year;
-    - a month word and a day number in either order ("Dec 28", "28 December"): the
+    - a month word and a day number in either order ("Dec 28", "28 December"; the
+      day may carry an ordinal ending, "Dec 28th"): the
       next such date on the person's own calendar, today included, never one in the
       past. A day the month does not have ("Feb 30") reads as nothing.
 
@@ -580,7 +595,7 @@ def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[dat
     if len(core) != 2:
         return None
     months = [_MONTH_WORDS[w] for w in core if w in _MONTH_WORDS]
-    days = [int(w) for w in core if w.isdigit()]
+    days = [n for n in (_day_number(w) for w in core) if n is not None]
     if len(months) != 1 or len(days) != 1:
         return None
     today = _anchor_now(user_timezone).date()
