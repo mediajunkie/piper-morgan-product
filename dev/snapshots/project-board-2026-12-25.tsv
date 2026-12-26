@@ -2607,7 +2607,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2835	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear by name: the reply says a to-do was cleared while the stored row is unchanged (served read, 12-25)	bug,owner:lead		
 2836	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	The chat's save button still says 'Save as artifact' (2818's one-word rule; missed by the census)	UX,owner:lead		COMPLETED
 2833	CLOSED	Ongoing		Tools python: bare python3 broke when Homebrew moved it to 3.15; give the cohort's tooling an interpreter it owns	owner:cio		COMPLETED
-2834	OPEN	Ongoing		Tools python: hash-pin the requirements (--require-hashes) and name who watches the PyPI install	owner:cio		
+2834	CLOSED	Ongoing		Tools python: hash-pin the requirements (--require-hashes) and name who watches the PyPI install	owner:cio		COMPLETED
 2837	OPEN	Production	PROD-CONVO - Conversation Reliability	Toast shows an id: 'To-do not found: <id>' should read 'I couldn't find that to-do.'	owner:lead		
 2838	OPEN	Production	PROD-CONVO - Conversation Reliability	Corpus: measure the phrasings replies tell a person to type ('add a to-do: …')	owner:lead		
 2839	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Documents: a saved reply is named artifact-<id>.md, and the generic decline says Files	UX,owner:lead		
@@ -2618,3 +2618,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2844	OPEN	Production	PROD-CONVO - Conversation Reliability	To-dos page: the Remove question doesn't name the to-do	UX,owner:lead		
 2845	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Does docs/ need to be in the deployed image? Classify what reads it at runtime	owner:lead		
 2846	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	SemanticIndexingService.similarity_search has no caller once TodoKnowledgeService is deleted (2812): delete or name a caller	owner:ppm		
+2847	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-do <title>': resolve the named title through the router's targets, so it reaches that row's confirm (follow-up to 2842)	owner:lead		
+2849	OPEN	Production	PROD-INFRA - Infra & Security Hardening	config/PIPER.defaults.md names docs/ and dev/ folders the served app does not have (Knowledge Sources Structure block)	owner:lead		
+2850	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Three error messages link to /docs/public/user-guides/..., an address the app has never served	owner:lead		
