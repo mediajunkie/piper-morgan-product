@@ -84,7 +84,7 @@ class TestGenericCopyIsUncertainNotAbsent:
         assert "I didn't recognize" in GENERIC_UNWIRED_WRITE_DECLINE
         assert "may have misread" in GENERIC_UNWIRED_WRITE_DECLINE
         # #1426 census-D3 preserved verbatim in intent: both surfaces, presuming neither.
-        assert "Settings, Files, Lists" in GENERIC_UNWIRED_WRITE_DECLINE
+        assert "Settings, Documents, Lists" in GENERIC_UNWIRED_WRITE_DECLINE
         assert "GitHub" in GENERIC_UNWIRED_WRITE_DECLINE
 
     def test_old_false_claims_absent_from_generic(self):

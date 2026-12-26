@@ -223,7 +223,7 @@ class TestArtifactFilename:
         assert _artifact_filename("My Cool Summary!", "abc12345") == "My-Cool-Summary.md"
 
     def test_falls_back_to_id_when_no_title(self):
-        assert _artifact_filename(None, "abcdef123456") == "artifact-abcdef12.md"
+        assert _artifact_filename(None, "abcdef123456") == "document-abcdef12.md"
 
     def test_already_md(self):
         assert _artifact_filename("notes.md", "x") == "notes.md"
