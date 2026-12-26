@@ -7106,6 +7106,12 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   asked once more, then closed in code with the existing release line. No date word or line
   number is stored: both are worked out on the turn that says them, and the line is named by
   number only while the last numbered list shown still holds it (`shown_line_number`).
+  After the offer's yes, the one-or-all question names the line in the list's own words
+  (`overdue, was due Mon, Dec 21`; `todo_line_pick.listed_line_tag`, CXO's mail
+  01MASQG8KHEE7XQ5CZCX43DPZG) and its record carries `line_tag_as_listed`, so a later turn says
+  the same words. This is for the offer's path only: `shared_title_line_tag` still gives the date
+  and never the word "overdue" (2794), on the lone-ordinal complete and the delete questions. The
+  "no" reply arms the question it says (`_decline` stores that sentence, issue 1665's rule).
 - **Words that depend on a shared title** (`todo_handlers.shared_title_due`,
   `shared_title_one_row_due`, `shared_title_line_tag`, `delete_todo_pick.same_title_tail`): a
   confirm and its decline say the line's date, the result after a delete counts the title, a pick
