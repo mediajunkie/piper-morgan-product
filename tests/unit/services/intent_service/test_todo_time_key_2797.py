@@ -192,16 +192,23 @@ async def test_time_words_the_person_did_not_type_are_refused(clock, stored):
 
 
 @pytest.mark.asyncio
-async def test_a_title_key_the_code_does_not_read_keeps_todays_reply(clock, stored):
+async def test_the_title_key_reads_as_text_does_on_the_same_sentence(clock, stored):
     """Measured 1 of 6 on the fern sentence: ``{"title": …, "time": "tomorrow"}``.
-    ``title`` is not a title key, so the title comes from the message and keeps the
-    word, and no date is shown or stored (issue 2524). Unchanged by this fix."""
+    Until issue 2843 ``title`` was not a title key, so the title came from the message
+    and kept the word, with no date shown or stored (this test then asserted
+    ``Add "water the fern tomorrow" to your to-dos? (yes/no)``). Since Arch's ruling
+    of 2026-12-26 ``title`` is read, and the turn is the ``text`` row of MEASURED: the
+    same question, the date shown and stored."""
     args = {"title": "water the fern", "time": "tomorrow"}
     svc = _service(action="create_todo")
     intent, ask = await _ask(svc, FERN, dict(args))
-    assert ask.words.question == 'Add "water the fern tomorrow" to your to-dos? (yes/no)'
+    assert (
+        ask.words.question
+        == 'Add "water the fern" to your to-dos, due Saturday, December 19? (yes/no)'
+    )
     await _yes(svc, intent, ask)
-    assert stored == [{"text": "water the fern tomorrow"}]
+    assert [row["text"] for row in stored] == ["water the fern"]
+    assert stored[0]["due_date"] == SATURDAY_UTC
 
 
 # --- the direct create (the same reading) ----------------------------------------------
