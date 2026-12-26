@@ -7073,8 +7073,26 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
 - **What retired:** issue 2735's form 2 (a pick over one line's mixed-date copies), and issue
   2743's two forms over a line's mixed-date copies (one overdue copy among them; overdue copies on
   different days). The same title overdue on two days is two lines, and "the overdue one" takes
-  issue 2729's pick over lines. 2735's forms 1 and 3 stand. The code paths stay for a question
-  armed before the change, answered from its recorded ids; issue 2807 removes them.
+  issue 2729's pick over lines. 2735's forms 1 and 3 stand. Issue 2807 removed the code paths
+  (`overdue_copy_narrowing._arm_copy_pick` and the `pick_due_words` record key it wrote, the
+  date words `grouped_confirm_ordinal` added for a group whose copies differ, and the two forms
+  in `todo_line_pick._overdue_answer`).
+- **A recorded line whose copies no longer fall on one due day** (issue 2807, Arch's ruling on
+  the issue and mail 01MASEACB6TXX00FPWRYP1TYHV). Nothing edits a to-do's due date, so the one
+  case found is a change of the person's zone between the list and the answer. It gets the
+  list-changed reply (`LIST_CHANGED_OPENING`, the list as it stands, a pick armed over it) and
+  nothing is written. `line_day_check.copies_share_one_day` is the check, with `due_day_of` in
+  the zone `answer_day` gives, as the grouping reads it. When the person said "reminder", `answer_day` gives no zone, and the check reads the turn's zone (`line_day_check.zone_in_force`), which is what the to-do list grouped the line in; the reminders list is one row a line. It runs at the three places that used
+  to branch on a line's days: `narrow_overdue_copies`, `todo_line_pick._overdue_answer` and the
+  ordinal on a grouped delete confirm. No day is recorded with a line, so a zone change that
+  moves every copy of a line to the same new day keeps the line. The three places that rebuild
+  shown lines from the recorded ids (`_shown_lines`, `_shown_line_numbering`, `_ordinal_pool`)
+  are not checked: they bind and write by id.
+- **Stored date words are not repeated** (issue 2807, CXO's condition, mail
+  01MASE8X0V35HA8X0P9F5P2TCT). The one-or-all question's `line_tag` is computed again on its
+  answer turn (`todo_line_pick._with_fresh_line_tag`). A grouped delete confirm whose stored
+  `line_due` is no longer the line's day is not said again on a past-size ordinal: the
+  list-changed reply instead (`grouped_confirm_ordinal._stored_line_due_still_true`).
 - **Words that depend on a shared title** (`todo_handlers.shared_title_due`,
   `shared_title_one_row_due`, `shared_title_line_tag`, `delete_todo_pick.same_title_tail`): a
   confirm and its decline say the line's date, the result after a delete counts the title, a pick

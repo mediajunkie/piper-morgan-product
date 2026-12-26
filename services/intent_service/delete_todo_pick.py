@@ -584,7 +584,6 @@ def _pick_offer(
     line_ids: Optional[List[List[str]]] = None,
     labels: Optional[List[int]] = None,
     overdue_subset: bool = False,
-    due_words: Optional[List[str]] = None,
     hidden: int = 0,
 ) -> Dict[str, Any]:
     """The #846 record: the rendered candidates bound at ARM time (ids +
@@ -623,11 +622,6 @@ def _pick_offer(
     }
     if overdue_subset:
         record["pending_action"]["pick_overdue_subset"] = True
-    if due_words:
-        # Issue 2735: a pick over the copies of one title. Each candidate's date words
-        # stay on the record through every re-arm, so a re-ask keeps the number-only
-        # tail and the copy picked after it still gets its dated confirm.
-        record["pending_action"]["pick_due_words"] = list(due_words)
     return record
 
 
@@ -1164,15 +1158,10 @@ async def handle_delete_todo_pick_turn(
     user_today, user_zone = await answer_day(user_id or payload.get("user_id"), noun)
     # Issue 2735: "the overdue one" on a delete pick with grouped lines is resolved over
     # every copy, by id (overdue_copy_narrowing). None: this turn goes on as before.
-    from services.intent_service.overdue_copy_narrowing import (
-        NUMBER_ONLY_TAIL,
-        PICK_DUE_WORDS_KEY,
-        narrow_overdue_copies,
-    )
+    from services.intent_service.overdue_copy_narrowing import narrow_overdue_copies
     from services.intent_service.reminder_clear import _asks_for_overdue as _asks_overdue
 
-    kept_due_words = payload.get(PICK_DUE_WORDS_KEY) or None
-    kept_tail = NUMBER_ONLY_TAIL if kept_due_words else same_title_tail(texts)
+    kept_tail = same_title_tail(texts)
 
     if _asks_overdue(text):
         narrowed = await narrow_overdue_copies(
@@ -1233,7 +1222,6 @@ async def handle_delete_todo_pick_turn(
                 labels=payload.get("pick_labels"),
                 overdue_subset=subset_pick,
                 hidden=hidden,
-                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1318,7 +1306,6 @@ async def handle_delete_todo_pick_turn(
                 labels=payload.get("pick_labels"),
                 overdue_subset=subset_pick,
                 hidden=hidden,
-                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1363,7 +1350,6 @@ async def handle_delete_todo_pick_turn(
                 labels=labels,
                 overdue_subset=subset_pick,
                 hidden=hidden,
-                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1421,7 +1407,6 @@ async def handle_delete_todo_pick_turn(
                 labels=labels,
                 overdue_subset=subset_pick,
                 hidden=hidden,
-                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1456,19 +1441,6 @@ async def handle_delete_todo_pick_turn(
                 )
                 if narrowed is not None:
                     return narrowed
-            if kept_due_words and idx < len(kept_due_words):
-                # The pick over copies: clear's three branches on that one copy.
-                from services.intent_service.overdue_copy_clear import clear_copy_bound
-
-                return await clear_copy_bound(
-                    ids[idx],
-                    texts[idx],
-                    kept_due_words[idx],
-                    session_id=session_id,
-                    user_id=user_id,
-                    payload=payload,
-                    intent_service=intent_service,
-                )
             return await _clear_bound(
                 [ids[idx]],
                 [texts[idx]],
@@ -1497,20 +1469,6 @@ async def handle_delete_todo_pick_turn(
                 )
                 if narrowed is not None:
                     return narrowed
-            if kept_due_words and idx < len(kept_due_words):
-                # The pick over copies: the number completes that copy at once, and
-                # the completed line says which copy (CXO).
-                from services.intent_service.overdue_copy_complete import complete_copy_now
-
-                return await complete_copy_now(
-                    ids[idx],
-                    texts[idx],
-                    kept_due_words[idx],
-                    session_id=session_id,
-                    user_id=user_id,
-                    payload=payload,
-                    intent_service=intent_service,
-                )
             return await _complete_bound(
                 line_ids[idx] if idx < len(line_ids) else [ids[idx]],
                 texts[idx],
@@ -1538,7 +1496,6 @@ async def handle_delete_todo_pick_turn(
             )
             if narrowed is not None:
                 return narrowed
-        due_words = payload.get(PICK_DUE_WORDS_KEY) or []
         return await _arm_bound_delete(
             ids[idx],
             texts[idx],
@@ -1550,7 +1507,6 @@ async def handle_delete_todo_pick_turn(
             intent_service,
             copies=copies[idx] if idx < len(copies) else 1,
             copy_ids=_line_copy_ids(payload, idx, len(ids)),
-            due=due_words[idx] if idx < len(due_words) else "",
         )
 
     # Issue 2729 (Arch 01MA9XTTWMPW5Z1RP9YK6PP17T; CXO 01MA9XX0CT7H4YG8NVXGAQJTAG):
@@ -1603,7 +1559,6 @@ async def handle_delete_todo_pick_turn(
                 labels=payload.get("pick_labels"),
                 overdue_subset=subset_pick,
                 hidden=hidden,
-                due_words=kept_due_words,
             ),
             user_id=user_id,
         )
@@ -1691,7 +1646,6 @@ async def handle_delete_todo_pick_turn(
             labels=labels,
             overdue_subset=subset_pick,
             hidden=hidden,
-            due_words=kept_due_words,
         ),
         user_id=user_id,
     )
@@ -2210,19 +2164,13 @@ async def run_clarify_delete_todo_pick_workflow(
     noun = payload.get("noun") or "todo"
     verb = payload.get("verb") or VERB_DELETE
     texts = payload.get("pick_display") or payload.get("pick_texts") or []
-    from services.intent_service.overdue_copy_narrowing import NUMBER_ONLY_TAIL
-
     question = "Just so I get it right:\n" + render_pick_question(
         noun,
         texts,
         0,
         verb=verb,
         labels=payload.get("pick_labels"),
-        tail=(
-            NUMBER_ONLY_TAIL
-            if payload.get("pick_due_words")
-            else same_title_tail(payload.get("pick_texts"))
-        ),
+        tail=same_title_tail(payload.get("pick_texts")),
         hidden=int(payload.get("pick_hidden") or 0),  # issue 2744
     )
     intent_service.workflow_offer_service.set_pending_offer(
