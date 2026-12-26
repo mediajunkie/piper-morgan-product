@@ -2591,7 +2591,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2813	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-RECORD-MIGRATION: documents gains its kind, its upload and saved-output links and the content hash; existing documents backfilled; each reader keeps its population (D1)	owner:lead		COMPLETED
 2814	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-RECORD-WRITE: every new upload and saved output writes its document record in the same transaction (D1)	owner:lead		COMPLETED
 2815	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DEAD-CODE: delete the unreached document code (second chunker, upload_pdf, the unfiltered readers, the domain Document classes, the two dead templates) (D1)	owner:lead		COMPLETED
-2816	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DELETE-FOLLOWS: deleting a file removes its chunks, then its document record, then the file; legacy shared base ids kept while another row holds them (D2)	owner:lead		
+2816	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DELETE-FOLLOWS: deleting a file removes its chunks, then its document record, then the file; legacy shared base ids kept while another row holds them (D2)	owner:lead		COMPLETED
 2817	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	artifacts.owner_id has no foreign key to users: count the orphans, then add it	owner:lead		
 2818	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-ONE-WORD: 'document' with one meaning in what a person reads (CXO's census and ruling; D1)	owner:cxo		COMPLETED
 2820	CLOSED	Production	PROD-CONVO - Conversation Reliability	A to-do's due date is dropped when Piper has to ask which project (the question's record carries titles and priority only)	UX,owner:lead		COMPLETED
