@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-25 15:26 PST",
+ "as_of": "2026-12-25 18:02 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -11,14 +11,14 @@
    "owner": "Arch",
    "type": "misc",
    "essence": "Arch can't send mail: look, then say yes in Arch's session",
-   "hover": "Ten drafted replies are stuck, and four fixes wait on them.",
+   "hover": "17 drafted replies are stuck, and nine finished changes wait on them.",
    "why": {
     "reason": "new",
     "calm": true,
-    "text": "Four fixes wait on it; nothing on beta is broken by the wait"
+    "text": "Nine finished changes wait on it; no date"
    },
-   "briefing": "Since late this morning, the automatic permission check in Arch's session has refused to let Arch send mail to the other agents. Arch's reviews are written but stuck, so four finished fixes can't go live, including the one for clearing a single to-do. The reason it showed was 'Deception or Mistreatment of Humans'. Exec hasn't seen the refusal or the drafts, so have a quick look before you say yes. Only your word in Arch's own session counts.",
-   "brief": "Since late this morning, the automatic permission check in Arch's session has refused to let Arch send mail to the other agents. Arch's reviews are written but stuck, so four finished fixes can't go live, including the one for clearing a single to-do. The reason it showed was 'Deception or Mistreatment of Humans'. Exec hasn't seen the refusal or the drafts, so have a quick look before you say yes. Only your word in Arch's own session counts.",
+   "briefing": "Since late this morning, the automatic permission check in Arch's session has refused to let Arch send mail to the other agents. Arch's reviews are written but stuck, so nine finished changes can't go live, including the fix for clearing a single to-do. The reason it showed was 'Deception or Mistreatment of Humans'. The same check wrongly stopped Web on 12-22, so it is probably a false alarm, but only Arch has seen this refusal: have a quick look before you say yes. Only your word in Arch's own session counts.",
+   "brief": "Since late this morning, the automatic permission check in Arch's session has refused to let Arch send mail to the other agents. Arch's reviews are written but stuck, so nine finished changes can't go live, including the fix for clearing a single to-do. The reason it showed was 'Deception or Mistreatment of Humans'. The same check wrongly stopped Web on 12-22, so it is probably a false alarm, but only Arch has seen this refusal: have a quick look before you say yes. Only your word in Arch's own session counts.",
    "steps": [
     {
      "text": "In Arch's session, ask to see what's stuck:",

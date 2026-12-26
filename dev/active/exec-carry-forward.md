@@ -11,7 +11,7 @@
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
 
-**Open since the 15:24 wake (Fri 12-25): Arch's `mail4.py send` is refused.** 10 drafts stuck; 2816, 2837, 2839/2840, 2842 wait on review ids. Asked xian (chat, card pm-arch-sends); the word goes in Arch's session. Lead holds the decisions.log substitute. When cleared: drop the card, tell Lead, HOST, CIO and Janus.
+**Open since the 15:24 wake (Fri 12-25): Arch's `mail4.py send` is refused.** At the 18:01 fire: 17 drafts stuck; nine changes wait on review ids: 2816, 2837, 2839/2840, 2842, 2843, 2844, 2812, 2834, and the 2835/2841 guard. CIO: the auto-mode classifier, not a rule; the same reason misfired on Web 12-22. Asked xian (chat, card pm-arch-sends); the word goes in Arch's session. Lead holds the decisions.log substitute. When cleared: drop the card, tell Lead, HOST, CIO and Janus.
 
 ## Today, Fri 12-25, as of the 14:01 fire (supersedes anything below that disagrees)
 - **xian worked lightly from about 09:00**, then went to check in with Janus around noon. One thing at a time in chat.
@@ -20,10 +20,10 @@
 - **To ask next, one at a time:** (1) Docs' 17 unchecked audit boxes (01MAQ4X8TT): drop the boxes on six note-only lines, move the pattern review and the multi-agent templates to CIO, drop one obsolete folder, Docs runs five README checks on 12-28; "credit only unique additions" is xian's and CIO's. Then tell Docs, who adds hunk two for HOST's and Arch's reads. (2) HOST (01MAQ5XH7M): the weekly audit workflow file already names an outside person in an old rationale line; remove it going forward or not.
 - **Ship #075:** theme "Set the Bar First", pattern "A test can pass and still miss", Tue 12-29. Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, current. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
 - **To-dos on beta:** 2842 (clearing one named to-do asks about the whole list) is Lead's most serious; xian warned in chat to answer "never mind". 2841 blocks 2821's close. 2843 is not in the sprint.
-- **2827: nothing to ask xian.** Lead holds the build: it would have done nothing. Arch rules; HOST prefers closing it. A smaller image would be a new question.
+- **2827: closed as not planned;** the smaller-image question is 2845 (Lead, Arch).
 - **Pushes:** only `dev/` or `mailboxes/` start no staging deploy; `docs/` pushes do. Hold pushes only when Lead asks.
 - **Export (2159):** out of sprint 5; goes into a sprint after the documents work. **Piper Local:** 27B with a tuned prompt matches Haiku 5.5 on 32 of 33 light rows, stage 1 only; xian finds it "intriguing".
-- **Boards:** rollup v1731 = 1798228536-d42b; card page 1798228537-361d, 14 cards.
+- **Boards:** read the live versions with `get_artifact` first; 15 cards from 12-25 15:26.
 
 ## Resume here (Fri 12-25 START)
 - **xian is off for the holiday weekend.** Nothing is due from xian before Mon 12-28. "let's continue to be realistic about the coming sprint" (12-24). Don't add cards unless something breaks.
