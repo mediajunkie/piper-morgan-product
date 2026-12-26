@@ -85,10 +85,24 @@ def _store(monkeypatch, mom, meaning=None):
     return state
 
 
-def _arm_clear_pick(service, state, message="clear the ninth one"):
-    """The clear pick over the two grouped lines, as the pick arms it."""
-    t = state["todos"]
-    lines = [t[:4], t[4:]]
+def _lines(todos):
+    """The list's lines since issue 2794: one line per title and due date, in the
+    order each first appears. (Before issue 2807 these tests armed all four "call mom"
+    copies as ONE line whatever their dates, a line no list can show any more.)"""
+    lines = {}
+    for todo in todos:
+        lines.setdefault((todo.text, todo.due_date), []).append(todo)
+    return list(lines.values())
+
+
+def _display(lines):
+    return [f"{ln[0].text} (×{len(ln)})" if len(ln) > 1 else ln[0].text for ln in lines]
+
+
+def _arm_clear_pick(service, state, message="clear the ninth one", lines=None):
+    """The clear pick over the list's lines, as the pick arms it. ``lines``: a test
+    that arms a line the list could not have shown passes its own."""
+    lines = lines or _lines(state["todos"])
     record = dtp._pick_offer(
         _USER,
         "todo",
@@ -101,7 +115,7 @@ def _arm_clear_pick(service, state, message="clear the ninth one"):
         message,
         "q",
         copies=[len(line) for line in lines],
-        display=["call mom (×4)", "call mom tomorrow (×2)"],
+        display=_display(lines),
         verb=dtp.VERB_CLEAR,
         line_ids=[[x.id for x in line] for line in lines],
     )
@@ -194,34 +208,44 @@ async def test_no_meaning_two_on_one_day_ask_the_verb_question_naming_the_count(
     assert state["completed"] == [] and state["deleted"] == []
 
 
-# ── several days: the pick over copies, then the three branches on the number ──
+# ── several days: since issue 2794 those are several LINES, so issue 2729's pick over
+# the overdue lines asks (each keeping the number the person saw), then the three
+# branches on the number. Issue 2807 removed the pick over one line's copies. ──
 
 
 @pytest.mark.parametrize("meaning", [None, VALUE_COMPLETE, VALUE_DELETE])
 @pytest.mark.asyncio
-async def test_overdue_copies_on_different_days_ask_the_pick_over_copies(monkeypatch, meaning):
+async def test_overdue_rows_on_different_days_ask_2729s_pick_over_their_lines(monkeypatch, meaning):
+    """The lines here are (1) call mom, Dec 17; (2) call mom ×2, 2099; (3) call mom,
+    Dec 19; (4) call mom tomorrow ×2."""
     service, state, out = await _overdue_one(
         monkeypatch, (_past(17), _LATER, _past(19), _LATER), meaning
     )
-    assert "1. call mom (due Dec 17, 2020)" in out.message
-    assert "2. call mom (due Dec 19, 2020)" in out.message
+    assert out.message.startswith("More than one of these is overdue:")
+    assert "(1) call mom" in out.message and "(3) call mom" in out.message
+    assert "(2)" not in out.message and "(4)" not in out.message
     assert out.message.endswith(_NUMBER_ONLY)
-    assert _armed(service, state)["pending_action"]["verb"] == dtp.VERB_CLEAR
+    record = _armed(service, state)["pending_action"]
+    assert record["verb"] == dtp.VERB_CLEAR
+    assert record["pick_ids"] == [state["todos"][0].id, state["todos"][2].id]
+    assert "pick_due_words" not in record  # issue 2807: no record of a pick over copies
     assert state["completed"] == [] and state["deleted"] == []
 
 
 @pytest.mark.asyncio
-async def test_a_number_on_the_copy_pick_completes_that_copy_when_clear_means_done(monkeypatch):
+async def test_a_number_on_the_overdue_lines_pick_completes_that_row_when_clear_means_done(
+    monkeypatch,
+):
     service, state, _ = await _overdue_one(
         monkeypatch, (_past(17), _LATER, _past(19), _LATER), VALUE_COMPLETE
     )
-    done = await _turn(service, state, "2")
+    done = await _turn(service, state, "3")
     assert done.message == f"{_DONE_DATED}\n\n{_clear_disclosure_clause()}"
     assert state["completed"] == [state["todos"][2].id]
 
 
 @pytest.mark.asyncio
-async def test_a_number_on_the_copy_pick_asks_the_dated_confirm_when_clear_means_delete(
+async def test_a_number_on_the_overdue_lines_pick_asks_the_dated_confirm_when_clear_means_delete(
     monkeypatch,
 ):
     service, state, _ = await _overdue_one(
@@ -234,11 +258,52 @@ async def test_a_number_on_the_copy_pick_asks_the_dated_confirm_when_clear_means
 
 
 @pytest.mark.asyncio
-async def test_a_number_on_the_copy_pick_asks_the_verb_question_with_no_meaning(monkeypatch):
+async def test_a_number_on_the_overdue_lines_pick_asks_the_verb_question_with_no_meaning(
+    monkeypatch,
+):
     service, state, _ = await _overdue_one(monkeypatch, (_past(17), _LATER, _past(19), _LATER))
-    ask = await _turn(service, state, "2")
+    ask = await _turn(service, state, "3")
     assert ask.message == f'You want to clear the to-do "call mom" (due Dec 19, 2020). {_RATIFIED}'
     assert _armed(service, state)["pending_action"]["clear_target_ids"] == [state["todos"][2].id]
+
+
+# ── issue 2807 (Arch): a recorded line whose copies no longer fall on one due day gets
+# the list-changed reply, whatever 'clear' means, and nothing is written ──
+
+
+@pytest.mark.parametrize("meaning", [None, VALUE_COMPLETE, VALUE_DELETE])
+@pytest.mark.parametrize(
+    "mom",
+    [
+        (_past(17), _LATER, _past(19), _LATER),  # overdue copies on two days
+        (_LATER, _LATER, _past(19), _LATER),  # one overdue copy and three that are not
+        (_past(19), _LATER, _past(19), _LATER),  # two overdue on one day, two not
+    ],
+)
+@pytest.mark.asyncio
+async def test_a_line_whose_copies_are_on_different_days_gets_the_list_changed_reply(
+    monkeypatch, mom, meaning
+):
+    """The four "call mom" copies armed as ONE line, as a list could show them only
+    before issue 2794 (or, since, when the person's zone changed after the list)."""
+    from services.intent_service.line_day_check import LINE_DAY_CHANGED_FLAG
+    from services.intent_service.reminder_copy import LIST_CHANGED_OPENING
+
+    state = _store(monkeypatch, mom, meaning)
+    service = _service()
+    t = state["todos"]
+    _arm_clear_pick(service, state, lines=[t[:4], t[4:]])
+    out = await _turn(service, state, "the overdue one")
+    assert out.message.startswith(LIST_CHANGED_OPENING)
+    assert out.intent_data[LINE_DAY_CHANGED_FLAG] is True
+    assert state["completed"] == [] and state["deleted"] == []
+    # What is armed now is a clear pick over the list as it stands: no line of it
+    # holds copies on two days.
+    record = _armed(service, state)["pending_action"]
+    assert record["kind"] == dtp.DELETE_PICK_KIND and record["verb"] == dtp.VERB_CLEAR
+    by_id = {x.id: x for x in t}
+    for line in record["pick_line_ids"]:
+        assert len({by_id[i].due_date for i in line}) == 1
 
 
 # ── what did not change ──
@@ -302,10 +367,11 @@ async def _named_turns(monkeypatch, mom, answers):
         ((_past(19), _LATER, _past(19), _LATER), ["the overdue one"], [0]),
         # an ordinal answer to that counted confirm: the one-row confirm it arms
         ((_past(19), _LATER, _past(19), _LATER), ["the overdue one", "the second one"], [2]),
-        # different days: the pick over copies, then its number
-        ((_past(17), _LATER, _past(19), _LATER), ["the overdue one", "2"], [2]),
-        # a number on the clear pick itself: clear's own branch
-        ((_past(19), _LATER, _past(19), _LATER), ["2"], [4]),
+        # different days: 2729's pick over the overdue lines, then the line's number
+        ((_past(17), _LATER, _past(19), _LATER), ["the overdue one", "3"], [2]),
+        # a number on the clear pick itself: clear's own branch (line 3 is the
+        # "call mom tomorrow" line)
+        ((_past(19), _LATER, _past(19), _LATER), ["3"], [4]),
     ],
 )
 async def test_2740_named_first_message_yes_deletes_the_confirmed_row_and_no_other(
@@ -319,8 +385,7 @@ async def test_2740_a_delete_pick_confirm_does_not_carry_the_clear_marker(monkey
     """The marker is clear's own: a confirm armed from a delete pick is not marked."""
     state = _store(monkeypatch, (_LATER, _LATER, _past(19), _LATER), VALUE_DELETE)
     service = _service()
-    t = state["todos"]
-    lines = [t[:4], t[4:]]
+    lines = _lines(state["todos"])
     record = dtp._pick_offer(
         _USER,
         "todo",
@@ -330,7 +395,7 @@ async def test_2740_a_delete_pick_confirm_does_not_carry_the_clear_marker(monkey
         "delete the ninth one",
         "q",
         copies=[len(line) for line in lines],
-        display=["call mom (×4)", "call mom tomorrow (×2)"],
+        display=_display(lines),
         line_ids=[[x.id for x in line] for line in lines],
     )
     service.workflow_offer_service.set_pending_offer(state["sid"], record, user_id=_USER)

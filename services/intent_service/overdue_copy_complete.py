@@ -11,8 +11,9 @@ narrowing (``overdue_copy_narrowing``) now reads every copy for this verb too:
 - several on one day: ``Mark one of your 2 overdue "call mom" to-dos as done?
   (yes/no)``. Yes completes the first overdue copy in list order, by the id stored at
   arm time; no gives the pick's decline line;
-- several on different days: the pick over copies (delete's form 2); the number then
-  completes that copy at once, with the dated line.
+- several on different days: removed by issue 2807. Since issue 2794 a line's copies
+  share one due day; a recorded line whose copies no longer do gets the list-changed
+  reply (``line_day_check``).
 
 The yes/no is a pending kind of its own (Arch, mail 01MAAF66KM8SAZ2TJTPA73W2M8). The
 one-or-all record refuses a bare yes by design and the floor's ``Mark "x" as done?``
