@@ -213,7 +213,7 @@ _GENERIC_DECLINE_RECOGNITION = (
 )
 _GENERIC_DECLINE_RECOVERY = (
     "If I misread it, try saying it another way. If not, it may already be "
-    "doable in Piper's own pages (Settings, Files, Lists) or in the "
+    "doable in Piper's own pages (Settings, Documents, Lists) or in the "
     "underlying tool (e.g. GitHub)."
 )
 GENERIC_UNWIRED_WRITE_DECLINE = f"{_GENERIC_DECLINE_RECOGNITION} {_GENERIC_DECLINE_RECOVERY}"

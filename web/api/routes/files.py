@@ -945,8 +945,8 @@ def _artifact_zip_name(title, artifact_id: str) -> str:
     """Safe .md name for an artifact inside the bulk zip (mirrors artifacts.py)."""
     import re as _re
 
-    base = (title or "").strip() or f"artifact-{artifact_id[:8]}"
-    slug = _re.sub(r"[^A-Za-z0-9._-]+", "-", base).strip("-")[:60] or "artifact"
+    base = (title or "").strip() or f"document-{artifact_id[:8]}"
+    slug = _re.sub(r"[^A-Za-z0-9._-]+", "-", base).strip("-")[:60] or "document"
     return slug if slug.endswith(".md") else f"{slug}.md"
 
 
