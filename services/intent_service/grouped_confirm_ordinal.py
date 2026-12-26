@@ -8,10 +8,13 @@ branch kept this one), and the conversational floor's model wrote the next turn:
 behind it (served 2026-12-20; issue 2737 is the seam's side of that).
 
 CXO's ruling (mail 01MAA9VSVH18EMYEQTQNN0FZSP): the ordinal names a copy of the group
-by list order; code asks the ordinary one-row confirm for that copy. When the group's
-copies differ in due date the confirm carries the date in the page's form, ``(due Dec
-19)``; when they do not, no date. An ordinal past the group's size asks the group's
-confirm again. The model never writes that turn.
+by list order; code asks the ordinary one-row confirm for that copy. An ordinal past
+the group's size asks the group's confirm again. The model never writes that turn.
+
+Issue 2807: the ruling's date words for a group whose copies differ in due date are
+removed. Since issue 2794 a line's copies share one due day; when the recorded copies
+no longer do (the person's zone changed since the list), the reply is the list-changed
+one (``line_day_check``) and no copy is armed.
 
 Arch's conditions (mail 01MAAABJQNM13D4DKSHC3T3HN7):
 (a) the ordinal resolves inside the group by list order and the row is re-read by id
@@ -218,36 +221,54 @@ def _original_message(pending_offer: Dict[str, Any]) -> str:
     return str(getattr(intent, "original_message", "") or "")
 
 
-async def _due_words_if_copies_differ(
-    copy_ids: List[str], target_id: str, user_id: Any, noun: str, intent_service: Any
-) -> str:
-    """``Dec 19`` for the target copy when the group's copies do not all share one due
-    day (a copy with no due date counts as a day of its own); else no words. A failed
-    read gives no words: the confirm is still the right row, by id."""
-    from datetime import timezone
+async def _copies_still_one_day(
+    copy_ids: List[str], user_id: Any, noun: str, intent_service: Any
+) -> bool:
+    """Issue 2807: do the group's open copies still fall on one due day in the zone in
+    force this turn (``line_day_check.copies_share_one_day``)? A failed read answers
+    True: the bind is by id and the confirm is still the right row.
+
+    Before 2807 a group whose copies differed in due date got the date in the one-row
+    confirm. Since issue 2794 a line is one title and one due day, so that cannot be
+    shown; copies that differ now mean the list changed since it was shown."""
     from uuid import UUID
 
+    from services.intent_service.line_day_check import copies_share_one_day
     from services.intent_service.reminder_clear import answer_day
-    from services.intent_service.reminder_copy import due_short
-    from services.intent_service.temporal_utils import due_day_of
 
     try:
         todos = await intent_service.todo_handlers.todo_service.list_todos(
             user_id=UUID(str(user_id)), include_completed=False
         )
-    except Exception as e:  # silent-ok: logged; the date words are optional, the bind is by id
+    except Exception as e:  # silent-ok: logged; the check is skipped, the bind is by id
         logger.warning("grouped_confirm_ordinal_due_read_failed", error_type=type(e).__name__)
-        return ""
-    today, zone = await answer_day(user_id, noun)
+        return True
+    _today, zone = await answer_day(user_id, noun)
     by_id = {str(t.id): t for t in todos or []}
-    days = {
-        i: due_day_of(getattr(by_id[i], "due_date", None), zone or timezone.utc)
-        for i in copy_ids
-        if i in by_id
-    }
-    if len(set(days.values())) < 2 or days.get(target_id) is None:
-        return ""
-    return due_short(days[target_id], today.year if today is not None else None)
+    return copies_share_one_day([by_id[i] for i in copy_ids if i in by_id], zone)
+
+
+async def _stored_line_due_still_true(
+    stored: str, copy_ids: List[str], user_id: Any, noun: str, intent_service: Any
+) -> bool:
+    """Issue 2807 (CXO, mail 01MASE8X0V35HA8X0P9F5P2TCT): the group's confirm stores its
+    date words (``line_due``, said when another line shares the title) in its question.
+    Before that question is said again, are those words still the line's day this turn,
+    by the rule that wrote them (``todo_handlers.shared_title_due``)? Rows that cannot
+    be read: False, so stored words are never repeated unchecked."""
+    from services.intent_service.line_day_check import line_day_now
+    from services.intent_service.reminder_copy import due_short
+
+    now = await line_day_now(copy_ids, user_id, noun, intent_service)
+    if now is None:
+        return False
+    day, shared, today = now
+    fresh = (
+        due_short(day, today.year if today is not None else None)
+        if day is not None and shared
+        else ""
+    )
+    return fresh == stored
 
 
 async def handle_grouped_confirm_ordinal_turn(
@@ -290,6 +311,26 @@ async def handle_grouped_confirm_ordinal_turn(
         # no-loop release. The record goes back marked; a second past-size answer in
         # a row returns None and the confirm releases, as on every other pick.
         action = dict(pending_offer.get("pending_action") or {})
+        stored_due = str(resolved.get("line_due") or "")
+        past_noun = "reminder" if resolved.get("noun") == "reminder" else "todo"
+        if stored_due and not await _stored_line_due_still_true(
+            stored_due, copy_ids, user_id or action.get("user_id"), past_noun, intent_service
+        ):
+            # The question about to be said again names a day the line is no longer
+            # on (the person's zone changed). The list as it stands instead.
+            from services.intent_service.line_day_check import list_changed_reply
+
+            logger.info("grouped_confirm_ordinal_stored_day_stale", session_id=session_id)
+            return await list_changed_reply(
+                "delete",
+                past_noun,
+                _original_message(pending_offer),
+                session_id=session_id,
+                user_id=user_id,
+                principal=action.get("user_id"),
+                intent_service=intent_service,
+                action="delete_todo",
+            )
         if action.get(PAST_GROUP_REASKED_KEY):
             logger.info("grouped_confirm_ordinal_release_after_reask", session_id=session_id)
             note_released()  # issue 2746
@@ -310,13 +351,26 @@ async def handle_grouped_confirm_ordinal_turn(
     principal = user_id or payload.get("user_id")
     noun = "reminder" if resolved.get("noun") == "reminder" else "todo"
     target_id = copy_ids[position]
-    due = await _due_words_if_copies_differ(copy_ids, target_id, principal, noun, intent_service)
+    if not await _copies_still_one_day(copy_ids, principal, noun, intent_service):
+        # Issue 2807 (Arch): the list-changed reply; nothing is armed on a copy.
+        from services.intent_service.line_day_check import list_changed_reply
+
+        logger.info("grouped_confirm_ordinal_line_day_changed", session_id=session_id)
+        return await list_changed_reply(
+            "delete",
+            noun,
+            _original_message(pending_offer),
+            session_id=session_id,
+            user_id=user_id,
+            principal=payload.get("user_id"),
+            intent_service=intent_service,
+            action="delete_todo",
+        )
     logger.info(
         "grouped_confirm_ordinal_bound",
         session_id=session_id,
         position=position + 1,
         copies=len(copy_ids),
-        dated=bool(due),
     )
     return await _arm_bound_delete(
         target_id,
@@ -328,6 +382,5 @@ async def handle_grouped_confirm_ordinal_turn(
         {"user_id": payload.get("user_id")},
         intent_service,
         copies=1,
-        due=due,
         clear_resolved=_armed_from_clear(pending_offer),
     )
