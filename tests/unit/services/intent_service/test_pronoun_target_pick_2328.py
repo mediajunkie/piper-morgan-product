@@ -145,7 +145,8 @@ async def test_a_named_todo_still_completes():
     h, offers, user, session = _handlers(rows), WorkflowOfferService(), uuid4(), f"s-{uuid4()}"
     h.todo_service.complete_todo = AsyncMock(return_value=rows[1])
 
-    await _ask(h, "complete the vet todo", session, user, offers)
+    # Issue 2854: named by its whole title (a partial name now asks first).
+    await _ask(h, "complete the call the vet todo", session, user, offers)
 
     h.todo_service.complete_todo.assert_called_once()
 
