@@ -73,6 +73,10 @@ case "${1:-}" in
         exit 1
       fi
       mkdir -p "$base" || exit 1
+      # Build in a staging folder, moved into place only when whole (as ensure-pytest-env.sh).
+      # The move leaves console scripts and bin/activate naming the staging path, so they don't
+      # run after it (pip runs here, before the move). After it, only bin/python3 is an entry:
+      # run pip as `python3 -m pip` (2848).
       stage="$base/.building-tools-py${minor}-${key}-$$"
       echo "ensure-tools-python: building $env from $req with $interp (staging $stage)..." >&2
       if ! "$interp" -m venv "$stage" >/dev/null 2>&1 \

@@ -46,7 +46,16 @@ Every row pins its version and also the sha256 of each file pip may choose for i
 3. Send the diff for review. It is an install-set change, so HOST reads it for custody. Then Pard runs `--build`.
 4. A changed file means a new venv folder (`tools-py3.14-<sha12>`). The old one stays until Pard removes it.
 
-**Owner of the PyPI install: CIO.** CIO produces and checks the hashes for any pin change (steps 1 and 2), and reads what Pard's `--build` installed (`pip freeze` of the new venv against the file) before calling a rebuild done. Pard runs the build and sends its output. HOST reads each change for custody.
+**Owner of the PyPI install: CIO.** CIO produces and checks the hashes for any pin change (steps 1 and 2), and reads what Pard's `--build` installed before calling a rebuild done. Pard runs the build and sends its output. HOST reads each change for custody.
+
+**Reading the installed venv: run pip through its Python** (issue 2848). `--build` makes the venv in a staging folder and moves it into place only when it is whole, the same shape as the pytest env (Pard's finding, 2026-11-15: a build at the final path looked ready while pip was still installing). A venv writes its own path into the first line of each console script, so after the move `bin/pip`, `bin/f2py`, `bin/normalizer` and `bin/activate` still name the staging folder, and they fail with "bad interpreter". Only `bin/python3` is meant to be run, which is all the shim and the scripts use. So the read after a build is:
+
+```
+~/.cache/piper-morgan/tools-python/bin/python3 -m pip freeze
+~/.cache/piper-morgan/tools-python/bin/python3 -m pip check
+```
+
+The freeze, sorted, must equal the file's rows with the hash and comment cut off. Then `scripts/whats-armed.sh` must read the tools python row ARMED.
 
 ## When it breaks again
 
