@@ -396,5 +396,15 @@ def get_unwired_write_decline(action: str, original_message: Optional[str] = Non
     unwired, so its definite wording is honest.
     """
     curated = UNWIRED_WRITE_DECLINES.get(action)
+    if curated is None:
+        # Issues 2835 and 2841 (Arch, decisions.log 2026-12-25 13:29): the generic
+        # decline is one of the two places no handler owns the turn. A write verb with
+        # no noun that the router answered "clarify" gets CXO's fixed line here, whole.
+        # A curated per-action decline still wins.
+        from services.intent_service.write_verb_guard import write_verb_guard_line
+
+        guarded = write_verb_guard_line(original_message)
+        if guarded is not None:
+            return guarded
     decline = curated if curated is not None else generic_unwired_write_decline(original_message)
     return decline + _issue_like_files_family_hint(action, original_message)
