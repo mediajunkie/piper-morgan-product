@@ -10,7 +10,6 @@ service and repository (and the surviving read route) against in-memory SQLite (
   invisible to another user, through the repository and through GET /nodes/{node_id}.
   (Issue 2712 removed the POST /nodes and POST /edges routes these tests used to drive;
   the writes now come from the service directly. Nothing on main calls it; see 2714.)
-- ``TodoKnowledgeService`` writes the todo's owner onto its node and edges.
 - The DB constructors, repository and service refuse a missing owner.
 - The column is NOT NULL on the model.
 """
@@ -44,7 +43,6 @@ from services.database.models import (  # noqa: E402
 from services.database.repositories import KnowledgeGraphRepository  # noqa: E402
 from services.knowledge.knowledge_graph_service import KnowledgeGraphService  # noqa: E402
 from services.shared_types import EdgeType, NodeType  # noqa: E402
-from services.todo.todo_knowledge_service import TodoKnowledgeService  # noqa: E402
 from web.api.routes import knowledge_graph as routes  # noqa: E402
 
 ALICE = str(uuid.uuid4())
@@ -150,63 +148,7 @@ class TestServiceWritesTheGivenOwner:
         assert row.owner_id == ALICE
 
 
-class TestTodoKnowledgeServiceWritesTheTodosOwner:
-    @pytest.mark.asyncio
-    async def test_node_and_edge_carry_the_todo_owner(self, session, service):
-        todo_svc = TodoKnowledgeService(service)
-
-        def _todo(tid: str):
-            from datetime import datetime, timezone
-
-            return SimpleNamespace(
-                id=tid,
-                title=tid,
-                description="",
-                status="pending",
-                priority="medium",
-                tags=[],
-                context="",
-                creation_intent="",
-                intent_confidence=0.0,
-                estimated_minutes=None,
-                project_id=None,
-                owner_id=ALICE,
-                created_at=datetime.now(timezone.utc),
-                knowledge_node_id=None,
-            )
-
-        t1, t2 = _todo("t1"), _todo("t2")
-        n1 = await todo_svc.create_todo_knowledge_node(t1, user_id="session-ish-not-owner")
-        n2 = await todo_svc.create_todo_knowledge_node(t2, user_id="session-ish-not-owner")
-        assert n1 is not None and n2 is not None
-        await session.commit()
-
-        repo = KnowledgeGraphRepository(session)
-        assert {n.id for n in await repo.get_nodes_by_session(ALICE)} == {n1.id, n2.id}
-
-        # Edge path: pass the relationship as the enum the service requires.
-        await service.create_edge(
-            source_node_id=n1.id,
-            target_node_id=n2.id,
-            edge_type=EdgeType.REFERENCES,
-            owner_id=t1.owner_id,
-        )
-        await session.commit()
-        assert len(await repo.get_edges_by_session(ALICE)) == 1
-
-
 class TestMissingOwnerIsRefused:
-    @pytest.mark.asyncio
-    async def test_todo_with_no_owner_writes_no_node(self, session, service):
-        todo = SimpleNamespace(id="t0", owner_id=None, knowledge_node_id=None)
-        result = await TodoKnowledgeService(service).create_todo_knowledge_node(
-            todo, user_id="a-session-or-user"
-        )
-        assert result is None
-        assert (
-            await session.execute(select(func.count()).select_from(KnowledgeNodeDB))
-        ).scalar() == 0
-
     def test_node_constructor_refuses_missing_owner(self):
         node = domain.KnowledgeNode(name="n", node_type=NodeType.CONCEPT)
         for bad in (None, ""):

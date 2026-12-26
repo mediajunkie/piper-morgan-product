@@ -380,16 +380,6 @@ class TestTodoManagementServiceIntegration:
         assert hasattr(service, "todo_service")
         assert service.todo_service is not None
 
-    async def test_service_uses_knowledge_service(self):
-        """
-        Verify TodoManagementService can work with TodoKnowledgeService.
-        """
-        service = TodoManagementService()
-
-        # knowledge_service is optional, should be None by default
-        assert hasattr(service, "knowledge_service")
-        # It's OK if it's None (optional dependency)
-
     async def test_transaction_management(self, test_user_id):
         """
         Verify TodoManagementService manages database transactions properly.

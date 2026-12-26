@@ -9411,15 +9411,18 @@ class TestConversationPurgeCensus2622:
     def test_knowledge_graph_writers_pass_the_account_id_or_nothing(self):
         """``knowledge_nodes`` / ``knowledge_edges`` ``.session_id`` are allow-listed because
         every writer passes the to-do's user id, or nothing. Issue 2712 removed the two write
-        routes (which passed ``current_user.sub``); the to-do knowledge service's node and
-        edge calls are the two writer calls left."""
+        routes (which passed ``current_user.sub``). Issue 2812 deleted the to-do knowledge
+        service, whose node and edge calls were the last two writer calls. None is left, so
+        a new one fails here until what it passes as ``session_id`` has been read."""
         skip = {
             "services/knowledge/knowledge_graph_service.py",
             "services/database/repositories.py",
         }
         writers = self._calls({"create_node", "create_edge"}, skip=skip)
-        # 2 since issue 2712 (was >= 4): the routes' create_node and create_edge calls went.
-        assert len(writers) >= 2, f"only {len(writers)} knowledge-graph writer calls found"
+        # The scan is not blind: with nothing skipped it finds the graph service's own two
+        # calls into the repository. (Until issue 2812 this was a floor of 2 on ``writers``.)
+        unskipped = self._calls({"create_node", "create_edge"}, skip=set())
+        assert len(unskipped) >= 2, f"only {len(unskipped)} create_node/create_edge calls found"
         allowed = {"user_id"}
         wrong = sorted(
             f"{rel}:{node.lineno} session_id={ast.get_source_segment(text, kw.value)}"
@@ -9430,6 +9433,11 @@ class TestConversationPurgeCensus2622:
         assert not wrong, (
             f"2622: knowledge-graph writes whose session_id is not the account id: {wrong}. If it "
             "can be a chat session, the column needs a PLAN line in conversation_purge.py."
+        )
+        assert not writers, (
+            "2622: a knowledge-graph writer gained a caller (none since issue 2812); read what "
+            "session_id it passes, then set a count here: "
+            f"{sorted(f'{rel}:{node.lineno}' for rel, node, _ in writers)}"
         )
         bulk = self._calls({"create_nodes_bulk", "create_edges_bulk"}, skip=skip)
         assert not bulk, (
