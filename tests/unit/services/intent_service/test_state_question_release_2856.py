@@ -477,10 +477,11 @@ async def test_the_served_case_the_offer_is_released_and_a_later_yes_completes_n
 
 @pytest.mark.asyncio
 async def test_an_unrelated_question_restates_the_one_or_both_question(monkeypatch, service, todos):
-    """This question's handler does not put the message to the router itself, so no
-    read claim is set when the generic branch reads the turn: the question is kept and
-    said again under the answer (before this change it was kept with nothing said, and
-    a later "both" completed two rows the person had not been asked about that turn)."""
+    """On this message the question's handler hands the turn on with no read claimed
+    (it has a read check of its own, which names no read here), so the generic branch
+    reads the turn: the question is kept and said again under the answer. Before this
+    change it was kept with nothing said, and a later "both" completed two rows the
+    person had not been asked about that turn."""
     todos["todos"] = [_todo("review prs"), _todo("review prs"), _todo("book the venue")]
     session_id = await _group_line_question(monkeypatch, service, todos, 1)
     reply, events = await _a_read_takes_the_turn(monkeypatch, service, session_id)
