@@ -22,7 +22,7 @@
    "ctxlabel": "Beta's Usage page",
    "ask": {
     "prompt": "The headline's three numbers",
-    "placeholder": "\u2026"
+    "placeholder": "…"
    },
    "effort": "minutes",
    "rank": 1
@@ -45,7 +45,7 @@
    "ctxlabel": "The issue (GitHub)",
    "ask": {
     "prompt": "The whole reply",
-    "placeholder": "\u2026"
+    "placeholder": "…"
    },
    "effort": "minutes",
    "rank": 2
@@ -68,7 +68,7 @@
    "ctxlabel": "The other project's Clients page",
    "ask": {
     "prompt": "What each page showed",
-    "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
+    "placeholder": "1: …\n2: …\n3: …"
    },
    "effort": "minutes",
    "rank": 3
@@ -138,18 +138,18 @@
    "poc": "Exec",
    "owner": "Docs",
    "type": "misc",
-   "essence": "Test sharing a self-hosted copy over a VPN (2533)",
-   "hover": "About 30 minutes, with your computer, one more device and a throwaway Tailscale account.",
+   "essence": "Finish the VPN sharing test (2533)",
+   "hover": "Paused at step 7. When you're home, tell Docs you're at Amber.",
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "No rush; the test machine is ready"
+    "text": "Paused at step 7; carry on when you're home"
    },
-   "briefing": "It tests the claim that a self-hoster can let a few people in. The v0.9.0.1 update test passed on 12-25, and Docs has reset the machine for this. You create the first account yourself, because it becomes the owner and admin. Tell Exec 'ready for 2533' first, so Docs is at the keyboard, then follow Part 2 of the run card. Stop if anything on screen differs from the card. Turning on HTTPS puts machine names on a public log for good, which is why the account is a throwaway.",
+   "briefing": "Your owner account works, HTTPS is on, and the test machine and your phone are on the throwaway network. Next, Amber joins that network and you sign in from it. Only do this at home: Amber's Tailscale app is also your way in from away, and it can use one account at a time. Add the throwaway as a second account and never sign out of your own. Tell Docs you're at Amber, then carry on from step 5 (Amber) and step 7 of the run card. Afterwards, follow the card's cleanup list: delete the test key and the throwaway network, switch Amber back to your own account, and check that ssh studio works.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
    "ctxlabel": "The run card (GitHub)",
    "ask": {
-    "done": "Told Exec 'ready for 2533'"
+    "done": "Finished the test with Docs"
    },
    "effort": "sitting",
    "rank": 6

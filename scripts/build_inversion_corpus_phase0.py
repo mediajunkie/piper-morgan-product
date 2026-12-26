@@ -4959,6 +4959,35 @@ HAND_ROWS = [
         "source": "issue-2660 Lead router x6 on main 2026-12-14, both providers, list_todos_query 6 of 6 (dev/2026/12/14/2660-selector/router-x6-main-*.md)",
         "notes": "Arch 2026-12-12 (mail 01M9PPB02T): the hyphen spelling. Inside the op, the selector's 'completed' outcome shows only done items.",
     },
+    # Issue 2843 (2026-12-26): a due date written as a month and day on a titled add.
+    {
+        "phrase": "add a to-do to polish the barometer due Dec 28",
+        "category": "EXECUTION",
+        "expected": "action:create_todo",
+        "source": "issue-2843 Lead router x6 on main 2026-12-26, Anthropic only, create_todo 6 of 6 at confidence 0.95 (issue 2843 comment 8097051082); served on beta bda2e45767 2026-12-26, one sample (Web, mail 01MASSBRNBEBDQ27PQT7V3D3HM)",
+        "notes": "The month-and-day form the issue was filed for. Routing row only, no expected_args: the router names the title under `title` or `task` and the date under `due_date`, and the keys vary by sample (21 of 24 titled samples used `title`). The create path reads the title from text, task or title (TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) and the date in code; no extraction regex was added. OpenAI was not measured.",
+    },
+    {
+        "phrase": "add a to-do to polish the barometer due December 28",
+        "category": "EXECUTION",
+        "expected": "action:create_todo",
+        "source": "issue-2843 Lead router x6 on main 2026-12-26, Anthropic only, create_todo 6 of 6 at confidence 0.95 (issue 2843 comment 8097051082); served on beta bda2e45767 2026-12-26, one sample (Web, mail 01MASSBRNBEBDQ27PQT7V3D3HM)",
+        "notes": "The month spelled out. Routing row only, no expected_args: the router names the title under `title` or `task` and the date under `due_date`, and the keys vary by sample (21 of 24 titled samples used `title`). The create path reads the title from text, task or title (TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) and the date in code; no extraction regex was added. OpenAI was not measured.",
+    },
+    {
+        "phrase": "add a to-do to wax the oar locks due Dec 28th",
+        "category": "EXECUTION",
+        "expected": "action:create_todo",
+        "source": "issue-2843 Lead router x6 on main 2026-12-26, Anthropic only, create_todo 6 of 6 at confidence 0.95 (issue 2843 comment 8097051082); served on beta bda2e45767 2026-12-26, one sample (Web, mail 01MASSBRNBEBDQ27PQT7V3D3HM)",
+        "notes": "The ordinal day; the router gave `task` in 3 of 6 samples and `title` in 3. Routing row only, no expected_args: the router names the title under `title` or `task` and the date under `due_date`, and the keys vary by sample (21 of 24 titled samples used `title`). The create path reads the title from text, task or title (TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) and the date in code; no extraction regex was added. OpenAI was not measured.",
+    },
+    {
+        "phrase": "add a to-do: quill the ferret due Dec 28",
+        "category": "EXECUTION",
+        "expected": "action:create_todo",
+        "source": "issue-2843 Lead router x6 on main 2026-12-26, Anthropic only, create_todo 6 of 6 at confidence 0.95 (issue 2843 comment 8097051082); served on beta bda2e45767 2026-12-26, one sample (Web, mail 01MASSBRNBEBDQ27PQT7V3D3HM)",
+        "notes": "The colon form of the add. Routing row only, no expected_args: the router names the title under `title` or `task` and the date under `due_date`, and the keys vary by sample (21 of 24 titled samples used `title`). The create path reads the title from text, task or title (TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) and the date in code; no extraction regex was added. OpenAI was not measured.",
+    },
 ]
 
 

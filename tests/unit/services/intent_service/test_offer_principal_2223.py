@@ -517,3 +517,122 @@ class TestLastOfferIsPrincipalKeyed:
         with capture_logs() as events:
             await _say(service, sid, "yes", _USER)
         assert self._hint_events(events) == ["contextual_offer_accepted"]
+
+
+# --- Issue 2853: the same rule, pinned across every armed-answer kind ------------
+#
+# The reviews of issue 2808 asked whether a turn with NO principal could answer
+# an offer a signed-in person armed. Arch's answer (mail
+# 01MASVV2SY2981H8QCE2AX3KXF): it cannot, for any kind, because the pop seam
+# drops such an offer before any kind handler runs. These pins hold that for
+# every kind the chat module branches on, through ``process_intent``, and fail
+# when a new kind is branched on without joining the list.
+
+
+def _kinds_the_chat_module_branches_on():
+    """Every pending-answer kind ``_process_intent_internal`` sends to a kind
+    handler after the pop seam, read from its source, plus the grouped set."""
+    import inspect
+    import re
+
+    from services.intent_service import grouped_confirm_ordinal as gco
+
+    src = inspect.getsource(IntentService._process_intent_internal)
+    after_seam = src[src.index("drop_offer_on_principal_mismatch(") :]
+    found = set()
+    for cond in re.findall(r'\.get\("kind"\)\s*(?:==|in)\s*(\([^)]*\)|"[a-z_]+")', after_seam):
+        found.update(re.findall(r'"([a-z_]+)"', cond))
+    return found | set(gco.GROUP_ANSWER_KINDS)
+
+
+_ARMED_ANSWER_KINDS = sorted(
+    {
+        "add_project_confirm_question",
+        "add_project_name_question",
+        "add_project_offer_question",
+        "complete_overdue_copy_confirm",
+        "delete_todo_pick_question",
+        "destructive_action_confirmation",
+        "drafted_issue",
+        "ftux_interview_question",
+        "issue_repo_question",
+        "link_repo_project_question",
+        "link_repo_repository_question",
+        "milestone_pick_question",
+        "no_targets_statement_marker",
+        "preference_forget_pick",
+        "project_archive_pick_question",
+        "project_todos_pick_question",
+        "reminder_clear_correction",
+        "reminder_clear_pick_target_question",
+        "reminder_clear_verb_question",
+        "reminder_task_question",
+        "reminder_time_question",
+        "standup_interview_invitation",
+        "todo_group_line_question",
+        "todo_overdue_line_offer",
+        "todo_project_pick_question",
+        "verify_inference",
+    }
+)
+
+
+def test_the_kind_list_is_the_chat_modules_own_2853():
+    """A kind handler added after the pop seam must join the parametrized pins."""
+    assert _kinds_the_chat_module_branches_on() == set(_ARMED_ANSWER_KINDS)
+
+
+class TestEveryArmedAnswerKindDropsOnANoPrincipalTurn2853:
+    pytestmark = pytest.mark.asyncio
+
+    @staticmethod
+    def _arm(service, sid, kind):
+        offer = {
+            "workflow_type": "pin_2853_no_such_workflow",
+            "pending_action": {"kind": kind, "todo_ids": ["pin-2853"], "ids": ["pin-2853"]},
+        }
+        service.workflow_offer_service.set_pending_offer(sid, offer, user_id=_USER)
+        stored = _pending(service, sid)
+        # The store stamps the arming principal on a record that names none.
+        assert stored["pending_action"]["user_id"] == _USER
+        return stored
+
+    @pytest.mark.parametrize("kind", _ARMED_ANSWER_KINDS)
+    @pytest.mark.parametrize("turn_user", [None, _OTHER], ids=["no-principal", "other-user"])
+    async def test_the_offer_is_dropped_and_no_kind_handler_runs(self, service, kind, turn_user):
+        from structlog.testing import capture_logs
+
+        from services.intent_service import grouped_confirm_ordinal as gco
+
+        sid = f"sess-2853-{kind}-{'anon' if turn_user is None else 'other'}"
+        self._arm(service, sid, kind)
+        with (
+            capture_logs() as events,
+            patch.object(gco, "handle_group_answer_turn", new=AsyncMock()) as grouped,
+        ):
+            result, dispatched, write = await _say(service, sid, "yes", turn_user)
+        drops = [e for e in events if e["event"] == "pending_offer_dropped_principal_mismatch"]
+        assert len(drops) == 1, drops
+        assert drops[0]["reason"] == "recorded_principal_mismatch"
+        assert drops[0]["kind"] == kind
+        assert drops[0]["offer_user"] == [_USER]
+        grouped.assert_not_awaited()
+        write.assert_not_awaited()
+        assert "pin_2853_no_such_workflow" not in dispatched
+        assert not _HELD & set(dispatched), dispatched
+        assert _pending(service, sid) is None  # dropped, not re-armed
+
+    @pytest.mark.parametrize("kind", _ARMED_ANSWER_KINDS)
+    async def test_the_arming_person_is_not_dropped(self, service, kind):
+        """The other half: the same record met by its own principal is not
+        dropped at the seam (what the kind handler then does is its own pin)."""
+        from structlog.testing import capture_logs
+
+        sid = f"sess-2853-{kind}-same"
+        self._arm(service, sid, kind)
+        with capture_logs() as events:
+            try:
+                await _say(service, sid, "yes", _USER)
+            except Exception:  # noqa: BLE001 - a synthetic payload may not satisfy its handler
+                pass
+        assert not [e for e in events if e["event"] == "pending_offer_dropped_principal_mismatch"]
