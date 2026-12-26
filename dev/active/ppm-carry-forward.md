@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 2026-12-25 21:34 PT (12-25 21:33 STOP). Today's detail is in `dev/2026/12/25/2026-12-25-0443-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
+**Last rewritten**: 2026-12-26 07:09 PT (12-26 mail wake). Today's detail is in `dev/2026/12/26/2026-12-26-0634-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
@@ -24,9 +24,10 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 ## Now (12-25 STOP `21:34`; sprint 5 runs 12-25 to Thu 01-07)
 
 - **Plan:** Total 438 = heading sum = gh 438 (D 44, V 114, Q 52). Map v540 `1798262132-2bcc` is the next base_version. Bare `python3` works again (CIO 01MAQAXK8Q).
-- **Beta:** `b08a72ade0` (promoted 12-25 12:40), holding 2821, 2829, 2830, 2836 and the earlier documents update.
-- **Landed 12-25, not served** (Lead promotes in the next window, then Web's served reads; Arch and HOST validated the squashes, Arch's corrected method 01MARD4ESB): 2812 `46e4305400`, 2816 `10c08f81ff`, floor guard for 2835 `cb8d5a1937`, 2837 `a9203240c0`, 2839+2840 `88f535276e`, 2842 `5314767d4d`, 2843 `6dbe9625cf`, 2844 `bc16bb0c5b`. Close reads are on each plan row. Mark each close only after CLOSED and board Done.
+- **Beta:** `dbaf230b2e` (promoted 12-26 07:04 PST, run 51965028173; Lead 01MASE545J). It carries the eight 12-25 landings plus CIO's 2834 and 2848; Arch validated the commit layer (01MASEACB6).
+- **Served 12-26 07:04, awaiting Web's served reads** (asked by Lead 01MASE545J): 2812, 2816, floor guard for 2835 (2835 closes on it plus CXO's read; row 2 amended 12-26, OWED closed), 2837, 2839+2840 (2818 closes after 2839's read), 2842, 2843, 2844. Mark each close only after CLOSED and board Done.
 - **2845 (docs/ out of the image):** built `dc4814149a`, Arch PASS (01MARC5618). Waits on HOST's read; then Exec asks xian (01MARCB3N9); it stays out of the promotion without his yes; Web's served read after; revert on a missing file.
+- **2807 ruled A 12-26** (one-day check at the three different-day places; PPM 01MASEA5JC, CXO 01MASE8X0V fresh-date-words condition, Arch 01MASEACB6 agrees plus a plain-ordinal pin; issue comment 8096152708). Lead building.
 - **Order sent to Lead (01MARCE5B2), after the promotion:** 2807, 2808, 2819; 2841's router fix with 2847 if one PLANNED carries both (rule 7; `accounts` nit rides it); 2846 (delete SemanticIndexingService, ruled); 2850; 2849.
 - **Acceptance calls made 12-25 (on the issues):** 2835 closes on the guard plus CXO's served read; row 2 wording to amend on landing (OWED, trigger: 2835 served). 2841 closes only on the first-message delete confirm. 2843 scope: month-day either order, ISO, ordinal suffix; bare weekday out (2524's pins). 2816's ingest chunk-id item moved to 2555 (comment 8084670746).
 - **Closed and marked 12-25:** 2794, 2813, 2814, 2815, 2820, 2821, 2822, 2824, 2827, 2828, 2829, 2830, 2831, 2836.
