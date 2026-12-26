@@ -13,7 +13,7 @@
 
 ## Resume here (Sat 12-26 START)
 - **xian is off for the holiday weekend** but worked lightly on 12-25. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta 23cd7f6188 (2808, the overdue-line offer) since about 12:25 on 12-26; Web's five-case read pending. 2845 lands next, with its own promotion. Rollup's beta line changes when Web has read 2808, 0.9.0.1, alembic c2813docrec, healthy. Main 14 of 14 green.
+- **Served:** beta 9224cc7d69 (2845, docs folder out of the app) since 13:41 on 12-26; my /health read healthy, 0.9.0.1, alembic c2813docrec. Web's every-page read plus one real-model chat turn is pending; a missing file means Lead reverts first. 2808 was read by Web on 23cd7f6188: cases 1 to 5 pass, one sample each; the off-list case could not be arranged; the offer stays open after an unrelated message (with Lead).
 - **Beta serves bda2e45767 since 10:17 on 12-26** (2807, 2843's title key). Web read three dated phrasings: all save (one sample each). 2843 is open for Lead's close; the "for friday" half is 2851 (written, untested). 2808 going to review.
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Web read dbaf230b2e (12-26 07:23).** 2842 closed, but only partly what xian was told: a titled clear now asks "which one?" over the list and never offers the whole list; using the name is 2847. 2843 stays open ("for friday" becomes a title). 2835, 2844, 2839, 2840, 2818, 2812 pass. xian told in chat 12-26.
@@ -21,7 +21,7 @@
 - **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
 
 ### Asked, waiting on xian (no rush)
-- **2845: xian said yes 12-26 10:59 (via Janus).** Relayed to Lead 01MASW22V5274PMPF1VANQSKTB; decisions.log line in; card dropped. Owed: when it's served and Web has read it, tell xian and update the rollup and the card page's banner.
+- **2845: SERVED 12-26 13:41** on xian's 10:59 yes. Owed: when Web's read is in (Lead mails me), tell xian, update the rollup beta lines (four updates today: 07:04, 10:17, about 12:25, 13:41; add 2808's offer) and the card page banner.
 - **Sprint 5 follow-ups** (asked 13:08): PPM placed 2831, 2835, 2836, 2837, 2839, 2840, 2841, 2842 as "no goal" (01MAQGE9J8). My recommendation: fine as long as they never push a goal back. Then tell PPM.
 - **Ship #075** (Tue 12-29): theme "Set the Bar First", pattern "A test can pass and still miss". Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, checked by Docs and Comms. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
 - **"What changed" (2439) copy:** xian's, no date.
@@ -51,7 +51,7 @@
 - **Key register:** live in mediajunkie `docs/api-orgs-and-keys.md`. Same-day rows. Pard asks xian for the gaps once.
 - **Writing page:** website issue 60 closes when xian sees a late post work. **Memory index:** CIO brings the lasting choice by 2027-01-25; if not, ask.
 - 2763 (CXO); 2766 (HOST); 2635 closes on the next mod install (Pard or xian); methodology audit 12-29 (CIO).
-- **Pushes:** only `dev/` or `mailboxes/` start no staging deploy; `docs/` pushes do, until 2845 lands. Hold pushes only when Lead asks.
+- **Pushes:** `dev/`, `mailboxes/` and, since 2845 landed 12-26, `docs/`-only pushes start no staging deploy. Hold pushes only when Lead asks.
 
 ## Whenever fold: no graveyard (xian 12-13 evening)
 xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rollup's Your hand keeps this week's cards on top, and the rest sit folded under "Whenever you like". **Every Monday START, walk each folded card:** do it (it moves up with a reason), drop it (ask the owning seat whether it still matters, and remove it if not), or hand it to a seat (if a rule no longer requires xian). A card folded for two Mondays running goes to xian as a one-line keep-or-drop. First walk: Mon 12-14 START. **Added 12-17:** a folded card that a seat is waiting on, or that has a date, never stays folded. Move it up at once. Two misses in one day: the scope line sat under To discuss, and the board field sat folded.
