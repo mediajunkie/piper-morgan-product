@@ -1,9 +1,39 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-25 20:32 PST",
+ "as_of": "2026-12-25 22:02 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-2845-docs-out",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Lead",
+   "type": "pick",
+   "essence": "Leave the docs folder out of the deployed app? (2845)",
+   "hover": "Shorter waits to promote. Exec, Arch and HOST say yes.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "No rush; nothing waits on it"
+   },
+   "briefing": "The deployed app carries a copy of our docs folder, so every docs push rebuilds staging and promotions wait for it. Lead tested the app without the folder and it never looked for it: starting up, signed-in chat, the database update and the Claude connector. Yes means the folder stays out and docs-only pushes stop rebuilding staging. People using Piper see no change. One limit: the chat test used a stand-in for the AI. So Web checks beta right after it ships, and if any file is missing, Lead puts the folder back.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2845",
+   "ctxlabel": "The issue (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes, leave it out"
+     },
+     {
+      "label": "No, keep it in"
+     }
+    ]
+   },
+   "effort": "click",
+   "sprint": 5,
+   "rank": 1
+  },
   {
    "id": "pm-2572-usage-look",
    "project": "Piper",
@@ -25,7 +55,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2683-chat-turn",
@@ -48,7 +78,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2473-looks-2",
@@ -71,7 +101,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2577-rollback-token",
@@ -108,7 +138,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -130,7 +160,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2533-vpn",
@@ -152,7 +182,7 @@
     "done": "Told Exec 'ready for 2533'"
    },
    "effort": "sitting",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-invitation-sent",
@@ -174,7 +204,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2439-write",
@@ -196,7 +226,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-openai-sitting",
@@ -218,7 +248,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2468-sitting",
@@ -240,7 +270,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-2703-hand-counts",
@@ -269,7 +299,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-posture-paper",
@@ -291,7 +321,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-2608-read",
@@ -313,7 +343,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-seat-test-key",
@@ -354,7 +384,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 15
   }
  ]
 }
