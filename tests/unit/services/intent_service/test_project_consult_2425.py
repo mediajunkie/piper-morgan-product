@@ -561,7 +561,8 @@ def test_corpus_dry_run_makes_no_call_and_prints_the_plan(monkeypatch, capsys):
     # 648: +1, issue 2748's REVIEW row ("delete 1 and 99"), 2026-12-20.
     # 651: +3, issue 2547's three spending-limit phrasings (curated decline, REVIEW here),
     # landed 2026-12-21; Arch's ruling, mail 01MA8W8F25VN80SCWXRFYRCAB8.
-    assert rc == 0 and total == 651
+    # 655: +4, issue 2843's titled adds with a month-and-day due date, 2026-12-26.
+    assert rc == 0 and total == 655
     assert out == [
         f"rows: {total}",
         f"planned main calls: {total}",
