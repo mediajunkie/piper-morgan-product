@@ -23,7 +23,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-24 STOP `21:36`; sprint 5 starts Fri 12-25, runs to Thu 01-07)
 
-- **Plan (12-25 15:34):** Total 434 = heading sum = gh 434 (V 113, Q 50). Map v538 `1798241676-dc1a` is the next base_version. Bare `python3` works again (CIO 01MAQAXK8Q). Closed today, marked: 2794, 2813, 2814, 2815, 2820, 2821, 2822, 2824, 2827, 2828, 2829, 2830, 2831, 2836. Placed today: 2839-2845. Waiting on Arch-Review: 2816, 2837, 2839/2840, 2842. 2835/2841: Arch rules option 3 order. 2845: Lead classifies docs/ reads, Arch rules. Read every placement's milestone before setting a sprint (Fast Follow items take none).
+- **Plan (12-25 18:34):** Total 435 = heading sum = gh 435 (D 44, V 113, Q 50). Map v539 `1798252475-c6ee` is the next base_version. Bare `python3` works. Placed today: 2839-2846. Waiting on Arch-Review: 2816, 2837, 2839/2840, 2842, floor guard (2835), 2843 (complete, `3460270c3b`), 2844, 2812 (also HOST custody). 2841 waits for the router fix. 2845: Lead classifies docs/ reads. 2846: after 2812 lands.
 - **Beta:** `b569c9a78a`, version 0.9.0.1 (19:53 PT), carrying 2815, 2820, 2159 step 2 and the counts line. On main for the next promotion: 2818, 2822, 2823. Built and passed: 2828 (lands next).
 - **Closed and marked 12-24:** 2732, 2798, 1270 (superseded), 2794, 2815, 2820; 2824 (my duplicate of 2823).
 - **Sprint 5 goals:** 1 is done (2798, 2794); 2773 is in only if the router talk happens. Goal 2 is D1/D2: 2813+2814 have both reads on PR 2826 green; xian's snapshot is Mon 12-28 or later, at most 30 min before dispatch, counts run first (Exec). 2816 next. Goal 3 is 2611 and 2591.
