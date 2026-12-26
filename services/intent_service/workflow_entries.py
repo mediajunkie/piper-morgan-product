@@ -16,6 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from services.intent_service import below_floor_create as _bfc
 from services.intent_service import overdue_copy_complete as _occ
+from services.intent_service import overdue_line_offer as _olo
 from services.intent_service import project_todos_read as _ptr
 from services.intent_service import todo_project_attach as _attach
 from services.intent_service import workflow_dispatcher as _workflow_dispatcher
@@ -4237,6 +4238,16 @@ def register_default_workflows() -> None:
             entry_point=_occ.run_confirm_complete_overdue_copy_workflow,
             effect=EffectClass.READ,
             description="Re-ask the 2735 mark-one-overdue-copy-done question",
+            requires_context=["pending_action", "intent_service"],
+        ),
+        # Issue 2808 (Arch 01MASFVHSX6KZ5M3B8CDYP15WS): landing for the offer of the
+        # overdue same-titled line. The yes is taken at the pop seam
+        # (overdue_line_offer.handle_overdue_line_offer_turn); this entry writes
+        # nothing, it asks the offer again. action_triggered=False (the #1987 precedent).
+        _olo.OVERDUE_LINE_OFFER_WORKFLOW: WorkflowEntry(
+            entry_point=_olo.run_confirm_todo_overdue_line_offer_workflow,
+            effect=EffectClass.READ,
+            description="Re-ask the 2808 overdue-line offer",
             requires_context=["pending_action", "intent_service"],
         ),
         # #2184: generic-accept landing for the milestone pick (the carrier

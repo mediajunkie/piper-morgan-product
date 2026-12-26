@@ -108,5 +108,50 @@ rc=$?
 [ "$rc" = 0 ] && ok "no-case-branch role exits cleanly (rc=0)" || no "non-zero exit for undefined role → rc=$rc"
 grep -q "B4-SKIP: ppm (no spawn prompt defined" "$LOG" && ok "logs the skip reason for an undefined role" || no "missing skip-reason log → $(cat "$LOG")"
 
+# T15-T17: Belt 2 on mail v4 (row 11l). The real (non-dry) path with every outside effect faked: a fake
+# mail4 records its arguments and the body, a fake osascript records the desktop notice, HOME points at
+# the temp dir so no Slack hook file is found.
+F4="$T/fake-mail4"; FO="$T/fake-osascript"
+cat > "$FO" <<'FAKE'
+#!/usr/bin/env bash
+echo shown >> "$WD_T/osascript.calls"
+FAKE
+make_mail4(){ # $1 = exit code
+  cat > "$F4" <<FAKE
+#!/usr/bin/env bash
+printf '%s\n' "\$@" > "\$WD_T/mail4.args"
+while [ \$# -gt 0 ]; do [ "\$1" = --body-file ] && cp "\$2" "\$WD_T/mail4.body"; shift; done
+exit $1
+FAKE
+  chmod +x "$F4" "$FO"
+}
+real(){
+  : > "$LOG"; : > "$STATE"; rm -f "$T/mail4.args" "$T/mail4.body" "$T/osascript.calls"
+  printf 'STALE docs 9h (threshold 8h)\n' > "$FIX"
+  WD_T="$T" HOME="$T" MAIL4="$F4" WATCHDOG_OSASCRIPT="$FO" WATCHDOG_LOG="$LOG" WATCHDOG_STATE="$STATE" \
+    WATCHDOG_NUDGE_COOLDOWN=0 WATCHDOG_FREEZE_CMD="cat '$FIX'" bash "$W"
+}
+
+echo "── T15: v4 send — as watchdog, to exec and cio, logged sent, exit 0 ──"
+make_mail4 0; real; rc=$?
+[ "$rc" = 0 ] && ok "exit 0 on a sent alert" || no "rc=$rc on a sent alert"
+tr '\n' ' ' < "$T/mail4.args" | grep -q -- "send --as watchdog --to exec cio --type fyi" \
+  && ok "sends as watchdog to exec and cio" || no "args → $(tr '\n' ' ' < "$T/mail4.args" 2>/dev/null)"
+grep -q "status: sent" "$LOG" && ok "log says sent" || no "log → $(cat "$LOG")"
+[ -s "$T/osascript.calls" ] && ok "desktop notice shown first" || no "no desktop notice"
+
+echo "── T16: the alert body states roles and status only (HOST condition 4) ──"
+grep -q "docs" "$T/mail4.body" && grep -q "Status: stale" "$T/mail4.body" \
+  && ok "body names the role and the status" || no "body → $(cat "$T/mail4.body")"
+grep -qiE "01[0-9A-HJKMNP-TV-Z]{24}|action|run |re-prod|mailboxes/|[0-9]+h" "$T/mail4.body" \
+  && no "body carries an id, an instruction, a path or a count → $(cat "$T/mail4.body")" || ok "no id, instruction, path or count in the body"
+
+echo "── T17: a failed v4 send — logged with status only, desktop notice stands, exit 1 ──"
+make_mail4 2; real; rc=$?
+[ "$rc" = 1 ] && ok "exit 1 on a failed send" || no "rc=$rc on a failed send"
+grep -q "desktop only (roles: docs; status: v4 send failed)" "$LOG" && ok "failure logged, roles and status only" || no "log → $(cat "$LOG")"
+[ -s "$T/osascript.calls" ] && ok "desktop notice still shown" || no "no desktop notice on failure"
+ls "$T"/mailboxes 2>/dev/null && no "a mailbox was written by hand" || ok "no hand-written mailbox fallback"
+
 echo ""; echo "════ RESULT: $PASS passed, $FAIL failed ════"
 [ "$FAIL" = 0 ] && exit 0 || exit 1

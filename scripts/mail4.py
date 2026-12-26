@@ -454,7 +454,49 @@ def load_roles(tip):
     txt = show(tip, "roles.yaml")
     if txt is None:
         raise Unmeasured("roles.yaml missing on origin/main of the mail repo")
-    return (yaml.safe_load(txt) or {}).get("roles", {})
+    roles = (yaml.safe_load(txt) or {}).get("roles", {})
+    check_send_only(roles)
+    return roles
+
+
+# Row 11l (HOST's ruling 01MAQ6MZMX, 12-25): a send_only role (the duty-cycle watchdog) sends, never
+# receives, and only to the roles in its sends_to. It has no inbox, canary or owed list. Every other
+# role behaves as before: the skips below are one filter on the role set (Arch, same thread).
+def send_only_roles(roles):
+    return {r for r, v in roles.items() if (v or {}).get("send_only")}
+
+
+def check_send_only(roles):
+    """HOST condition 2: a bad sends_to fails loudly when roles.yaml loads, so a typo can't send an
+    alert nowhere."""
+    so = send_only_roles(roles)
+    problems = []
+    for r, v in roles.items():
+        v = v or {}
+        targets = v.get("sends_to")
+        if r in so:
+            if not v.get("pilot"):
+                problems.append(f"{r}: send_only needs pilot: true")
+            if not isinstance(targets, list) or not targets:
+                problems.append(f"{r}: send_only needs a non-empty sends_to list")
+                continue
+            for t in targets:
+                if t not in roles or not (roles.get(t) or {}).get("pilot"):
+                    problems.append(f"{r}: sends_to names {t!r}, not a pilot role")
+                elif t in so:
+                    problems.append(f"{r}: sends_to names {t!r}, a send_only role")
+        elif targets is not None:
+            problems.append(f"{r}: sends_to is only for a send_only role")
+    if problems:
+        raise RuntimeError("roles.yaml: " + "; ".join(problems))
+
+
+def refuse_send_only(role, roles, what):
+    """inbox, owed and the canary have nothing to do for a send_only role; say so, exit 2."""
+    if role in send_only_roles(roles):
+        print(f"{what}: {role} is send_only (no inbox); nothing to {what}", file=sys.stderr)
+        return 2
+    return None
 
 
 def commit(changes, message, attempts=6):
@@ -845,6 +887,27 @@ def cmd_send(a):
     if a.type == "canary" and (to != [sender] or cc):
         print("send: a canary goes only to yourself", file=sys.stderr)
         return 2
+    # Row 11l, HOST condition 1: refused before any write.
+    so = send_only_roles(roles)
+    to_so = [r for r in [*to, *cc] if r in so]
+    if to_so:
+        print(
+            f"send: {to_so} is send_only: it sends alerts and has no inbox, so it can't be addressed",
+            file=sys.stderr,
+        )
+        return 2
+    if sender in so:
+        allowed = (roles.get(sender) or {}).get("sends_to") or []
+        outside_so = [r for r in [*to, *cc] if r not in allowed]
+        if outside_so:
+            print(
+                f"send: {sender} sends only to {allowed}; refused for {outside_so}",
+                file=sys.stderr,
+            )
+            return 2
+        if a.in_reply_to:
+            print(f"send: {sender} has no reply path; --in-reply-to refused", file=sys.stderr)
+            return 2
     due = a.due
     if due and due.lower() == "none":
         due = None
@@ -929,6 +992,10 @@ def cmd_send(a):
         return 2
     # 2649 item 1 (xian 12-12, goal 6): read-before-send is the default for every send. The flag and
     # PIPER_MAIL4_REQUIRE_READ stay accepted so old command lines still work; they add nothing now.
+    if sender in so:
+        # HOST condition 4 / Exec's 3: no inbox, so no read-before-send hold; and an alert cites
+        # no seat's mail at all.
+        return send_only_finish(a, sender, to, cc, due, body, written, tip)
     start, seen = seen_load()
     if start is None:
         start = seen_start_now()
@@ -1071,6 +1138,39 @@ def cmd_send(a):
     return 0
 
 
+def send_only_finish(a, sender, to, cc, due, body, written, tip):
+    """A send from a send_only role: no seen list, no ack-on-act, and no mail id cited at all."""
+    msgs = all_messages(tip)
+    cited, ambiguous = cited_mail(a.subject + "\n" + written, msgs)
+    if cited or ambiguous or CUT_ID.findall(a.subject + "\n" + written):
+        print(
+            f"send: NOT SENT: {sender} cites no mail (HOST condition 4); found "
+            f"{len(cited) + len(ambiguous)} id(s)",
+            file=sys.stderr,
+        )
+        return 2
+    mid, t = ulid(), now_pt()
+    meta = {
+        "id": mid,
+        "from": sender,
+        "to": to,
+        "cc": cc,
+        "type": a.type,
+        "requires_ack": (ACK_DEFAULT.get(a.type, False) or bool(due))
+        if a.requires_ack is None
+        else a.requires_ack,
+        "due": due,
+        "in_reply_to": None,
+        "subject": a.subject,
+        "sent_at": t.isoformat(timespec="seconds"),
+    }
+    text = "---\n" + yaml.safe_dump(meta, sort_keys=False, allow_unicode=True) + "---\n\n" + body
+    path = f"messages/{t:%Y/%m/%d}/{mid}.md"
+    c = commit({path: lambda _old: text}, f"msg({sender}): {a.subject[:72]}")
+    print(f"sent {mid} → {', '.join(to + cc)}  ({path}, commit {c[:10]})")
+    return 0
+
+
 def cmd_inbox(a):
     roles = [r for r in (a.role or "").split(",") if r]
     if len(roles) > 1:
@@ -1081,6 +1181,7 @@ def cmd_inbox(a):
         # pass, not one per seat (Pard's mail-wake, 11-23). Lines are "<role> <id>".
         tip = fetch_tip()
         msgs = all_messages(tip)
+        # A send_only role needs no filter here: no send can reach it, so it lists nothing.
         for r in roles:
             ack = acks(tip, r)
             for m in sorted(msgs, key=lambda m: m["sent_at"]):
@@ -1089,6 +1190,11 @@ def cmd_inbox(a):
         return 0
     role = roles[0] if roles else my_role()
     tip = fetch_tip()
+    # Not on --ids (watchers): no send reaches a send_only role, so its list is empty anyway, and the
+    # watcher path keeps its one fetch and one read.
+    refused = None if a.ids else refuse_send_only(role, load_roles(tip), "inbox")
+    if refused:
+        return refused
     msgs = all_messages(tip)
     mine = [m for m in msgs if role in recipients(m)]
     ack = acks(tip, role)
@@ -1319,6 +1425,9 @@ def cmd_owed(a):
     role = a.role or my_role()
     if not role:
         raise Unmeasured("no role: pass --role, or run on a claude/<role>-cycle branch")
+    refused = refuse_send_only(role, load_roles(tip), "owed")
+    if refused:
+        return refused
     msgs = [m for m in all_messages(tip) if m.get("type") != "canary"]
     owed = sorted(owed_for(msgs, role, acks(tip, role), a.hours), key=lambda m: m["sent_at"])
     print(
@@ -1339,10 +1448,15 @@ def cmd_owed(a):
 def cmd_check(a):
     tip = fetch_tip()
     roles = load_roles(tip)
-    pilot = sorted(r for r, v in roles.items() if (v or {}).get("pilot"))
+    # Row 11l condition 3: one filter on the role set; the overdue count below runs on it unchanged.
+    so = send_only_roles(roles)
+    pilot = sorted(r for r, v in roles.items() if (v or {}).get("pilot") and r not in so)
     rc = 0
     if a.canary:
         me = a.as_role or my_role()
+        refused = refuse_send_only(me, roles, "canary")
+        if refused:
+            return refused
         ok, mid = canary(me)
         print(
             f"canary {mid} for {me}: {'PASS' if ok else 'FAIL (not seen in inbox, or ack not applied)'}"
