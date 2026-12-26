@@ -21,7 +21,7 @@
 - **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
 
 ### Asked, waiting on xian (no rush)
-- **2845, card `pm-2845-docs-out`** (carded at the 22:01 fire): leave `docs/` out of the deployed image; docs-only pushes stop starting staging deploys. Branch `lead/2845-docs-out-of-image`, tip dc4814149a; Arch PASS 01MARC5618, HOST PASS 01MARCGP4Y. **On yes:** ruling-relay to Lead, cc HOST, Arch, Web, PPM; it gets its own promotion, Web reads beta, a missing file means revert. Line in decisions.log. Tell Janus.
+- **2845: xian said yes 12-26 10:59 (via Janus).** Relayed to Lead 01MASW22V5274PMPF1VANQSKTB; decisions.log line in; card dropped. Owed: when it's served and Web has read it, tell xian and update the rollup and the card page's banner.
 - **Sprint 5 follow-ups** (asked 13:08): PPM placed 2831, 2835, 2836, 2837, 2839, 2840, 2841, 2842 as "no goal" (01MAQGE9J8). My recommendation: fine as long as they never push a goal back. Then tell PPM.
 - **Ship #075** (Tue 12-29): theme "Set the Bar First", pattern "A test can pass and still miss". Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, checked by Docs and Comms. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
 - **"What changed" (2439) copy:** xian's, no date.
@@ -30,13 +30,13 @@
 1. Docs' 17 unchecked audit boxes (01MAQ4X8TT): drop the boxes on six note-only lines; move the pattern review and the multi-agent templates to CIO; drop one obsolete folder; Docs runs five README checks on 12-28; "credit only unique additions" is xian's and CIO's. Then tell Docs, who adds hunk two for HOST's and Arch's reads.
 2. HOST (01MAQ5XH7M): the weekly audit workflow file names an outside person in an old rationale line; remove it going forward or not.
 
-### Cards open besides 2845 (none dated before 01-15)
+### Cards open (none dated before 01-15)
 - **`pm-2577-rollback-token`:** HOST's go is 01MANDBFB4. On the masked form: HOST (names check, rotation at 11 months) and Pard (register row the same day).
 - **`pm-seat-test-key`** (by Fri 01-15; Pard's check goes red 01-08): tell Web before xian starts; Web checks after.
 - **`pm-invitation-sent`:** on "sent", a one-line name-free fyi to HOST. Not before the holiday weekend is over.
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
 - **`pm-2533-vpn`:** ready; Docs reset the machine. xian says "ready for 2533" first, so Docs is there.
-- The rest: 2572, 2683, 2473 (answer to Lead), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper, 2608.
+- The rest: 2572, 2683, 2473 (answer to Lead), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
 - **Sprint 5** (to Thu 01-07; `docs/internal/planning/production-sprint-5-draft-2026-12-07.md`, first section governs). Goal 1: 2798 and 2794 closed; 2773 waits on 2810. Goal 2 (2813, 2814) served and closed 12-25. Goal 3: 2611's second row (HOST, CIO) and 2591.
@@ -46,7 +46,7 @@
 - **Export (2159):** goes into a sprint after the documents work (xian 12-25).
 - **2600:** repo seeded; tools moving. CIO tells me when steps 5 and 7 are tested; I name the cutover window (a morning between 06:01 and 10:01, no promotion, no sitting). The stall alert moves to v4, to Exec and CIO. Open: Duet's login, asked through Janus 12-24 (f297e47701); pass it to CIO and HOST.
 - **2764:** a local Slack read; blocked on a test workspace, which may need xian. Weigh it before asking.
-- **2608:** CIO's full read is Mon 12-28 START; put it in front of xian then.
+- **2608:** xian read the interim 12-26 11:00 and is ready to discuss; card dropped, opened in chat 12-26. CIO's full read is Mon 12-28 START; put it in front of xian then, with the widen-or-not question.
 - **2611:** closed for xian. HOST wants one line, "30", if xian ever reruns the listing.
 - **Key register:** live in mediajunkie `docs/api-orgs-and-keys.md`. Same-day rows. Pard asks xian for the gaps once.
 - **Writing page:** website issue 60 closes when xian sees a late post work. **Memory index:** CIO brings the lasting choice by 2027-01-25; if not, ask.
