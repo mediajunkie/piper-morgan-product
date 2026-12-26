@@ -4,6 +4,17 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 
 ## Mine when slotted (every issue named in this file re-read 11-28 at START; closed rows removed: 2384, 2364, 2454, 2425, 2470's decline. **12-02 18:46: state of each named issue re-read with `gh`; removed 2475 and 2452 (CLOSED) and the `lead/rerun-served-base` row (both commits are on main); 2195's row rewritten; the four rows below added.** **2026-12-04 21:48 STOP: 22 rows removed or rewritten against `gh` state and the day's log (2513, 2512, 2282, 2471 CLOSED; the ceiling, the second test database and the precheck parity line landed; CXO's search-reply question became 2517); thirteen current rows lead the list.**)
 
+**Added 12-26 START (owner-label check listed these thirteen with no row here; hashes and mail ids are from the 12-25 session log):**
+
+- **2842, 2844, 2837, 2839, 2840, 2843 (landed 12-25, not served).** key: 1225-landings-serve. Next: one promotion in the 07:00 to 21:00 PT window, then Web's served reads, then the closes per each issue's acceptance rows. 2818 closes after 2839 is served. — **Filed**: 2026-12-26
+- **2835 (clear by name).** The floor guard landed 12-25 (`cb8d5a1937`); closes on the guard once served and read (PPM). Stays neutral in public (HOST). — **Filed**: 2026-12-26
+- **2841 ('delete <title>' with no noun).** The guard landed 12-25; the issue stays open for the router fix. Rule 7: PLANNED with bars (x6 sentinel table plus full corpus x1), HOST's GO. Trigger: the guard served. Arch's `accounts` nit rides its tip. — **Filed**: 2026-12-26
+- **2847 (clear my to-do <title> through the router's targets).** Same PLANNED as 2841's router fix if the sentinel table can carry it. Trigger: the guard served. — **Filed**: 2026-12-26
+- **2845 (docs/ out of the image).** Built on `lead/2845-docs-out-of-image` at `dc4814149a`; Arch-Review 01MARC56189C9DN7EVPV5GEVW0, Custody-Read 01MARCGP4Y0SDTAK581BYNCYDK. Waits on xian's yes through Exec (asked 01MARC2H24B86D6KR3ZT0Q4JXD). — **Filed**: 2026-12-26
+- **2850 (three error messages link to an address never served).** Measure first. PPM's order: after 2846. — **Filed**: 2026-12-26
+- **2849 (PIPER.defaults.md names folders the app lacks).** Measure whether the block reaches a prompt first. PPM's order: after 2850. — **Filed**: 2026-12-26
+- **2838 (corpus: the phrasings replies tell a person to type).** PPM's order: after 2811's arms. Trigger: the rows ahead of it in PPM's order (01MARCE5B2VNBEZMBBMWEHNER4) are done or blocked. — **Filed**: 2026-12-26
+
 **State at 12-19 evening (these lines supersede the older rows for the same issue further down):**
 
 - **2547, three rows before close (12-19).** key: 2547-slack-sender-only. **DONE 12-21:** 2547 closed; the Slack row is issue 2764 and the OpenAI row is issue 2765 (CXO's served reads); the decline is served. 2567's milestone-deadline example was not part of candidate A and stays with issue 2567 (open, owner:lead). — **Filed**: 2026-12-19
