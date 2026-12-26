@@ -304,8 +304,11 @@ async def _accept(
     if len(rows) > 1:
         # Several copies: the one-or-all question over the offered ids. Never all on
         # the offer's yes (Arch).
-        from services.intent_service.todo_handlers import shared_title_line_tag
+        from services.intent_service.temporal_utils import due_day_of
 
+        zone, today = _zone_and_today(user_today, user_zone)
+        # CXO (mail 01MASQG8KHEE7XQ5CZCX43DPZG): the person just called this line "the
+        # overdue one", so the question names it as the list did, not by "due <date>".
         question = tlp.arm_group_line_question(
             tlp.VERB_COMPLETE,
             rows,
@@ -314,7 +317,8 @@ async def _accept(
             session_id,
             intent_service.workflow_offer_service,
             payload.get("user_id"),
-            tag=shared_title_line_tag(rows[0], todos, offered),
+            tag=tlp.listed_line_tag(due_day_of(getattr(rows[0], "due_date", None), zone), today),
+            tag_as_listed=True,
         )
         logger.info("todo_overdue_line_offer_to_line", session_id=session_id, copies=len(rows))
         return {
@@ -370,16 +374,33 @@ async def _decline(
     from services.intent_service import todo_line_pick as tlp
 
     origin = await tlp._with_fresh_line_tag(payload.get("origin") or {}, user_id, intent_service)
-    tlp._rearm(intent_service.workflow_offer_service, session_id, user_id, origin, reasked=False)
     ids = [str(i) for i in origin.get("line_ids") or []]
+    question = declined_line(
+        origin.get("line_text") or "",
+        len(ids),
+        shown_line_number(session_id, payload.get("user_id") or user_id, ids),
+        origin.get("line_tag") or "no due date",
+    )
+    # The question stored is the one said this turn (issue 1665), armed here.
+    intent_service.workflow_offer_service.set_pending_offer(
+        session_id,
+        tlp._offer(
+            origin.get("verb") or tlp.VERB_COMPLETE,
+            ids,
+            origin.get("line_text") or "",
+            origin.get("noun") or "todo",
+            origin.get("user_id"),
+            origin.get("original_message") or "",
+            question,
+            reasked=False,
+            tag=origin.get("line_tag") or "",
+            tag_as_listed=bool(origin.get("line_tag_as_listed")),
+        ),
+        user_id=user_id,
+    )
     logger.info("todo_overdue_line_offer_declined", session_id=session_id)
     return {
-        "message": declined_line(
-            origin.get("line_text") or "",
-            len(ids),
-            shown_line_number(session_id, payload.get("user_id") or user_id, ids),
-            origin.get("line_tag") or "no due date",
-        ),
+        "message": question,
         "intent_data": {
             "category": "execution",
             "action": tlp.CLARIFY_GROUP_LINE_WORKFLOW,

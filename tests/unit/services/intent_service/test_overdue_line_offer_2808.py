@@ -41,6 +41,10 @@ DEC_21 = datetime(2020, 12, 21, 12, 0, tzinfo=timezone.utc)  # a Monday
 DEC_14 = datetime(2020, 12, 14, 12, 0, tzinfo=timezone.utc)
 NEITHER = 'Neither of the 2 "review prs" (no due date) is overdue.'
 LINE_3_Q = '"review prs" (no due date) is on your list 2 times. Complete one, or both?'
+LINE_4_Q = (
+    '"review prs" (overdue, was due Mon, Dec 21, 2020) is on your list 2 times. '
+    "Complete one, or both?"
+)
 RELEASE = "Okay — I haven't touched your to-dos. Nothing has been changed."
 
 
@@ -157,15 +161,29 @@ async def test_a_line_of_several_is_offered_as_a_line_and_yes_asks_one_or_all(
         "Look at line 4 instead? (yes/no)"
     )
     out = await _answer("yes", intent_service, store)
-    assert out["message"] == (
-        '"review prs" (due Dec 21, 2020) is on your list 2 times. Complete one, or both?'
-    )
+    # CXO (mail 01MASQG8KHEE7XQ5CZCX43DPZG): the list's own words for the line, not
+    # "due Dec 21, 2020", right after the person called it the overdue one.
+    assert out["message"] == LINE_4_Q
     assert service.completed_ids == []  # a yes never completes them all
     record = store.slot["pending_action"]
     assert record["kind"] == tlp.GROUP_LINE_KIND
     assert record["line_ids"] == [r.id for r in _line_4(rows)]
     out = await _answer("one", intent_service, store)
     assert service.completed_ids == [_line_4(rows)[0].id]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("overdue_copies", [2])
+async def test_the_one_or_all_question_keeps_the_lists_words_when_asked_again(
+    handlers, store, service, rows, intent_service
+):
+    """The tag is worked out again on the answer turn (2807), in the same words."""
+    await _to_the_offer(handlers, store, intent_service)
+    await _answer("yes", intent_service, store)
+    out = await _answer("hmm, the purple one", intent_service, store)
+    assert LINE_4_Q in out["message"]
+    assert "(due Dec 21, 2020)" not in out["message"]
+    assert service.completed_ids == []
 
 
 # --- item 3: the overdue line is off the shown list ----------------------------------
@@ -219,9 +237,30 @@ async def test_no_changes_nothing_and_asks_line_3s_question_again(
     record = store.slot["pending_action"]
     assert record["kind"] == tlp.GROUP_LINE_KIND
     assert record["line_ids"] == [r.id for r in _line_3(rows)]  # the recorded ids
+    assert store.slot["question"] == out["message"]  # the question stored is the one said
     out = await _answer("both", intent_service, store)
     assert service.completed_ids == [r.id for r in _line_3(rows)]
     assert _open(_line_4(rows)) == [True]
+
+
+@pytest.mark.asyncio
+async def test_no_names_line_3_by_its_tag_when_the_list_no_longer_shows_it(
+    handlers, store, service, rows, intent_service
+):
+    """CXO's call 1 (mail 01MASQG8KHEE7XQ5CZCX43DPZG): the tag stands in for the number."""
+    from services.intent_service.conversation_context import get_or_create_context
+
+    await _to_the_offer(handlers, store, intent_service)
+    shown = get_or_create_context(h._SESSION, user_id=h._USER).last_numbered_list
+    gone = {r.id for r in _line_3(rows)}
+    shown.groups = [g for g in shown.groups if not gone & set(g)]
+    out = await _answer("no", intent_service, store)
+    assert out["message"] == (
+        'Okay — nothing has been changed. Of the 2 "review prs" (no due date), '
+        "complete one, or both?"
+    )
+    assert service.completed_ids == []
+    assert store.slot["pending_action"]["line_ids"] == [r.id for r in _line_3(rows)]
 
 
 # --- item 5: neither yes nor no ------------------------------------------------------
