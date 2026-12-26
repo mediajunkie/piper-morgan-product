@@ -24,7 +24,7 @@ Draft the Weekly Ship newsletter using the canonical template, voice guide, proc
 Invoke this skill when:
 
 - PM says "draft Ship #NNN" or "synthesize the workstream memos" or "draft the Weekly Ship"
-- All 6 workstream-NNN memos are in `mailboxes/exec/inbox/` and a theme has been agreed
+- All 6 workstream-NNN memos have arrived (on mail v4, subject `workstream-NNN-{role}-{date}`; a v3 file shows in `python3 scripts/mailbox_root.py --ls mailboxes/exec/inbox`) and a theme has been agreed
 - You're picking up Ship drafting work after compaction or context loss
 
 **Do NOT skip the canonical-artifacts loading step under time pressure.** This is exactly when the v0.1 failure mode fires.
@@ -46,7 +46,7 @@ Invoke this skill when:
 
 | # | What | Path |
 |---|---|---|
-| 5 | All 6 workstream memos | `mailboxes/exec/inbox/workstream-{NNN}-{role}-{date}.md` (for roles: arch, cio, comms, cxo, host, ppm) |
+| 5 | All 6 workstream memos | v4: `scripts/mail4.py read ID`, subject `workstream-{NNN}-{role}-{date}`; v3: `python3 scripts/mailbox_root.py --show mailboxes/exec/inbox/workstream-{NNN}-{role}-{date}.md` (for roles: arch, cio, comms, cxo, host, ppm) |
 | 6 | Omnibus logs for Fri–Thu window | `docs/omnibus-logs/2026-MM-DD-omnibus-log.md` for each day in the window |
 | 7 | **Editorial calendar CSV** (REQUIRED for the External section) | `docs/internal/planning/comms/editorial-calendar.csv` |
 | 8 | **Published-post drafts** (for any post you'll describe in External) | `docs/public/comms/drafts/published/{slug}.md` |

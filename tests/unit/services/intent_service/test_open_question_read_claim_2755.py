@@ -243,8 +243,9 @@ async def test_the_first_contact_question_marks_a_read_it_releases_on(monkeypatc
 
 
 def test_every_handler_that_reads_the_router_marks_before_it_releases():
-    """Five handlers ask the router about an answer they cannot bind (the fifth, the
-    grouped delete confirm, since issue 2757). Each must mark the turn between that
+    """Six handlers ask the router about an answer they cannot bind (the fifth, the
+    grouped delete confirm, since issue 2757; the sixth, the overdue-line offer, since
+    issue 2808). Each must mark the turn between that
     read and the ``return None`` that releases the question. Issue 2771 adds one more
     caller, the read at the drop in ``process_intent``, which marks the same way and
     is held to one call site by its own pin
@@ -265,6 +266,7 @@ def test_every_handler_that_reads_the_router_marks_before_it_releases():
         "services/intent_service/delete_todo_pick.py",
         "services/intent_service/first_contact.py",
         "services/intent_service/grouped_confirm_ordinal.py",
+        "services/intent_service/overdue_line_offer.py",  # issue 2808
         "services/intent_service/released_question.py",  # issue 2771: the read at the drop
         "services/intent_service/reminder_clear.py",
         "services/intent_service/todo_line_pick.py",

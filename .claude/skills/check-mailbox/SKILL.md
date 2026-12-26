@@ -24,8 +24,10 @@ Use this skill:
 ### Step 1: Check Your Inbox
 
 ```bash
-ls mailboxes/{your-role-slug}/inbox/
+python3 scripts/mailbox_root.py --ls mailboxes/{your-role-slug}/inbox
 ```
+
+Read through `scripts/mailbox_root.py` (issue 2600), not `ls`: it reads wherever the mail lives, in this worktree today and in the private mail clone after the cutover. Exit 4 means the mail was not measured: never read that as an empty inbox. `MANIFEST.md` is the index, not mail.
 
 **Role slugs**: `arch`, `cio`, `lead`, `comms`, `ppm`, `cxo`, `host`, `docs`, `exec`, `spec`
 
@@ -35,7 +37,7 @@ ls mailboxes/{your-role-slug}/inbox/
 python3 scripts/mail4.py inbox --role {your-role-slug}
 ```
 
-Read each message with `scripts/mail4.py read ID`, act on it, then `scripts/mail4.py ack ID done` (or `read` / `declined`). Your first `inbox` of the day also runs the daily canary. Mail to in-repo seats goes through `scripts/mail4.py send`; v3 (`mail-send.sh`) stays as the fallback until 2026-11-23. The mailbox is empty only when both are. Ops: `docs/internal/operations/mail-v4-pilot.md`.
+Read each message with `scripts/mail4.py read ID`, act on it, then `scripts/mail4.py ack ID done` (or `read` / `declined`). Your first `inbox` of the day also runs the daily canary. Mail to in-repo seats goes through `scripts/mail4.py send`; v3 (`mail-send.sh`) is for parties not on v4 (CLAUDE.md, "Mail"). The mailbox is empty only when both are. Ops: `docs/internal/operations/mail-v4-pilot.md`.
 
 **If empty**: Note "Mailbox empty" in session log and proceed with assigned work.
 
@@ -44,7 +46,7 @@ Read each message with `scripts/mail4.py read ID`, act on it, then `scripts/mail
 ### Step 2: Read Each Message
 
 For each file in inbox:
-1. Read the full message
+1. Read the full message: `python3 scripts/mailbox_root.py --show mailboxes/{your-slug}/inbox/{filename}` (the text is for you only: never log it or paste it into output other seats see)
 2. Note the headers:
    - `From`: Who sent it
    - `Response-Requested`: yes/no
@@ -56,14 +58,14 @@ For each file in inbox:
 After reading each message:
 
 ```bash
-mv mailboxes/{your-slug}/inbox/{filename} mailboxes/{your-slug}/read/
+scripts/mailbox_file.py {your-slug} {filename} [{filename} ...]
 ```
 
 **Why move?** Messages in `inbox/` = unread. Moving to `read/` prevents re-reading next session.
 
-**Move only what you read, by name.** Copy each filename from your own read or skim output into the `mv`. Never derive the list from the inbox: a glob, `for f in $(ls inbox)` and `ls | xargs mv` all file whatever synced since you looked, unread.
+**Move only what you read, by name.** Copy each filename from your own read or skim output into the command. Never derive the list from the inbox: a glob, `for f in $(ls inbox)` and `ls | xargs mv` all file whatever synced since you looked, unread.
 
-**The `mv` alone is not durable.** It changes only your worktree. To land the move on `origin/main`, send it through `scripts/mail-send.sh` in one call, passing BOTH sides of the move (the `inbox/` path and the `read/` path) plus any outbound memo paths: `scripts/mail-send.sh "mail({role}): triage N" mailboxes/{you}/inbox/{f} mailboxes/{you}/read/{f}`. Never `git add`/`git commit` a mailbox path. Do not cc PM or address mail to PM (route PM-needed items to `exec`). Full workflow: CLAUDE.md, "The mailbox workflow" (refreshed 2026-10-05 by Docs, #1909 skills review).
+`mailbox_file.py` builds the move from `origin/main` and pushes it fast-forward, touching no working tree; it refuses a name not in the inbox, and files nothing unless every name passes (2600 step 5). Never `mv`, `git add` or `git commit` a mailbox path. Do not cc PM or address mail to PM (route PM-needed items to `exec`). Full workflow: CLAUDE.md, "The mailbox workflow" (refreshed 2026-10-05 by Docs, #1909 skills review).
 
 ### Step 4: Handle Response-Requested
 
@@ -115,14 +117,14 @@ In your session log, record:
 
 ```bash
 # 1. Check inbox
-ls mailboxes/docs/inbox/
-# Output: memo-cio-skill-response-2026-01-21.md
+python3 scripts/mailbox_root.py --ls mailboxes/docs/inbox
+# Output: MANIFEST.md, memo-cio-skill-response-2026-01-21.md
 
 # 2. Read message
-# [Use Read tool on the file]
+python3 scripts/mailbox_root.py --show mailboxes/docs/inbox/memo-cio-skill-response-2026-01-21.md
 
-# 3. Move to read/
-mv mailboxes/docs/inbox/memo-cio-skill-response-2026-01-21.md mailboxes/docs/read/
+# 3. File it in read/
+scripts/mailbox_file.py docs memo-cio-skill-response-2026-01-21.md
 
 # 4. If Response-Requested: yes, create response in sender's inbox
 # [Create response file in mailboxes/cio/inbox/]
@@ -138,8 +140,8 @@ mv mailboxes/docs/inbox/memo-cio-skill-response-2026-01-21.md mailboxes/docs/rea
 
 ```bash
 # 1. Check inbox
-ls mailboxes/lead/inbox/
-# Output: (empty)
+python3 scripts/mailbox_root.py --ls mailboxes/lead/inbox
+# Output: MANIFEST.md (no mail)
 
 # 2. Log in session log:
 # "### 9:00 AM - Mailbox Check

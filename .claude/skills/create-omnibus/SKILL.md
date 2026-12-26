@@ -65,7 +65,7 @@ ls dev/$YEAR/$MONTH/$DAY/*log*.md
 ls dev/$YEAR/$MONTH/$DAY/*log*.md | wc -l
 
 # Check for cloud agent artifacts in mailboxes
-find mailboxes/*/read/ -name "*$TARGET*" -type f
+python3 scripts/mailbox_root.py --tree mailboxes | grep -E "^[^/]+/read/[^/]*$TARGET"   # 2600: reads wherever the mail lives
 
 # Check dev/active for same-day items
 find dev/active/ -name "*$TARGET*" -type f

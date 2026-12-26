@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# duty-cycle-watchdog.sh v2.4 — detect + NUDGE PM + SPAWN-FRESH (Belt 4, default off).
+# duty-cycle-watchdog.sh v2.5 — detect + NUDGE PM + SPAWN-FRESH (Belt 4, default off).
 #
 # Run by launchd (a pure OS job — ZERO Claude agents, no persona-fork; the cure for the scheduled-task
 # approach PM rejected 2026-06-14). Hourly it: fetches origin, runs the freeze-check, and on a NEWLY-stale
@@ -161,13 +161,13 @@ if [ -n "$SPAWN_ROLES" ] && [ "$n_stale" -lt "$INFRA_N" ]; then
     # Build per-role spawn prompt (must be self-contained)
     case "$role" in
       cio)
-        SPAWN_PROMPT="You are CIO (Chief Innovation Officer) for Piper Morgan (role-slug: cio), resuming from a watchdog-detected stall (B4 spawn-fresh). Working directory is the repo root. Read dev/active/cio-carry-forward.md and dev/active/cio-standing-items.md. Check mailboxes/cio/inbox/ for new mail. Drain all unblocked CIO work using the duty-cycle-tick skill. Commit and push to origin/main when done. Exit when the fire is complete. This is a one-shot autonomous session."
+        SPAWN_PROMPT="You are CIO (Chief Innovation Officer) for Piper Morgan (role-slug: cio), resuming from a watchdog-detected stall (B4 spawn-fresh). Working directory is the repo root. Read dev/active/cio-carry-forward.md and dev/active/cio-standing-items.md. First run scripts/mail4.py inbox --role cio and read each message it lists; then check mailboxes/cio/inbox/ for older mail. Drain all unblocked CIO work using the duty-cycle-tick skill. Commit and push to origin/main when done. Exit when the fire is complete. This is a one-shot autonomous session."
         ;;
       exec)
-        SPAWN_PROMPT="You are Chief of Staff (Exec) for Piper Morgan (role-slug: exec), resuming from a watchdog-detected stall (B4 spawn-fresh). Read dev/active/exec-carry-forward.md. Check mailboxes/exec/inbox/ for new mail. Drain all unblocked work using the duty-cycle-tick skill. Commit and push to origin/main. Exit when complete."
+        SPAWN_PROMPT="You are Chief of Staff (Exec) for Piper Morgan (role-slug: exec), resuming from a watchdog-detected stall (B4 spawn-fresh). Read dev/active/exec-carry-forward.md. First run scripts/mail4.py inbox --role exec and read each message it lists; then check mailboxes/exec/inbox/ for older mail. Drain all unblocked work using the duty-cycle-tick skill. Commit and push to origin/main. Exit when complete."
         ;;
       docs)
-        SPAWN_PROMPT="You are Documentation Management (Docs) for Piper Morgan (role-slug: docs), resuming from a watchdog-detected stall (B4 spawn-fresh). Working directory is the repo root. Read dev/active/docs-carry-forward.md and dev/active/docs-standing-items.md. Check mailboxes/docs/inbox/ for new mail. Drain all unblocked Docs work using the duty-cycle-tick skill. Commit and push to origin/main when done. Exit when the fire is complete. This is a one-shot autonomous session."
+        SPAWN_PROMPT="You are Documentation Management (Docs) for Piper Morgan (role-slug: docs), resuming from a watchdog-detected stall (B4 spawn-fresh). Working directory is the repo root. Read dev/active/docs-carry-forward.md and dev/active/docs-standing-items.md. First run scripts/mail4.py inbox --role docs and read each message it lists; then check mailboxes/docs/inbox/ for older mail. Drain all unblocked Docs work using the duty-cycle-tick skill. Commit and push to origin/main when done. Exit when the fire is complete. This is a one-shot autonomous session."
         ;;
       *)
         echo "$ts B4-SKIP: $role (no spawn prompt defined; add a case branch)" >> "$LOG"
@@ -240,40 +240,43 @@ if [ "$DRYRUN" = 1 ]; then
 fi
 
 # Belt 1 — macOS desktop notification (immediate).
-/usr/bin/osascript -e "display notification \"$BODY\" with title \"$TITLE\" sound name \"Basso\"" 2>/dev/null
+"${WATCHDOG_OSASCRIPT:-/usr/bin/osascript}" -e "display notification \"$BODY\" with title \"$TITLE\" sound name \"Basso\"" 2>/dev/null
 
-# Belt 2 — durable memo via push-to-ref (survives being away from the desktop).
-# 2026-10-03: PM retired their mailbox; Exec's inbox is PM's proxy, so the durable copy lands there (belts 1 and 3 still reach PM live).
-# (Previously: straight to PM's own mailbox — no agent relay (v2.4, see the header note for why the
-# 2026-07-12 CIO-hop was removed). This memo's only job is to survive being away from the desktop;
-# belts 1 and 3 do the live delivery, so this one no longer depends on any agent's cadence to reach PM.
-MEMO="mailboxes/exec/inbox/alert-duty-cycle-stall-$(date '+%Y-%m-%d-%H%M').md"
-cat > "$REPO/$MEMO" <<EOF
----
-from: duty-cycle-watchdog (automated)
-to: exec
-date: $(date '+%Y-%m-%d')
-subject: $TITLE
-priority: high — automated freeze-watcher nudge, delivered direct (no agent relay)
----
-
-# $TITLE
-
-$BODY
-
-- **Detected**: $ts (freeze-watcher hourly run); thresholds per \`dev/active/duty-cycle-registry.tsv\`.
-- **Newly nudge-worthy**: $nudge_list   ·   **all currently stale**: $SUMMARY
-- **Action**: re-prod the listed role's session. If many at once, wake the machine/app — one wake covers it. (You likely already saw this via the desktop notification or Slack — this memo is the durable copy, in case both were missed.)
-
-*(Automated nudge — duty-cycle-watchdog.sh. Dedup'd: re-pings ~$((COOLDOWN/3600))h while still stale. Delivered direct as of 2026-08-29 (v2.4) — see the header note for the removed CIO-relay history.)*
-EOF
-if PIPER_REPO="$REPO" "$REPO/scripts/mail-send.sh" "mail(watchdog): $TITLE" "$MEMO" >/dev/null 2>&1; then
-  rm -f "$REPO/$MEMO"   # delivered to origin/main via push-to-ref; drop the local copy (no main-checkout residue)
-  echo "$ts NUDGE sent — desktop + mailbox (roles: $nudge_list; n_stale=$n_stale)" >> "$LOG"
+# Belt 2 — durable copy on mail v4 (row 11l, 2026-12-26; Exec 01MANVAS9Z, HOST 01MAQ6MZMX, Arch 01MANWCX86).
+# It sends as its own send_only role `watchdog`, to Exec and CIO, both in to: (so one of them stalled
+# still leaves a reader). No read-before-send hold applies to it. The body states only re-checkable
+# facts: which roles, and their status. No other seat's mail, no counts, no instruction to act, because
+# `--as` is honour-based and a mail "from watchdog" proves nothing alone. A failed send is logged with
+# the role names and the status only; there is no hand-written mailbox fallback, the desktop notice
+# above still stands, and the script exits 1 so the caller sees it.
+# (Before: a v3 memo into mailboxes/exec/inbox/ via mail-send.sh. History in git.)
+send_rc=0
+ALERT_BODY=$(mktemp "${TMPDIR:-/tmp}/watchdog-alert.XXXXXX")
+{
+  echo "Duty-cycle watchdog stall alert (automated)."
+  echo
+  echo "Roles past their silence threshold: $nudge_list"
+  echo "Status: stale"
+  [ "$n_stale" -ge "$INFRA_N" ] && echo "Shape: several roles at once (machine or app asleep is the usual cause)"
+} > "$ALERT_BODY"
+SUBJECT="Stall alert: $nudge_list"
+[ -n "${WATCHDOG_TEST_SEND:-}" ] && SUBJECT="TEST stall alert: $nudge_list"
+# Cron's PATH has no shim, so bare python3 would be the system one without PyYAML: name the tools
+# Python (issue 2833); verify-only, never builds. MAIL4 overrides the command for tests.
+if [ -n "${MAIL4:-}" ]; then
+  M4=("$MAIL4")
 else
-  rm -f "$REPO/$MEMO" 2>/dev/null
-  echo "$ts NUDGE — desktop only (mail-send failed; roles: $nudge_list)" >> "$LOG"
+  TOOLS_PY=$("$REPO/scripts/ensure-tools-python.sh" 2>/dev/null) || TOOLS_PY=python3
+  M4=("$TOOLS_PY" "$REPO/scripts/mail4.py")
 fi
+if PIPER_REPO="$REPO" "${M4[@]}" send --as watchdog --to exec cio --type fyi \
+     --subject "$SUBJECT" --body-file "$ALERT_BODY" >/dev/null 2>&1; then
+  echo "$ts NUDGE sent — desktop + v4 (roles: $nudge_list; status: sent)" >> "$LOG"
+else
+  send_rc=1
+  echo "$ts NUDGE — desktop only (roles: $nudge_list; status: v4 send failed)" >> "$LOG"
+fi
+rm -f "$ALERT_BODY"
 
 # Belt 3 — Slack incoming-webhook, if PM configured one (~/.piper-watchdog-slack-webhook).
 HOOK_FILE="$HOME/.piper-watchdog-slack-webhook"
@@ -282,4 +285,4 @@ if [ -f "$HOOK_FILE" ]; then
   [ -n "$WEBHOOK" ] && curl -s -m 10 -X POST -H 'Content-type: application/json' \
     --data "{\"text\":\":rotating_light: ${TITLE} — ${SUMMARY}\"}" "$WEBHOOK" >/dev/null 2>&1
 fi
-exit 0
+exit "$send_rc"
