@@ -15,7 +15,7 @@ import os
 from typing import List, Optional, Set, Union
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from services.database.models import DocumentDB, User
@@ -234,6 +234,19 @@ class DocumentRepository:
         """Delete a saved output's record before the saved output itself. ``owner_id`` is
         the saved output's own owner."""
         return await self._delete_linked(DocumentDB.artifact_id == artifact_id, owner_id)
+
+    async def count_holding_base_id(self, chromadb_base_id: str) -> int:
+        """How many rows hold this base id, whoever owns them (issue 2816).
+
+        Asked after a row's delete is flushed, so the answer is "how many others". Not
+        owner-scoped on purpose: a row of anyone's that holds the base id keeps the chunks.
+        """
+        result = await self.session.execute(
+            select(func.count())
+            .select_from(DocumentDB)
+            .where(DocumentDB.chromadb_base_id == chromadb_base_id)
+        )
+        return int(result.scalar_one())
 
     async def _delete_linked(self, link, owner_id: Union[str, UUID, None]) -> Optional[str]:
         owner_uuid = _as_uuid_or_none(owner_id)
