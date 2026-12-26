@@ -156,11 +156,52 @@ def test_the_predicate_reads_the_record_and_nothing_else():
 
 
 def test_the_reason_is_the_one_the_consult_writes():
-    """The string is the consult's own; if it is renamed there this fails."""
+    """The strings are the consult's own; if one is renamed there this fails."""
     import inspect
 
     assert bfc.BELOW_FLOOR_REASON == "sub_threshold"
     assert 'reason = "sub_threshold"' in inspect.getsource(inversion_live.consult_inversion_live)
+    assert bfc.PLAN_BELOW_FLOOR_REASON == "plan_sub_threshold"
+    assert 'return None, "plan_sub_threshold"' in inspect.getsource(
+        inversion_live._resolve_plan_for_dispatch
+    )
+    assert bfc.BELOW_FLOOR_REASONS == {"sub_threshold", "plan_sub_threshold"}
+
+
+# --- Arch's review (mail 01MASVYTZHYE5PY3VVGENDTMYG): a plan with a step under the floor
+
+
+PLAN_BELOW = LiveRouteProvenance(routed_live=False, reason="plan_sub_threshold")
+
+
+@pytest.mark.asyncio
+async def test_a_plan_with_a_step_under_the_floor_asks_before_its_create(
+    monkeypatch, service, todos, created
+):
+    """The router planned several steps and one was under the floor, so the whole turn
+    is on the older road with no arguments. A create reached there asks, and stores
+    nothing before the yes."""
+    _router_says(monkeypatch, PLAN_BELOW)
+    sid = _sid()
+    out = await _send(monkeypatch, service, sid, "add a to-do to wax the oar locks", None)
+    assert out.message == 'Add "wax the oar locks" to your to-dos? (yes/no)'
+    assert created == []
+    _router_says(monkeypatch, None)
+    await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert [c["text"] for c in created] == ["wax the oar locks"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "reason", ["plan_not_live", "plan_not_rail_dispatchable", "plan_not_read_effect"]
+)
+async def test_the_other_plan_reasons_are_not_confidence_signals(
+    monkeypatch, service, todos, created, reason
+):
+    _router_says(monkeypatch, LiveRouteProvenance(routed_live=False, reason=reason))
+    out = await _send(monkeypatch, service, _sid(), "add a to-do to wax the oar locks", None)
+    assert not out.message.endswith("(yes/no)")
+    assert [c["text"] for c in created] == ["wax the oar locks"]
 
 
 def test_only_the_to_do_create_declares_it():

@@ -191,7 +191,9 @@ arguments, and the consult records `reason="sub_threshold"` on the turn's route 
 the record says below-floor and the turn carries no router arguments, PROCEED becomes
 COLLABORATE and the entry's existing question is asked (`Add "for 12/28" to your to-dos?
 (yes/no)`). Nothing is stored without a yes, and the yes stores what the question showed, with
-no date. Create only. **Not done, by the ruling:** the floor is not lowered, the router's
+no date. Create only. A plan with a step under the floor (`plan_sub_threshold`: the whole turn
+goes to the older road) asks the same way (Arch's review, mail 01MASVYTZHYE5PY3VVGENDTMYG); the
+other `plan_*` reasons are not confidence signals and do not. **Not done, by the ruling:** the floor is not lowered, the router's
 below-floor arguments are not read, and no code decides that words are a date. **Unchanged:** a
 turn at or above the floor; a turn the router was never asked about; a turn whose operation is
 not live (another reason on the record). Pins: `test_below_floor_create_2851.py`.

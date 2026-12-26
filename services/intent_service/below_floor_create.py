@@ -27,11 +27,21 @@ the start of the next consult and taken after the turn. Nothing is stored. Its r
 ``sub_threshold`` means the router was consulted, the operation it named was live, and
 its confidence was under the floor. A turn the router was never asked about, or one
 whose operation is not live, has another reason and is unchanged.
+
+Arch's review (mail 01MASVYTZHYE5PY3VVGENDTMYG) adds the plan case: when the router
+planned several steps and one was under the floor, the whole turn goes to the older
+road with no arguments, under the reason ``plan_sub_threshold``. That is the same
+uncertainty signal reaching the same create path, so it asks too. The other ``plan_*``
+reasons (not live, not rail-dispatchable, not a read) are not confidence signals and
+stay out.
 """
 
 from typing import Any
 
 BELOW_FLOOR_REASON = "sub_threshold"
+PLAN_BELOW_FLOOR_REASON = "plan_sub_threshold"
+#: The reasons on a turn's route record that mean "the router answered under its floor".
+BELOW_FLOOR_REASONS = frozenset({BELOW_FLOOR_REASON, PLAN_BELOW_FLOOR_REASON})
 
 
 def create_reached_below_floor(intent: Any) -> bool:
@@ -43,7 +53,7 @@ def create_reached_below_floor(intent: Any) -> bool:
     from services.intent_service.inversion_live import peek_live_route_provenance
 
     record = peek_live_route_provenance()
-    if record is None or record.routed_live or record.reason != BELOW_FLOOR_REASON:
+    if record is None or record.routed_live or record.reason not in BELOW_FLOOR_REASONS:
         return False
     context = getattr(intent, "context", None) or {}
     return not context.get("inversion_args")
