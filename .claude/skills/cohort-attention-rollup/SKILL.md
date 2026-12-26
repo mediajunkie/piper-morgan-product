@@ -192,11 +192,13 @@ the failure this section describes. Chase it.**
 
    **So the mail sweep is two commands, not one:**
    ```bash
-   ls mailboxes/{role}/inbox/
+   python3 scripts/mailbox_root.py --ls mailboxes/{role}/inbox
    # AND — everything triaged since the last board was compiled:
    LAST=$(git log --format=%aI -1 -- dev/active/{role}-cohort-attention-rollup-*.html)
-   git log --since="$LAST" --diff-filter=A --name-only --format= -- "mailboxes/{role}/read/" | sort -u
+   python3 scripts/mailbox_root.py --added "$LAST" mailboxes/{role}/read
    ```
+   `mailbox_root.py` (issue 2600) reads wherever the mail lives; exit 4 is "mail not measured", never
+   an empty result. Both commands cover v3 files only: v4 mail is `scripts/mail4.py inbox`.
    If no prior board exists, bound it by the last ~7 days rather than skipping the check. **State the
    window you swept in the footer** — an unbounded "checked the mail" is the m-44 false clear.
 
@@ -280,7 +282,7 @@ of it. Same family as m-44 — an all-clear emitted by a check that measured the
 
 **So for every candidate that is an ASK rather than an ISSUE:**
 
-1. **Look in the recipient's `sent/`** for a reply — `grep -rl "<topic>" mailboxes/*/sent/`. An
+1. **Look in the recipient's `sent/`** for a reply — `git -C "$(python3 scripts/mailbox_root.py --repo)" grep -l "<topic>" origin/main -- 'mailboxes/*/sent/*'` (v3), and `scripts/mail4.py` for v4. An
    answered ask is not a PM item no matter how old the original is.
 2. **Check the asker's own carry-forward.** Roles record "no reply yet" explicitly when it's true —
    CIO's rate-limit line literally reads `(raised 08-29, carried into Ship #059, no reply yet)`.
