@@ -6,9 +6,10 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 
 - **Beta serves `dbaf230b2e`** (promotion 104). Main is ahead of it by 2807 and the 2843 title key.
 - **2807: landed `83f76d10b7`, CLOSED 12-26.** No served row.
-- **2843 title key: landed as squash `1912f3268f`** (Arch 01MASP14WHF2C74WCFBB6J07JC, HOST 01MASNVGF6WFJME8E4SFGE9J22, CXO 01MASNSCFXKNMAWDJJ2X915QZN); Arch and HOST validated the landing (01MASQ79N6552ECE95JBWKZYA2, 01MASQ8Q1NRDEX9E4HWHT88DFZ). **Owed:** promote once main's Tests run 51983382482 is green (precheck READY read whole, inbox re-read, dispatch in its own call, tell HOST at dispatch and when served); then Web reads `due Dec 28`, `due December 28`, `due Dec 28th` in fresh chats, plus CXO's fern sentence if cheap; then close 2843 on rows 1 and 2.
-- **2808: built** in `../lead-2732` on local branch `lead/2808-overdue-line-offer` (not pushed), tip `7d3c43009b`: both CXO calls done (call 2 for the offer's path only; told CXO 01MASREWFYKBR49Y8AAX08Q4KB), plus two fixes the first wide run found (the "no" question armed where it is said; the read-claim pin's list). Second wide run going. (Older note follows.) CXO passed the words (01MASQG8KHEE7XQ5CZCX43DPZG): call 1, my off-list "no" sentence stands, add its test; call 2, the one-or-all question after the offer's yes says `(overdue, was due Mon, Dec 21, 2020)`. The tag comes from `todo_handlers.shared_title_line_tag`, which five callers share and whose 2794 ruling says "never the word overdue", so make it for the offer's path only and tell CXO. Then: wide run, push the branch, review mail to Arch and HOST citing CXO's mail, one squash.
-- **2851: built and committed `4aab9e4c34`, 14 pins pass (81 with neighbours); mypy gate, wide run, branch push and build mail still owed.** (Older note follows.) Code and pins written in `../lead-2696` on local branch `lead/2851-below-floor-create`. Carrier: `inversion_live`'s per-turn route record, reason `sub_threshold`; declared on `create_todo` in the rail's ask-first slot (`router_filled_values`). One existing pin changed (`test_update_issue_live_path_2469.py`: the list of entries declaring the slot). Before it lands: creates' confidences from the 2841/2847 paid run (CXO's bar about 1 in 4 under 0.8). Free data in hand: 24 of 24 titled dated creates at 0.95 (12-26 measurement). Arch also wants a list of every write the older road reaches after a below-floor answer.
+- **2843:** title key served on `bda2e45767`; CXO passed Web's four reads. Open only for acceptance row 4: four corpus rows on local branch `lead/2843-corpus-rows` (`../lead-2732`, `de4ba42812`, then main merged). Owed: test run result, push, routine review mail to Arch (state the eight checks), land, close 2843 (description first).
+- **2808: LANDED `eb4865872d`,** validated by Arch (01MASVV2SY2981H8QCE2AX3KXF). Owed: promote when Tests run 51993394495 is green (precheck READY read whole, inbox, dispatch in its own call, tell HOST), then Web's served read, then close.
+- **2851: branch pushed, tip `829f0cb6bc`; build mail 01MASVWN9K31RV2E9DK231RJN4** to Arch, HOST, CXO with one boundary question (a plan with a below-floor element). Does not land before the creates' confidence table (paid run; PLANNED not written). Arch's follow-up also owed: trace what each of the eleven live writes does on the older road after a below-floor answer.
+- **2853 filed** (pattern-wide pin for armed-offer answers); Arch says what it asserts in 01MASVV2SY2981H8QCE2AX3KXF. Test-only.
 - **2852 filed** (test hazard: `context_assembler` binds the zone getter at first import). Low priority.
 - **2845** (`docs/` out of the image): unchanged, waits on xian's yes through Exec (asked 01MARC2H24B86D6KR3ZT0Q4JXD).
 - **Router fix for 2841, with 2847:** PLANNED not written yet (x6 sentinel table plus full corpus x1, bars before the run, HOST's GO). Sentinels to carry: the six 2843 phrases and ordinary create rows.
@@ -26,8 +27,8 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 ## Trees
 
 - `../lead-2730`: on `lead/2845-docs-out-of-image` at `dc4814149a`, clean, pushed. Keep until 2845 lands.
-- `../lead-2732`: on `lead/2808-overdue-line-offer` (local). In use.
-- `../lead-2696`: on `lead/2851-below-floor-create` (local). In use.
+- `../lead-2732`: on `lead/2843-corpus-rows` (local). In use.
+- `../lead-2696`: on `lead/2851-below-floor-create` (pushed). Keep until 2851 lands.
 - Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/`.
 
 ## Rules I slipped on (re-read before acting)
