@@ -6,8 +6,9 @@ to say the date again, and another kept the date in the title. One cause:
 
 PPM's scope (issue comment 8079711268): read a month name and day in either order,
 full or short; an ISO date; a bare weekday. Slash forms and "the 28th" stay unread.
-The bare weekday is NOT built here: issue 2524 pins it as staying in the title, and
-that is Arch's ruling to change.
+PPM then took the bare weekday out of scope (comment 8080363367): issue 2524 pins it
+as staying in the title. Arch placed the step and set the year (decisions.log
+2026-12-25 16:11).
 CXO's words for date words nothing reads (mail 01MAQTE1G15ABNCNHGHM1BRM93).
 
 The clock is fixed at Friday 2026-12-25 for every expected date below.
@@ -83,8 +84,8 @@ def test_an_iso_date_is_taken_as_written_even_when_past():
 
 @pytest.mark.parametrize("phrase", ["friday", "Friday", "by friday", "due friday", "monday"])
 def test_a_bare_weekday_is_still_not_read(phrase):
-    """PPM's scope names a bare weekday. Issue 2524 pins it as staying in the title
-    ("add a todo: friday call mom"), so it is left as it was until Arch rules."""
+    """Out of this issue's scope (PPM, issue comment 8080363367): issue 2524 pins a
+    bare weekday as staying in the title ("add a todo: friday call mom")."""
     assert _day(phrase) is None
     assert _day("on friday") == date(2027, 1, 1)  # the form that already reads
 
@@ -200,7 +201,7 @@ def test_words_nothing_reads_get_the_line_that_names_the_forms(words):
     assert todo_no_title.no_title_line(words) == UNREAD.format(w=words)
 
 
-@pytest.mark.parametrize("words", ["tomorrow", "Dec 28", "friday", "by 5", "tomorrow at 3pm"])
+@pytest.mark.parametrize("words", ["tomorrow", "Dec 28", "on friday", "by 5", "tomorrow at 3pm"])
 def test_words_a_reader_takes_keep_the_say_it_again_line(words):
     assert todo_no_title.no_title_line(words) == AGAIN.format(w=words)
 
@@ -218,4 +219,66 @@ async def test_a_create_with_no_title_and_an_unread_date_says_so_and_writes_noth
 ):
     out = await _send(monkeypatch, service, _sid(), "create a to-do for 12/28", {"due": "12/28"})
     assert out.message == UNREAD.format(w="12/28")
+    assert created == []
+
+
+# --- CXO's line for a bare weekday (mail 01MAQWKWW4546YNJY5G6PNB6PQ) ------------------
+
+WEEKDAY = (
+    "I haven't added anything yet. Tell me what it should say in one message, "
+    'and say the date as "on {w}" or like "Dec 28", '
+    "for example: 'add a to-do to call the dentist tomorrow'."
+)
+
+
+@pytest.mark.parametrize(
+    "words,typed",
+    [
+        ("friday", "friday"),
+        ("by friday", "friday"),
+        ("due Monday", "Monday"),
+        ("Friday.", "Friday"),
+    ],
+)
+def test_a_bare_weekday_gets_the_form_that_reads_with_the_persons_own_word(words, typed):
+    assert todo_no_title.no_title_line(words) == WEEKDAY.format(w=typed)
+
+
+@pytest.mark.parametrize("word", ["friday", "Monday", "sunday"])
+def test_the_form_the_weekday_line_offers_is_one_the_reader_takes(word):
+    assert _day(word) is None  # why the line is needed
+    assert _day(f"on {word}") is not None  # why the line is true
+    assert _day("Dec 28") is not None
+
+
+@pytest.mark.parametrize("words", ["next friday", "friday afternoon", "friday or monday", "fri"])
+def test_other_words_with_a_weekday_do_not_get_the_weekday_line(words):
+    assert '"on ' not in todo_no_title.no_title_line(words)
+
+
+def test_the_written_step_runs_ahead_of_the_core_and_takes_nothing_the_core_read():
+    """Arch's placement (decisions.log 2026-12-25 16:11)."""
+    import inspect
+
+    src = inspect.getsource(tu.read_due_date)
+    assert src.index("_read_written_due(") < src.index("_read_relative_due(")
+    for phrase in (
+        "today",
+        "tomorrow",
+        "by tomorrow",
+        "in 3 days",
+        "next week",
+        "next friday",
+        "on monday",
+    ):
+        words = phrase.split()
+        assert tu._read_written_due(words, None) is None, phrase
+
+
+@pytest.mark.asyncio
+async def test_a_create_with_no_title_and_a_bare_weekday_gets_the_weekday_line(
+    monkeypatch, service, todos, created
+):
+    out = await _send(monkeypatch, service, _sid(), "create a to-do for friday", {"due": "friday"})
+    assert out.message == WEEKDAY.format(w="friday")
     assert created == []

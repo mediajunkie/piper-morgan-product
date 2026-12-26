@@ -491,11 +491,12 @@ def read_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[dat
     words = [w for w in words if w]
     if not words:
         return None
-    day = _read_relative_due(words, user_timezone)
+    # Issue 2843 (Arch, decisions.log 2026-12-25 16:11): the written forms are this
+    # function's own step, ahead of the core reader. That reader is unchanged, and a
+    # reminder never takes this path. Nothing the core read before is taken by this step.
+    day = _read_written_due(words, user_timezone)
     if day is None:
-        # Issue 2843: a written date, read only when the relative reading found nothing,
-        # so every phrase that read before reads the same.
-        day = _read_written_due(words, user_timezone)
+        day = _read_relative_due(words, user_timezone)
     if day is None:
         return None
     return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
@@ -565,8 +566,8 @@ def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[dat
       past. A day the month does not have ("Feb 30") reads as nothing.
 
     Anything else is ``None``: more words, a time, a slash form, "the 28th". A bare
-    weekday ("friday") is NOT read here: issue 2524 pins it as staying in the title
-    ("add a todo: friday call mom"), and changing that is Arch's ruling to make."""
+    weekday ("friday") is not read: PPM took it out of this issue's scope (comment
+    8080363367) because issue 2524 pins it as staying in the title."""
     core = [w for w in words if w not in _DUE_FILLER_WORDS]
     if len(core) == 1:
         word = core[0]

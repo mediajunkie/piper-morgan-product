@@ -33,12 +33,43 @@ _UNREAD_DATE_LINE = (
 )
 
 
+# Issue 2843 (CXO, mail 01MAQWKWW4546YNJY5G6PNB6PQ): a bare weekday is not read, and
+# "on <weekday>" is. Saying the weekday again would get the same reply, so the line
+# gives the form that works, with the person's own word.
+_WEEKDAY_LINE = _LEAD + ', and say the date as "on {weekday}" or like "Dec 28"' + _EXAMPLE
+_WEEKDAYS = frozenset(
+    {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
+)
+
+
+def _bare_weekday(date_words: str) -> str:
+    """The weekday word, as the person typed it, when the date words are one weekday
+    (with "by" or "due" at most), the due-date reader does not take them, and it does
+    take "on <weekday>". "" otherwise."""
+    import string
+
+    from services.intent_service.temporal_utils import read_due_date
+
+    typed = [w.strip(string.punctuation) for w in date_words.split()]
+    core = [w for w in typed if w and w.lower() not in ("by", "due")]
+    if len(core) != 1 or core[0].lower() not in _WEEKDAYS:
+        return ""
+    try:
+        if read_due_date(date_words) is not None:
+            return ""
+        if read_due_date(f"on {core[0]}") is None:
+            return ""
+    except Exception:  # silent-ok: a reader fault keeps the say-it-again line
+        return ""
+    return core[0]
+
+
 def _nothing_reads(date_words: str) -> bool:
     """True when neither the due-date reader nor the core time reader reads the words.
     Words with a clock time ("tomorrow at 3pm") are read by the core and keep the
-    say-it-again line. So do words made only of the due vocabulary, such as a bare
-    "friday": the line would tell the person to give "a day", which they did, and
-    whether a bare weekday reads is Arch's open ruling (issue 2524 pins it unread)."""
+    say-it-again line. So do words made only of the due vocabulary that still read as
+    nothing ("in 5"): the line would tell the person to give "a day", and they did.
+    A bare weekday is handled before this, by ``_bare_weekday``."""
     import string
 
     from services.intent_service.temporal_utils import (
@@ -63,6 +94,9 @@ def no_title_line(date_words: str = "") -> str:
     dropped."""
     if not date_words:
         return NO_TITLE_LINE
+    weekday = _bare_weekday(date_words)
+    if weekday:
+        return _WEEKDAY_LINE.format(weekday=weekday)
     if _nothing_reads(date_words):
         return _UNREAD_DATE_LINE.format(date_words=date_words)
     return f"{_LEAD}, and say the date ({date_words}) again{_EXAMPLE}"
