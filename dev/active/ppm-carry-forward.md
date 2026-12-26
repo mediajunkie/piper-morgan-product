@@ -23,9 +23,9 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-25 STOP `21:34`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 431 = heading sum = gh 431 after seven closes 12-26 (2812, 2818, 2835, 2837, 2839, 2840, 2844). Map v541 `1798299127-4838` is the next base_version.
+- **Plan:** Total 430 = heading sum = gh 430 after eight closes 12-26 (2812, 2818, 2835, 2837, 2839, 2840, 2844, 2842). Map v542 `1798299928-bedb` is the next base_version.
 - **Beta:** `dbaf230b2e` (promoted 12-26 07:04 PST, run 51965028173; Lead 01MASE545J). It carries the eight 12-25 landings plus CIO's 2834 and 2848; Arch validated the commit layer (01MASEACB6).
-- **Served 12-26 on `dbaf230b2e`; still open:** 2842 (PPM: close with row 2 moved to 2847; Lead closes, naming the corpus row), 2843 (rows 3 and 4 not met; Lead's 36-call measurement first, PPM product GO 01MASFJRWV, HOST's go separate), 2816 (chunk evidence, HOST's call). 2841 open for the router fix plus CXO's title-delete line (comment 8096622156).
+- **Served 12-26 on `dbaf230b2e`; still open:** 2843 (rows 3 and 4 not met; Lead's 36-call measurement first, PPM product GO 01MASFJRWV, HOST's go separate), 2816 (closes now on PPM's corrected call 01MASGAQ6Z; served chunk row moved to 2555). 2808: complete only, CXO's six lines, builds after 2807 lands. 2841 open for the router fix plus CXO's title-delete line (comment 8096622156).
 - **2845 (docs/ out of the image):** built `dc4814149a`, Arch PASS (01MARC5618). Waits on HOST's read; then Exec asks xian (01MARCB3N9); it stays out of the promotion without his yes; Web's served read after; revert on a missing file.
 - **2807 ruled A 12-26** (one-day check at the three different-day places; PPM 01MASEA5JC, CXO 01MASE8X0V fresh-date-words condition, Arch 01MASEACB6 agrees plus a plain-ordinal pin; issue comment 8096152708). Lead building.
 - **Order sent to Lead (01MARCE5B2), after the promotion:** 2807, 2808, 2819; 2841's router fix with 2847 if one PLANNED carries both (rule 7; `accounts` nit rides it); 2846 (delete SemanticIndexingService, ruled); 2850; 2849.
@@ -35,6 +35,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO/Arch's local read.
 - **Sprint 5 goals:** goal 1 done. Goal 2 is D1/D2 (2813, 2814 closed; 2816 landed). Goal 3: 2611 and 2591.
+- **Lesson 12-26:** read an issue's "Not in this issue" before ruling what evidence a row needs (2816: a count of chunks no upload has would read 0 either way).
 - **Lessons 12-25:**
   - Read the pins and rulings an earlier issue set before ruling a scope form (the bare weekday reversed 2524; I withdrew it on the issue).
   - A mail id goes into a plan row only from the send output, never before the send.
