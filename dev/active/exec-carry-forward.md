@@ -11,7 +11,8 @@
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
 
-**Open since the 15:24 wake (Fri 12-25): Arch's `mail4.py send` is refused.** At the 18:01 fire: 17 drafts stuck; nine changes wait on review ids: 2816, 2837, 2839/2840, 2842, 2843, 2844, 2812, 2834, and the 2835/2841 guard. CIO: the auto-mode classifier, not a rule; the same reason misfired on Web 12-22. Asked xian (chat, card pm-arch-sends); the word goes in Arch's session. Lead holds the decisions.log substitute. When cleared: drop the card, tell Lead, HOST, CIO and Janus.
+**Arch's sends: cleared by xian in Arch's session, logged by Arch at `20:31` Fri 12-25.** All 18 replies sent, 0 refused; ids in 01MAR9VCECRW. Card dropped. Lead lands nine changes, then one promotion (watch for it).
+**Coming question for xian (not yet):** 2845, leaving `docs/` out of the server image. It changes the deploy path, so it needs xian's yes; ask once after Lead's traced `main_mcp.py` boot reads 0 and the change is built and read.
 
 ## Today, Fri 12-25, as of the 14:01 fire (supersedes anything below that disagrees)
 - **xian worked lightly from about 09:00**, then went to check in with Janus around noon. One thing at a time in chat.

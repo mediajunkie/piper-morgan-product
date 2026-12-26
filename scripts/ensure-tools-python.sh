@@ -76,7 +76,7 @@ case "${1:-}" in
       stage="$base/.building-tools-py${minor}-${key}-$$"
       echo "ensure-tools-python: building $env from $req with $interp (staging $stage)..." >&2
       if ! "$interp" -m venv "$stage" >/dev/null 2>&1 \
-         || ! "$stage/bin/pip" install -q -r "$req" >/dev/null 2>&1 \
+         || ! "$stage/bin/pip" install -q --require-hashes -r "$req" >/dev/null 2>&1 \
          || ! "$stage/bin/pip" check >/dev/null 2>&1 \
          || ! verify "$stage/bin/python3"; then
         echo "ensure-tools-python --build: install, pip check or import check failed. Nothing was put in place; staging folder: $stage." >&2

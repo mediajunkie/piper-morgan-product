@@ -29,9 +29,20 @@ def test_requirements_pin_every_package_and_name_its_import():
     rows = [ln for ln in text.splitlines() if ln and not ln.startswith("#")]
     assert rows, "no requirement rows"
     for ln in rows:
-        assert re.match(r"^[A-Za-z0-9_.-]+==[\w.]+\s+# import: [A-Za-z_]\w*$", ln), ln
+        assert re.match(
+            r"^[A-Za-z0-9_.-]+==[\w.]+( --hash=sha256:[0-9a-f]{64})+\s+# import: [A-Za-z_]\w*$", ln
+        ), ln  # issue 2834: every row carries at least one file hash
     imports = [ln.rsplit("# import: ", 1)[1] for ln in rows]
     assert "yaml" in imports  # mail4.py's need, the reason this exists
+
+
+def test_build_installs_with_require_hashes():
+    # Issue 2834: a file changed on PyPI under the same version must fail the build.
+    text = ENSURE.read_text()
+    installs = [ln for ln in text.splitlines() if 'pip" install' in ln]
+    assert installs, "no pip install line in the ensure script"
+    for ln in installs:
+        assert "--require-hashes" in ln, ln
 
 
 def test_shim_runs_the_named_tools_python():
