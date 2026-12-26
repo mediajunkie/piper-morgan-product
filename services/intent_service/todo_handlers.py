@@ -2933,9 +2933,16 @@ class TodoIntentHandlers:
             from services.intent_service.todo_project_attach import render_attached
 
             attached = render_attached([t.text for t in created], project.name)
-            return with_due_clause(attached, due_date, this_year)
+            return with_due_clause(
+                attached, due_date, this_year, await self._person_today(user_id, due_date)
+            )
         if reply is not None:
-            return with_due_clause(str(reply([t.text for t in created])), due_date, this_year)
+            return with_due_clause(
+                str(reply([t.text for t in created])),
+                due_date,
+                this_year,
+                await self._person_today(user_id, due_date),
+            )
         return format_todos_created_conscious(created)
 
     async def create_titles_without_project(
@@ -3095,9 +3102,16 @@ class TodoIntentHandlers:
                 from services.intent_service.todo_project_attach import render_attached
 
                 attached = render_attached([todo.text], project.name, priority=todo.priority)
-                return with_due_clause(attached, due_date, this_year)
+                return with_due_clause(
+                    attached, due_date, this_year, await self._person_today(user_id, due_date)
+                )
             # Format response with consciousness
-            return format_todo_created_conscious(todo, due_date=due_date, this_year=this_year)
+            return format_todo_created_conscious(
+                todo,
+                due_date=due_date,
+                this_year=this_year,
+                today=await self._person_today(user_id, due_date),
+            )
 
         except ValueError as e:
             logger.warning("Todo creation validation failed", error=str(e), user_id=user_id)
@@ -3110,6 +3124,23 @@ class TodoIntentHandlers:
         except (SQLAlchemyError, OSError) as e:
             logger.error("Todo creation failed", error=str(e), user_id=user_id, exc_info=True)
             return "I had trouble saving that to-do — it may be a temporary issue. You can try again, or rephrase with 'add to-do: [your task]'."
+
+    @staticmethod
+    async def _person_today(user_id: Any, due_date: Any) -> Optional[Any]:
+        """Issue 2855: the date on the person's own clock, for a reply that says
+        whether a stored due day is already past. ``None`` when there is no due date
+        (nothing to compare), or the zone cannot be read (the day is then said as
+        "due", never wrongly as overdue)."""
+        if due_date is None:
+            return None
+        from services.intent_service.temporal_utils import _anchor_now
+        from services.utils.user_timezone import get_user_timezone
+
+        try:
+            return _anchor_now(await get_user_timezone(user_id)).date()
+        except Exception as e:  # silent-ok: logged; the reply says "due", as before 2855
+            logger.warning("person_today_read_failed", error=type(e).__name__)
+            return None
 
     async def _router_due_date(
         self, intent: Intent, message: str, user_id: Any
