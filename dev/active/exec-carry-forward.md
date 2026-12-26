@@ -11,8 +11,9 @@
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
 
-**Arch's sends: cleared by xian in Arch's session, logged by Arch at `20:31` Fri 12-25.** All 18 replies sent, 0 refused; ids in 01MAR9VCECRW. Card dropped. Lead lands nine changes, then one promotion (watch for it).
-**Coming question for xian (not yet):** 2845, leaving `docs/` out of the server image. It changes the deploy path, so it needs xian's yes; ask once after Lead's traced `main_mcp.py` boot reads 0 and the change is built and read.
+**Arch's sends: cleared by xian in Arch's session, logged by Arch at `20:31` Fri 12-25.** All 18 replies sent, 0 refused; ids in 01MAR9VCECRW. Card dropped. All nine are landed and validated. **Eight are not served:** Lead promotes first thing Sat 12-26, then Web reads beta.
+**Next question for xian: 2845** (`docs/` out of the server image; fewer staging deploys, shorter promotion waits; nothing a user sees; Web reads beta after, and a missing file means revert). Branch `lead/2845-docs-out-of-image`, tip dc4814149a. Arch PASS. Ask the moment HOST's read passes, then tell Lead.
+
 
 ## Today, Fri 12-25, as of the 14:01 fire (supersedes anything below that disagrees)
 - **xian worked lightly from about 09:00**, then went to check in with Janus around noon. One thing at a time in chat.
