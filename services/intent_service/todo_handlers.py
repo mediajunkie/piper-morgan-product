@@ -4243,7 +4243,11 @@ class TodoIntentHandlers:
     _TODO_SEP = r"(?:\s*[:\-–—]\s*|\s+)"
 
     #: The router's arg keys for one todo's title, in the order they are read (2411).
-    ROUTER_TODO_TEXT_KEYS = ("text", "task")
+    #: Issue 2843 (Arch, mail 01MASGY4NP7SF39Y59HMSE2C9C): ``title`` is read last.
+    #: Measured 2026-12-26 on the served catalog: the router named the title ``title``
+    #: in 21 of 24 titled create samples, and a create with ``title`` and a date
+    #: counted as "no title" and was asked to say it all again.
+    ROUTER_TODO_TEXT_KEYS = ("text", "task", "title")
     #: The router arg that holds a list of titles (issue 2094), read by
     #: ``_router_todo_items``.
     ROUTER_TODO_ITEMS_KEY = "items"
@@ -4372,7 +4376,11 @@ class TodoIntentHandlers:
         ``{"task": "book the venue"}`` 6 of 6 on main's request), and the regex
         fallback finds no title in those. ``task`` is read when ``text`` is
         absent or empty, under the same guard. An arg-key alias, not a binder:
-        nothing here reads the person's words for meaning."""
+        nothing here reads the person's words for meaning.
+
+        2843 (2026-12-26): ``title`` is a third alias, read after ``text`` and
+        ``task``, under the same guard. The first non-empty key wins, and a value
+        that fails the guard does not fall through to the next key."""
         ctx = intent.context or {}
         # Issue 2788: the date words under one key, whichever the router used.
         args = TodoIntentHandlers._due_under_one_key(ctx.get("inversion_args"), message)
