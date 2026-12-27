@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-26 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/26/2026-12-26-0601-exec-code-log.md` (closed). Rollup: v1748. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-26 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/26/2026-12-26-0601-exec-code-log.md` (closed). Rollup: v1749. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -19,7 +19,6 @@
 - **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
 
 ### Asked, waiting on xian (no rush)
-- **Sprint 5 follow-ups** (asked 13:08): PPM placed 2831, 2835, 2836, 2837, 2839, 2840, 2841, 2842 as "no goal" (01MAQGE9J8). My recommendation: fine as long as they never push a goal back. Then tell PPM.
 - **Ship #075** (Tue 12-29): theme "Set the Bar First", pattern "A test can pass and still miss". Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, checked by Docs and Comms. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
 - **"What changed" (2439) copy:** xian's, no date.
 
@@ -37,7 +36,7 @@
 
 ### Waiting on the team
 - **Sprint 5** (to Thu 01-07; `docs/internal/planning/production-sprint-5-draft-2026-12-07.md`, first section governs). Goal 1: 2798 and 2794 closed; 2773 waits on 2810. Goal 2 (2813, 2814) served and closed 12-25. Goal 3: 2611's second row (HOST, CIO) and 2591.
-- **To-dos:** 2841 waits for the router fix and holds 2821's close. 2847 and 2849 filed 12-25. 2846 ruled: delete the module.
+- **To-dos:** 2841 waits for the router work (2810); 2821 is closed. Of the eight follow-ups PPM placed in Sprint 5, seven are closed and only 2841 is open, so the ask to xian is dropped (12-27). 2847 and 2849 filed 12-25. 2846 ruled: delete the module.
 - **Router (xian ruled 12-24):** 2809 (first), 2810, 2811 (three arms). HOST's GO before each paid run. Results come to me, then xian decides choice 3. Neither build is a yes to serve.
 - **Piper Local:** stage 1 passed on the 27B, only with the tuned prompt, which is not the app's. Any change to the app is a later call of xian's.
 - **Export (2159):** goes into a sprint after the documents work (xian 12-25).
