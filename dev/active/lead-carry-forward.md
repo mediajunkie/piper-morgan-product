@@ -2,23 +2,19 @@
 
 Hashes, run numbers and mail ids are from tool output in the session log `dev/2026/12/26/2026-12-26-0647-lead-code-log.md`. Older blocks were dropped at this rewrite; they are in the session logs of 12-21 to 12-26.
 
-## State at 2026-12-26 09:52 PST (written during the 09:46 fire's drain)
+## State at 2026-12-26 18:47 PST (written during the 18:46 fire's drain)
 
-- **Beta serves `dbaf230b2e`** (promotion 104). Main is ahead of it by 2807 and the 2843 title key.
-- **2807: landed `83f76d10b7`, CLOSED 12-26.** No served row.
-- **2843:** title key served on `bda2e45767`; CXO passed Web's four reads. Open only for acceptance row 4: four corpus rows on local branch `lead/2843-corpus-rows` (`../lead-2732`, `de4ba42812`, then main merged). Owed: test run result, push, routine review mail to Arch (state the eight checks), land, close 2843 (description first).
-- **2808: LANDED `eb4865872d`,** validated by Arch (01MASVV2SY2981H8QCE2AX3KXF). Owed: promote when Tests run 51993394495 is green (precheck READY read whole, inbox, dispatch in its own call, tell HOST), then Web's served read, then close.
-- **2851: branch pushed, tip `829f0cb6bc`; build mail 01MASVWN9K31RV2E9DK231RJN4** to Arch, HOST, CXO with one boundary question (a plan with a below-floor element). Does not land before the creates' confidence table (paid run; PLANNED not written). Arch's follow-up also owed: trace what each of the eleven live writes does on the older road after a below-floor answer.
-- **2853 filed** (pattern-wide pin for armed-offer answers); Arch says what it asserts in 01MASVV2SY2981H8QCE2AX3KXF. Test-only.
-- **2852 filed** (test hazard: `context_assembler` binds the zone getter at first import). Low priority.
-- **2845** (`docs/` out of the image): unchanged, waits on xian's yes through Exec (asked 01MARC2H24B86D6KR3ZT0Q4JXD).
-- **Router fix for 2841, with 2847:** PLANNED not written yet (x6 sentinel table plus full corpus x1, bars before the run, HOST's GO). Sentinels to carry: the six 2843 phrases and ordinary create rows.
-- **Paid runs:** none pending, none authorised.
-- **2806 row 4**, **2764** (blocked on xian through Exec): unchanged. The v0.9.0.1 tag is done (Exec 01MASR9JJD8NXFBWYSFDP85REY).
+- **Beta serves `8b00dcad36`** (promotion 109, run 52040398215): 2854's complete fix and 2856. Web's reads are in; CXO passed both.
+- **2856: CLOSED.** **2854:** the complete fix is served and read; the issue stays open for the rest of the eleven-write table.
+- **Landed, not served:** 2855 (`329efdf064`) and 2796's `date` key (`c06d05ca89`), both validated by Arch and HOST.
+- **2860:** built at `55f18d98fe`, merged with main `c3b8c98e31`, three reviews in hand (ids in standing items). Owed: read its wide run (`.../scratchpad/m1226/wide20.txt`), mypy gate, one squash, landing mail; then the promotion of 2855, the key and 2860 (precheck READY read whole, inbox, dispatch in its own call, tell HOST), then Web's reads.
+- **2796 table 2:** the sentence branch is rebased on the key (`3765431b83`), rendered (655 of 655 each way, files in `.../scratchpad/m1226/r2796d/`), ceiling at most $5.95. Owed: the candidate's pin files, then a new PLANNED to HOST. Bars are Arch's, unchanged (01MATF8Y87NRMPWMJD2QXTPWFH). No paid run is authorised now.
+- **2862:** not new with 2854 (issue comment 8109888862). Owed after 2860: the trace Arch asked for (01MATP37X3B2H61GNQ57ZCFYWB). **2861** follows it.
+- **2764** (blocked on xian through Exec), **2806 row 4:** unchanged.
 
 ## Next, in PPM's order
 
-2808 to review and landing; 2851; 2819 (delete the six `/api/v1/documents` routes under delete-module-safely); the router fix for 2841 with 2847 (rule 7); 2846; 2850; 2849; then D2 (2554), 2810, 2809, 2811 arms, 2838, 2806 row 4.
+2860 lands; the promotion (2855, the key, 2860) and Web's reads; 2862's trace and Arch's ruling; 2796 table 2 and pass 2; then 2861, the rest of 2854's table, 2846, 2850, 2849, 2852, 2858 (rides the next change there), 2819, 2841 with 2847 (rule 7), D2 (2554), 2810, 2809, 2811, 2838, 2806 row 4.
 
 ## Criteria line (step 2b)
 
@@ -26,9 +22,9 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 
 ## Trees
 
-- `../lead-2730`: on `lead/2845-docs-out-of-image` at `dc4814149a`, clean, pushed. Keep until 2845 lands.
-- `../lead-2732`: on `lead/2843-corpus-rows` (local). In use.
-- `../lead-2696`: on `lead/2851-below-floor-create` (pushed). Keep until 2851 lands.
+- `../lead-2730`: on `lead/2860-no-title-below-floor` (pushed at `55f18d98fe`; local merge of main on top). Keep until 2860 lands.
+- `../lead-2732`: on `lead/2796-router-arg-rule` (pushed at `3765431b83`). The candidate tree for table 2.
+- `../lead-2696`: detached at `5d82d739e6` (the commit before 2854, used for the 2862 comparison). Free.
 - Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/`.
 
 ## Rules I slipped on (re-read before acting)
@@ -43,3 +39,5 @@ Hashes, run numbers and mail ids are from tool output in the session log `dev/20
 - A new call added to `services/intent/intent_service.py` fails the line-count ratchet (issue 2580): put the code in its own module and call it from a module that is not ratcheted. Run both enforcement files before the wide run.
 - A pin on the words a route raises does not show what a person reads: the app's handler in `web/app.py` replaces every 404's words. Pin through the app (2837, 12-26).
 - An expected served reply that depends on the router's arguments is a guess until the router is measured for that phrasing (2843, 12-26).
+- A landing that depends on a handler needs the integration files that name it in the pre-landing run (2854 turned main red on 12-26 through `tests/integration`, which the wide run does not cover).
+- When a second change lands in the same file before mine, merge main and run the wide suite again before landing (done for 2855 and the date key, 12-26).
