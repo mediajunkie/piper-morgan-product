@@ -100,8 +100,8 @@ class TestAmbiguousTextTargetAsksWhich:
     async def test_unique_exact_match_still_completes_without_asking(self, handlers):
         """'call mom' against ['call mom', 'call the dentist']: both score
         fuzzy, but the unique EXACT title wins outright — behaviour-
-        preserving for the single-match case the old
-        `_find_best_matching_todo` call already handled."""
+        preserving for the single-match case the old single-best-match
+        helper handled (removed, issue 2866)."""
         todos = [_todo("call mom"), _todo("call the dentist")]
         handlers.todo_service.list_todos = AsyncMock(return_value=todos)
         completed = Todo(text="call mom", status="completed", completed=True)

@@ -4135,7 +4135,7 @@ class TodoIntentHandlers:
                 # unique exact-word-set match still collapses to one
                 # (resolve_named_todo_target's own contract), so this is
                 # behaviour-preserving for every single-match case the old
-                # `_find_best_matching_todo` call already handled.
+                # single-best-match helper handled (removed, issue 2866).
                 if todo is None:
                     matches = resolve_named_todo_target(completion_text, todos)
                     if len(matches) > 1:
@@ -4977,17 +4977,6 @@ class TodoIntentHandlers:
                     return text
 
         return None
-
-    def _find_best_matching_todo(self, search_text: str, todos: List[Todo]) -> Optional[Todo]:
-        """Find the todo that best matches the search text using fuzzy word overlap.
-
-        Returns the best matching todo if score >= threshold, else None.
-        Delegates to the shared module-level matcher (see the "shared title
-        matcher" block above) — the same mechanism the named-target delete
-        gate resolves against.
-        """
-        scored = match_todos_by_text(search_text, todos)
-        return scored[0][1] if scored else None
 
     # Shared with the named-target delete gate — one matcher, both callers
     # (see the module-level "shared title matcher" block).
