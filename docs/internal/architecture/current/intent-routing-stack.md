@@ -6005,7 +6005,7 @@ for all four update/edit phrasings, arms nothing, non-interrogative, literals st
 ruled an explicit completion of a NAMED item deserves no "shall I?" (agreeing with Arch's option (a)
 without "clear"), but an AMBIGUOUS text target — more than one plausible match — DOES ask which one;
 that's disambiguation, not consent, and is separate from the #1190 gate. `TodoIntentHandlers.
-handle_complete_todo`'s fuzzy-text leg used to call `_find_best_matching_todo`, which silently takes
+handle_complete_todo`'s fuzzy-text leg used to call `_find_best_matching_todo` (removed, issue 2866), which silently took
 the top-scored match even when several todos score above threshold. Fixed by reusing the SAME resolver
 the delete gate already asks with (`resolve_named_todo_target`, `destructive_confirm.py`'s named-target
 leg) rather than building a new picker: a unique exact-word-set match still collapses to one
