@@ -2626,7 +2626,9 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2853	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Armed-offer answers: one pattern-wide pin asked in the 2808 reviews (details by mail)	owner:lead		COMPLETED
 2854	OPEN	Production	PROD-CONVO - Conversation Reliability	After a below-floor router answer: trace what each of the eleven live writes does on the classifier's road (follow-up to 2851)	owner:lead		
 2855	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do can't be given a recently passed date in chat: 'due Dec 20' (written Dec 26) moves to next year	owner:lead		
-2856	OPEN	Production	PROD-CONVO - Conversation Reliability	A pending write question (e.g. 2808's 'Complete it? (yes/no)') can survive an unrelated turn without being restated; a later 'yes' still acts	owner:lead		
+2856	CLOSED	Production	PROD-CONVO - Conversation Reliability	A pending write question (e.g. 2808's 'Complete it? (yes/no)') can survive an unrelated turn without being restated; a later 'yes' still acts	owner:lead		COMPLETED
 2857	OPEN	Production	PROD-CONVO - Conversation Reliability	'Which should I do first?' ranks the first 5 of 30 to-dos; honest about it, but the answer is thin	UX,owner:cxo		
 2858	OPEN	Production	PROD-CONVO - Conversation Reliability	Five replies say 'I need a session': reword in CXO's words (not reachable in chat; rides with the next change there)	owner:lead		
 2860	OPEN	Production	PROD-CONVO - Conversation Reliability	A below-floor to-do create with no title asks 'Add "for tomorrow" to your to-dos?' instead of the no-title statement	UX,owner:lead		
+2861	OPEN	Production	PROD-CONVO - Conversation Reliability	Complete naming a title two rows share (no list shown): 'I haven't changed anything', then a reply that says it is marking the row done and that nothing changed	UX,owner:lead		
+2862	OPEN	Production	PROD-CONVO - Conversation Reliability	Five of twelve exact-title 'done' phrasings do not complete on beta: four get the no-numbered-list pick, one a no-match (served measure after 2854)	UX,owner:lead		
