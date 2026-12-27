@@ -74,9 +74,13 @@ def test_a_written_date_is_read(phrase, expected):
     assert _day(phrase) == expected
 
 
-def test_a_month_and_day_is_the_next_such_date_never_one_in_the_past():
+def test_a_month_and_day_is_the_nearest_such_date_from_31_days_back():
+    """Issue 2855 (Arch 2026-12-26) replaced "never one in the past": a day that passed
+    within the last 31 days is that day; anything older is the next one ahead."""
     assert _day("Dec 25") == date(2026, 12, 25)  # today counts
-    assert _day("Dec 24") == date(2027, 12, 24)  # yesterday's date is next year's
+    assert _day("Dec 24") == date(2026, 12, 24)  # yesterday is yesterday, already late
+    assert _day("Nov 24") == date(2026, 11, 24)  # 31 days back, the edge, still this year's
+    assert _day("Nov 23") == date(2027, 11, 23)  # 32 days back is next year's
     assert _day("Feb 29") == date(2028, 2, 29)  # the next year that has one
     assert _day("Feb 30") is None  # a day the month does not have
 
