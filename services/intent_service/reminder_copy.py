@@ -271,3 +271,18 @@ def delete_no_list_lead(requested: int, noun: str = "todo") -> str:
     return (
         DELETE_ONE_AT_A_TIME.format(noun=noun_word(noun)) if exceeds_delete_cap(requested) else ""
     )
+
+
+# Issue 2319. CXO's words (mail 01MAWSWZHWN5BK1KC76NW77ESY): the reply when a reminder's
+# message holds a written date the time reader does not read. Nothing is saved and no
+# question is armed: the person sends the whole reminder again. The advice names only a
+# form the reader reads, and the example is pinned as a turn that schedules.
+UNREAD_DATE_STATEMENT = (
+    "I haven't saved a reminder yet. I couldn't read \"{token}\" as a date. "
+    "Tell me what to remind you of in one message, with the date as a day, "
+    "for example: 'remind me to call mom on Friday at 3pm'."
+)
+
+
+def unread_date_statement(token: str) -> str:
+    return UNREAD_DATE_STATEMENT.format(token=token)

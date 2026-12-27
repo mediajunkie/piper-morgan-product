@@ -60,7 +60,7 @@ from services.intent_service.reminder_copy import (
     overflow_line,
     paragraph_line,
 )
-from services.intent_service.temporal_utils import DURATION_NUMBER_SRC
+from services.intent_service.temporal_utils import DURATION_NUMBER_SRC, label_as_written
 from services.todo.todo_management_service import TodoManagementService
 from services.utils.utterance_log import utterance_fields
 
@@ -3494,6 +3494,7 @@ class TodoIntentHandlers:
         """
         from services.intent_service.temporal_utils import (
             PAST_TODAY_PREFIX,
+            UNREAD_DATE_PREFIX,
             parse_reminder_time,
         )
 
@@ -3560,6 +3561,12 @@ class TodoIntentHandlers:
             # tomorrow. (The server's clock is not the user's until
             # #1535/#747 lands, so this can fire while the time is still in
             # the user's future; the ask keeps the user in control either way.)
+            if time_label.startswith(UNREAD_DATE_PREFIX):
+                # Issue 2319: a written date the reader does not read. CXO's words;
+                # nothing saved, nothing armed (the person sends the reminder again).
+                from services.intent_service.reminder_copy import unread_date_statement
+
+                return unread_date_statement(time_label[len(UNREAD_DATE_PREFIX) :])
             if time_label.startswith(PAST_TODAY_PREFIX):
                 passed_time = time_label[len(PAST_TODAY_PREFIX) :]
                 ask = (
@@ -5274,7 +5281,7 @@ async def handle_reminder_time_turn(
                     f"Did you mean tomorrow?"
                 )
             else:
-                detail = f'I couldn\'t work out the time from "{time_label}".'
+                detail = f'I couldn\'t work out the time from "{label_as_written(time_label)}".'
             logger.info(
                 "reminder_time_question_unbindable_reasked",
                 session_id=session_id,
@@ -5761,7 +5768,7 @@ async def handle_reminder_task_turn(
                 session_id,
                 user_id,
                 task_text,
-                detail=f'I couldn\'t work out the time from "{answer_label}".',
+                detail=f'I couldn\'t work out the time from "{label_as_written(answer_label)}".',
             )
         reminder_dt, time_label = answer_dt, answer_label
     elif original_message and _has_time_signal(original_message):
@@ -5772,7 +5779,7 @@ async def handle_reminder_task_turn(
                 session_id,
                 user_id,
                 task_text,
-                detail=f'I couldn\'t work out the time from "{orig_label}".',
+                detail=f'I couldn\'t work out the time from "{label_as_written(orig_label)}".',
             )
         reminder_dt, time_label = orig_dt, orig_label
     else:

@@ -43,8 +43,11 @@ TEN = [
     ("in 2 days", _local(12, 20, 6, 19), True),
     ("friday", TOMORROW_9, False),
     ("by friday", TOMORROW_9, False),
-    ("december 24", TOMORROW_9, False),
-    ("12/24", TOMORROW_9, False),
+    # Issue 2319 (Arch, mail 01MAWRW5CFYD9AKX6M1TYY3KJE) changed these two: a written
+    # date the core does not read gets no fallback time, so the handler asks. Before,
+    # the wrapper answered tomorrow at 9 for both.
+    ("december 24", None, False),
+    ("12/24", None, False),
     ("eod", TOMORROW_9, False),
     ("soon", TOMORROW_9, False),
 ]
@@ -52,7 +55,8 @@ TEN = [
 
 @pytest.mark.parametrize("text, wrapper, core_reads", TEN)
 def test_one_parser_two_policies(friday, text, wrapper, core_reads):
-    """The wrapper answers as it did before the split on all ten. The core gives the
+    """The wrapper answers as it did before the split on eight of the ten; the two
+    written dates are issue 2319's (no time, so the handler asks). The core gives the
     same answer on the four it reads and None on the six it does not."""
     assert temporal_utils.parse_reminder_time(text, PACIFIC)[0] == wrapper
     core = temporal_utils.read_time_expression(text, PACIFIC)
