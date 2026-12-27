@@ -206,8 +206,99 @@ def _leads_to_a_write(workflow_type: Optional[str]) -> bool:
     entry = get_registered_workflows().get(workflow_type)
     if entry is None:
         return False
+    if entry.answer_writes_on == "yes":  # issue 2856: a yes/no confirm registered READ
+        return True
     leads_to = entry.answer_leads_to if entry.answer_leads_to is not None else entry.effect
     return leads_to in (EffectClass.WRITE, EffectClass.DESTRUCTIVE)
+
+
+def _answer_writes_on(workflow_type: Optional[str]) -> Optional[str]:
+    """Issue 2856: the entry's declared ``answer_writes_on`` (``"yes"``, ``"choice"``),
+    or None. One lookup from the registry, no list of kinds."""
+    from services.intent_service.workflow_dispatcher import get_registered_workflows
+    from services.intent_service.workflow_entries import register_default_workflows
+
+    if not workflow_type:
+        return None
+    register_default_workflows()  # idempotent
+    entry = get_registered_workflows().get(workflow_type)
+    return None if entry is None else entry.answer_writes_on
+
+
+def _answer_can_write(workflow_type: Optional[str]) -> bool:
+    """Issue 2856: can the answer turn write at all? Wider than ``_leads_to_a_write``:
+    it also takes a question whose answer is a choice (a pick, a name, a time). Read
+    by the restate rule only, never by the release line."""
+    return _leads_to_a_write(workflow_type) or _answer_writes_on(workflow_type) is not None
+
+
+def _note_yes_question_released(pending_offer: Any) -> None:
+    """Issue 2856 (CXO 01MAT9D2C9ZHMYC3KAX7YQ0498). Called from ``read_at_drop`` only,
+    when the question's own handler gave the turn to a READ. The release mark is set
+    only for a question a bare "yes" answers with a write (``answer_writes_on="yes"``):
+    a later "yes" said to something else would otherwise be a reply the person cannot
+    make sense of. A pick, the one-or-all question and clear's verb question keep issue
+    2755's rule: the list is the reply and nothing else is said. A record with its own
+    closing line keeps that line alone (2771's rule). Never raises."""
+    try:
+        if _has_own_closing_line(pending_offer):
+            return
+        if _answer_writes_on((pending_offer or {}).get("workflow_type")) == "yes":
+            _released_this_turn.set(True)
+    except Exception as e:  # silent-ok: logged; the turn routes with no line
+        logger.warning("yes_question_release_mark_failed", error=type(e).__name__)
+
+
+def keep_for_state_question(
+    workflow_type: Optional[str], pending_offer: Any, say: bool = True
+) -> "tuple[bool, Optional[str]]":
+    """Issue 2856 (Arch, mail 01MAT3X8XV4XTD3HNV6AP9JF7N). Called from the two places in
+    ``IntentService.process_intent`` where a pending question met a message that reads
+    as a question about state. Returns ``(keep, restate)``: whether the caller stores
+    the question again, and the line the reply then ends with, if any.
+
+    ``(False, None)``: released. A registered READ took this turn
+    (``read_claimed_this_turn``): the question's own handler let it go, and a later
+    layer does not overturn that. ``read_at_drop`` then says the release line when a
+    bare "yes" would have written (``_note_yes_question_released``), and nothing for a
+    pick (issue 2755).
+    Also released when answering leads to a write and the record holds no rendered
+    ask: a question that cannot be shown again is not kept (the confirm carrier's rule
+    since issue 1739).
+
+    ``(True, "Still pending: <the ask>")``: no read took the turn and the answer turn
+    can write (``_answer_can_write``). The next "yes" then answers a question the
+    person saw this turn.
+
+    ``(True, None)``: kept with nothing said, as before this change. Answering leads to
+    no write, or the caller passed ``say=False`` (the two standup asks, kept quiet by
+    CXO's per-tier rule of 2026-09-10 until she says otherwise).
+
+    Served on beta 2026-12-26 before this rule: an overdue-line offer was stored again
+    under a calendar answer with nothing said, and a later "yes" completed the row.
+    Any failure releases the question (Arch and HOST, 2026-12-26): keeping it quietly is
+    the behaviour that let the stale "yes" write, and a released question costs the
+    person at most asking again."""
+    try:
+        if _read_claimed.get():
+            logger.info("state_question_pending_released", workflow_type=workflow_type)
+            return False, None
+        restate = None
+        if say and _answer_can_write(workflow_type):
+            ask = (pending_offer or {}).get("question")
+            if not ask:
+                logger.warning("state_question_no_stored_ask", workflow_type=workflow_type)
+                return False, None
+            restate = f"Still pending: {ask}"
+        logger.info(
+            "armed_offer_survives_state_question",
+            workflow_type=workflow_type,
+            restated=restate is not None,
+        )
+        return True, restate
+    except Exception as e:  # silent-ok: logged; released, so a later yes writes nothing
+        logger.warning("state_question_outcome_failed", error=type(e).__name__)
+        return False, None
 
 
 def _note_write_question_dropped(pending_offer: Any) -> None:
@@ -279,6 +370,8 @@ async def read_at_drop(
     Logs the read's wall time and the operation it named. No message text. A failure
     is logged and leaves the turn as it was before this change."""
     if not armed_turn(pending_offer, False):
+        if _read_claimed.get():
+            _note_yes_question_released(pending_offer)  # issue 2856
         return
     _note_write_question_dropped(pending_offer)  # issue 2786: a fact, before any read
     try:

@@ -77,7 +77,12 @@ from services.intent_service.not_performed import (
 )
 from services.intent_service.orchestrator import IntentOrchestrator
 from services.intent_service.pre_classifier import MultiIntentResult
-from services.intent_service.released_question import apply_release_line, armed_turn, read_at_drop
+from services.intent_service.released_question import (
+    apply_release_line,
+    armed_turn,
+    keep_for_state_question,
+    read_at_drop,
+)
 from services.intent_service.shown_issue import (
     LEDGER_UNREADABLE,
     REFERENT_READ_FAILED_LINE,
@@ -2840,16 +2845,13 @@ class IntentService:
                             armed_question=pending_offer.get("question"),
                         )
                         if _verdict is AcceptanceVerdict.STATE_QUESTION:
-                            self.workflow_offer_service.set_pending_offer(
-                                session_id, pending_offer, user_id=user_id
-                            )
-                            _offer_survived_state_question = True
-                            response_type = None
-                            self.logger.info(
-                                "armed_offer_survives_state_question",
-                                workflow_type=_wf_type,
-                                session_id=session_id,
-                            )
+                            response_type = None  # issue 2856: released, restated, or kept quietly
+                            _k, _r = keep_for_state_question(_wf_type, pending_offer)
+                            if _k:
+                                self.workflow_offer_service.set_pending_offer(
+                                    session_id, pending_offer, user_id=user_id
+                                )
+                                _offer_survived_state_question, _pending_ask_restate = True, _r
                         elif _verdict is AcceptanceVerdict.ACCEPT:
                             response_type = "accept"
                         elif _verdict is AcceptanceVerdict.DECLINE:
@@ -2985,16 +2987,13 @@ class IntentService:
                             armed_question=pending_offer.get("question"),
                         )
                         if _verdict is AcceptanceVerdict.STATE_QUESTION:
-                            self.workflow_offer_service.set_pending_offer(
-                                session_id, pending_offer, user_id=user_id
-                            )
-                            _offer_survived_state_question = True
-                            response_type = None
-                            self.logger.info(
-                                "armed_offer_survives_state_question",
-                                workflow_type=_wf_type,
-                                session_id=session_id,
-                            )
+                            response_type = None  # issue 2856: released, restated, or kept quietly
+                            _k, _r = keep_for_state_question(_wf_type, pending_offer, say=False)
+                            if _k:
+                                self.workflow_offer_service.set_pending_offer(
+                                    session_id, pending_offer, user_id=user_id
+                                )
+                                _offer_survived_state_question, _pending_ask_restate = True, _r
                         elif _verdict is AcceptanceVerdict.ACCEPT:
                             response_type = "accept"
                         elif _verdict is AcceptanceVerdict.DECLINE:
