@@ -102,7 +102,10 @@ def copy_noun(message: Optional[str], default: str = "todo") -> str:
 def conversation_noun(message: Optional[str], last_list_kind: Optional[str]) -> str:
     """#2219 (CXO 2026-11-05 20:47): the noun carries through the conversation.
 
-    1. The word in the current message wins ("reminder" or "remind", "todo", "task").
+    1. The word in the current message wins: "reminder" or "remind", or a to-do
+       spelling ("todo", "to-do", and their plurals). "task" is NOT read as a to-do
+       word (``said_noun``; pinned in test_clear_my_todos_lists_todos_2874.py), so a
+       message that says only "tasks" names no kind and falls to rule 2.
     2. Otherwise the kind of the last numbered list shown in this conversation
        ("reminders", "due reminders", "active todos").
     3. Otherwise "todo".

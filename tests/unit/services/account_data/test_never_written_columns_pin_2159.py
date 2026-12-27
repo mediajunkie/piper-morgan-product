@@ -783,24 +783,6 @@ FEEDER_SITES = {
         "a graph NODE's metadata; knowledge_nodes is not a pinned table",
     ),
     (
-        "services/knowledge/semantic_indexing_service.py",
-        "SemanticIndexingService.index_node",
-        "field-write",
-        "node.metadata=",
-    ): (
-        1,
-        "a graph NODE's metadata; knowledge_nodes is not a pinned table",
-    ),
-    (
-        "services/knowledge/semantic_indexing_service.py",
-        "SemanticIndexingService.index_node",
-        "field-write",
-        "node.metadata[]",
-    ): (
-        1,
-        "a graph NODE's metadata; knowledge_nodes is not a pinned table",
-    ),
-    (
         "services/memory/conversational_memory.py",
         "ConversationalMemoryService.record_conversation_end",
         "domain-keyword",
