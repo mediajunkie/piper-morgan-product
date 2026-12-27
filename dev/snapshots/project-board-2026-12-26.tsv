@@ -2635,3 +2635,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2863	CLOSED	Production	PROD-CONVO - Conversation Reliability	A statement of completion ('I finished X') with the router's exact target asks to confirm; should it complete at once? (consent framing, after 2862)	UX,owner:ppm		COMPLETED
 2864	OPEN	Production	PROD-CONVO - Conversation Reliability	'complete the overdue one' with several overdue rows asks about an undated row	UX,owner:lead		
 2865	OPEN	Production	PROD-CONVO - Conversation Reliability	A loose to-do name match can rest on the word 'one' alone (complete and delete): 'the big one' offers 'zz throwaway one'	UX,owner:lead		
+2866	OPEN	Production	PROD-CONVO - Conversation Reliability	Remove _find_best_matching_todo: no caller since the shared matcher (found in 2865's census)	owner:lead		
