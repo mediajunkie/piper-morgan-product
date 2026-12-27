@@ -19,7 +19,16 @@ is stored without a yes. The floor is the system's own signal that the meaning i
 uncertain, so that is where code withholds permission.
 
 Not here, by the same ruling: lowering the floor; reading the router's below-floor
-arguments; code deciding that "for 12/28" is a date.
+arguments to write or to fill a stored value; code deciding that "for 12/28" is a date.
+
+Issue 2860 (CXO's rule, mail 01MATHT85K2AP3J7C2VFKWC1CB; Arch's placement, mail
+01MATJAGRNS6Q6T1J3NT700HAW) narrows that in one way. When the router named a create
+with NO title argument, there is nothing to confirm, and the no-title statement (issue
+2773) is the right reply at any confidence. So the record carries the router's
+arguments for a below-floor single route (``below_floor_args``), and they are read
+only to choose between two replies that both store nothing: this question and that
+statement. They never write, never fill a title or a date, and never skip the ask on a
+titled create. A record with no arguments (None), and the plan case, still ask.
 
 The carrier is the record the live consult already publishes for every turn
 (``inversion_live.LiveRouteProvenance``, a ContextVar): per turn, in memory, cleared at
@@ -56,4 +65,42 @@ def create_reached_below_floor(intent: Any) -> bool:
     if record is None or record.routed_live or record.reason not in BELOW_FLOOR_REASONS:
         return False
     context = getattr(intent, "context", None) or {}
-    return not context.get("inversion_args")
+    if context.get("inversion_args"):
+        return False
+    # Issue 2860: no title to confirm, so the create handler's no-title statement
+    # answers instead of the question. The handler's gate reads the same function.
+    return not router_gave_no_title_below_floor()
+
+
+#: The operation the no-title statement belongs to.
+_CREATE_OPERATION = "create_todo"
+
+
+def below_floor_no_title_args() -> Any:
+    """The router's arguments when it named a to-do create under the floor with no
+    title among them; None otherwise. None when the record holds no arguments at all
+    (not known to be untitled: the question is asked), on a plan, and on any other
+    reason. "No title" is issue 2773's own test (``todo_no_title.args_hold_no_title``),
+    so the two roads cannot disagree on what a title is."""
+    from services.intent_service import todo_no_title
+    from services.intent_service.inversion_live import peek_live_route_provenance
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    record = peek_live_route_provenance()
+    if record is None or record.routed_live or record.reason != BELOW_FLOOR_REASON:
+        return None
+    if _CREATE_OPERATION not in (record.operation, record.canonical):
+        return None
+    args = getattr(record, "below_floor_args", None)
+    if not isinstance(args, dict):
+        return None
+    if not todo_no_title.args_hold_no_title(TodoIntentHandlers, args):
+        return None
+    return args
+
+
+def router_gave_no_title_below_floor() -> bool:
+    """True only when the router named a to-do create under the floor and gave it no
+    title argument. Used at both points: the ask-first predicate steps aside, and the
+    create handler's no-title gate says the statement."""
+    return below_floor_no_title_args() is not None
