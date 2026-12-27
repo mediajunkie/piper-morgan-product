@@ -254,7 +254,7 @@ def format_completed_todos(done_todos: List[Todo]) -> str:
 
 
 def format_todo_created_conscious(
-    todo: Todo, due_date: Any = None, this_year: Optional[int] = None
+    todo: Todo, due_date: Any = None, this_year: Optional[int] = None, today: Any = None
 ) -> str:
     """The confirmation for one todo added to no project: one sentence, with the title.
 
@@ -270,7 +270,7 @@ def format_todo_created_conscious(
     if due_date is not None:
         # Issue 2524 (CXO 2026-12-18, 01MA4RGHWY): "to-dos" in this line, the date said
         # as a date so a wrong read shows at once, never a time of day, never "reminder".
-        return f"I've added '{todo.text}' to your to-dos, due {said_date(due_date, this_year)}{priority_note}."
+        return f"I've added '{todo.text}' to your to-dos, {due_words(due_date, this_year, today)}{priority_note}."
     # Issue 2797 (CXO 2026-12-23, mails 01MAJPZSA657YRV50AFKARJ1QB and
     # 01MAJQQ63BZC7BT9REZFZXBYM6): "to your to-dos", the dated line's noun. One thing,
     # one name. It was "to your list" (issue 2427).
@@ -290,13 +290,29 @@ def said_date(due_date: Any, this_year: Optional[int] = None) -> str:
     return said
 
 
-def with_due_clause(sentence: str, due_date: Any, this_year: Optional[int] = None) -> str:
+def due_words(due_date: Any, this_year: Optional[int] = None, today: Any = None) -> str:
+    """The due date as a create reply says it: "due Saturday, December 19", or, when
+    the day is already past on the person's calendar, "overdue, was due Sunday,
+    December 20" (issue 2855, CXO 2026-12-26: the list's own words for such a row).
+    ``today`` is the date on the person's clock; without it the day is never called
+    overdue. The value is an all-day date at 00:00 UTC, so its own date is the day."""
+    said = said_date(due_date, this_year)
+    day = due_date.date() if hasattr(due_date, "hour") else due_date
+    if today is not None and day < today:
+        return f"overdue, was due {said}"
+    return f"due {said}"
+
+
+def with_due_clause(
+    sentence: str, due_date: Any, this_year: Optional[int] = None, today: Any = None
+) -> str:
     """``sentence`` with ", due Saturday, December 19" before its closing full stop, or
-    unchanged when there is no due date (issue 2524)."""
+    unchanged when there is no due date (issue 2524). A day already past is said as
+    overdue (``due_words``, issue 2855)."""
     if due_date is None:
         return sentence
     body = sentence[:-1] if sentence.endswith(".") else sentence
-    return f"{body}, due {said_date(due_date, this_year)}."
+    return f"{body}, {due_words(due_date, this_year, today)}."
 
 
 def format_todo_completed_conscious(todo: Todo) -> str:
