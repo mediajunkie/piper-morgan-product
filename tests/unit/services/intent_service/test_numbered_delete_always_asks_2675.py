@@ -208,11 +208,23 @@ async def test_both_spellings_ask_on_every_route(
     if shown:
         _show_the_list(sid, todos)
     todos["todos"][0].completed = True
-    want = ASK_URGENT if shown else ASK_RENEW  # the list last seen, else the open list
 
     turn2 = await _say(monkeypatch, service, sid, "delete to-do 1", turn2_targets)
+    if shown:
+        want = ASK_URGENT  # the list last seen
+        assert turn2.message == want
+    else:
+        # Issue 2873: with no list shown a number binds no row. The first delete turn
+        # lists the open to-dos and asks which; it arms nothing and deletes nothing.
+        assert turn2.message.startswith(
+            "I haven't shown you a numbered list yet. Here are your to-dos:"
+        ), turn2.message
+        assert "(yes/no)" not in turn2.message
+        assert todos["deleted"] == []
+        # That reply is now the list the person was shown: line 1 of it is the open
+        # list's first row, so the second delete turn asks about that row.
+        want = ASK_RENEW
     turn3 = await _say(monkeypatch, service, sid, "delete todo 1", turn3_targets)
-    assert turn2.message == want
     assert turn3.message == want
     assert todos["deleted"] == []
 

@@ -223,6 +223,21 @@ def _stub_classification(monkeypatch, service, message, action):
     return intent
 
 
+def _show_todos(sid, rows):
+    """Record the list exactly as "show my to-dos" does (issue 2873): a number binds only
+    a line the person was shown."""
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    TodoIntentHandlers._remember_numbered_list(
+        sid,
+        _USER,
+        "todos",
+        [t.id for t in rows],
+        [t.text for t in rows],
+        groups=[[t.id] for t in rows],
+    )
+
+
 @pytest.fixture
 def todo_boundary(monkeypatch):
     """TodoManagementService boundary: list deterministic (PM's hydrate
@@ -322,6 +337,7 @@ class TestEndToEndRoutedDestination:
         must still arm — title bound to the REAL row ('hydrate'), nothing
         deleted on the ask turn."""
         sid = "e2e-1527-confirm"
+        _show_todos(sid, todo_boundary["todos"])
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         result = await live_service.process_intent(
             message="delete todo 1", session_id=sid, user_id=_USER

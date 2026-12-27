@@ -517,11 +517,24 @@ class TestOneConfirmForm:
         assert gate.offer.question == 'Delete the to-do "buy milk"? (yes/no)'
         assert intent.context[RESOLVED_TODO_CONTEXT_KEY]["noun"] == "todo"
 
-    async def test_bare_number_leg_says_the_one_form(self, intent_service):
-        gate = await build_todo_delete_confirmation(
-            _intent("delete 2"), intent_service.todo_handlers, UUID(_USER)
+    async def test_bare_number_leg_says_the_one_form(self, intent_service, session_ctx, rows):
+        # Issue 2873: a number binds only a line the person was shown, so the list is
+        # recorded first, as "show my to-dos" records it (every open to-do, stored order).
+        TodoIntentHandlers._remember_numbered_list(
+            _SESSION,
+            _USER,
+            "todos",
+            [t.id for t in rows],
+            [t.text for t in rows],
+            groups=[[t.id] for t in rows],
         )
-        # This leg indexes the owner's raw list (row 2 is buy milk here).
+        gate = await build_todo_delete_confirmation(
+            _intent("delete 2"),
+            intent_service.todo_handlers,
+            UUID(_USER),
+            session_id=_SESSION,
+        )
+        # Line 2 of that shown list is buy milk here.
         assert gate.offer.question == MILK_CONFIRM_TODO
 
     async def test_pick_leg_says_the_one_form_and_yes_says_reminder(

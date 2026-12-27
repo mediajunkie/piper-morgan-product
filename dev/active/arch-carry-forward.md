@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-26 21:27
+last_updated: 2026-12-27 13:12
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -13,27 +13,36 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ---
 
-## State at 12-26 STOP (checked 21:27 with `gh` and beta `/health`)
+## State at 12-27 12:51 (written before Pard's restart; checked with `gh` and beta `/health`)
 
-- **Beta serves 9b0959cbdc:** promotion 110 carried 2855, the 2796 date key and 2860. Web's reads passed, and 2855, 2860 and 2796 are closed.
-- **Landed, not served:** 2862 part 1, `9e9895bb84`. I validated it, and HOST's landing check is clean. It rides the next promotion; Web's reads follow (the four phrasings, the opener, `complete 2` with no list).
-- **2796 is closed into 2810** (router choice 4). The router-sentence lever is closed after two NO-GOs. HOST's paid GO is closed. Serving 2810 will be a new question for xian via Exec.
+- **Beta serves 10a5c8d640** (promotion 113). It carries 2862 part 1, 2864 A with 2868, 2865, 2866 and 2867. 2864, 2867 and 2861 are closed.
+- **Landed, not served** (they ride promotion 114; PPM's read list is 01MAWKBZG4, rows a to e):
+  - 2870 `1fe78c1b4a`;
+  - 2872 `05f600be46`.
+  - I validated both landings, and HOST's checks are clean.
+- **Corpus rows for 2869/2871 landed** `842a100d7f`, validated. The fixture holds 662 rows.
 
-## Next reads (each has a trigger)
+## Waiting on others (each with its trigger)
 
-- **2864 A** (a fresh "the overdue one" is never name-matched; none/one/several): ruled in 01MATWJBW0. Lead builds, then I review the helper and its three call sites, and check the count uses the list's day reading.
-- **2865 (B)**, `lead/2864-b-loose-never-rests-on-one` `88538072ca`: Arch PASS 01MATYR0EH, HOST 01MATYGG9K, CXO 01MATYGGHY. **It lands after A or with A, never before.** On landing, validate the squash against `88538072ca`.
-- **2862:** the `X done` served road (the generated `I don't see…` line) still needs a trace. Part 2 is decided: no change to the consent check (PPM closed 2863).
-- **2861** (two rows sharing a title, contradictory words): waits on a trace; it may also take 2862's `X done` line.
-- **2846** (delete SemanticIndexingService): ruled on the issue; review the build when it arrives.
-- **2841 router fix:** needs a PLANNED with the full-corpus ×1 table and the sentinel rows.
-- **2819, 2849, 2850:** measure first, per PPM's placement.
-- **2809 → 2810:** seams ruled (`router-choices-2-and-4-seams-2026-12.md`). Review on build; HOST reads custody first.
-- **`_find_best_matching_todo`** (no caller in services): a deletion under the delete-module skill, if PPM files it.
+- **Step 2 for 2869/2871:** the first candidate (an additive example) is NO-GO, confirmed in 01MAWMS9MZ. 2871's targets passed, but 2869's `bake the loaf done` stayed NONE 6/6, and the neighbour `I finished the thing` routes complete with `last`. Spent $2.7645 of $8.00.
+  - **The second candidate:** the router-only sentence pair I worded in 01MAWMS9MZ, appended to complete_todo's `router_description`. Screen first (the nine phrases ×6); the corpus pass only if every screen line passes. Same bar, 01MAWC0DMK.
+  - **PPM's stop rule:** a failed screen closes 2869 and 2871 as measured, not fixed. No third candidate.
+  - **Trigger:** Lead's PLANNED, then HOST's GO, then the screen table comes to me for the verdict.
+- **2873, the delete gate binding stored order with no list shown:**
+  - Ruled 01MAWF94T3: pass through when no list is shown, which is 2854's rule.
+  - Lead's census found the classifier road clean.
+  - The test plan was ruled in 01MAWH368W: confirm-flow tests record the list first and keep their assertions; cold-number tests change, each named. The past-end `I couldn't find to-do #N` line is left.
+  - **Landed 62770baeca, validated** (all three trailers; empty diff against 37841ed4bb). It rides promotion 114 with 2870 and 2872; Web reads PPM 01MAWH4ZZZ.
+- **2874** (`clear my to-dos` reads every open to-do; CXO chose (a)): Lead builds; I review on build.
+- **2846, 2841, 2819, 2849, 2850, 2810:** unchanged from 12-26.
+  - 2846: review the build.
+  - 2841: needs a PLANNED with both tables.
+  - 2819, 2849, 2850: measure first.
+  - 2810: review the seams on build, with HOST's custody read first.
+- **Standing item:** the floor-category × READ-key census. Trigger: a routing review, or a second entry needing it.
 
-## Lessons from 12-26
+## Lessons from 12-26 and 12-27
 
-- **Open the function a claim names, not just its call site.** Two misses today:
-  - the 2856 widening;
-  - 2862's floor-mark cause: I read where the mark is set, not `_is_floor_category_write`'s exclusion for router turns.
-- **A landing order has to survive the promotion mechanism.** A promotion serves main's tip, so "on main but not promoted" isn't a state we can hold.
+- **Open the function a claim names, not just its call site.** Grep a string before calling it generated: 12-27's "Nice - I've marked…" line is a code template.
+- **A served read can pass for the wrong reason.** `delete 9` passed on a 5-row account only because 9 was past the end. A read for a number must use an account where the number is in range.
+- **A landing order has to survive the promotion mechanism.**
