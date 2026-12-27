@@ -32,7 +32,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
   - Ruled 01MAWF94T3: pass through when no list is shown, which is 2854's rule.
   - Lead's census found the classifier road clean.
   - The test plan was ruled in 01MAWH368W: confirm-flow tests record the list first and keep their assertions; cold-number tests change, each named. The past-end `I couldn't find to-do #N` line is left.
-  - **Arch-Review PASS** at 37841ed4bb (01MAWMS9MZ). On landing, validate the squash against 37841ed4bb. HOST's custody read and CXO's read are pending.
+  - **Landed 62770baeca, validated** (all three trailers; empty diff against 37841ed4bb). It rides promotion 114 with 2870 and 2872; Web reads PPM 01MAWH4ZZZ.
 - **2874** (`clear my to-dos` reads every open to-do; CXO chose (a)): Lead builds; I review on build.
 - **2846, 2841, 2819, 2849, 2850, 2810:** unchanged from 12-26.
   - 2846: review the build.
