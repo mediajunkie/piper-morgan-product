@@ -304,6 +304,21 @@ def _reminder_todos():
     ]
 
 
+def _show_todos(sid, rows):
+    """Record the list exactly as "show my to-dos" does (issue 2873): a number binds only
+    a line the person was shown."""
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    TodoIntentHandlers._remember_numbered_list(
+        sid,
+        _USER,
+        "todos",
+        [t.id for t in rows],
+        [t.text for t in rows],
+        groups=[[t.id] for t in rows],
+    )
+
+
 @pytest.fixture
 def todo_boundary(monkeypatch):
     """TodoManagementService boundary: list is deterministic; complete/delete
@@ -758,6 +773,7 @@ class TestExplicitVerbsUnaffected:
         confirm ask (nothing deleted), the crisp yes deletes. Full contract:
         test_delete_todo_confirm_1666.py."""
         sid = "e2e-1605-explicit"
+        _show_todos(sid, todo_boundary["todos"])
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         result = await live_service.process_intent(
             message="delete todo 1", session_id=sid, user_id=_USER

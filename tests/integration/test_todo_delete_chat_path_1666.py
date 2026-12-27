@@ -102,6 +102,24 @@ async def _active_texts(service, user_id):
     return [t.text for t in todos]
 
 
+async def _show_todos(service, sid, user_id):
+    """Record the list exactly as "show my to-dos" does (issue 2873): a number binds only
+    a line the person was shown, so the delete turn follows a shown list."""
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    rows = await service.todo_handlers.todo_service.list_todos(
+        user_id=user_id, include_completed=False
+    )
+    TodoIntentHandlers._remember_numbered_list(
+        sid,
+        str(user_id),
+        "todos",
+        [str(t.id) for t in rows],
+        [t.text for t in rows],
+        groups=[[str(t.id)] for t in rows],
+    )
+
+
 @pytest.mark.asyncio
 async def test_confirmed_yes_deletes_the_real_row(repro_user, live_service, monkeypatch):
     """confirm ask (real title bound, row untouched) → crisp yes → row GONE."""
@@ -110,6 +128,7 @@ async def test_confirmed_yes_deletes_the_real_row(repro_user, live_service, monk
     )
     assert created is not None
     sid = "s-1666-yes"
+    await _show_todos(live_service, sid, repro_user)
 
     _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
     asked = await live_service.process_intent(
@@ -145,6 +164,7 @@ async def test_decline_keeps_the_real_row(repro_user, live_service, monkeypatch)
     )
     assert created is not None
     sid = "s-1666-no"
+    await _show_todos(live_service, sid, repro_user)
 
     _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
     asked = await live_service.process_intent(

@@ -147,6 +147,18 @@ class _BuilderHandlers:
         return self._extract(self, message)
 
 
+def _show_todos(sid, rows):
+    """Record the list exactly as "show my to-dos" does (issue 2873)."""
+    TodoIntentHandlers._remember_numbered_list(
+        sid,
+        _USER,
+        "todos",
+        [t.id for t in rows],
+        [t.text for t in rows],
+        groups=[[t.id] for t in rows],
+    )
+
+
 def _delete_intent(message, action="delete_todo"):
     return Intent(
         category=IntentCategory.EXECUTION,
@@ -230,8 +242,14 @@ class TestBuilderNamedTargetLeg:
     async def test_numbered_path_unchanged(self):
         """A number still takes the positional leg with the #1666 shape."""
         handlers = _BuilderHandlers()
+        # Issue 2873: a number binds only a line the person was shown, so the list is
+        # recorded first, as "show my to-dos" records it.
+        _show_todos("builder-1527-numbered", handlers._todos)
         gate = await build_todo_delete_confirmation(
-            _delete_intent("delete todo 1"), handlers, _USER
+            _delete_intent("delete todo 1"),
+            handlers,
+            _USER,
+            session_id="builder-1527-numbered",
         )
         assert gate.offer is not None
         assert gate.offer.question == 'Delete the to-do "hydrate"? (yes/no)'
@@ -429,6 +447,7 @@ class TestEndToEndNamedDelete:
         self, live_service, monkeypatch, todo_boundary
     ):
         sid = "e2e-named-numbered"
+        _show_todos(sid, todo_boundary["todos"])
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         result = await live_service.process_intent(
             message="delete todo 1", session_id=sid, user_id=_USER

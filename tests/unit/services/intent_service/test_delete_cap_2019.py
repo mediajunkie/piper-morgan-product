@@ -405,8 +405,18 @@ class TestStructurallySinglePaths:
         todo_service.delete_todo.assert_not_awaited()
 
     async def test_rail_gate_one_number_keeps_todays_named_confirm(
-        self, intent_service, todo_service
+        self, intent_service, todo_service, session_ctx, rows
     ):
+        # Issue 2873: a number binds only a line the person was shown, so the list is
+        # recorded first, as "show my to-dos" records it.
+        TodoIntentHandlers._remember_numbered_list(
+            _SESSION,
+            _USER,
+            "todos",
+            [t.id for t in rows],
+            [t.text for t in rows],
+            groups=[[t.id] for t in rows],
+        )
         gate = await build_todo_delete_confirmation(
             _intent("delete todo 2"),
             intent_service.todo_handlers,
