@@ -2632,3 +2632,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2860	OPEN	Production	PROD-CONVO - Conversation Reliability	A below-floor to-do create with no title asks 'Add "for tomorrow" to your to-dos?' instead of the no-title statement	UX,owner:lead		
 2861	OPEN	Production	PROD-CONVO - Conversation Reliability	Complete naming a title two rows share (no list shown): 'I haven't changed anything', then a reply that says it is marking the row done and that nothing changed	UX,owner:lead		
 2862	OPEN	Production	PROD-CONVO - Conversation Reliability	Five of twelve exact-title 'done' phrasings do not complete on beta: four get the no-numbered-list pick, one a no-match (served measure after 2854)	UX,owner:lead		
+2863	CLOSED	Production	PROD-CONVO - Conversation Reliability	A statement of completion ('I finished X') with the router's exact target asks to confirm; should it complete at once? (consent framing, after 2862)	UX,owner:ppm		COMPLETED
