@@ -39,7 +39,7 @@ from tests.unit.services.intent_service.test_todo_no_title_2773 import (  # noqa
 DENTIST = "add a to-do to call the dentist tomorrow"
 FERN = "add a to-do to water the fern tomorrow"
 # Issue 2797 (Arch, mail 01MAJQV0R0PAXCKT60R67Q0624): ``time`` joins the list, last.
-KEYS = ("due", "when", "due_date", "time")
+KEYS = ("due", "when", "due_date", "time", "date")
 
 
 def _sid():
