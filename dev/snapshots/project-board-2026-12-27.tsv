@@ -2631,8 +2631,11 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2858	OPEN	Production	PROD-CONVO - Conversation Reliability	Five replies say 'I need a session': reword in CXO's words (not reachable in chat; rides with the next change there)	owner:lead		
 2860	CLOSED	Production	PROD-CONVO - Conversation Reliability	A below-floor to-do create with no title asks 'Add "for tomorrow" to your to-dos?' instead of the no-title statement	UX,owner:lead		COMPLETED
 2861	OPEN	Production	PROD-CONVO - Conversation Reliability	Complete naming a title two rows share (no list shown): 'I haven't changed anything', then a reply that says it is marking the row done and that nothing changed	UX,owner:lead		
-2862	OPEN	Production	PROD-CONVO - Conversation Reliability	Five of twelve exact-title 'done' phrasings do not complete on beta: four get the no-numbered-list pick, one a no-match (served measure after 2854)	UX,owner:lead		
+2862	CLOSED	Production	PROD-CONVO - Conversation Reliability	Five of twelve exact-title 'done' phrasings do not complete on beta: four get the no-numbered-list pick, one a no-match (served measure after 2854)	UX,owner:lead		COMPLETED
 2863	CLOSED	Production	PROD-CONVO - Conversation Reliability	A statement of completion ('I finished X') with the router's exact target asks to confirm; should it complete at once? (consent framing, after 2862)	UX,owner:ppm		COMPLETED
 2864	OPEN	Production	PROD-CONVO - Conversation Reliability	'complete the overdue one' with several overdue rows asks about an undated row	UX,owner:lead		
 2865	OPEN	Production	PROD-CONVO - Conversation Reliability	A loose to-do name match can rest on the word 'one' alone (complete and delete): 'the big one' offers 'zz throwaway one'	UX,owner:lead		
 2866	OPEN	Production	PROD-CONVO - Conversation Reliability	Remove _find_best_matching_todo: no caller since the shared matcher (found in 2865's census)	owner:lead		
+2867	OPEN	Production	PROD-CONVO - Conversation Reliability	'complete 2' with no list shown lists only the due reminders under 'Here are your to-dos', one line with no number (router's road)	owner:lead		
+2868	OPEN	Production	PROD-CONVO - Conversation Reliability	The one-row complete confirm answers yes and no in different words on the floor's road than on the handler's	owner:lead		
+2869	OPEN	Production	PROD-CONVO - Conversation Reliability	'X done' with an exact to-do title answers that it doesn't see the to-do (generated reply; 2862's fifth phrasing)	UX,owner:lead		

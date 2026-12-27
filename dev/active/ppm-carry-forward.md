@@ -23,7 +23,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-26 STOP `21:35`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 433 = heading sum = gh 433 (12-27: 2087 closed). Map v561 `1798381248-0f66` is the next base_version.
+- **Plan:** Total 435 = heading sum = gh 435 (12-27: 2087 and 2862 closed; 2867, 2868, 2869 placed). Order: 2864 A + 2868 in one squash (Arch's grouped-line pin first), then 2865, then 2866; 2867 after its trace; 2869 is a router change (rule 7, no paid run). Map v562 `1798385691-fd63` is the next base_version.
   - Placed 12-26: 2855, 2856, 2857, 2858, 2860, 2861, 2862, 2864, 2865, 2866.
   - Closed and marked 12-26: 2808 13:20, 2845 13:48, 2853 15:35, 2851 15:49, 2856 18:11, 2860 20:01, 2796 20:04 (into 2810), 2855 20:08.
   - 2859 was closed into 2796. 2863 was filed and closed as decided at 19:38.
@@ -37,7 +37,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   5. 2866 (remove `_find_best_matching_todo`): after 2864 and 2865, same file.
   6. 2861, 2857, 2858.
   7. 2809, then 2810 (router choice 4; it now carries 2796's `review prs today` case). Xian's yes is build-and-test only; serving it is a new question through Exec (01MATTZ6W8).
-- **Marks owed when each closes:** 2843 (corpus rows served; Lead closes), 2862, 2864, 2865, 2866, 2861, 2857, 2858, 2841, 2847, 2846, 2849, 2850, 2852, 2806, 2819, 2823, 2643, 2159, 2817.
+- **Marks owed when each closes:** 2843 (corpus rows served; Lead closes), 2867, 2868, 2869, 2864, 2865, 2866, 2861, 2857, 2858, 2841, 2847, 2846, 2849, 2850, 2852, 2806, 2819, 2823, 2643, 2159, 2817.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
