@@ -963,6 +963,9 @@ async def build_todo_delete_confirmation(
       path). Both are read-only on this turn.
     - **number out of range / non-numeric**: handle_delete_todo returns the
       "couldn't find todo #N" / "doesn't look like a number" copy.
+    - **a number with no list shown** (issue 2873): passthrough, nothing armed. A
+      number binds only a line the person was shown; the handler lists every open
+      to-do numbered and asks which.
 
     Named-target leg (#1527's remaining scope, PM live 2026-08-29): a
     no-number delete that DOES name a target ("delete my hydrate reminder")
@@ -1082,23 +1085,15 @@ async def build_todo_delete_confirmation(
             if idx < 0 or idx >= len(numbered_lines) or not numbered_lines[idx]:
                 return TodoDeleteGate(passthrough=True)
             return _armed_line_delete(intent, numbered_lines[idx], idx + 1, message, todos)
-        if idx < 0 or idx >= len(todos):
-            return TodoDeleteGate(passthrough=True)
-
-        todo = todos[idx]
-        # Bind WHAT, not just WHICH (#1666 AC): stash the row resolved AT
-        # ASK TIME so the confirmed yes deletes exactly the todo named in
-        # the ask, even if the list shifts between the ask and the yes.
-        # Issue 2046: the one confirm form, in the user's noun.
-        noun = copy_noun(message)
-        return _armed_todo_delete(
-            intent,
-            todo,
-            idx + 1,
-            question=delete_confirm_question(todo.text, noun),
-            summary=delete_summary_phrase(todo.text, noun),
-            noun=noun,
-        )
+        # Issue 2873 (Arch's ruling 2026-12-27, mail 01MAWF94T3NT93BSM0G0HD5HNZ; the
+        # rule of issue 2854): a number binds only to a list the person was shown.
+        # With none shown this leg used to arm the confirm for the Nth row in stored
+        # order. Served on beta 10a5c8d640: "delete 9" on an account with 30 open
+        # to-dos asked about a row the person had never seen at 9. It now arms
+        # nothing. The handler answers on either road with every open to-do numbered
+        # and the pick (``handle_delete_todo_targets``; the classifier's road reaches
+        # it through ``_ask_before_numbered_delete``), and nothing is deleted.
+        return TodoDeleteGate(passthrough=True)
 
     # --- just-created referent leg (#1987) ----------------------------------
     if referent is not None:

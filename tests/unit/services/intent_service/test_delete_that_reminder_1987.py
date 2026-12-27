@@ -270,6 +270,17 @@ class TestReferentLeg:
 
     async def test_numbered_leg_unchanged(self, handlers, session_ctx, created):
         _record(session_ctx, created)
+        # Issue 2873: a number binds only a line the person was shown, so the list is
+        # recorded first, as "show my to-dos" records it.
+        shown = handlers.todo_service.list_todos.return_value
+        TodoIntentHandlers._remember_numbered_list(
+            _SESSION,
+            _USER,
+            "todos",
+            [t.id for t in shown],
+            [t.text for t in shown],
+            groups=[[t.id] for t in shown],
+        )
         intent = _intent("delete todo 1")
         gate = await build_todo_delete_confirmation(intent, handlers, _USER, session_id=_SESSION)
         assert gate.offer is not None

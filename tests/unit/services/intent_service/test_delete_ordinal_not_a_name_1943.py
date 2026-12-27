@@ -145,8 +145,20 @@ class TestGatePassesPositionsThrough:
         assert "send the budget review to finance" in (gate.offer.question or "")
 
     async def test_numbered_delete_still_uses_the_number_leg(self):
+        # Issue 2873: a number binds only a line the person was shown, so the list is
+        # recorded first, as "show my to-dos" records it.
+        todos = _webs_list()
+        sid = "sess-1943-number-leg"
+        TodoIntentHandlers._remember_numbered_list(
+            sid,
+            _USER,
+            "todos",
+            [t.id for t in todos],
+            [t.text for t in todos],
+            groups=[[t.id] for t in todos],
+        )
         gate = await build_todo_delete_confirmation(
-            _intent("delete todo 2"), _Handlers(_webs_list()), _USER
+            _intent("delete todo 2"), _Handlers(todos), _USER, session_id=sid
         )
         assert gate.offer is not None and not gate.passthrough
         assert "send the budget review to finance" in (gate.offer.question or "")
