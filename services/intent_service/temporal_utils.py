@@ -549,9 +549,12 @@ _MONTH_WORDS = {
     "dec": 12,
     "december": 12,
 }
-# A month and day with no year is the next such date. Eight years ahead is far enough
-# to reach the next 29 February from any day.
+# A month and day with no year is the nearest such date from ``_RECENT_PAST_DAYS`` back
+# (issue 2855). Eight years ahead is far enough to reach the next 29 February from any day.
 _YEARS_AHEAD = 8
+# Issue 2855 (Arch 2026-12-26): a month and day with no year may name a day that has
+# just passed ("due Dec 20" written on Dec 26 is a late bill, not next December).
+_RECENT_PAST_DAYS = 31
 
 
 _ORDINAL_SUFFIXES = ("st", "nd", "rd", "th")
@@ -576,9 +579,11 @@ def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[dat
     - one ISO date ("2026-12-28"): that date as written, past or not, since the person
       gave the year;
     - a month word and a day number in either order ("Dec 28", "28 December"; the
-      day may carry an ordinal ending, "Dec 28th"): the
-      next such date on the person's own calendar, today included, never one in the
-      past. A day the month does not have ("Feb 30") reads as nothing.
+      day may carry an ordinal ending, "Dec 28th"): the first such date, starting
+      from last year, that falls on or after the person's today minus
+      ``_RECENT_PAST_DAYS`` (issue 2855). So a day that passed within the last 31 days
+      is that day, already late, and anything older is the next one ahead. A day the
+      month does not have ("Feb 30") reads as nothing.
 
     Anything else is ``None``: more words, a time, a slash form, "the 28th". A bare
     weekday ("friday") is not read: PPM took it out of this issue's scope (comment
@@ -599,12 +604,13 @@ def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[dat
     if len(months) != 1 or len(days) != 1:
         return None
     today = _anchor_now(user_timezone).date()
-    for year in range(today.year, today.year + _YEARS_AHEAD + 1):
+    earliest = today - timedelta(days=_RECENT_PAST_DAYS)
+    for year in range(today.year - 1, today.year + _YEARS_AHEAD + 1):
         try:
             candidate = date(year, months[0], days[0])
         except ValueError:
             continue
-        if candidate >= today:
+        if candidate >= earliest:
             return candidate
     return None
 

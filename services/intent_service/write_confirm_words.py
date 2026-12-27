@@ -262,7 +262,7 @@ async def _dated_create_todo_ask(
     the question showed and reads nothing again. When it does not read, or the
     person cannot be resolved, or the zone lookup fails: None, and the undated
     question keeps the date word in the title, as issue 2524 rules."""
-    from services.consciousness.todo_consciousness import said_date
+    from services.consciousness.todo_consciousness import due_words
     from services.intent_service.chat_helpers import _coerce_todo_principal
     from services.intent_service.todo_handlers import TodoIntentHandlers
 
@@ -285,7 +285,10 @@ async def _dated_create_todo_ask(
     bind_write_values(intent, "create_todo", text=title, due=due.isoformat(), this_year=this_year)
     return WriteAsk(
         words=ConfirmWords(
-            question=f'Add "{title}" to your to-dos, due {said_date(due, this_year)}? (yes/no)',
+            question=(
+                f'Add "{title}" to your to-dos, '
+                f"{due_words(due, this_year, await handlers._person_today(todo_user, due))}? (yes/no)"
+            ),
             summary=f'add "{title}" to your to-dos',
         )
     )
