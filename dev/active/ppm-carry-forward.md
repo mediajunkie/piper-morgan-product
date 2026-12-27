@@ -23,7 +23,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-25 STOP `21:34`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 433 = heading sum = gh 433 (12-26: placed 2855-2858 and 2860; closed 2808 13:20, 2845 13:48, 2853 15:35, 2851 15:49; 2859 filed then closed into 2796). Map v553 `1798335240-b803` is the next base_version. Beta `e341af4643` (promotion 108). Beta now `8b00dcad36` (2854 + 2856, Web reads next). On main, not served: 2855 `329efdf064`. Mark 2843 close after CLOSED + Done.
+- **Plan:** Total 434 = heading sum = gh 434 (12-26: placed 2855-2858, 2860, 2861, 2862; closed 2808 13:20, 2845 13:48, 2853 15:35, 2851 15:49, 2856 18:11; 2859 filed then closed into 2796). Map v554 `1798337682-e279` is the next base_version. Beta `8b00dcad36` (promotion 109: 2854 + 2856, served PASS). On main, not served: 2855 `329efdf064`. Mark 2843 close after CLOSED + Done.
 - **Beta:** `dbaf230b2e` (promoted 12-26 07:04 PST, run 51965028173; Lead 01MASE545J). It carries the eight 12-25 landings plus CIO's 2834 and 2848; Arch validated the commit layer (01MASEACB6).
 - **Served 12-26 on `dbaf230b2e`; still open:** 2843 (measured: row 1 is the unread `title` key, fix ruled and building, plus a 3-phrase fresh-chat served read; rows 3 and 4 wait on Arch's free in-process trace, then PPM homes them on 2843 or a new issue, 01MASH368Q), 2808: complete only, CXO's six lines, builds after 2807 lands. 2841 open for the router fix plus CXO's title-delete line (comment 8096622156).
 - **2845:** CLOSED 12-26 13:48 (marked). 2854's landing tip is `7aa0c9f2d3`, with all three reviews; it lands after the promotion of 2851, the 2843 rows and 2853. 2858 (no-session wording) rides with the next change in that handler.
@@ -46,3 +46,4 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Read mail plain: no pipe, not even `cut`, `head` in a loop, or `>/dev/null` (12-26: four mails went unmarked that way).
 
 - **Order (12-26 evening, 01MATJ4NF5):** the one promotion (2854 + 2856) and Web's per-issue reads; 2855 (reviewed, conditions met); 2796's `date` key on its own (Arch (b), 01MATHKN06; HOST custody read); 2860 (no-title statement at any confidence); 2796's table 2 on a new PLANNED and HOST's GO, then pass 2.
+- **2862 (12-26 evening):** a 36-call run (HOST GO) finds whether any of the five non-completing 'done' phrasings is new with 2854. If so, it goes next, ahead of 2796's table 2.
