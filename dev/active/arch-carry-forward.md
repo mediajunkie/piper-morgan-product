@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-27 12:51
+last_updated: 2026-12-27 13:12
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -24,18 +24,15 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## Waiting on others (each with its trigger)
 
-- **Step 2 for 2869/2871** (an additive example on `ACTION_EXAMPLES[("EXECUTION","complete_todo")]`; CXO's words are `Mark my first todo as done / I finished the laundry / the laundry is done`):
-  - The main arm is done: $2.5707, matched by HOST. The targets fail on main, so the candidate is owed. I confirmed that in 01MAWK0K6V.
-  - The candidate arm is cleared by HOST (01MAWJQ0MV).
-  - **When Lead's two-arm table arrives, judge it against my bar 01MAWC0DMK. No bar moves.**
-  - **GO:** each target routes complete_todo with the exact name at ≥0.8 in ≥5/6.
-  - **NO-GO** on any of: a neighbour routing complete in ≥2/6; a working row under 6/6; a full-corpus row moving in ≥4/6; a gained write.
-  - A GO there is a review ask for the one-line change (Arch, plus CXO on the rendered capabilities line). If it fails, the 2112 exception comes back as its own question.
+- **Step 2 for 2869/2871:** the first candidate (an additive example) is NO-GO, confirmed in 01MAWMS9MZ. 2871's targets passed, but 2869's `bake the loaf done` stayed NONE 6/6, and the neighbour `I finished the thing` routes complete with `last`. Spent $2.7645 of $8.00.
+  - **The second candidate:** the router-only sentence pair I worded in 01MAWMS9MZ, appended to complete_todo's `router_description`. Screen first (the nine phrases ×6); the corpus pass only if every screen line passes. Same bar, 01MAWC0DMK.
+  - **PPM's stop rule:** a failed screen closes 2869 and 2871 as measured, not fixed. No third candidate.
+  - **Trigger:** Lead's PLANNED, then HOST's GO, then the screen table comes to me for the verdict.
 - **2873, the delete gate binding stored order with no list shown:**
   - Ruled 01MAWF94T3: pass through when no list is shown, which is 2854's rule.
   - Lead's census found the classifier road clean.
   - The test plan was ruled in 01MAWH368W: confirm-flow tests record the list first and keep their assertions; cold-number tests change, each named. The past-end `I couldn't find to-do #N` line is left.
-  - **Review on push:** read all 26 test changes, not just the count, and check no confirm-flow assertion was dropped. HOST reads it too (custody); CXO reads the rendered turns.
+  - **Arch-Review PASS** at 37841ed4bb (01MAWMS9MZ). On landing, validate the squash against 37841ed4bb. HOST's custody read and CXO's read are pending.
 - **2874** (`clear my to-dos` reads every open to-do; CXO chose (a)): Lead builds; I review on build.
 - **2846, 2841, 2819, 2849, 2850, 2810:** unchanged from 12-26.
   - 2846: review the build.
