@@ -10,8 +10,9 @@ The rule:
 - a NAME is looked up among every open to-do (a due reminder is one of them);
 - a firm match (the exact title, which the person's words held) beats a loose one,
   whichever of the two it is;
-- ``all``, positions and ranges are unchanged: ``all`` still means the due reminders
-  when any are due (CXO 2026-10-06).
+- ``all`` is unchanged: it still means the due reminders when any are due (CXO
+  2026-10-06). Positions and ranges read them too until issue 2867; they now read
+  every open to-do.
 
 Layer: ``handle_complete_todo_targets`` and ``resolve_router_targets`` with the todo
 service, the due-reminder read, the offer store and the session context replaced. No
@@ -26,7 +27,6 @@ import pytest
 from services.domain.models import Intent, IntentCategory, Todo
 from services.intent_service.todo_handlers import (
     TodoIntentHandlers,
-    _names_only,
     resolve_router_targets,
 )
 
@@ -248,25 +248,6 @@ class TestWhatDoesNotChange:
             mom.id,
             dentist.id,
         ]
-
-    @pytest.mark.parametrize(
-        "tokens,expected",
-        [
-            ([f"name:{PLINTH}"], True),
-            ([PLINTH, f"name:{MOM}"], True),
-            (["all"], False),
-            (["ALL"], False),
-            (["1"], False),
-            (["#2"], False),
-            (["1-3"], False),
-            (["last"], False),
-            ([f"name:{PLINTH}", "2"], False),
-            ([], False),
-            (["  "], False),
-        ],
-    )
-    def test_names_only(self, tokens, expected):
-        assert _names_only(tokens) is expected
 
 
 class TestOneTitleADueReminderAndAnUndatedTodo:
