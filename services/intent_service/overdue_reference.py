@@ -51,18 +51,62 @@ class OverdueReference:
     armed: bool = False
 
 
+#: Issue 2870 (Arch, mail 01MAWAGGXGXSAFN5NX2K5BD8H1): the closed list of endings a
+#: fresh complete may carry after the overdue ask ("mark the overdue one as done").
+#: Literal suffixes, longest first so "as done" is taken before "done". Not a pattern.
+COMPLETION_TAILS = ("as completed", "as complete", "as finished", "as done", "done")
+_END_PUNCTUATION = ".!?,;: "
+_ARTICLES = frozenset({"the", "a", "an"})
+
+
+def without_completion_tail(message: Optional[str]) -> Optional[str]:
+    """``message`` with one closing completion tail removed, or ``None`` when it ends
+    with none. Read after the end punctuation is dropped, whatever the case; the tail
+    must be its own words ("undone" is not "done")."""
+    text = (message or "").strip().rstrip(_END_PUNCTUATION).casefold()
+    for tail in COMPLETION_TAILS:
+        if text.endswith(" " + tail):
+            return text[: -len(tail)].rstrip()
+    return None
+
+
+def with_leading_article(name: Optional[str]) -> Optional[str]:
+    """A router name that starts with "overdue" and holds no article, with "the" put
+    in front ("overdue one" becomes "the overdue one"); else ``None``. The router
+    drops the article from the person's words; the test that decides is unchanged."""
+    words = (name or "").strip().casefold().split()
+    if not words or words[0] != "overdue" or _ARTICLES.intersection(words):
+        return None
+    return "the " + " ".join(words)
+
+
 def asks_for_overdue_row(message: Optional[str], names: Optional[List[str]] = None) -> bool:
     """The person's whole message, or the single name the router lifted from it, is
     the crisp overdue ask. ``names`` are router name targets with ``name:`` removed;
     more than one target is not this ask (the router's own resolver runs).
 
-    "complete the overdue report" is False: it only mentions overdue, and is matched
-    as a name as before."""
+    Issue 2870, on this fresh ask only (the armed picks read
+    ``reminder_clear._asks_for_overdue`` themselves and are not changed): the message
+    is read once more with a closing completion tail removed
+    (:func:`without_completion_tail`), and the one router name once more with "the"
+    in front (:func:`with_leading_article`). ``_asks_for_overdue`` still decides.
+
+    "complete the overdue report" and "mark file the overdue report as done" are
+    False: they only mention overdue, and are matched as names as before."""
     from services.intent_service.reminder_clear import _asks_for_overdue
 
     if _asks_for_overdue(message or ""):
         return True
-    return bool(names) and len(names or []) == 1 and _asks_for_overdue((names or [""])[0])
+    untailed = without_completion_tail(message)
+    if untailed is not None and _asks_for_overdue(untailed):
+        return True
+    if not names or len(names) != 1:
+        return False
+    name = names[0] or ""
+    if _asks_for_overdue(name):
+        return True
+    with_article = with_leading_article(name)
+    return with_article is not None and _asks_for_overdue(with_article)
 
 
 def router_name_targets(targets: List[str]) -> List[str]:
