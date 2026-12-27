@@ -276,7 +276,9 @@ def keep_for_state_question(
 
     Served on beta 2026-12-26 before this rule: an overdue-line offer was stored again
     under a calendar answer with nothing said, and a later "yes" completed the row.
-    Any failure keeps the question quietly, which is the behaviour before this change."""
+    Any failure releases the question (Arch and HOST, 2026-12-26): keeping it quietly is
+    the behaviour that let the stale "yes" write, and a released question costs the
+    person at most asking again."""
     try:
         if _read_claimed.get():
             logger.info("state_question_pending_released", workflow_type=workflow_type)
@@ -294,9 +296,9 @@ def keep_for_state_question(
             restated=restate is not None,
         )
         return True, restate
-    except Exception as e:  # silent-ok: logged; the question is kept as it was before 2856
+    except Exception as e:  # silent-ok: logged; released, so a later yes writes nothing
         logger.warning("state_question_outcome_failed", error=type(e).__name__)
-        return True, None
+        return False, None
 
 
 def _note_write_question_dropped(pending_offer: Any) -> None:

@@ -578,3 +578,150 @@ async def test_the_overdue_copy_confirm_is_restated_under_a_question_about_state
     assert RELEASE_LINE not in out.message
     kind = ((t2735._armed(service, state) or {}).get("pending_action") or {}).get("kind")
     assert kind == "complete_overdue_copy_confirm"
+
+
+# --- the failure direction (Arch's condition 1, HOST's note) ----------------------------
+
+
+def test_a_failure_inside_the_helper_releases_the_question(marks, monkeypatch):
+    def _boom(workflow_type):
+        raise RuntimeError("forced")
+
+    monkeypatch.setattr(marks, "_answer_can_write", _boom)
+    assert keep_for_state_question(
+        "confirm_todo_overdue_line_offer", {"question": "Complete it? (yes/no)"}
+    ) == (False, None)
+
+
+@pytest.mark.asyncio
+async def test_a_forced_failure_on_a_state_question_leaves_no_record_armed(monkeypatch):
+    """Through ``process_intent``: the overdue-copy confirm under a question about
+    state, with the helper made to fail. Nothing stays armed and a later yes completes
+    nothing (before this condition the record was kept with nothing said)."""
+    t2735, service, state = await _overdue_copy_confirm(monkeypatch)
+
+    def _boom(workflow_type):
+        raise RuntimeError("forced")
+
+    monkeypatch.setattr(released_question, "_answer_can_write", _boom)
+    _routed_to_the_list_read(monkeypatch, service, UNRELATED)
+    out = await t2735._turn(service, state, UNRELATED)
+    assert "Still pending" not in out.message
+    assert t2735._armed(service, state) is None
+    await t2735._turn(service, state, "yes")
+    assert state["completed"] == []
+
+
+# --- the handlers that claim a read (Arch: loud, not remembered) ------------------------
+
+# Every module under services/ that calls ``note_read_claimed``, with the answer kinds
+# whose handler lives there and what each landing declares. A handler-claimed read
+# releases a question with the line only when its landing declares "yes"; a WRITE
+# landing that declares nothing would be released with no line. So a new claimer fails
+# here until its row says which it is.
+READ_CLAIMERS = {
+    "services/intent_service/released_question.py": "the function itself, and the read at the drop",
+    "services/intent_service/first_contact.py": "no pending question: the first-contact line",
+    "services/intent_service/todo_handlers.py": "no pending question: a list read",
+    "services/intent_service/clear_todos.py": ["clarify_reminder_clear_verb"],
+    "services/intent_service/reminder_clear.py": [
+        "reminder_clear_pick_target",
+        "reminder_clear_correction",
+    ],
+    "services/intent_service/delete_todo_pick.py": ["clarify_delete_todo_pick"],
+    "services/intent_service/todo_line_pick.py": ["clarify_todo_group_line"],
+    "services/intent_service/grouped_confirm_ordinal.py": "the grouped confirms: each says its own line (note_released)",
+    "services/intent_service/overdue_line_offer.py": ["confirm_todo_overdue_line_offer"],
+}
+
+
+def test_the_modules_that_claim_a_read_are_the_listed_ones():
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[4]
+    found = subprocess.run(
+        ["git", "grep", "-l", "note_read_claimed(", "--", "services"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert sorted(found) == sorted(READ_CLAIMERS), (
+        "a module newly claims a read for a pending question: add its row, and say "
+        'whether its landing declares answer_writes_on="yes"'
+    )
+
+
+@pytest.mark.parametrize(
+    "landing",
+    sorted(name for row in READ_CLAIMERS.values() if isinstance(row, list) for name in row),
+)
+def test_no_read_claiming_handler_answers_an_undeclared_write_landing(landing):
+    """The risk PPM named: a handler that claims a read on a landing registered WRITE
+    with no declaration would release it with no line. Each landing a claimer answers
+    is either READ and declared, or one of issue 2786's two (their own effect or
+    ``answer_leads_to`` gives the line on the other roads, and 2755 rules their read)."""
+    from services.shared_types import EffectClass
+
+    entry = _registry()[landing]
+    if landing in ("clarify_reminder_clear_verb", "reminder_clear_correction"):
+        assert entry.answer_leads_to in (EffectClass.WRITE, EffectClass.DESTRUCTIVE)  # 2786
+        return
+    assert entry.effect == EffectClass.READ
+    assert entry.answer_writes_on in ("yes", "choice")
+
+
+# --- the add-project confirm, the third "yes" kind (PPM, Arch's condition 2) -----------
+
+
+async def _add_project_confirm(monkeypatch, service):
+    """Arm the confirm with the record the product builds, and record any create."""
+    from services.intent_service.add_project_clarify import build_add_project_confirm_offer
+
+    session_id = _session()
+    created = []
+
+    async def _create(name=None, **kwargs):
+        created.append(name)
+        return {"message": f"Created {name}.", "intent_data": {}}
+
+    monkeypatch.setattr(service.canonical_handlers, "_create_or_report_project", _create)
+    offer = build_add_project_confirm_offer("Apollo", None, _USER, "add a project")
+    service.workflow_offer_service.set_pending_offer(session_id, offer, user_id=_USER)
+    assert _pending_kind(service, session_id) == "add_project_confirm_question"
+    return session_id, created
+
+
+@pytest.mark.asyncio
+async def test_the_add_project_confirm_dropped_for_a_read_says_the_line(
+    monkeypatch, service, todos
+):
+    session_id, created = await _add_project_confirm(monkeypatch, service)
+
+    async def _claims(*args, **kwargs):
+        return "list_todos_query"  # the drop's one router read names a registered READ
+
+    monkeypatch.setattr(inversion_live, "read_op_claims_turn", _claims)
+    _routed_to_the_list_read(monkeypatch, service, "show my to-dos")
+    reply, _ = await _say(service, session_id, "show my to-dos")
+    assert reply is not None and reply.startswith(RELEASE_LINE), reply
+    assert "Still pending" not in reply
+    assert _pending_kind(service, session_id) is None
+    await _say(service, session_id, "yes")
+    assert created == []
+
+
+@pytest.mark.asyncio
+async def test_the_add_project_confirm_is_restated_under_a_question_about_state(
+    monkeypatch, service, todos
+):
+    session_id, created = await _add_project_confirm(monkeypatch, service)
+    _routed_to_the_list_read(monkeypatch, service, UNRELATED)
+    reply, _ = await _say(service, session_id, UNRELATED)
+    assert reply is not None and reply.endswith(
+        'Still pending: Add a project called "Apollo"? (yes/no)'
+    ), reply
+    assert RELEASE_LINE not in reply
+    assert _pending_kind(service, session_id) == "add_project_confirm_question"
+    assert created == []
