@@ -4388,8 +4388,16 @@ class TodoIntentHandlers:
     # date, and a yes stored none (served, beta e34baeb1ef). ``time`` goes LAST, so a
     # date under one of the first three wins. Words under it that do not read as a
     # date ("3pm") go back into the title by issue 2524's rule, as for any due key.
-    # ``date`` is not here: never seen. Only the to-do create reads this list.
-    ROUTER_TODO_DUE_KEYS = ("due", "when", "due_date", "time")
+    #
+    # Issue 2796 (Arch, mail 01MATHKN06HRYKBW7Y1TEKFZJY; measured 2026-12-26, mail
+    # 01MATH4EHFNAE2TJ65TQTGDJ4C): the router also names the date ``date``. With the
+    # argument rule widened to dates, "add a to-do to oil the hinges today" drew
+    # ``{"text": "oil the hinges", "date": "today"}`` 6 of 6, and ``date`` held the
+    # date in 15 of 90 samples. Until then it had not been seen, and was left out on
+    # purpose. ``date`` goes LAST: a date under one of the first four wins, and words
+    # under it that do not read as a date go back into the title (issue 2524's rule).
+    # Only the to-do create reads this list.
+    ROUTER_TODO_DUE_KEYS = ("due", "when", "due_date", "time", "date")
 
     @staticmethod
     def create_consumed_router_keys() -> Tuple[str, ...]:
