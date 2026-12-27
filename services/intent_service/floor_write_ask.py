@@ -120,8 +120,9 @@ def one_item_gone_line(text: str) -> str:
 
 
 #: Issue 2862: the opening of the list-and-question reply when a complete named no
-#: row and gave no number. PROPOSED to CXO (mail 01MATQWKA5D5EFE5G58RM293MT), from
-#: clear's own line (``clear_todos.NO_TARGETS_OPENING``) with the verb changed.
+#: row and gave no number. CXO's line (mail 01MATRCYTMMEEPST50DGGY6XY6), from clear's
+#: own (``clear_todos.NO_TARGETS_OPENING``) with the verb changed; the noun follows
+#: the kind ("reminder").
 NO_ROW_NAMED_OPENING = "I'm not sure which {noun} you mean to complete. Here they are:"
 
 

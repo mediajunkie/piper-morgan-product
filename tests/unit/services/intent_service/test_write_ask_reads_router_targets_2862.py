@@ -155,6 +155,28 @@ async def test_a_position_with_no_list_shown_keeps_the_numbered_opening(boundary
     assert marked._wrote(boundary) == []
 
 
+@pytest.mark.asyncio
+async def test_cxos_pin_the_thing_gets_the_new_opening_and_a_number_the_old(
+    monkeypatch, service, todos, boundary
+):
+    """CXO (mail 01MATRCYTMMEEPST50DGGY6XY6): "I finished the thing" gets the new
+    opening, and the old opener appears only with a number."""
+    _three(todos)
+    out = await _turn(monkeypatch, service, "I finished the thing", None, _session())
+    assert out.message.startswith(NOT_SURE)
+    assert "numbered list" not in out.message
+    numbered = await marked._service().process_intent(
+        message="complete 2", session_id=marked._SID + "-2862-cxo", user_id=marked._USER
+    )
+    assert numbered.message.startswith(NUMBERED)
+    assert NOT_SURE not in numbered.message
+
+
+def test_the_reminder_opening_follows_the_kind():
+    line = floor_write_ask.NO_ROW_NAMED_OPENING.format(noun="reminder")
+    assert line == "I'm not sure which reminder you mean to complete. Here they are:"
+
+
 # ── the function itself ──
 
 
