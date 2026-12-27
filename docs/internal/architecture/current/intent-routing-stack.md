@@ -7179,6 +7179,16 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   record). Several: the armed no-list pick over the overdue lines only, opened with the count.
   A re-entry that carries bound ids (a confirm's yes, a clear ask's set) is not read this way.
   Pinned in `test_overdue_reference_2864.py`.
+- **The fresh overdue ask also reads a completion tail and a bare router name** (issue 2870;
+  Arch, mail 01MAWAGGXGXSAFN5NX2K5BD8H1, option 2). "mark the overdue one as done" asked about a
+  to-do titled "file the overdue report". On the fresh ask only
+  (`overdue_reference.asks_for_overdue_row`), the message is read once more with one closing tail
+  removed, from a closed tuple of literal endings (`COMPLETION_TAILS`: "as done", "as complete",
+  "as completed", "as finished", "done"), and the router's one name once more with "the" in front
+  when it starts with "overdue" and holds no article. `reminder_clear._asks_for_overdue` still
+  decides and is unchanged, so no armed pick's answer moves: said to an armed delete pick, the
+  phrasing is still not an answer. "complete the overdue report" and "mark file the overdue report
+  as done" stay names. Pinned in `test_overdue_ask_tail_2870.py`.
 - **"The overdue one" on a line with none overdue offers the overdue line** (issue 2808; Arch's
   mechanics, mail 01MASFVHSX6KZ5M3B8CDYP15WS; CXO's words, mail 01MASG22QS9JRPX046JTAMFVQM).
   Complete only. In `todo_line_pick._overdue_answer`, when no copy of the asked line is overdue,
