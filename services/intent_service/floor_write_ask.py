@@ -113,6 +113,13 @@ def one_item_completed_line(text: str) -> str:
     return f'Marked "{text}" as done.'
 
 
+def one_item_declined_line(text: str) -> str:
+    """CXO's words (2026-12-04, mail 01M90PF6W4; ruled for every road in mail
+    01MAW1V761CZDYVQ0P6RC6E481, issue 2868), verbatim: the line after a ``no`` to
+    the one-item confirm. The title as stored."""
+    return f'Okay — I won\'t mark "{text}" done. Nothing has been changed.'
+
+
 def one_item_gone_line(text: str) -> str:
     """CXO's words (2026-12-04, mail 01M90VTD60), verbatim: the todo named in the
     one-item confirm was gone by the time the ``yes`` arrived."""
@@ -172,6 +179,7 @@ async def complete_todo_write_ask(request: Any) -> Any:
         BATCH_COMPLETE_IDS_KEY,
         BATCH_COMPLETE_LEFT_KEY,
         BATCH_COMPLETE_TEXTS_KEY,
+        ONE_ITEM_CONFIRM_KEY,
         _split_completion_clause,
         resolve_named_todo_target,
     )
@@ -215,6 +223,42 @@ async def complete_todo_write_ask(request: Any) -> Any:
             )
         )
 
+    # Issue 2864 change A (Arch, mail 01MATWJBW0AD6ECNGKARFNFRZG): a fresh "complete
+    # the overdue one" describes a row; it is never matched to a title. None overdue
+    # is said, several are asked about in a pick over those lines, and exactly one
+    # takes the one-row confirm below, bound by id.
+    from services.intent_service.overdue_reference import (
+        asks_for_overdue_row,
+        resolve_overdue_reference,
+        router_name_targets,
+    )
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    router_args = (intent.context or {}).get("inversion_args")
+    router_targets = (
+        router_args.get(TodoIntentHandlers.ROUTER_TODO_TARGETS_KEY)
+        if isinstance(router_args, dict)
+        else None
+    )
+    overdue_row = None
+    if asks_for_overdue_row(
+        original, router_name_targets(router_targets if isinstance(router_targets, list) else [])
+    ):
+        overdue = await resolve_overdue_reference(
+            todo_handlers, todos, original, session_id, todo_user_id, principal, offer_service
+        )
+        if overdue.row is None:
+            return WriteAsk(
+                reply=overdue.reply,
+                armed=overdue.armed,
+                intent_data=(
+                    {PICK_PENDING_FLAG: True}
+                    if overdue.armed and overdue.kind == "several"
+                    else None
+                ),
+            )
+        overdue_row = overdue.row
+
     primary, _ = _split_completion_clause(original)
     missed_name = None  # a name the person said that matches no open todo
     # Issue 2862 (Arch, mail 01MATQQXT7E6XN6JRB001034WW): the router's targets are
@@ -223,7 +267,7 @@ async def complete_todo_write_ask(request: Any) -> Any:
     # extractor starts from "complete", "finish" and "mark", and it fell to the
     # no-list pick. One row the person named exactly gets the confirm below; nothing
     # is written without the yes. Anything else takes the path as it was.
-    row = _exact_router_row(intent, todos, original)
+    row = overdue_row or _exact_router_row(intent, todos, original)
     gave_position = False  # a number or a position: the no-list opener fits only then
     number = todo_handlers._extract_todo_id(primary) if row is None else None
     if row is not None:
@@ -267,11 +311,18 @@ async def complete_todo_write_ask(request: Any) -> Any:
         intent.context[BATCH_COMPLETE_IDS_KEY] = [str(row.id)]
         intent.context[BATCH_COMPLETE_TEXTS_KEY] = [row.text]
         intent.context[BATCH_COMPLETE_LEFT_KEY] = []
+        # Issue 2868 (CXO, mail 01MAW1V761CZDYVQ0P6RC6E481): the question names one
+        # to-do, so the yes and the no are answered in the one-item lines, as on the
+        # handler's roads. Served on beta 9e9895bb84 the yes read "Marked 1 to-do
+        # done: • wax the canoe" and the no "…as done." Only this one-row confirm
+        # sets the marker; a confirm over several titles keeps the tally.
+        intent.context[ONE_ITEM_CONFIRM_KEY] = True
         logger.info("floor_write_complete_confirm_armed", todo_id=str(row.id))
         return WriteAsk(
             words=ConfirmWords(
                 question=complete_confirm_question(row.text),
                 summary=f'mark "{row.text}" as done',
+                decline=one_item_declined_line(row.text),
             )
         )
 

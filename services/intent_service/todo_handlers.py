@@ -1531,6 +1531,22 @@ class TodoIntentHandlers:
                 summary = f"{summary}\n\n{_clear_disclosure_clause()}"
             return summary, False
 
+        # Issue 2864 change A (Arch, mail 01MATWJBW0AD6ECNGKARFNFRZG): the person's
+        # message, or the one name the router lifted from it, is the overdue ask. It
+        # describes a row and is never matched to a title. Not on a re-entry that
+        # carries bound ids (a confirm's yes above, or a clear ask's set).
+        if (
+            targets
+            and not exclude
+            and not ctx.get(BATCH_COMPLETE_IDS_KEY)
+            and _clear_bound_ids(ctx) is None
+        ):
+            overdue_reply = await self._overdue_reference_reply(
+                intent, targets, session_id, user_id, offer_service, principal
+            )
+            if overdue_reply is not None:
+                return overdue_reply
+
         # #2328: the router named only a pronoun ("them"). No title to look for:
         # the armed which-one pick, as the legacy handler gives it.
         if (
@@ -1787,6 +1803,8 @@ class TodoIntentHandlers:
                 ),
                 notes=_grouped_copy_notes(picked, shown_lines),
             )
+        from services.intent_service.floor_write_ask import one_item_declined_line
+
         bound_ctx = {
             # The marker is set here or nowhere: a stale one never rides in from ``ctx``.
             **{k: v for k, v in ctx.items() if k != ONE_ITEM_CONFIRM_KEY},
@@ -1829,7 +1847,8 @@ class TodoIntentHandlers:
                 # CXO: the existing Okay-family decline, not a fourth phrasing.
                 "decline_message": (
                     # CXO 2026-12-04 (mail 01M90PF6W4): the title as stored, verbatim.
-                    f'Okay — I won\'t mark "{picked[0].text}" done. Nothing has been changed.'
+                    # Issue 2868: one function for this line on every road.
+                    one_item_declined_line(picked[0].text)
                     if single_loose
                     else "Okay — I won't mark those done. Nothing has been changed."
                 ),
@@ -1843,6 +1862,44 @@ class TodoIntentHandlers:
             session_id=session_id,
         )
         return question, True
+
+    async def _overdue_reference_reply(
+        self,
+        intent: Intent,
+        targets: List[str],
+        session_id: Optional[str],
+        user_id: UUID,
+        offer_service: Any,
+        principal: Optional[str],
+        todos: Optional[List[Todo]] = None,
+    ) -> Optional[Tuple[str, bool]]:
+        """Issue 2864 change A: the turn's reply when a complete is the overdue ask
+        (``overdue_reference.asks_for_overdue_row``), else ``None`` and the caller
+        goes on as before. ``targets`` are the router's (``[]`` on the classifier's
+        road). Returns ``(reply, armed)``; nothing is completed here. Exactly one
+        overdue row gets the one-item confirm (:meth:`_ask_before_loose_complete`)."""
+        from services.intent_service.overdue_reference import (
+            asks_for_overdue_row,
+            resolve_overdue_reference,
+            router_name_targets,
+        )
+
+        message = intent.original_message or (intent.context or {}).get("original_message") or ""
+        if not asks_for_overdue_row(message, router_name_targets(targets)):
+            return None
+        if todos is None:
+            todos = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
+        if not todos:
+            return None  # the caller's own "no to-dos" line
+        overdue = await resolve_overdue_reference(
+            self, list(todos), message, session_id, user_id, principal or user_id, offer_service
+        )
+        if overdue.row is None:
+            return overdue.reply or "", overdue.armed
+        left = [t.text for t in todos if t.id != overdue.row.id]
+        return self._ask_before_loose_complete(
+            intent, overdue.row, left, session_id, offer_service, principal
+        )
 
     def _ask_before_loose_complete(
         self,
@@ -1862,7 +1919,10 @@ class TodoIntentHandlers:
         from services.intent_service.destructive_confirm import (
             CONFIRM_PENDING_ACTION_WORKFLOW,
         )
-        from services.intent_service.floor_write_ask import complete_confirm_question
+        from services.intent_service.floor_write_ask import (
+            complete_confirm_question,
+            one_item_declined_line,
+        )
 
         if offer_service is None or not session_id:
             return (
@@ -1896,9 +1956,7 @@ class TodoIntentHandlers:
                     "intent": bound,
                     "summary": "complete 1 items",
                 },
-                "decline_message": (
-                    f'Okay — I won\'t mark "{todo.text}" done. Nothing has been changed.'
-                ),
+                "decline_message": one_item_declined_line(todo.text),
             },
             user_id=principal,
         )
@@ -3954,6 +4012,14 @@ class TodoIntentHandlers:
                     "You don't have any active to-dos to complete. "
                     "Add one with 'add to-do: [task]' first."
                 )
+
+            # Issue 2864 change A: the overdue ask describes a row; it never reaches
+            # the number or the name paths below.
+            overdue_reply = await self._overdue_reference_reply(
+                intent, [], session_id, user_id, offer_service, principal, todos=list(todos)
+            )
+            if overdue_reply is not None:
+                return _reply(overdue_reply[0])
 
             # #2219 Gap A (Arch 11-06 17:52; PA's served run on 34efff2af8): after a
             # grouped "show my todos", numbers and match lists read the lines shown.
