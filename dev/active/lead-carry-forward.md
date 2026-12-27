@@ -1,21 +1,20 @@
 # Lead carry-forward
 
-Hashes, run numbers and mail ids are from tool output in the session log `dev/2026/12/26/2026-12-26-0647-lead-code-log.md`. Older blocks were dropped at this rewrite; they are in the session logs of 12-21 to 12-26.
+Hashes, run numbers and mail ids are from tool output in the session logs `dev/2026/12/26/2026-12-26-0647-lead-code-log.md` and `dev/2026/12/27/2026-12-27-0646-lead-code-log.md`. Older blocks were dropped at this rewrite; they are in the session logs of 12-21 to 12-26.
 
-## State at 2026-12-26 21:09 PST (written before the day's STOP fire)
+## State at 2026-12-27 07:26 PST
 
-- **Beta serves `9b0959cbdc`** (promotion 110, run 52051841663): 2855, 2796's `date` key, 2860. Web's reads are in; CXO passed them.
-- **CLOSED 12-26:** 2856, 2860, 2855 (by Lead, properly), 2796 (by PPM, into 2810).
-- **Landed, not served: 2862 part 1, squash `9e9895bb84`** (Arch, HOST and CXO trailers; validated by Arch and HOST). It missed tonight's window (Tests on the tip not complete by 20:57 PST). **First thing in tomorrow's window (07:00 PT): precheck READY read whole, inbox, dispatch in its own call, tell HOST at dispatch and when served.** Then Web's reads (list in mail 01MATW6JS23ZAMR32JCG1PWW1P).
-- **2862 stays open** for: part 1's served read; `X done` on its served road (trace with the classifier unstubbed; the generated `I don't see…` line goes to 2861 if it is the conversation model). Part 2 is ruled no change (2863 filed and closed by PPM).
-- **2796: NO-GO on the router sentence** (pass 2: 9 rows lost main's reading in 4 or more of 6, 1 gained a write). Nothing lands; the remaining case rides 2810 (xian's approved router choice 4, build and test only). No paid run is authorised. The branch `lead/2796-router-arg-rule` stays as the record.
-- **2865 (2864's change B): built, all three reviews PASS (ids in standing items), held for A by Arch's order (01MATYR0EHGF1VVTTBJ3761JVN).** Branch `lead/2864-b-loose-never-rests-on-one` at `88538072ca`; wide run 27920 passed, 0 failed; mypy rc 0. Review mail 01MATYCYBKGZW5SN1XTWY9PWN9 (Arch, HOST with the caller census). It lands after change A or alongside it, as one squash with their trailers. **PPM's condition (01MATYEVS4K6CQ8PKFDZQJJ9A6): beta never serves B without A.** So B is not landed until A is on main (or lands in the same push), and the 2862 promotion goes before either. Arch decides whether the substring path (`name:one`) belongs in 2865; removing the uncalled `_find_best_matching_todo` is a separate delete.
-- **2864 (change A): ruled, NOT built.** Design notes are in the standing-items row `key: 2864-a`. It is the next build.
-- **2764** (blocked on xian through Exec), **2806 row 4:** unchanged.
+- **Beta serves `9e9895bb84`** (promotion 111, run 52126978288): 2862 part 1. Web's reads are in (01MAW1DYJV8F2M40FZMDA29VAZ): the four exact-title phrasings ask the one-row confirm and a yes completes only that row.
+- **2862 stays open** for `X done` (`bake the loaf done` still gets a generated "I don't see one called…" line; it never reaches the complete entry). Asked PPM and CXO whether it rides 2861 (01MAW1NJXVSXMYGM0QEB280W58). Its row 4 is filed as 2867.
+- **Filed 12-27, for PPM to place:** 2867 (`complete 2` with no list lists only the due reminders, one unnumbered line; router's road, `_name_pools`) and 2868 (the floor's one-row confirm answers yes and no in the tally form; it does not set `ONE_ITEM_CONFIRM_KEY`).
+- **2864 change A: built, in review.** Branch `lead/2864-a-overdue-reference` at `241440caf1` (tree `../lead-2732`). Wide run 27929 passed, 0 failed; mypy rc 0. Review mail 01MAW1HM4M4P67KB4Y8HQKW2CS. **Custody-Read PASS 01MAW1M41JH8D5CDWM6PMMX3B5 (HOST).** Waiting: Arch-Review and CXO-Review. Then one squash with the three trailers.
+- **2865 (change B): reviewed, held for A.** Trailers: Arch-Review 01MATYR0EHGF1VVTTBJ3761JVN, Custody-Read 01MATYGG9K5CJC251VKB9ZN3J3, CXO-Review 01MATYGGHY23C32RJYD73TQDDS. Local branch `lead/2865-with-a` in `../lead-2730` is B merged over A's branch; the wide run on it decides whether B can land right after A with no second run (check the squash trees are equal to it). **B lands right after A, before any precheck: beta never serves B without A.**
+- **2866** (remove `_find_best_matching_todo`): after A and B are on main.
+- **2796:** closed into 2810; no paid run is authorised. **2764** (blocked on xian through Exec), **2806 row 4:** unchanged.
 
 ## Next, in PPM's order
 
-The 2862 promotion and Web's reads; 2864 change A (build, three reviews, land); 2865 lands after or with it; `X done` trace for 2862; 2861; then the rest of 2854's table, 2846, 2850, 2849, 2852, 2858 (rides the next change there), 2819, 2841 with 2847 (rule 7), D2 (2554), 2809, 2810, 2811, 2838, 2806 row 4.
+Land A (after Arch and CXO), then B; precheck and promote both together; Web's reads for 2864 (list in CXO's mail 01MATYGGHY23C32RJYD73TQDDS and Arch's pins). Then 2861 (local whole turns with the classifier fixed, to show whether the complete entry or the floor produced each reply), 2866, the rest of 2854's table, 2846, 2850, 2849, 2852, 2858 (rides the next change there), 2819, 2841 with 2847 (rule 7), D2 (2554), 2809, 2810, 2811, 2838, 2806 row 4.
 
 ## Criteria line (step 2b)
 
@@ -23,8 +22,8 @@ The 2862 promotion and Web's reads; 2864 change A (build, three reviews, land); 
 
 ## Trees
 
-- `../lead-2730`: on `lead/2864-b-loose-never-rests-on-one` (pushed at `88538072ca`). Keep until 2865 lands. It has no `venv-mypy-gate/`: run the mypy gate by hand there.
-- `../lead-2732`: on `lead/2796-router-arg-rule` (pushed at `afcc365b34`). The NO-GO record; free to reuse.
+- `../lead-2730`: on local `lead/2865-with-a` (B merged over A; `lead/2864-b-loose-never-rests-on-one` is pushed at `88538072ca`). Keep until 2865 lands. It has no `venv-mypy-gate/`: run the mypy gate by hand there.
+- `../lead-2732`: on `lead/2864-a-overdue-reference` (pushed at `241440caf1`). Keep until A lands. (`lead/2796-router-arg-rule` stays on origin at `afcc365b34` as the NO-GO record.)
 - `../lead-2696`: detached at `5d82d739e6`. Free.
 - Scratch (not in the repo, may be cleared): `/private/tmp/claude-501/s/864106691684/scratchpad/` (12-26 files in `m1226/`; the pass-2 reports in `m1226/r2796d/`).
 
