@@ -2636,8 +2636,10 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2864	CLOSED	Production	PROD-CONVO - Conversation Reliability	'complete the overdue one' with several overdue rows asks about an undated row	UX,owner:lead		COMPLETED
 2865	CLOSED	Production	PROD-CONVO - Conversation Reliability	A loose to-do name match can rest on the word 'one' alone (complete and delete): 'the big one' offers 'zz throwaway one'	UX,owner:lead		COMPLETED
 2866	CLOSED	Production	PROD-CONVO - Conversation Reliability	Remove _find_best_matching_todo: no caller since the shared matcher (found in 2865's census)	owner:lead		COMPLETED
-2867	OPEN	Production	PROD-CONVO - Conversation Reliability	'complete 2' with no list shown lists only the due reminders under 'Here are your to-dos', one line with no number (router's road)	owner:lead		
+2867	CLOSED	Production	PROD-CONVO - Conversation Reliability	'complete 2' with no list shown lists only the due reminders under 'Here are your to-dos', one line with no number (router's road)	owner:lead		COMPLETED
 2868	CLOSED	Production	PROD-CONVO - Conversation Reliability	The one-row complete confirm answers yes and no in different words on the floor's road than on the handler's	owner:lead		COMPLETED
 2869	OPEN	Production	PROD-CONVO - Conversation Reliability	'X done' with an exact to-do title answers that it doesn't see the to-do (generated reply; 2862's fifth phrasing)	UX,owner:lead		
 2870	OPEN	Production	PROD-CONVO - Conversation Reliability	'mark the overdue one as done' asks about a title holding 'overdue', not the overdue rows (the shape change A does not catch)	UX,owner:lead		
 2871	OPEN	Production	PROD-CONVO - Conversation Reliability	'I finished polish the lamp' (an exact title) gets 'I haven't changed anything. Tell me again what you'd like done.' and no ask; another title reaches the ask	UX,owner:lead		
+2873	OPEN	Production	PROD-CONVO - Conversation Reliability	'delete 9' with no list shown asks about a row the person was never shown (account with 30 open to-dos)	UX,owner:lead		
+2872	OPEN	Production	PROD-CONVO - Conversation Reliability	The unnamed clear ask says 'Here are your reminders:' over the due reminders only: say 'due reminders' (CXO's words)	UX,owner:lead		
