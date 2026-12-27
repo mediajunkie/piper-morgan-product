@@ -139,13 +139,13 @@
    "owner": "Docs",
    "type": "misc",
    "essence": "Finish the VPN sharing test (2533)",
-   "hover": "Paused at step 7. When you're home, tell Docs you're at Amber.",
+   "hover": "At step 7. Docs is waiting for your yes to a password reset code.",
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "Paused at step 7; carry on when you're home"
+    "text": "At step 7; Docs needs your yes to a reset code"
    },
-   "briefing": "Your owner account works, HTTPS is on, and the test machine and your phone are on the throwaway network. Next, Amber joins that network and you sign in from it. Only do this at home: Amber's Tailscale app is also your way in from away, and it can use one account at a time. Add the throwaway as a second account and never sign out of your own. Tell Docs you're at Amber, then carry on from step 5 (Amber) and step 7 of the run card. Afterwards, follow the card's cleanup list: delete the test key and the throwaway network, switch Amber back to your own account, and check that ssh studio works.",
+   "briefing": "Your phone and tablet are both on the throwaway network, and the phone reached Piper's sign-in page. The owner password is the blocker. Docs can make a one-time reset code for that account, which only you would read, in the test machine. Say yes or no in Docs' session, then sign in and carry on from step 7 of the run card. Afterwards, follow the card's cleanup list for the test key and the throwaway network. Amber was never moved to that network, so leave its Tailscale app as it is.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
    "ctxlabel": "The run card (GitHub)",
    "ask": {

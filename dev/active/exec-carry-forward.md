@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-25 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/25/2026-12-25-0438-exec-code-log.md` (closed). START 12-26 ran at 06:01: nothing new. Rollup: v1746. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-26 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/26/2026-12-26-0601-exec-code-log.md` (closed). Rollup: v1747. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -11,16 +11,14 @@
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
 
-## Resume here (Sat 12-26 START)
-- **xian is off for the holiday weekend** but worked lightly on 12-25. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta 9b0959cbdc (promotion 110: 2855, 2796's date key, 2860) since about 19:40 on 12-26, healthy, 0.9.0.1, alembic c2813docrec. Web read 110: 2855 and 2860 pass; 2864 filed ('complete the overdue one' with several overdue rows). 2796's router wording is a NO-GO (12-26 20:00), no more wording tries; it rides 2810 (choice 4, approved for build and test 12-24; serving needs xian's own yes, through me). Told Lead and Arch: no card. Web read 109: 2854 and 2856 pass (2856 closed). Open from those reads: 2861 (two rows with one title, contradictory reply), 2862 (five of twelve 'done' phrasings don't complete; part 1 reviewed). Whether 'I finished X' may complete without asking would change the consent gate: Arch says that comes through me as its own question, not sent yet. Four admin pages stay unread since 2845.
+## Resume here (Sun 12-27 START)
+- **xian is off for the holiday weekend** but worked lightly on 12-25 and 12-26. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
+- **Served:** beta 9b0959cbdc (promotion 110: 2855, 2796's date key, 2860) since about 19:40 on 12-26, healthy, 0.9.0.1, alembic c2813docrec. Web read 110: 2855 and 2860 pass; 2864 filed ('complete the overdue one' with several overdue rows). 2796's router wording is a NO-GO (12-26 20:00), no more wording tries; it rides 2810 (choice 4, approved for build and test 12-24; serving needs xian's own yes, through me). Told Lead and Arch: no card. Web read 109: 2854 and 2856 pass (2856 closed). Open from those reads: 2864 (split into two changes; 2865, a loose name match resting on 'one', is reviewed and held to serve with 2864's change A), 2866 (dead code), 2861 (two rows with one title, contradictory reply), 2862 (five of twelve 'done' phrasings don't complete; part 1 reviewed). Whether 'I finished X' may complete without asking would change the consent gate: Arch says that comes through me as its own question, not sent yet. Four admin pages stay unread since 2845.
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Web read dbaf230b2e (12-26 07:23).** 2842 closed, but only partly what xian was told: a titled clear now asks "which one?" over the list and never offers the whole list; using the name is 2847. 2843 stays open ("for friday" becomes a title). 2835, 2844, 2839, 2840, 2818, 2812 pass. xian told in chat 12-26.
-- **HOST's two chunk counts: settled 12-26, no card.** There is no index collection on beta, and uploads have no chunks until 2555, which now carries 2816's served chunk row. PPM closes 2816.
 - **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
 
 ### Asked, waiting on xian (no rush)
-- **2845: DONE 12-26.** Served, read by Web, xian told in chat, rollup and banner updated. If xian finds an admin page looking wrong, tell Lead, who puts the folder back.
 - **Sprint 5 follow-ups** (asked 13:08): PPM placed 2831, 2835, 2836, 2837, 2839, 2840, 2841, 2842 as "no goal" (01MAQGE9J8). My recommendation: fine as long as they never push a goal back. Then tell PPM.
 - **Ship #075** (Tue 12-29): theme "Set the Bar First", pattern "A test can pass and still miss". Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, checked by Docs and Comms. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
 - **"What changed" (2439) copy:** xian's, no date.
@@ -34,7 +32,7 @@
 - **`pm-seat-test-key`** (by Fri 01-15; Pard's check goes red 01-08): tell Web before xian starts; Web checks after.
 - **`pm-invitation-sent`:** on "sent", a one-line name-free fyi to HOST. Not before the holiday weekend is over.
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
-- **`pm-2533-vpn`:** PAUSED at step 7 on 12-26 (xian stepped out). Done: owner account (admin, Invites page shown), HTTPS, VM and phone on the throwaway network, Piper restarted behind serve. Next: xian puts Amber's Tailscale app on the throwaway network, then signs in on device 1. CAUTION: that app is xian's remote way into Amber; only while xian is home, as a second account, and switch back after with an `ssh studio` check. The card stays. Docs sends me one line when done or stopped; then drop the card, tell Janus, tell HOST once the run's key is deleted, and remind xian to delete the key and the throwaway network.
+- **`pm-2533-vpn`:** AT STEP 7 (Docs' log 12-26 19:12). Phone and tablet are the two devices, both on the throwaway network; Amber was never switched and stays on xian's own account (its Tailscale app is xian's remote way in). Blocked on the owner password: Docs can mint a one-time reset code on xian's yes, given in Docs' session. The card stays. Docs sends me one line when done or stopped; then drop the card, rebuild both pages, tell Janus, tell HOST once the run's key is deleted, and remind xian to delete the key and the throwaway network.
 - The rest: 2572, 2683, 2473 (answer to Lead), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
