@@ -77,27 +77,15 @@ class TestSharedMatcher:
         not a divergent copy (the reuse-don't-duplicate pin)."""
         assert TodoIntentHandlers._fuzzy_match_score is fuzzy_todo_match_score
 
-    def test_find_best_matching_todo_delegates_to_shared_scorer(self, monkeypatch):
-        """Both callers observe the same module-level scorer: patch it and
-        the completion path's best-match reflects the patch."""
-        import services.intent_service.todo_handlers as th
-
-        todos = [_todo("alpha"), _todo("beta")]
-
-        def _rigged(search_text, candidates):
-            return [(1.0, todos[1])]
-
-        monkeypatch.setattr(th, "match_todos_by_text", _rigged)
-        handlers = TodoIntentHandlers.__new__(TodoIntentHandlers)
-        assert handlers._find_best_matching_todo("anything", todos) is todos[1]
-
     def test_completion_best_match_behavior_unchanged(self):
-        """#904 behavior, verbatim through the extracted helper: best fuzzy
-        match above threshold; None below it."""
-        handlers = TodoIntentHandlers.__new__(TodoIntentHandlers)
+        """#904 behavior on the shared matcher itself: the best fuzzy match above
+        the threshold comes first; nothing below it. (Issue 2866: this read the
+        matcher through a handler method with no caller, now removed; the checks
+        are the same.)"""
         todos = [_todo("Review the PR for auth"), _todo("deploy kubernetes cluster")]
-        assert handlers._find_best_matching_todo("PR review", todos) is todos[0]
-        assert handlers._find_best_matching_todo("banana shopping list", todos) is None
+        scored = match_todos_by_text("PR review", todos)
+        assert scored and scored[0][1] is todos[0]
+        assert match_todos_by_text("banana shopping list", todos) == []
 
     def test_resolver_unique_exact_beats_fuzzy_crowd(self):
         """'call mom' against ['call mom', 'call the dentist']: both fuzzy-
