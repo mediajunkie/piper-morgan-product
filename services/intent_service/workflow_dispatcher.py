@@ -663,6 +663,15 @@ class WorkflowEntry:
     # this is None. Acceptance, the generic seam and the principal check read
     # ``effect`` and never this, so it changes no bar and no drop.
     answer_leads_to: Optional[EffectClass] = None
+    # Issue 2856 (CXO 01MAT9D2C9ZHMYC3KAX7YQ0498, PPM 01MAT9E6XNC75JACXA2PA93C9A): for
+    # a QUESTION entry registered READ whose answer turn can write. ``"yes"``: a bare
+    # "yes" writes (a yes/no confirm), so a person who changed the subject is told the
+    # question is off. ``"choice"``: the answer names a row, a name, a time or an option
+    # and that writes; a stray "yes" cannot land on it, so its drop for a read says
+    # nothing (issue 2755). Either value makes a question about state restate it. Read
+    # by ``released_question`` only; acceptance, the generic seam and the principal
+    # check never read it.
+    answer_writes_on: Optional[str] = None
 
     def __post_init__(self) -> None:
         """Reject an unrepresentable flip declaration LOUDLY, at construction.
@@ -686,6 +695,11 @@ class WorkflowEntry:
            allowlist cannot be constructed with a group, so no configuration
            of any flag can produce an unreviewed flipped write.
         """
+        if self.answer_writes_on not in (None, "yes", "choice"):
+            # Issue 2856: a typo here would fail quiet (no release line, no restate).
+            raise ValueError(
+                f"answer_writes_on must be 'yes', 'choice' or None, not {self.answer_writes_on!r}"
+            )
         if not self.router_visible and self.flip_group is not None:
             raise ValueError(
                 "a router-hidden WorkflowEntry cannot hold a flip_group "

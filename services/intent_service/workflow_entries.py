@@ -4215,6 +4215,7 @@ def register_default_workflows() -> None:
         "clarify_delete_todo_pick": WorkflowEntry(
             entry_point=run_clarify_delete_todo_pick_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="choice",  # issue 2856: the answer can write
             description="Re-ask the #1987 which-todo pick on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4226,6 +4227,7 @@ def register_default_workflows() -> None:
         "clarify_todo_group_line": WorkflowEntry(
             entry_point=run_clarify_todo_group_line_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="choice",  # issue 2856: the answer can write
             description="Re-ask the #2219 one-or-all question on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4237,6 +4239,7 @@ def register_default_workflows() -> None:
         _occ.COMPLETE_COPY_WORKFLOW: WorkflowEntry(
             entry_point=_occ.run_confirm_complete_overdue_copy_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="yes",  # issue 2856: a bare yes writes
             description="Re-ask the 2735 mark-one-overdue-copy-done question",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4247,6 +4250,7 @@ def register_default_workflows() -> None:
         _olo.OVERDUE_LINE_OFFER_WORKFLOW: WorkflowEntry(
             entry_point=_olo.run_confirm_todo_overdue_line_offer_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="yes",  # issue 2856: a bare yes writes
             description="Re-ask the 2808 overdue-line offer",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4268,6 +4272,7 @@ def register_default_workflows() -> None:
         _attach.TODO_PROJECT_PICK_WORKFLOW: WorkflowEntry(
             entry_point=_attach.run_clarify_todo_project_pick_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="choice",  # issue 2856: the answer can write
             description="Re-ask the #2297 which-project pick of a todo create on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4300,6 +4305,7 @@ def register_default_workflows() -> None:
         "clarify_project_archive_pick": WorkflowEntry(
             entry_point=run_clarify_project_archive_pick_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="choice",  # issue 2856: the answer can write
             description="Re-ask the #2271 which-project-to-archive pick on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4340,6 +4346,7 @@ def register_default_workflows() -> None:
         "reminder_clear_pick_target": WorkflowEntry(
             entry_point=run_reminder_clear_pick_target_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="choice",  # issue 2856: the answer can write
             description="Re-ask the #1906 which-one-do-you-mean clarify on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4353,6 +4360,7 @@ def register_default_workflows() -> None:
         "clarify_reminder_time": WorkflowEntry(
             entry_point=run_clarify_reminder_time_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="choice",  # issue 2856: the answer can write
             description="Re-ask the #1648 reminder time question on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4367,6 +4375,7 @@ def register_default_workflows() -> None:
         "clarify_reminder_task": WorkflowEntry(
             entry_point=run_clarify_reminder_task_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="choice",  # issue 2856: the answer can write
             description="Re-ask the #1654 reminder task question on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4382,6 +4391,7 @@ def register_default_workflows() -> None:
         "clarify_add_project_name": WorkflowEntry(
             entry_point=run_clarify_add_project_name_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="choice",  # issue 2856: the answer can write
             description="Re-ask the #1886 add-project name question on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
@@ -4396,6 +4406,7 @@ def register_default_workflows() -> None:
         "clarify_add_project_confirm": WorkflowEntry(
             entry_point=run_clarify_add_project_confirm_workflow,
             effect=EffectClass.READ,
+            answer_writes_on="yes",  # issue 2856: a bare yes writes
             description="Re-ask the #1886(b) add-project confirm question on a bare affirmative",
             requires_context=["pending_action", "intent_service"],
         ),
