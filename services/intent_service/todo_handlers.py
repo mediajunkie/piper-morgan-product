@@ -1803,6 +1803,8 @@ class TodoIntentHandlers:
                 ),
                 notes=_grouped_copy_notes(picked, shown_lines),
             )
+        from services.intent_service.floor_write_ask import one_item_declined_line
+
         bound_ctx = {
             # The marker is set here or nowhere: a stale one never rides in from ``ctx``.
             **{k: v for k, v in ctx.items() if k != ONE_ITEM_CONFIRM_KEY},
@@ -1845,7 +1847,8 @@ class TodoIntentHandlers:
                 # CXO: the existing Okay-family decline, not a fourth phrasing.
                 "decline_message": (
                     # CXO 2026-12-04 (mail 01M90PF6W4): the title as stored, verbatim.
-                    f'Okay — I won\'t mark "{picked[0].text}" done. Nothing has been changed.'
+                    # Issue 2868: one function for this line on every road.
+                    one_item_declined_line(picked[0].text)
                     if single_loose
                     else "Okay — I won't mark those done. Nothing has been changed."
                 ),
@@ -1916,7 +1919,10 @@ class TodoIntentHandlers:
         from services.intent_service.destructive_confirm import (
             CONFIRM_PENDING_ACTION_WORKFLOW,
         )
-        from services.intent_service.floor_write_ask import complete_confirm_question
+        from services.intent_service.floor_write_ask import (
+            complete_confirm_question,
+            one_item_declined_line,
+        )
 
         if offer_service is None or not session_id:
             return (
@@ -1950,9 +1956,7 @@ class TodoIntentHandlers:
                     "intent": bound,
                     "summary": "complete 1 items",
                 },
-                "decline_message": (
-                    f'Okay — I won\'t mark "{todo.text}" done. Nothing has been changed.'
-                ),
+                "decline_message": one_item_declined_line(todo.text),
             },
             user_id=principal,
         )

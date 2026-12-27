@@ -216,6 +216,28 @@ async def test_one_overdue_line_of_copies_asks_one_or_all(monkeypatch, service, 
     assert todos["completed"] == []
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("router", [False, True])
+async def test_a_grouped_overdue_line_is_counted_and_numbered_once(
+    monkeypatch, service, todos, router
+):
+    """Arch's pin (mail 01MAW240AW5BKVWEKFM3003T92): two overdue lines, one holding two
+    identical copies, are two to-dos in the count and two numbered lines, and the
+    grouped line's number asks one or both."""
+    todos["todos"] = _rows(overdue=["call mom", "call mom", "call dad"])
+    todos["todos"][1].due_date = todos["todos"][0].due_date
+    sid = _session()
+    message = await _turn(monkeypatch, service, "complete the overdue one", _router(router))
+    out = await service.process_intent(message=message, session_id=sid, user_id=_USER)
+    assert out.message.startswith(several_overdue_opening(2)), out.message
+    assert "\n1. " in out.message and "\n2. " in out.message
+    assert "\n3. " not in out.message
+    assert out.message.count('"call mom"') == 1
+    out = await service.process_intent(message="1", session_id=sid, user_id=_USER)
+    assert "Complete one, or both?" in out.message, out.message
+    assert todos["completed"] == []
+
+
 # ── the floor's ask, called directly ──
 
 
