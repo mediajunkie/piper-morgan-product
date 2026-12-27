@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-25 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/25/2026-12-25-0438-exec-code-log.md` (closed). START 12-26 ran at 06:01: nothing new. Rollup: v1744. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-25 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/25/2026-12-25-0438-exec-code-log.md` (closed). START 12-26 ran at 06:01: nothing new. Rollup: v1746. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -13,7 +13,7 @@
 
 ## Resume here (Sat 12-26 START)
 - **xian is off for the holiday weekend** but worked lightly on 12-25. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta 8b00dcad36 (promotion 109: 2854, 2856) since about 17:50 on 12-26, healthy, 0.9.0.1, alembic c2813docrec. Web's reads of both pending (rollup says so). 2851 closed. 'review prs today' keeping 'today' in the title is 2796. 2855 (a recently passed date) is on main as 329efdf064 and rides the next promotion with the date key. Four admin pages stay unread since 2845.
+- **Served:** beta 9b0959cbdc (promotion 110: 2855, 2796's date key, 2860) since about 19:40 on 12-26, healthy, 0.9.0.1, alembic c2813docrec. Web read 110: 2855 and 2860 pass; 2864 filed ('complete the overdue one' with several overdue rows). 2796's router wording is a NO-GO (12-26 20:00), no more wording tries; it rides 2810 (choice 4, approved for build and test 12-24; serving needs xian's own yes, through me). Told Lead and Arch: no card. Web read 109: 2854 and 2856 pass (2856 closed). Open from those reads: 2861 (two rows with one title, contradictory reply), 2862 (five of twelve 'done' phrasings don't complete; part 1 reviewed). Whether 'I finished X' may complete without asking would change the consent gate: Arch says that comes through me as its own question, not sent yet. Four admin pages stay unread since 2845.
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Web read dbaf230b2e (12-26 07:23).** 2842 closed, but only partly what xian was told: a titled clear now asks "which one?" over the list and never offers the whole list; using the name is 2847. 2843 stays open ("for friday" becomes a title). 2835, 2844, 2839, 2840, 2818, 2812 pass. xian told in chat 12-26.
 - **HOST's two chunk counts: settled 12-26, no card.** There is no index collection on beta, and uploads have no chunks until 2555, which now carries 2816's served chunk row. PPM closes 2816.

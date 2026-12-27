@@ -215,6 +215,20 @@ test, `todo_no_title.args_hold_no_title`. A titled create under the floor, a rec
 arguments, and a plan under the floor still ask. Pins: `test_no_title_below_floor_2860.py` (each
 phrase on the reply and on zero stored rows).
 
+**Issue 2862, the complete entry's ask reads the router's targets first (2026-12-26, Arch's ruling,
+mail 01MATQQXT7E6XN6JRB001034WW, part 1).** A complete the consent check wants asked first ("I
+finished dust the blinds", "check off dust the blinds") reaches `floor_write_ask.complete_todo_write_ask`.
+That function used to find the row from the message's words only, and its extractor starts from
+"complete", "finish" and "mark", so these fell to the list-and-question reply though the router had
+named the exact title. It now resolves `inversion_args["targets"]` first, with the router road's own
+resolver (`resolve_router_targets`, names only, the person's message passed): exactly one row bound
+firmly gets the existing confirm, by id. A partial name, a title the person did not type, several
+rows, a position, or any unresolved target changes nothing. Two more things in the same function: a
+number binds only a line on a list the person was shown (issue 2854's rule; it used to take stored
+order), and "I haven't shown you a numbered list yet" opens the list-and-question reply only when
+the person gave a number or a position (otherwise `NO_ROW_NAMED_OPENING`). Nothing is written
+without a yes. Pins: `test_write_ask_reads_router_targets_2862.py`.
+
 **Issue 2469, router-filled values raise PROCEED to COLLABORATE (2026-12-01, Arch's ruling, mail
 01M8SBB58J).** A `WorkflowEntry` may declare `router_filled_values`, a predicate over the turn's
 intent that is true when a value this op would write came only from the router's args (not the

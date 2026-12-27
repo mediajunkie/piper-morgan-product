@@ -2571,7 +2571,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2793	CLOSED	Production	PROD-CONVO - Conversation Reliability	Clear verb, mark done: when the preference can't be saved the reply still says 'Got it … I'll remember that' before the heads-up	UX,owner:lead		COMPLETED
 2794	CLOSED	Production	PROD-CONVO - Conversation Reliability	show my to-dos hides the due date Piper just said (list lines carry no date)	UX,owner:lead		COMPLETED
 2795	CLOSED	Production	PROD-CONVO - Conversation Reliability	Clear-verb delete confirm says "You've set 'clear' to mean delete" before anything is set (first answer since 2790; this-time-only road)	bug,owner:lead		COMPLETED
-2796	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do keeps its date word in the title and gets no due date when the router gives one key ('add a to-do to call the dentist tomorrow', 1 of 6 on main)	bug,owner:lead		
+2796	CLOSED	Production	PROD-CONVO - Conversation Reliability	A to-do keeps its date word in the title and gets no due date when the router gives one key ('add a to-do to call the dentist tomorrow', 1 of 6 on main)	bug,owner:lead		COMPLETED
 2797	OPEN	Production	PROD-CONVO - Conversation Reliability	A date-first to-do ask ('tomorrow, add a to-do to buy milk') stores nothing: consent question titled 'tomorrow buy milk'; main routes it to a reminder	UX,bug,owner:lead		
 2798	CLOSED	Production	PROD-CONVO - Conversation Reliability	"What can you do?" lists integrations and examples but no way to add, finish, delete or clear a to-do; the to-dos ask repeats the generic block	UX,owner:lead		COMPLETED
 2799	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	slot_extractor logs a 100-character preview of the model's reply on a parse failure (2059 scope check)	owner:lead,sapient-trust		COMPLETED
@@ -2629,6 +2629,8 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2856	CLOSED	Production	PROD-CONVO - Conversation Reliability	A pending write question (e.g. 2808's 'Complete it? (yes/no)') can survive an unrelated turn without being restated; a later 'yes' still acts	owner:lead		COMPLETED
 2857	OPEN	Production	PROD-CONVO - Conversation Reliability	'Which should I do first?' ranks the first 5 of 30 to-dos; honest about it, but the answer is thin	UX,owner:cxo		
 2858	OPEN	Production	PROD-CONVO - Conversation Reliability	Five replies say 'I need a session': reword in CXO's words (not reachable in chat; rides with the next change there)	owner:lead		
-2860	OPEN	Production	PROD-CONVO - Conversation Reliability	A below-floor to-do create with no title asks 'Add "for tomorrow" to your to-dos?' instead of the no-title statement	UX,owner:lead		
+2860	CLOSED	Production	PROD-CONVO - Conversation Reliability	A below-floor to-do create with no title asks 'Add "for tomorrow" to your to-dos?' instead of the no-title statement	UX,owner:lead		COMPLETED
 2861	OPEN	Production	PROD-CONVO - Conversation Reliability	Complete naming a title two rows share (no list shown): 'I haven't changed anything', then a reply that says it is marking the row done and that nothing changed	UX,owner:lead		
 2862	OPEN	Production	PROD-CONVO - Conversation Reliability	Five of twelve exact-title 'done' phrasings do not complete on beta: four get the no-numbered-list pick, one a no-match (served measure after 2854)	UX,owner:lead		
+2863	CLOSED	Production	PROD-CONVO - Conversation Reliability	A statement of completion ('I finished X') with the router's exact target asks to confirm; should it complete at once? (consent framing, after 2862)	UX,owner:ppm		COMPLETED
+2864	OPEN	Production	PROD-CONVO - Conversation Reliability	'complete the overdue one' with several overdue rows asks about an undated row	UX,owner:lead		

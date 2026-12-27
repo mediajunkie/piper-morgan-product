@@ -350,7 +350,12 @@ async def test_empty_args_never_show_the_op_name(action):
     if get_action_workflows()[action] is get_action_workflows()["complete_todo"]:
         # #2321 (CXO 11-07 14:30): the no-list reply; no session here, so nothing is
         # armed and it ends on the by-name statement.
-        assert ask.reply.startswith("I haven't shown you a numbered list yet.")
+        # Issue 2862 (Arch, mail 01MATQQXT7E6XN6JRB001034WW; CXO's line, mail
+        # 01MATRCYTMMEEPST50DGGY6XY6): the message here gives no number and no
+        # position, so the numbered-list opening is not said. It was asserted here
+        # until 2862; the opening is now the one for a message that named no row.
+        assert ask.reply.startswith("I'm not sure which to-do you mean to complete. Here they are:")
+        assert "numbered list" not in ask.reply
         assert ask.reply.endswith('Ask me by name, like "complete to-do call mom".')
     else:
         assert ask.reply == _expected_statement(action)
