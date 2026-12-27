@@ -105,7 +105,7 @@ def no_title_line(date_words: str = "") -> str:
 def date_words_of(handlers: Any, intent: Any, original_message: str) -> str:
     """The first date words among the router's arguments that are the person's own
     (the title's word-set guard, issue 2524). "" when there are none."""
-    args = (getattr(intent, "context", None) or {}).get("inversion_args")
+    args = _router_args(intent)
     if not isinstance(args, dict):
         return ""
     # Issue 2788: the create path's one reader (the first key whose words are the
@@ -123,10 +123,19 @@ def router_gave_no_title(handlers: Any, intent: Any) -> bool:
     today's behaviour; it is not "no title")."""
     from services.intent_service.write_confirm_words import bound_write_values
 
-    args = (getattr(intent, "context", None) or {}).get("inversion_args")
+    args = _router_args(intent)
     if not isinstance(args, dict):
         return False
     if bound_write_values(intent, "create_todo").get("text"):
+        return False
+    return args_hold_no_title(handlers, args)
+
+
+def args_hold_no_title(handlers: Any, args: Any) -> bool:
+    """True when a dict of router arguments names no title: no text key with words, no
+    list of titles, no targets. The ONE test of "no title", for the router's road
+    (issue 2773) and for a below-floor answer (issue 2860)."""
+    if not isinstance(args, dict):
         return False
     for key in handlers.ROUTER_TODO_TEXT_KEYS:
         value = args.get(key)
@@ -136,3 +145,16 @@ def router_gave_no_title(handlers: Any, intent: Any) -> bool:
         if args.get(key):
             return False
     return True
+
+
+def _router_args(intent: Any) -> Any:
+    """The router's arguments this gate may read: the turn's own on the router's road,
+    else (issue 2860) the arguments of a below-floor create that named no title. The
+    second are read only to choose the statement and to quote the person's own date
+    words back; nothing is written from them."""
+    args = (getattr(intent, "context", None) or {}).get("inversion_args")
+    if isinstance(args, dict):
+        return args
+    from services.intent_service.below_floor_create import below_floor_no_title_args
+
+    return below_floor_no_title_args()

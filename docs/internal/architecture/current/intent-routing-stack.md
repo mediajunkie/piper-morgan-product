@@ -202,6 +202,19 @@ below-floor arguments are not read, and no code decides that words are a date. *
 turn at or above the floor; a turn the router was never asked about; a turn whose operation is
 not live (another reason on the record). Pins: `test_below_floor_create_2851.py`.
 
+**Issue 2860, a below-floor create with no title gets the no-title statement (2026-12-26, CXO's
+rule, mail 01MATHT85K2AP3J7C2VFKWC1CB; Arch's placement, mail 01MATJAGRNS6Q6T1J3NT700HAW).** When
+the router names a to-do create under the floor and gives it no title argument, there is nothing to
+confirm, so issue 2773's statement answers and 2851's question is not asked. The routing record
+carries the router's arguments for a below-floor single route (`LiveRouteProvenance.below_floor_args`,
+None on every other reason and on plans). They are read only to choose between two replies that both
+store nothing, and to quote the person's own date words back. One function,
+`below_floor_create.router_gave_no_title_below_floor`, is read at both points: the ask-first
+predicate steps aside, and the create handler's no-title gate says the statement. "No title" is one
+test, `todo_no_title.args_hold_no_title`. A titled create under the floor, a record with no
+arguments, and a plan under the floor still ask. Pins: `test_no_title_below_floor_2860.py` (each
+phrase on the reply and on zero stored rows).
+
 **Issue 2469, router-filled values raise PROCEED to COLLABORATE (2026-12-01, Arch's ruling, mail
 01M8SBB58J).** A `WorkflowEntry` may declare `router_filled_values`, a predicate over the turn's
 intent that is true when a value this op would write came only from the router's args (not the

@@ -620,6 +620,33 @@ class TestFallthroughReasons:
         assert out is None and f["reason"] == "sub_threshold"
         assert f["threshold"] == 0.8
 
+    async def test_a_below_floor_record_carries_the_routers_arguments_2860(
+        self, sm, mem_prefs, svc, monkeypatch, log_rec
+    ):
+        """Issue 2860: the arguments ride the record for a below-floor single route,
+        as a copy, and are not in the telemetry line."""
+        args = {"date": "12/28"}
+        _, _, [(_, f)] = await self._consult(
+            svc, monkeypatch, log_rec, _decision(confidence=0.79, args=args)
+        )
+        record = inversion_live.consume_live_route_provenance()
+        assert record.reason == "sub_threshold"
+        assert record.below_floor_args == {"date": "12/28"}
+        assert record.below_floor_args is not args
+        assert "below_floor_args" not in f and "12/28" not in str(f)
+
+    async def test_a_record_for_any_other_reason_carries_no_arguments_2860(
+        self, sm, mem_prefs, svc, monkeypatch, log_rec
+    ):
+        await self._consult(svc, monkeypatch, log_rec, RoutingDecision(outcome="clarify"))
+        assert inversion_live.consume_live_route_provenance().below_floor_args is None
+        out, _, _ = await self._consult(
+            svc, monkeypatch, log_rec, _decision(confidence=0.95, args={"date": "12/28"})
+        )
+        record = inversion_live.consume_live_route_provenance()
+        assert record.reason != "sub_threshold"
+        assert record.below_floor_args is None
+
     async def test_threshold_env_override_dispatches(
         self, sm, mem_prefs, svc, monkeypatch, log_rec
     ):
@@ -882,6 +909,7 @@ class TestPlanOutcome:
         assert out is None
         record = inversion_live.consume_live_route_provenance()
         assert record.reason == "plan_sub_threshold"
+        assert record.below_floor_args is None  # issue 2860: a plan carries none
 
     async def test_sibling_consult_asking_for_a_nested_plan_is_unsupported(
         self, sm, mem_prefs, svc, monkeypatch, log_rec
