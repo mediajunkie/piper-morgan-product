@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-26 06:29
+last_updated: 2026-12-26 21:27
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -13,22 +13,27 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ---
 
-## State at 12-26 START (re-verified: 2845 branch dc4814149a still unlanded, no promotion yet, 2846/2841/2807/2808/2819 open with no build branch)
+## State at 12-26 STOP (checked 21:27 with `gh` and beta `/health`)
 
-## State at 12-25 STOP
-
-- **Send block cleared** by xian in session (12-25 evening). All held replies were sent; ids are in the 12-25 log and Exec fyi 01MAR9VCECRWQSNY5JC1M0VNYZ. If `mail4.py send` is refused again: do not retry or route around it; message Exec in-session at once and put it at the top of the Drain line.
-- **Landed 12-25, not served:** 2842, floor guard (2835/2841), 2844, 2837, 2839+2840, 2816, 2843, 2812 (Lead); 2834, 2848 (CIO). Validated by me (method corrected in 01MARD4ESB; matches HOST 01MARCGP4Y). Lead promotes in the 12-26 window; Web's served reads follow.
+- **Beta serves 9b0959cbdc:** promotion 110 carried 2855, the 2796 date key and 2860. Web's reads passed, and 2855, 2860 and 2796 are closed.
+- **Landed, not served:** 2862 part 1, `9e9895bb84`. I validated it, and HOST's landing check is clean. It rides the next promotion; Web's reads follow (the four phrasings, the opener, `complete 2` with no list).
+- **2796 is closed into 2810** (router choice 4). The router-sentence lever is closed after two NO-GOs. HOST's paid GO is closed. Serving 2810 will be a new question for xian via Exec.
 
 ## Next reads (each has a trigger)
 
-- **2845** (`lead/2845-docs-out-of-image`, `dc4814149a`): Arch PASS 01MARC56189C, HOST custody PASS 01MARCGP4Y. Waits on xian's yes via Exec. On landing: validate the squash against `dc4814149a`; after it ships, read Web's beta read (revert-not-patch).
-- **2848 follow-up**: landed 2366e7cc55, validated 12-26 START (0-line diff from 92031464c0). Done.
-- **2846** (delete SemanticIndexingService): ruled on the issue; Lead builds per PPM order (after 2807/2808/2819 and the 2841 router fix). Review on build; PatternRecognitionService is a separate rule-0 question if the build's sweep confirms.
-- **2841 router fix** PLANNED: needs the full-corpus x1 table and the sentinel rows; `accounts` nit rides its tip; 2847 may share the PLANNED.
-- **2807, 2808, 2819:** builds from rulings; review on arrival.
-- **2849, 2850** (PIPER.defaults folders; dead /docs links): PPM placed Q; measure first.
+- **2864 A** (a fresh "the overdue one" is never name-matched; none/one/several): ruled in 01MATWJBW0. Lead builds, then I review the helper and its three call sites, and check the count uses the list's day reading.
+- **2865 (B)**, `lead/2864-b-loose-never-rests-on-one` `88538072ca`: Arch PASS 01MATYR0EH, HOST 01MATYGG9K, CXO 01MATYGGHY. **It lands after A or with A, never before.** On landing, validate the squash against `88538072ca`.
+- **2862:** the `X done` served road (the generated `I don't see…` line) still needs a trace. Part 2 is decided: no change to the consent check (PPM closed 2863).
+- **2861** (two rows sharing a title, contradictory words): waits on a trace; it may also take 2862's `X done` line.
+- **2846** (delete SemanticIndexingService): ruled on the issue; review the build when it arrives.
+- **2841 router fix:** needs a PLANNED with the full-corpus ×1 table and the sentinel rows.
+- **2819, 2849, 2850:** measure first, per PPM's placement.
+- **2809 → 2810:** seams ruled (`router-choices-2-and-4-seams-2026-12.md`). Review on build; HOST reads custody first.
+- **`_find_best_matching_todo`** (no caller in services): a deletion under the delete-module skill, if PPM files it.
 
-## Lesson from 12-25
+## Lessons from 12-26
 
-- In zsh, never `for f in $F` over a newline list: use `${(f)"$(...)"}`. My landing loop printed "none" from unsplit paths (memory: zsh_no_word_split_use_arrays_for_file_lists).
+- **Open the function a claim names, not just its call site.** Two misses today:
+  - the 2856 widening;
+  - 2862's floor-mark cause: I read where the mark is set, not `_is_floor_category_write`'s exclusion for router turns.
+- **A landing order has to survive the promotion mechanism.** A promotion serves main's tip, so "on main but not promoted" isn't a state we can hold.
