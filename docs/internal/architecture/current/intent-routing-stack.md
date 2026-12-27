@@ -7165,6 +7165,13 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   ask says `all` (CXO 2026-10-06) or names nothing (the clear ask's own list). A position, a
   range or a name reads every open to-do (`_reads_the_due_reminders`). Complete, delete and
   clear still read the one function. Pinned in `test_number_reads_every_open_todo_2867.py`.
+- **The clear ask that names nothing says "due reminders"** (issue 2872; CXO's words, mail
+  01MAWAQY6V8YCEDEWSEX6DWR1N). With a reminder due, a `clear` naming nothing lists the due
+  reminders, and its opening is `clear_todos.DUE_REMINDERS_OPENING` ("Here are your due
+  reminders:"); the standing no-list opening said "your reminders" over a list that left the
+  upcoming ones out. The list is unchanged. A numbered ask (`clear 2`) lists every reminder under
+  the standing opening, and a to-do ask keeps issue 2768's. Chosen in
+  `clear_todos._no_targets_opening`. Pinned in `test_due_reminders_heading_2872.py`.
 - **A fresh "complete the overdue one" describes a row, never a title** (issue 2864 change A;
   Arch's ruling, mail 01MATWJBW0AD6ECNGKARFNFRZG; CXO's words, mail 01MATWFYA3KA9VKA82E7ZDBXG6).
   With no pick armed the words used to be read as the name `overdue one` and matched a title
