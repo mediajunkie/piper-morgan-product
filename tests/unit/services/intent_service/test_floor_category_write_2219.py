@@ -246,9 +246,21 @@ async def test_no_writes_nothing(boundary):
     await service.process_intent(message="mark high task as done", session_id=sid, user_id=_USER)
     declined = await service.process_intent(message="no", session_id=sid, user_id=_USER)
     assert _wrote(boundary) == []
-    assert declined.message == (
-        'Okay — I won\'t mark "high task" as done. Nothing has been changed.'
-    )
+    # Issue 2868 (CXO, mail 01MAW1V761CZDYVQ0P6RC6E481): the one-item line, as on the
+    # handler's roads. It read '…mark "high task" as done. Nothing has been changed.'
+    assert declined.message == 'Okay — I won\'t mark "high task" done. Nothing has been changed.'
+
+
+@pytest.mark.asyncio
+async def test_yes_to_the_one_row_confirm_answers_in_the_one_item_line(boundary):
+    """Issue 2868: served on beta 9e9895bb84 the yes read "Marked 1 to-do done: • wax
+    the canoe". The question named one to-do, so the reply names it and nothing else."""
+    service = _service()
+    sid = _SID + "-yes-line"
+    await service.process_intent(message="mark high task as done", session_id=sid, user_id=_USER)
+    done = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert done.message == 'Marked "high task" as done.'
+    assert boundary["completed"] == [boundary["todos"][1].id]
 
 
 @pytest.mark.asyncio

@@ -113,6 +113,13 @@ def one_item_completed_line(text: str) -> str:
     return f'Marked "{text}" as done.'
 
 
+def one_item_declined_line(text: str) -> str:
+    """CXO's words (2026-12-04, mail 01M90PF6W4; ruled for every road in mail
+    01MAW1V761CZDYVQ0P6RC6E481, issue 2868), verbatim: the line after a ``no`` to
+    the one-item confirm. The title as stored."""
+    return f'Okay — I won\'t mark "{text}" done. Nothing has been changed.'
+
+
 def one_item_gone_line(text: str) -> str:
     """CXO's words (2026-12-04, mail 01M90VTD60), verbatim: the todo named in the
     one-item confirm was gone by the time the ``yes`` arrived."""
@@ -172,6 +179,7 @@ async def complete_todo_write_ask(request: Any) -> Any:
         BATCH_COMPLETE_IDS_KEY,
         BATCH_COMPLETE_LEFT_KEY,
         BATCH_COMPLETE_TEXTS_KEY,
+        ONE_ITEM_CONFIRM_KEY,
         _split_completion_clause,
         resolve_named_todo_target,
     )
@@ -303,11 +311,18 @@ async def complete_todo_write_ask(request: Any) -> Any:
         intent.context[BATCH_COMPLETE_IDS_KEY] = [str(row.id)]
         intent.context[BATCH_COMPLETE_TEXTS_KEY] = [row.text]
         intent.context[BATCH_COMPLETE_LEFT_KEY] = []
+        # Issue 2868 (CXO, mail 01MAW1V761CZDYVQ0P6RC6E481): the question names one
+        # to-do, so the yes and the no are answered in the one-item lines, as on the
+        # handler's roads. Served on beta 9e9895bb84 the yes read "Marked 1 to-do
+        # done: • wax the canoe" and the no "…as done." Only this one-row confirm
+        # sets the marker; a confirm over several titles keeps the tally.
+        intent.context[ONE_ITEM_CONFIRM_KEY] = True
         logger.info("floor_write_complete_confirm_armed", todo_id=str(row.id))
         return WriteAsk(
             words=ConfirmWords(
                 question=complete_confirm_question(row.text),
                 summary=f'mark "{row.text}" as done',
+                decline=one_item_declined_line(row.text),
             )
         )
 
