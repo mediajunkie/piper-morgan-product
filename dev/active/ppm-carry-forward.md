@@ -23,7 +23,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-26 STOP `21:35`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 435 = heading sum = gh 435 (12-27: 2087, 2862, 2865, 2868 closed; 2867-2871 placed). Beta 8d3977a82b (promotion 112). 2864 open for Lead's local trace of which handler wrote on `2`; 2866 on green Tests. 2861/2869/2871: one keyed run (Lead's PLANNED, HOST's GO), CXO's extra row included. Order: 2864 A + 2868 in one squash (Arch's grouped-line pin first), then 2865, then 2866; 2867 after its trace; 2869 is a router change (rule 7, no paid run). Map v564 `1798392884-b401` is the next base_version.
+- **Plan:** Total 433 = heading sum = gh 433 (12-27 closed: 2087, 2862, 2864, 2865, 2866, 2868; placed 2867-2871). Beta 10a5c8d640 (promotion 113: 2867, 2866, the 2864 pin); Web's reads per PPM 01MAWBGE5H rows 1-6 (2867 rows 1-5, 2861 ×3 repeats). 2870 landing next, close rows (a)-(c) in PPM 01MAWDGM8H. 2869/2871: corpus rows, then a PLANNED for Arch's bar (01MAWC0DMK). Clear-heading issue: Lead to file, PPM to place. Order: 2864 A + 2868 in one squash (Arch's grouped-line pin first), then 2865, then 2866; 2867 after its trace; 2869 is a router change (rule 7, no paid run). Map v565 `1798398415-8066` is the next base_version.
   - Placed 12-26: 2855, 2856, 2857, 2858, 2860, 2861, 2862, 2864, 2865, 2866.
   - Closed and marked 12-26: 2808 13:20, 2845 13:48, 2853 15:35, 2851 15:49, 2856 18:11, 2860 20:01, 2796 20:04 (into 2810), 2855 20:08.
   - 2859 was closed into 2796. 2863 was filed and closed as decided at 19:38.
