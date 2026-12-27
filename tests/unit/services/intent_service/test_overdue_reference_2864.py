@@ -238,6 +238,37 @@ async def test_a_grouped_overdue_line_is_counted_and_numbered_once(
     assert todos["completed"] == []
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("router", [False, True])
+async def test_with_the_list_shown_first_it_still_asks_about_the_overdue_rows_only(
+    monkeypatch, service, todos, router
+):
+    """The issue's acceptance row: an account with several overdue rows and a list
+    shown, ``complete the overdue one`` never asks about an undated row. The shown
+    list is recorded the way "show my to-dos" records it."""
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    todos["todos"] = _rows()
+    sid = _session()
+    rows = todos["todos"]
+    TodoIntentHandlers._remember_numbered_list(
+        sid,
+        _USER,
+        "todos",
+        [t.id for t in rows],
+        [t.text for t in rows],
+        groups=[[t.id] for t in rows],
+    )
+    message = await _turn(monkeypatch, service, "complete the overdue one", _router(router))
+    out = await service.process_intent(message=message, session_id=sid, user_id=_USER)
+    assert out.message.startswith(several_overdue_opening(3)), out.message
+    assert all(t in out.message for t in OVERDUE)
+    assert not any(t in out.message for t in REST)
+    assert todos["completed"] == []
+    out = await service.process_intent(message="3", session_id=sid, user_id=_USER)
+    assert todos["completed"] == ["call dad"], out.message
+
+
 # ── the floor's ask, called directly ──
 
 
