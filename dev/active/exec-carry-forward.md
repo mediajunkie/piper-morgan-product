@@ -1,10 +1,15 @@
 # Exec carry-forward
 
-**Rewritten 12-26 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/26/2026-12-26-0601-exec-code-log.md` (closed). Rollup: v1750. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Updated for a restart at 12:53 on 12-27 (Pard's notice).** Model: Opus 5.6. Resume today's log: `dev/2026/12/27/2026-12-27-0514-exec-code-log.md` (open; the 22:01 STOP closes it). The conversation did not survive; this file and that log are the whole handoff. Nothing was in progress. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+
+**Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
+- Rollup, v1751 = 1798405025-3a03, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798405026-da59, 13 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "The docs folder is out of the app on beta, and Web found nothing missing. No card here is due before Fri 01-15."
+- Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
-**Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake. Read, then ack, one id at a time: never a loop, never through a pipe. Send with `--require-read`; roles as separate args. A fetch race or timeout reads NOT MEASURED or NOT SENT: re-run. v3 memos (Janus, Pard) still land in `mailboxes/exec/inbox/`: read, `mv` to `read/`, then `scripts/mail-send.sh`.
+**Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake. `mail4.py read ID` and `check` take no `--role`. Read, then ack, one id at a time: never a loop, never through a pipe. Send with `--require-read`; roles as separate args. A fetch race or timeout reads NOT MEASURED or NOT SENT: re-run. v3 memos (Janus, Pard) still land in `mailboxes/exec/inbox/`: read, `mv` to `read/`, then `scripts/mail-send.sh`.
 
 **Every fire and wake:** `db_list` on the card page's `answers` and `notes` (slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`). Handled so far: 3 answers, 2 notes. Act or relay, tell Janus the same hour. Build and update: `scripts/exec-cards-page/README.md`. The feed `dev/active/exec-attention-cards.json` changes with every rollup change; Janus reads it too. An answered id is never reused.
 
@@ -31,7 +36,7 @@
 - **`pm-seat-test-key`** (by Fri 01-15; Pard's check goes red 01-08): tell Web before xian starts; Web checks after.
 - **`pm-invitation-sent`:** on "sent", a one-line name-free fyi to HOST. Not before the holiday weekend is over.
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
-- **`pm-2533-vpn`:** PAUSED AT STEP 9 (Docs' 12-26 22:12 STOP). xian signed in on the phone; one invite code sits unread in the VM. Next: xian reads it there, makes the second account on the iPad, sends one chat message, tells Docs. Amber was never switched and stays on xian's own account (its Tailscale app is xian's remote way in). Janus carries step 9 on xian's own rollup as `pm-2533-finish`. The card stays. Docs sends me one line when done or stopped; then drop the card, rebuild both pages, tell Janus, tell HOST once the run's key is deleted, and remind xian to delete the key and the throwaway network.
+- **`pm-2533-vpn`:** PAUSED AT STEP 9 (Docs' 12-26 22:12 STOP). xian signed in on the phone; one invite code sits unread in the VM. Next: xian reads it there, makes the second account on the iPad, sends one chat message, tells Docs. Amber was never switched and stays on xian's own account (its Tailscale app is xian's remote way in). Janus carries step 9 on xian's own rollup as `pm-2533-finish`. **Host restart due 12-27 (Docs 01MAWMJA7H):** it stops the VM, Piper and the HTTPS address; Docs restarts them and tells xian; the VM surviving a reboot is unverified. The card says to message Docs first. The card stays. Docs sends me one line when done or stopped; then drop the card, rebuild both pages, tell Janus, tell HOST once the run's key is deleted, and remind xian to delete the key and the throwaway network.
 - The rest: 2572, 2683, 2473 (answer to Lead), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
@@ -59,6 +64,10 @@ xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rol
 - When xian states a preference, write it into the skill, template or script that does the work in the same turn.
 
 ## Rules I keep
+- **A live sitting's state comes from the seat, not its last log entry** (12-26: I wrote 2533 as step 7 from a 19:12 entry while xian had already moved on; Janus caught it).
+- Global unboarded scan before the role scan; only the role scan takes `--record`.
+- Janus mail: `scripts/mail-send-external.sh ~/Development/designinproduct docs/mail <memo>` with `date: now`, then mirror the stamped copy into `mailboxes/exec/sent/` with `scripts/mail-send.sh`.
+- decisions.log conflicts: append-only, keep both sides.
 - **Spend approval relays go as `--type ruling-relay`** (HOST 01M9ZZ7Y8W, 12-16): one mail per run, xian's words quoted, the run's bounds stated. HOST narrows the binder (`approval_is_exec_mail`) to that type after 12-16's runs; until then any Exec mail of the day unlocks a run, so never hand out an id that isn't meant as a relay. Minting one needs xian's direct OK in my session (auto-mode refused it 12-16 until he allowed it).
 - Timestamps only from `TZ=America/Los_Angeles date`. The rollup stamp only via `scripts/exec-rollup-bump.py` (12-12 slip: typed 06:30 and 06:33 at 06:26). No seat runs `fly`; a live read of beta's database or Fly is xian's hand. A refusal is final. Keychain off-limits without his permission. Never direct a seat to read its `.env`.
 - Outside people's names and addresses: never in this repo, logs, mail v4 or the rollup; private designinproduct memo plus a name-free pointer. In conversation with xian, name the person.

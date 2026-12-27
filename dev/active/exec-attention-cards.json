@@ -145,7 +145,7 @@
     "calm": true,
     "text": "Paused at step 9; carry on whenever you're back"
    },
-   "briefing": "You signed in on the phone last night, and one unread invite code is waiting in the test machine. In that machine's terminal, run cat ~/invite-2533.txt to read the code, and don't paste it into chat. On the iPad, open the same HTTPS address, make the second account with the code, and send one chat message. Then tell Docs whether the code was accepted and what the chat answered. \"No key\" or \"key rejected\" is a right answer here. Docs then runs its checks and takes you through the screenshots and cleanup. Amber was never moved to that network, so leave its Tailscale app as it is.",
+   "briefing": "Amber is due to restart on Sun 12-27, which stops the test machine, so message Docs before you start: Docs brings it back up first. You signed in on the phone on 12-26, and one unread invite code is waiting in the test machine. In that machine's terminal, run cat ~/invite-2533.txt to read the code, and don't paste it into chat. On the iPad, open the same HTTPS address, make the second account with the code, and send one chat message. Then tell Docs whether the code was accepted and what the chat answered. \"No key\" or \"key rejected\" is a right answer here. Docs then runs its checks and takes you through the screenshots and cleanup. Amber was never moved to that network, so leave its Tailscale app as it is.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
    "ctxlabel": "The run card (GitHub)",
    "ask": {
