@@ -23,7 +23,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-25 STOP `21:34`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 432 = heading sum = gh 432 (12-26: placed 2855, 2856, 2857, 2858; closed 2808 13:20, 2845 13:48, 2853 15:35, 2851 15:49; 2859 filed then closed into 2796, never placed). Map v552 `1798329260-3cfa` is the next base_version. Beta `e341af4643` (promotion 108: 2851, the 2843 rows, 2853), served and read. Mark 2843 close after CLOSED + Done.
+- **Plan:** Total 434 = heading sum = gh 434 (12-26: placed 2855-2858, 2860, 2861, 2862; closed 2808 13:20, 2845 13:48, 2853 15:35, 2851 15:49, 2856 18:11; 2859 filed then closed into 2796). Map v554 `1798337682-e279` is the next base_version. Beta `8b00dcad36` (promotion 109: 2854 + 2856, served PASS). On main, not served: 2855 `329efdf064`. Mark 2843 close after CLOSED + Done.
 - **Beta:** `dbaf230b2e` (promoted 12-26 07:04 PST, run 51965028173; Lead 01MASE545J). It carries the eight 12-25 landings plus CIO's 2834 and 2848; Arch validated the commit layer (01MASEACB6).
 - **Served 12-26 on `dbaf230b2e`; still open:** 2843 (measured: row 1 is the unread `title` key, fix ruled and building, plus a 3-phrase fresh-chat served read; rows 3 and 4 wait on Arch's free in-process trace, then PPM homes them on 2843 or a new issue, 01MASH368Q), 2808: complete only, CXO's six lines, builds after 2807 lands. 2841 open for the router fix plus CXO's title-delete line (comment 8096622156).
 - **2845:** CLOSED 12-26 13:48 (marked). 2854's landing tip is `7aa0c9f2d3`, with all three reviews; it lands after the promotion of 2851, the 2843 rows and 2853. 2858 (no-session wording) rides with the next change in that handler.
@@ -36,6 +36,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO/Arch's local read.
 - **Sprint 5 goals:** goal 1 done. Goal 2 is D1/D2 (2813, 2814 closed; 2816 landed). Goal 3: 2611 and 2591.
 - **Lesson 12-26:** read an issue's "Not in this issue" before ruling what evidence a row needs (2816: a count of chunks no upload has would read 0 either way).
+- **Lesson 12-26 (4):** mail reads: one mail per call, no pipe of any kind (head, grep, >/dev/null), every time. Slipped twice on 12-26.
 - **Lesson 12-26 (3):** with several unread mails on one thread, read them all before filing; the guard only holds sends (2859 filed past Arch's hold, closed into 2796).
 - **Lesson 12-26 (2):** check a single served sample's request before filing its premise (2855: the 422 was a `text` body, not a past-date refusal).
 - **Lessons 12-25:**
@@ -43,3 +44,6 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - A mail id goes into a plan row only from the send output, never before the send.
   - In zsh, split field pairs with `${pair%%:*}` / `${pair##*:}`, never `set -- $f`.
   - Read mail plain: no pipe, not even `cut`, `head` in a loop, or `>/dev/null` (12-26: four mails went unmarked that way).
+
+- **Order (12-26 evening, 01MATJ4NF5):** the one promotion (2854 + 2856) and Web's per-issue reads; 2855 (reviewed, conditions met); 2796's `date` key on its own (Arch (b), 01MATHKN06; HOST custody read); 2860 (no-title statement at any confidence); 2796's table 2 on a new PLANNED and HOST's GO, then pass 2.
+- **2862 (12-26 evening):** a 36-call run (HOST GO) finds whether any of the five non-completing 'done' phrasings is new with 2854. If so, it goes next, ahead of 2796's table 2.
