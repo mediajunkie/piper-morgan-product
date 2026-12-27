@@ -246,6 +246,12 @@ class LiveRouteProvenance:
     reason: Optional[str] = None
     snapshot_present: bool = False
     plan_operations: Optional[Tuple[Dict[str, Any], ...]] = None
+    #: Issue 2860 (Arch, mail 01MATJAGRNS6Q6T1J3NT700HAW): the router's arguments for
+    #: a single route it answered under the floor (``reason="sub_threshold"``), and
+    #: None on every other reason and on plans. Read only to choose between two
+    #: replies that both store nothing (``below_floor_create``); never written from,
+    #: never used to fill a title or a date. Per turn and in memory, as the record is.
+    below_floor_args: Optional[Dict[str, Any]] = None
 
 
 _LIVE_ROUTE: ContextVar[Optional[LiveRouteProvenance]] = ContextVar(
@@ -1448,6 +1454,7 @@ async def consult_inversion_live(
             reason=reason,
             snapshot_present=bool(block),
             plan_operations=plan_operations,
+            below_floor_args=(dict(decision.args or {}) if reason == "sub_threshold" else None),
         )
     )
     if not dispatch:

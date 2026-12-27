@@ -256,3 +256,17 @@ async def test_the_direct_create_keeps_a_clock_time_in_the_title(
     await _send(monkeypatch, service, _sid(), message, {"task": "call mom", "time": "3pm"})
     assert [c["text"] for c in created] == ["call mom 3pm"]
     assert "due_date" not in created[0]
+
+
+@pytest.mark.asyncio
+async def test_the_direct_create_stores_today_under_time(monkeypatch, service, todos, created):
+    """Arch's ask on issue 2796 (2026-12-26): the pins above cover ``time: tomorrow``
+    only, and "add a to-do to oil the hinges today" drew ``time=today`` 2 of 6 on main.
+    ``today`` under ``time`` is a date like any other: stored, and the title is clean."""
+    message = "add a to-do to oil the hinges today"
+    out = await _send(
+        monkeypatch, service, _sid(), message, {"task": "oil the hinges", "time": "today"}
+    )
+    assert [c["text"] for c in created] == ["oil the hinges"]
+    assert created[0]["due_date"].date() == read_due_date("today").date()
+    assert out.message.startswith("I've added 'oil the hinges' to your to-dos, due ")
