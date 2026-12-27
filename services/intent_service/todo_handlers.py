@@ -182,13 +182,39 @@ def named_title_exactly(named: str, title: str) -> bool:
     )
 
 
+# Issue 2864 change B (Arch 2026-12-26, mail 01MATWJBW0AD6ECNGKARFNFRZG): words that
+# point at a row without naming it ("the overdue one", "the big ones"). They are not
+# stopwords: the exact tier reads ``_STOPWORDS``, and a to-do titled "one" named "one"
+# stays exact. In the loose tier a candidate has to share a word outside this set.
+# Served on beta 9b0959cbdc: "complete the overdue one" asked about "zz throwaway one",
+# the only title holding "one". Shrink only. A word is added here by review, with the
+# census of callers re-read, never because one phrasing failed.
+_REFERENCE_ONLY_WORDS = frozenset({"one", "ones"})
+
+
+def _rests_on_a_reference_word_only(search_text: str, title: str) -> bool:
+    """True when every meaningful word the two share is a reference word, and they
+    are not the same words outright (the exact tier's own test)."""
+    named = _meaningful_words(search_text)
+    titled = _meaningful_words(title)
+    if named == titled:
+        return False
+    return not ((named & titled) - _REFERENCE_ONLY_WORDS)
+
+
 def match_todos_by_text(search_text: str, todos: List[Todo]) -> List[Tuple[float, Todo]]:
     """All todos scoring >= _FUZZY_MATCH_THRESHOLD against ``search_text``,
-    best first (stable sort: list order breaks ties)."""
+    best first (stable sort: list order breaks ties). A candidate whose only shared
+    words are reference words ("one", "ones") is not a match (issue 2864)."""
     if not todos or not search_text:
         return []
     scored = [(fuzzy_todo_match_score(search_text, todo.text), todo) for todo in todos]
-    scored = [(score, todo) for score, todo in scored if score >= _FUZZY_MATCH_THRESHOLD]
+    scored = [
+        (score, todo)
+        for score, todo in scored
+        if score >= _FUZZY_MATCH_THRESHOLD
+        and not _rests_on_a_reference_word_only(search_text, todo.text)
+    ]
     scored.sort(key=lambda x: x[0], reverse=True)
     return scored
 
