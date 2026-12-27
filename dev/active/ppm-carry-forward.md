@@ -36,6 +36,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO/Arch's local read.
 - **Sprint 5 goals:** goal 1 done. Goal 2 is D1/D2 (2813, 2814 closed; 2816 landed). Goal 3: 2611 and 2591.
 - **Lesson 12-26:** read an issue's "Not in this issue" before ruling what evidence a row needs (2816: a count of chunks no upload has would read 0 either way).
+- **Lesson 12-26 (4):** mail reads: one mail per call, no pipe of any kind (head, grep, >/dev/null), every time. Slipped twice on 12-26.
 - **Lesson 12-26 (3):** with several unread mails on one thread, read them all before filing; the guard only holds sends (2859 filed past Arch's hold, closed into 2796).
 - **Lesson 12-26 (2):** check a single served sample's request before filing its premise (2855: the 422 was a `text` body, not a past-date refusal).
 - **Lessons 12-25:**
