@@ -544,7 +544,7 @@ class TestRegistryAndPins:
         )
         request = _SYSTEM_PROMPT + "\x00" + prompt
         assert hashlib.sha256(request.encode("utf-8")).hexdigest() == (
-            "0cbc4772d8cf2831a692c6239801a788034853fec897f9099aedb0c93b7a84ac"
+            "7c018efe24f250bcac9142ea73fa68e4e731bb9dc620fa572f457a7a7351bd2c"
         )
 
     def test_the_classifier_request_is_unchanged(self):

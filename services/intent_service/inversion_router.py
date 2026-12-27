@@ -401,8 +401,10 @@ _SYSTEM_PROMPT = (
     "done') is ONE operation with those targets in args.\n"
     "- If the message contains a refusal or topic change while a flow is "
     "active, route the user's actual words, not the flow's expectation.\n"
-    "- Extract obvious arguments (issue numbers, project names, times, "
-    "repo names) into args as simple key/value strings.\n"
+    "- Extract obvious arguments (issue numbers, project names, dates, times, "
+    "repo names) into args as simple key/value strings. A date or time the "
+    "user gave goes in its own argument, never inside a title or text "
+    "argument.\n"
     "- Respond with STRICT JSON only, no prose, no markdown fences, as a "
     "single object:\n"
     '{"operation": "<name>", "args": {}, "confidence": <0.0-1.0>, '
