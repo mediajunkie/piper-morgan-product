@@ -215,6 +215,42 @@ async def complete_todo_write_ask(request: Any) -> Any:
             )
         )
 
+    # Issue 2864 change A (Arch, mail 01MATWJBW0AD6ECNGKARFNFRZG): a fresh "complete
+    # the overdue one" describes a row; it is never matched to a title. None overdue
+    # is said, several are asked about in a pick over those lines, and exactly one
+    # takes the one-row confirm below, bound by id.
+    from services.intent_service.overdue_reference import (
+        asks_for_overdue_row,
+        resolve_overdue_reference,
+        router_name_targets,
+    )
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    router_args = (intent.context or {}).get("inversion_args")
+    router_targets = (
+        router_args.get(TodoIntentHandlers.ROUTER_TODO_TARGETS_KEY)
+        if isinstance(router_args, dict)
+        else None
+    )
+    overdue_row = None
+    if asks_for_overdue_row(
+        original, router_name_targets(router_targets if isinstance(router_targets, list) else [])
+    ):
+        overdue = await resolve_overdue_reference(
+            todo_handlers, todos, original, session_id, todo_user_id, principal, offer_service
+        )
+        if overdue.row is None:
+            return WriteAsk(
+                reply=overdue.reply,
+                armed=overdue.armed,
+                intent_data=(
+                    {PICK_PENDING_FLAG: True}
+                    if overdue.armed and overdue.kind == "several"
+                    else None
+                ),
+            )
+        overdue_row = overdue.row
+
     primary, _ = _split_completion_clause(original)
     missed_name = None  # a name the person said that matches no open todo
     # Issue 2862 (Arch, mail 01MATQQXT7E6XN6JRB001034WW): the router's targets are
@@ -223,7 +259,7 @@ async def complete_todo_write_ask(request: Any) -> Any:
     # extractor starts from "complete", "finish" and "mark", and it fell to the
     # no-list pick. One row the person named exactly gets the confirm below; nothing
     # is written without the yes. Anything else takes the path as it was.
-    row = _exact_router_row(intent, todos, original)
+    row = overdue_row or _exact_router_row(intent, todos, original)
     gave_position = False  # a number or a position: the no-list opener fits only then
     number = todo_handlers._extract_todo_id(primary) if row is None else None
     if row is not None:
