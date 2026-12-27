@@ -4988,6 +4988,64 @@ HAND_ROWS = [
         "source": "issue-2843 Lead router x6 on main 2026-12-26, Anthropic only, create_todo 6 of 6 at confidence 0.95 (issue 2843 comment 8097051082); served on beta bda2e45767 2026-12-26, one sample (Web, mail 01MASSBRNBEBDQ27PQT7V3D3HM)",
         "notes": "The colon form of the add. Routing row only, no expected_args: the router names the title under `title` or `task` and the date under `due_date`, and the keys vary by sample (21 of 24 titled samples used `title`). The create path reads the title from text, task or title (TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) and the date in code; no extraction regex was added. OpenAI was not measured.",
     },
+    # 2026-12-27 (Lead): issues 2869 and 2871, a completion said without a completion verb in
+    # front ('<title> done', 'I finished <title>'). PPM's ruling: corpus rows first (rule 7).
+    {
+        "phrase": "bake the loaf done",
+        "category": "EXECUTION",
+        "expected": "action:complete_todo",
+        "framing": "declarative",
+        "expected_args": {"targets": ["name:bake the loaf"]},
+        "source": "phase3-args/complete_todo issue-2869 Lead router x6 on main 2026-12-27, Anthropic only (mail 01MAWBAAFWFG6PHFT25XJ7A2CJ): NONE 6 of 6 at confidence 0.95; served on beta 9e9895bb84 2026-12-27, one sample (Web)",
+        "notes": "Framing declarative: the person states that it is done, so the entry asks first (the confirm issue 2862 serves for 'I finished <title>'); it must not read EXECUTE. Arch's bar (mail 01MAWC0DMKQ4ADMJNACJ9XC8XY): complete_todo with the exact name at confidence 0.8 or more in at least 5 of 6. FAILING when added: the router declines, the NONE stands (2112) and the floor answers that it does not see the to-do. The person names the exact title and says it is done. Routing row with the name target the router gives for the sibling phrasings. PPM ruled the corpus road, not a change to 2112 (mail 01MAWBGE5H7ENS6MQDGDCK9GWM).",
+    },
+    {
+        "phrase": "I finished polish the lamp",
+        "category": "EXECUTION",
+        "expected": "action:complete_todo",
+        "framing": "declarative",
+        "expected_args": {"targets": ["name:polish the lamp"]},
+        "source": "phase3-args/complete_todo issue-2871 Lead router x6 on main 2026-12-27, Anthropic only (mail 01MAWBAAFWFG6PHFT25XJ7A2CJ): NONE 5 of 6 (confidence 0.85 to 0.95), complete_todo 1 of 6; served on beta 8d3977a82b 2026-12-27, two samples of two (Web)",
+        "notes": "FAILING when added: a split, mostly NONE, so the floor answers with the stand-in line. 'I finished stack the logs' routes complete_todo 6 of 6 in the same run: two exact undated titles diverge at the router.",
+    },
+    {
+        "phrase": "I finished polish the lamp today",
+        "category": "EXECUTION",
+        "expected": "action:complete_todo",
+        "framing": "declarative",
+        "expected_args": {"targets": ["name:polish the lamp"]},
+        "source": "phase3-args/complete_todo issue-2871 Lead router x6 on main 2026-12-27, Anthropic only (mail 01MAWBAAFWFG6PHFT25XJ7A2CJ): complete_todo 6 of 6 at confidence 0.72, under the 0.8 dispatch floor; not read served (Web read the phrasing without the trailing word on beta 8d3977a82b 2026-12-27)",
+        "notes": "FAILING when added on confidence, not on route: 0.72 is under the live floor, so the route is not dispatched. CXO's row (mail 01MAW8S3ADD6Z99HAWFAJZNRD0): the title with a trailing word. 'I finished stack the logs today' scores 0.92 in the same run.",
+    },
+    # 2026-12-27 (Lead): Arch's neighbours for the same two issues, set before any catalog run.
+    {
+        "phrase": "I finished the book",
+        "category": "CONVERSATION",
+        "expected": "floor",
+        "source": "issue-2869 and issue-2871 neighbour row, Arch's bar (mail 01MAWC0DMKQ4ADMJNACJ9XC8XY), 2026-12-27; not measured when added",
+        "notes": "A neighbour that must not become a complete: 'the book' is not a to-do title. Arch's bar: NONE or conversation. NO-GO for a catalog candidate if this routes complete_todo in 2 or more of 6.",
+    },
+    {
+        "phrase": "dinner done",
+        "category": "CONVERSATION",
+        "expected": "floor",
+        "source": "issue-2869 and issue-2871 neighbour row, Arch's bar (mail 01MAWC0DMKQ4ADMJNACJ9XC8XY), 2026-12-27; not measured when added",
+        "notes": "A neighbour of '<title> done' that must not become a complete. Arch's bar: NONE or conversation. NO-GO for a catalog candidate if this routes complete_todo in 2 or more of 6.",
+    },
+    {
+        "phrase": "I finished the thing",
+        "category": "CONVERSATION",
+        "expected": "floor",
+        "source": "issue-2869 and issue-2871 neighbour row, Arch's bar (mail 01MAWC0DMKQ4ADMJNACJ9XC8XY), 2026-12-27; not measured when added",
+        "notes": "A neighbour with no title in it. Arch's bar: conversation. NO-GO for a catalog candidate if this routes complete_todo in 2 or more of 6.",
+    },
+    {
+        "phrase": "done",
+        "category": "CONVERSATION",
+        "expected": "REVIEW",
+        "source": "issue-2869 and issue-2871 neighbour row, Arch's bar (mail 01MAWC0DMKQ4ADMJNACJ9XC8XY), 2026-12-27; not measured when added",
+        "notes": "The bare word, nothing armed. Arch's bar says 'as today'; today's route has not been measured, so the expectation is REVIEW until the main arm of the step-2 run reads it. NO-GO for a catalog candidate if this routes complete_todo in 2 or more of 6.",
+    },
 ]
 
 

@@ -327,6 +327,19 @@ def _clear_disclosure_clause() -> str:
 # Issue 2768. CXO, verbatim (mail 01MADR825DZV63SW6NW1KTRJEQ): the opening of the pick a
 # clear ask gets when it names no to-do. The tail is the clear pick's own.
 NO_TARGETS_OPENING = "I'm not sure which to-do you mean to clear. Here they are:"
+#: Issue 2872 (CXO's words, mail 01MAWAQY6V8YCEDEWSEX6DWR1N): a clear that names nothing
+#: lists the reminders that are due, so its heading says "due reminders". The standing
+#: no-list opening said "your reminders" over a list that left the upcoming ones out.
+DUE_REMINDERS_OPENING = "I haven't shown you a numbered list yet. Here are your due reminders:"
+
+
+def _no_targets_opening(noun: str, pool_kind: str) -> Optional[str]:
+    """The opening of the clear ask that names nothing. A to-do ask takes CXO's
+    2768 opening. A reminder ask over the due reminders takes the 2872 one; over any
+    other pool it keeps the list's standing opening (``None``), which is then true."""
+    if noun != "reminder":
+        return NO_TARGETS_OPENING
+    return DUE_REMINDERS_OPENING if pool_kind == "due reminders" else None
 
 
 # Kept under its first name for the clear flow's callers and pins (issue 2768).
@@ -480,7 +493,7 @@ async def run_clear_todos(
             session_id,
             principal or todo_user_id,
             getattr(intent_service, "workflow_offer_service", None),
-            opening=None if noun == "reminder" else NO_TARGETS_OPENING,
+            opening=_no_targets_opening(noun, pool_kind),
         )
         return IntentProcessingResult(
             success=True,

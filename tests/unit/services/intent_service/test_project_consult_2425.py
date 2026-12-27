@@ -562,7 +562,9 @@ def test_corpus_dry_run_makes_no_call_and_prints_the_plan(monkeypatch, capsys):
     # 651: +3, issue 2547's three spending-limit phrasings (curated decline, REVIEW here),
     # landed 2026-12-21; Arch's ruling, mail 01MA8W8F25VN80SCWXRFYRCAB8.
     # 655: +4, issue 2843's titled adds with a month-and-day due date, 2026-12-26.
-    assert rc == 0 and total == 655
+    # 662: +7, issues 2869 and 2871: three completions said without a verb in front and
+    # four neighbours that must not become one (Arch's bar), 2026-12-27.
+    assert rc == 0 and total == 662
     assert out == [
         f"rows: {total}",
         f"planned main calls: {total}",

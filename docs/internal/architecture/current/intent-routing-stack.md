@@ -7156,6 +7156,22 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   answer turn (`todo_line_pick._with_fresh_line_tag`). A grouped delete confirm whose stored
   `line_due` is no longer the line's day is not said again on a past-size ordinal: the
   list-changed reply instead (`grouped_confirm_ordinal._stored_line_due_still_true`).
+- **A number, with a reminder due, reads every open to-do** (issue 2867; CXO's rule, mail
+  01MAW1V761CZDYVQ0P6RC6E481). `TodoIntentHandlers._name_pools` chooses the rows a router-named
+  complete, delete or clear ask reads, and it gave the due reminders to every ask that was not a
+  name. So `complete 2` with no list shown listed one due reminder under "Here are your to-dos",
+  a number on a shown list missed any line that was not due, and a delete range dropped such a
+  line without a word. Now the due reminders are the pool only when a reminder is due and the
+  ask says `all` (CXO 2026-10-06) or names nothing (the clear ask's own list). A position, a
+  range or a name reads every open to-do (`_reads_the_due_reminders`). Complete, delete and
+  clear still read the one function. Pinned in `test_number_reads_every_open_todo_2867.py`.
+- **The clear ask that names nothing says "due reminders"** (issue 2872; CXO's words, mail
+  01MAWAQY6V8YCEDEWSEX6DWR1N). With a reminder due, a `clear` naming nothing lists the due
+  reminders, and its opening is `clear_todos.DUE_REMINDERS_OPENING` ("Here are your due
+  reminders:"); the standing no-list opening said "your reminders" over a list that left the
+  upcoming ones out. The list is unchanged. A numbered ask (`clear 2`) lists every reminder under
+  the standing opening, and a to-do ask keeps issue 2768's. Chosen in
+  `clear_todos._no_targets_opening`. Pinned in `test_due_reminders_heading_2872.py`.
 - **A fresh "complete the overdue one" describes a row, never a title** (issue 2864 change A;
   Arch's ruling, mail 01MATWJBW0AD6ECNGKARFNFRZG; CXO's words, mail 01MATWFYA3KA9VKA82E7ZDBXG6).
   With no pick armed the words used to be read as the name `overdue one` and matched a title
@@ -7170,6 +7186,16 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   record). Several: the armed no-list pick over the overdue lines only, opened with the count.
   A re-entry that carries bound ids (a confirm's yes, a clear ask's set) is not read this way.
   Pinned in `test_overdue_reference_2864.py`.
+- **The fresh overdue ask also reads a completion tail and a bare router name** (issue 2870;
+  Arch, mail 01MAWAGGXGXSAFN5NX2K5BD8H1, option 2). "mark the overdue one as done" asked about a
+  to-do titled "file the overdue report". On the fresh ask only
+  (`overdue_reference.asks_for_overdue_row`), the message is read once more with one closing tail
+  removed, from a closed tuple of literal endings (`COMPLETION_TAILS`: "as done", "as complete",
+  "as completed", "as finished", "done"), and the router's one name once more with "the" in front
+  when it starts with "overdue" and holds no article. `reminder_clear._asks_for_overdue` still
+  decides and is unchanged, so no armed pick's answer moves: said to an armed delete pick, the
+  phrasing is still not an answer. "complete the overdue report" and "mark file the overdue report
+  as done" stay names. Pinned in `test_overdue_ask_tail_2870.py`.
 - **"The overdue one" on a line with none overdue offers the overdue line** (issue 2808; Arch's
   mechanics, mail 01MASFVHSX6KZ5M3B8CDYP15WS; CXO's words, mail 01MASG22QS9JRPX046JTAMFVQM).
   Complete only. In `todo_line_pick._overdue_answer`, when no copy of the asked line is overdue,
