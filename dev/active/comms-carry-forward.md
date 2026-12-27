@@ -1,6 +1,12 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-25 (log `dev/2026/12/25/2026-12-25-0443-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-26 close (log `dev/2026/12/26/2026-12-26-0619-comms-code-log.md`)
+
+- 12-26: The What changed release-notes pointer is on Web's branch (ecfb0d9, CXO pass). Otherwise quiet: no prose from xian on any piece. The pubDates are his. Ship 075 publishes Tue 12-29, so Mon 12-28 is likely its writing day.
+- 2845 (Lead): docs-only pushes no longer deploy staging.
+- The 12-25 lines below still stand.
+
+## Previous state — 2026-12-25 (log `dev/2026/12/25/2026-12-25-0443-comms-code-log.md`)
 
 - Ship 075 workstream review filed (01MAPKR58Y). Exec's outline landed at 45266ae5df (Tue 12-29, theme "Set the Bar First", xian writes the prose). Fact-check sent to Exec as 01MAQ3JN61: four flags, plus the recommendation that the learning pattern use "A test can pass and still miss", so the 01-09 insight doesn't retell it. Next: fact-check xian's prose when it lands.
 - Ship 075 learning pattern is now "A test can pass and still miss" (xian, via 01MAQ4H69H). New facts checked: 10 of 11 hold, one flag (01MAQ54GFZ). 01-09 pick: "A Bar Set Before the Run Keeps a NO-GO Clean". 01-07: "Naming the Version" (proposal 01MAQ4AETM, xian approved, scaffold built).
