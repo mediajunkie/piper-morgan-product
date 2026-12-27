@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -10,6 +10,12 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
+**Now (12-27, 10:07 START).** Mail 0; owed 0 open (7 of 7 closed); main 14 of 14 green; whats-armed 0 NOT ARMED.
+- **07:22 mail wake (Pard):** the shim header claimed every launchd job had `~/.local/bin` first; three `com.xian` jobs start PATH with Homebrew, and the crossword job broke (Pard fixed it, nyt-crossword `8fbf08b`). The wording is fixed in the shim and tools-python.md (`b5f0586652`). Replied to Pard (mediajunkie `3fc2c3466f`): the installed `~/.local/bin/python3` differs only in that comment, and refreshing it with `--install-shim` is Pard's call.
+- **Pattern:** m-43 Evolution, instance 12 (12-27 entry): a claim written in a comment or doc has no reader who checks it.
+- **2600 class (b) 2** still waits on the cutover commit (not on main at 10:07).
+- **Next dated:** 16:07 WORK; 22:07 STOP; Mon 12-28 START (2608 after-read; numbers week three; 10b3 harness run; claims count); 12-29 audit (rows 8q, 9m, 10b, plus m-43 instance 12 as a candidate check-question: should the routine-review rule ask for a denominator on "every" in comments?).
+
 **Now (12-26, 16:07 fire).** Mail 0; owed 0 open (7 of 7 closed). Main: Tests red on Lead's `6402ac9ad5` (2854 landing), Lead fixed it and mailed; the run on the fix `1122fc5df8` was in progress at 16:07.
 - **Landed today:** row 11l watchdog on v4 (A `eabb093265` mail4 send_only, B `7c396096b4`, roles.yaml `8d031e105` in the mail repo); 2600 skills `18e2974cbe`; class (b) 1 delete `1e3de3c76d`; class (b) 3 port `9f5dbf2c6b` (HOST landing check clean 01MASXB6B1, Arch validated 01MASXTD98).
 - **Watchdog live read, 16:07:** Pard's 12:46 wrapper run `rc=0 ... all-quiet`, running origin/main `daaa293631`, which contains B; the script there has the v4 send line. No alert fired, so the live send path is proven only by the 10:51 TEST alert (01MASV2AGM, read by Exec and HOST).
@@ -17,14 +23,6 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 - **Tick at 22,454 of 22,455 bytes:** the next tick addition needs a cut first.
 - **Pattern:** m-43 Evolution, instances 8 to 11 (`bda2e45767`). Row 8q has the 12-25 random-key fixture candidate.
 - **Next dated:** today 22:07 STOP; Mon 12-28 START (2608 after-read; numbers week three; 10b3 harness run; claims count); 12-29 audit (rows 8q, 9m, 10b).
-
-**Now (12-25 STOP, 22:07 fire).** Mail 0; owed 0 open (6 of 6 closed); 0 owed over 24h.
-- **Tools python done:** 2833, 2834 and 2848 are CLOSED. Hashes landed `a99aef9a48`. Pard's `--build` gave venv `tools-py3.14-6630e6a3e665`; freeze 7 of 7 matched (read by me and by HOST); whats-armed reads 35 armed, 0 NOT ARMED. 2848 (only `bin/python3` is an entry) landed `d1ba7604d3`; Arch's nit landed `2366e7cc55`. HOST's landing check passes all of them. Old venv `tools-py3.14-75cab0fa610c` is left in place (Pard's to remove).
-- **Arch's send block (12-25):** xian cleared it before Arch's fyi sent `20:30:54` (01MAR9VCEC); 18 held replies sent. My cause note: 01MAQRN0SD.
-- **Piper Local:** Arch read the stage 1 result (01MAR9R6ES): the bar held, the baseline swap is fair, and the pass needs the tuned milestone prompt. Fork note `7ca47a3a00`. Next: xian's talk (Exec convenes).
-- **Watchdog on v4 (row 11l):** HOST yes, six conditions; build banked to the next compaction or a fresh session.
-- **2600 step 5 left:** skills' v3 steps and class (b) writers (banked likewise).
-- **Next dated:** Mon 12-28 START (2608 after-read, numbers week three); 12-29 audit (row 8q). Audit candidate from today: a freeze read in a scratch venv stood in for a read of the installed one (2833 to 2848). Also: I appended `log-entry.sh`'s printed heading back into my own log (8 duplicate headings, removed at STOP); it already writes the heading itself.
 
 **Waiting on others:**
 - **2393 → xian batch (from Arch's 2680 ruling 01M9X3F5B0, 12-15):** once 2393 (a database per seat, ADR-084 D5) is built, its seat-settings `env` line (`POSTGRES_DB=piper_<seat>`) goes through CIO's batch for xian. 2680 closes when 2393's second acceptance row passes, if the capture shows a `None` read-back.

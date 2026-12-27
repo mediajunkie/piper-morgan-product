@@ -7156,6 +7156,15 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   answer turn (`todo_line_pick._with_fresh_line_tag`). A grouped delete confirm whose stored
   `line_due` is no longer the line's day is not said again on a past-size ordinal: the
   list-changed reply instead (`grouped_confirm_ordinal._stored_line_due_still_true`).
+- **A number, with a reminder due, reads every open to-do** (issue 2867; CXO's rule, mail
+  01MAW1V761CZDYVQ0P6RC6E481). `TodoIntentHandlers._name_pools` chooses the rows a router-named
+  complete, delete or clear ask reads, and it gave the due reminders to every ask that was not a
+  name. So `complete 2` with no list shown listed one due reminder under "Here are your to-dos",
+  a number on a shown list missed any line that was not due, and a delete range dropped such a
+  line without a word. Now the due reminders are the pool only when a reminder is due and the
+  ask says `all` (CXO 2026-10-06) or names nothing (the clear ask's own list). A position, a
+  range or a name reads every open to-do (`_reads_the_due_reminders`). Complete, delete and
+  clear still read the one function. Pinned in `test_number_reads_every_open_todo_2867.py`.
 - **A fresh "complete the overdue one" describes a row, never a title** (issue 2864 change A;
   Arch's ruling, mail 01MATWJBW0AD6ECNGKARFNFRZG; CXO's words, mail 01MATWFYA3KA9VKA82E7ZDBXG6).
   With no pick armed the words used to be read as the name `overdue one` and matched a title

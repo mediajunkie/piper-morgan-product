@@ -10,8 +10,8 @@ Arch's 2822 rule (mail 01MANGJX2ZA05ADBKABJWWNHE7), applied here by one shared
 function, ``TodoIntentHandlers._name_pools``:
 
 - a name is looked up among every open to-do;
-- ``all`` and positions are unchanged: ``all`` still means the due reminders when any
-  are due;
+- ``all`` is unchanged: it still means the due reminders when any are due (a position
+  read them too until issue 2867; it now reads every open to-do);
 - delete keeps its confirm;
 - the clear ask and the concrete op it re-enters choose their rows by the same rule,
   so what the ask binds is what the re-entry resolves (issue 2785).
@@ -247,7 +247,17 @@ class TestOneRuleForAllThree:
         assert (pool, kind, named) == (rows, "active todos", rows)
         pool, kind, named = await handlers._name_pools(uuid4(), ["all"])
         assert (pool, kind, named) == ([rows[1]], "due reminders", rows)
+        # Issue 2867 (CXO 2026-12-27, mail 01MAW1V761CZDYVQ0P6RC6E481): a position reads
+        # every open to-do. This line asserted ``([rows[1]], "due reminders")`` until
+        # then: the rule that showed one due reminder under "Here are your to-dos".
         pool, kind, named = await handlers._name_pools(uuid4(), ["2"])
+        assert (pool, kind, named) == (rows, "active todos", rows)
+        pool, kind, named = await handlers._name_pools(uuid4(), ["1-2"])
+        assert (pool, kind) == (rows, "active todos")
+        # An ask that names nothing (the clear ask's own list) is unchanged.
+        pool, kind, named = await handlers._name_pools(uuid4(), [])
+        assert (pool, kind, named) == ([rows[1]], "due reminders", rows)
+        pool, kind, named = await handlers._name_pools(uuid4(), ["all", "2"])
         assert (pool, kind) == ([rows[1]], "due reminders")
 
     def test_the_three_callers_use_the_one_function(self):

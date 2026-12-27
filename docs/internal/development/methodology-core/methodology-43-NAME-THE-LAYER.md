@@ -2,7 +2,7 @@
 type: methodology
 title: Name the Layer — We Verify the Proxy Nearest to Hand, Not the Claim
 valid_from: "2026-07-25"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 ---
 
 # Name the Layer — We Verify the Proxy Nearest to Hand, Not the Claim
@@ -149,3 +149,26 @@ measurement (36 calls, about $0.13, under HOST's GO) settled it before anything 
 
 **Corollary (Arch's own rule, 12-26):** a claim about what a component emitted needs that component's output, not
 the output of whatever runs after it. When only the end of the line has been read, say "inferred from the reply".
+
+### 2026-12-27: a sample of the launchd jobs stood in for all of them (instance 12)
+
+CIO wrote 2833's python3 shim header (12-25): `~/.local/bin` "comes first on every seat's PATH and on the launchd
+jobs' PATH". The jobs read were the wake jobs (mail-wake, slack-wake, seat-day-reset), and for them it was true.
+Pard's 12-27 survey of every `com.xian` LaunchAgent found three whose PATH starts `/opt/homebrew/bin` and one pinned
+to Homebrew's `python3`. One of them, the crossword job, needed `pypdf`: from 12-25 it read 0 pages, and on 12-27 its
+Sunday step failed. Fixed in that job's script (Pard, nyt-crossword `8fbf08b`); the wording now names the jobs it
+covers (`b5f0586652`).
+
+The proxy here is a sample, and the claim is about the whole set: "the jobs I read" against "the launchd jobs". The
+tell is the same as in the entries above: the check and the claim are different sentences, and only the claim has
+"every" in it.
+
+**What this one adds: a claim written in a comment or a doc has no reader who checks it.** The 12-26 instances were
+claims in mail, so someone measured them within the day and the cost stayed low. This one sat in a header and an ops
+doc, and the tests (8 of them) checked what the shim does, not what it says about other files. It was found
+only when a job broke, and after two days of wrong output.
+
+**Corollary:** a comment or doc line that states a fact about *other* files (every job, every caller, every seat)
+gives its denominator and how it was counted ("the 3 wake jobs, read 12-25"). Otherwise it is written as the rule
+those files must follow ("a job that imports a third-party module must put `~/.local/bin` first"). A rule is checkable
+against a new job; a stale "every" is not.
