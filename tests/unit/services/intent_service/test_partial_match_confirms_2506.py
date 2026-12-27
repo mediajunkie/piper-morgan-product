@@ -367,8 +367,15 @@ def test_every_caller_of_the_resolver_is_one_that_was_read_for_this_rule():
     The four today (read 2026-12-04): complete (this rule), delete (DESTRUCTIVE: always
     confirms), the clear resolver (asks, or re-enters complete or delete, so their gates
     run), and the clear resolver's refinement of a set the person is answering about.
+
+    Issue 2862 (read 2026-12-26; Arch's ruling, mail 01MATQQXT7E6XN6JRB001034WW) adds a
+    fifth: the complete entry's ask, ``floor_write_ask._exact_router_row``. It writes
+    nothing: it chooses which row a yes/no question names. It passes ``loose`` and
+    ``said`` and returns a row only for one firm binding
+    (``test_write_ask_reads_router_targets_2862.py``).
     """
     assert _functions_calling_the_resolver() == {
+        "services/intent_service/floor_write_ask.py::_exact_router_row",
         "services/intent_service/todo_handlers.py::handle_complete_todo_targets",
         "services/intent_service/todo_handlers.py::handle_delete_todo_targets",
         "services/intent_service/clear_todos.py::run_clear_todos",

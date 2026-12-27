@@ -119,6 +119,42 @@ def one_item_gone_line(text: str) -> str:
     return f"I couldn't mark \"{text}\" done. It's no longer there, so nothing has been changed."
 
 
+#: Issue 2862: the opening of the list-and-question reply when a complete named no
+#: row and gave no number. CXO's line (mail 01MATRCYTMMEEPST50DGGY6XY6), from clear's
+#: own (``clear_todos.NO_TARGETS_OPENING``) with the verb changed; the noun follows
+#: the kind ("reminder").
+NO_ROW_NAMED_OPENING = "I'm not sure which {noun} you mean to complete. Here they are:"
+
+
+def _exact_router_row(intent: Any, todos: Any, said: str) -> Any:
+    """The ONE open to-do the router's targets name exactly, or None.
+
+    The same resolver the router's road uses (``resolve_router_targets``), names
+    only: no list is known to have been shown here, so every position is unresolved.
+    "Exactly" is that resolver's own firm binding with the person's message passed
+    (issues 2506 and 2513): a partial name, a title the person did not type, several
+    rows, or any target left unresolved all give None, and the caller goes on as it
+    did before."""
+    from services.intent_service.todo_handlers import TodoIntentHandlers, resolve_router_targets
+
+    args = (getattr(intent, "context", None) or {}).get("inversion_args")
+    targets = (
+        args.get(TodoIntentHandlers.ROUTER_TODO_TARGETS_KEY) if isinstance(args, dict) else None
+    )
+    if not isinstance(targets, list) or not targets:
+        return None
+    tokens = [t for t in targets if isinstance(t, str)]
+    if len(tokens) != len(targets):
+        return None
+    loose: set = set()
+    picked, unresolved = resolve_router_targets(
+        tokens, list(todos), ordinal_candidates=[], loose=loose, said=said
+    )
+    if unresolved or len(picked) != 1 or picked[0].id in loose:
+        return None
+    return picked[0]
+
+
 async def complete_todo_write_ask(request: Any) -> Any:
     """complete_todo's ``WorkflowEntry.write_ask`` (#2304, Arch 11-06 11:38: the
     #2219 builder moved onto the entry; the rail's entry-identity ``elif`` is gone).
@@ -180,18 +216,37 @@ async def complete_todo_write_ask(request: Any) -> Any:
         )
 
     primary, _ = _split_completion_clause(original)
-    row = None
     missed_name = None  # a name the person said that matches no open todo
-    number = todo_handlers._extract_todo_id(primary)
-    if number is not None:
+    # Issue 2862 (Arch, mail 01MATQQXT7E6XN6JRB001034WW): the router's targets are
+    # read before the message's words. "I finished dust the blinds" drew
+    # ``name:dust the blinds`` 6 of 6, yet this ask found no row because its own
+    # extractor starts from "complete", "finish" and "mark", and it fell to the
+    # no-list pick. One row the person named exactly gets the confirm below; nothing
+    # is written without the yes. Anything else takes the path as it was.
+    row = _exact_router_row(intent, todos, original)
+    gave_position = False  # a number or a position: the no-list opener fits only then
+    number = todo_handlers._extract_todo_id(primary) if row is None else None
+    if row is not None:
+        pass
+    elif number is not None:
+        # Issue 2854's rule on this road (same mail): a number binds only a line on a
+        # list the person was shown. It used to take ``todos[n - 1]`` in stored order
+        # and ask about a row the person had not seen numbered. With no list shown
+        # the turn falls to the no-list pick below.
+        gave_position = True
+        from services.intent_service.destructive_confirm import _shown_line_numbering
+
+        shown_lines = _shown_line_numbering(session_id, principal or todo_user_id, todos)
         try:
             idx = int(number) - 1
         except ValueError:
             idx = -1
-        if 0 <= idx < len(todos):
-            row = todos[idx]
+        line = shown_lines[idx] if 0 <= idx < len(shown_lines) else []
+        if len(line) == 1:
+            row = line[0]
     else:
         named = todo_handlers._extract_completion_text(primary)
+        gave_position = bool(named and _is_positional_only(named))
         if named and not _is_positional_only(named):
             matches = resolve_named_todo_target(named, todos)
             if len(matches) == 1:
@@ -233,17 +288,22 @@ async def complete_todo_write_ask(request: Any) -> Any:
     # one"): the #2046 no-list reply, the list grouped as "show my todos" groups it,
     # with the armed question, so a number or a name binds. Nothing armable: the
     # by-name statement, no question.
-    from services.intent_service.reminder_copy import copy_noun
+    from services.intent_service.reminder_copy import copy_noun, noun_word
 
+    noun = copy_noun(original)
     reply, armed = todo_handlers._no_list_ordinal_pick(
         todos,
-        copy_noun(original),
+        noun,
         "complete",
         "",
         original,
         session_id,
         principal,
         offer_service,
+        # Issue 2862: "I haven't shown you a numbered list yet" is true only for a
+        # person who gave a number or a position. Otherwise the opening says what
+        # is so: no row was named.
+        opening=None if gave_position else NO_ROW_NAMED_OPENING.format(noun=noun_word(noun)),
     )
     if armed:
         return WriteAsk(reply=reply, armed=True, intent_data={PICK_PENDING_FLAG: True})
