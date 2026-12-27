@@ -246,9 +246,72 @@ async def test_no_writes_nothing(boundary):
     await service.process_intent(message="mark high task as done", session_id=sid, user_id=_USER)
     declined = await service.process_intent(message="no", session_id=sid, user_id=_USER)
     assert _wrote(boundary) == []
-    assert declined.message == (
-        'Okay — I won\'t mark "high task" as done. Nothing has been changed.'
+    # Issue 2868 (CXO, mail 01MAW1V761CZDYVQ0P6RC6E481): the one-item line, as on the
+    # handler's roads. It read '…mark "high task" as done. Nothing has been changed.'
+    assert declined.message == 'Okay — I won\'t mark "high task" done. Nothing has been changed.'
+
+
+@pytest.mark.asyncio
+async def test_yes_to_the_one_row_confirm_answers_in_the_one_item_line(boundary):
+    """Issue 2868: served on beta 9e9895bb84 the yes read "Marked 1 to-do done: • wax
+    the canoe". The question named one to-do, so the reply names it and nothing else."""
+    service = _service()
+    sid = _SID + "-yes-line"
+    await service.process_intent(message="mark high task as done", session_id=sid, user_id=_USER)
+    done = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert done.message == 'Marked "high task" as done.'
+    assert boundary["completed"] == [boundary["todos"][1].id]
+
+
+def _make_overdue(row):
+    from datetime import datetime, timedelta, timezone
+
+    row.due_date = datetime.now(timezone.utc) - timedelta(days=3)
+
+
+@pytest.mark.asyncio
+async def test_the_one_overdue_row_on_the_floors_road_takes_the_one_item_lines(boundary):
+    """Issues 2864 (change A) and 2868: "complete the overdue one" with one row overdue
+    asks about that row, and the yes is answered in the one-item line."""
+    _make_overdue(boundary["todos"][1])
+    service = _service()
+    sid = _SID + "-overdue-yes"
+    asked = await service.process_intent(
+        message="complete the overdue one", session_id=sid, user_id=_USER
     )
+    assert asked.message == 'Mark "high task" as done? (yes/no)'
+    assert _wrote(boundary) == []
+    done = await service.process_intent(message="yes", session_id=sid, user_id=_USER)
+    assert done.message == 'Marked "high task" as done.'
+    assert boundary["completed"] == [boundary["todos"][1].id]
+
+
+@pytest.mark.asyncio
+async def test_a_no_to_the_one_overdue_row_on_the_floors_road(boundary):
+    _make_overdue(boundary["todos"][1])
+    service = _service()
+    sid = _SID + "-overdue-no"
+    await service.process_intent(message="complete the overdue one", session_id=sid, user_id=_USER)
+    declined = await service.process_intent(message="no", session_id=sid, user_id=_USER)
+    assert declined.message == 'Okay — I won\'t mark "high task" done. Nothing has been changed.'
+    assert _wrote(boundary) == []
+
+
+def test_the_one_item_decline_is_one_function_on_every_road():
+    """Arch (mail 01MAW240AW5BKVWEKFM3003T92): lifted, not copied. The handler's two
+    confirms and the floor's call ``one_item_declined_line``; the sentence is written
+    once in ``services/intent_service``."""
+    import inspect
+
+    from services.intent_service import floor_write_ask, todo_handlers
+
+    assert floor_write_ask.one_item_declined_line("x") == (
+        'Okay — I won\'t mark "x" done. Nothing has been changed.'
+    )
+    handlers = inspect.getsource(todo_handlers)
+    assert handlers.count("one_item_declined_line(") == 2
+    assert "I won\\'t mark \"{" not in handlers
+    assert inspect.getsource(floor_write_ask).count("decline=one_item_declined_line(") == 1
 
 
 @pytest.mark.asyncio

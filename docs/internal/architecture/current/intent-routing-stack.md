@@ -7156,6 +7156,20 @@ Arch's rulings (mails 01MAMP7NZ2, 01MAMRQ2AT, 01MAMSH1CX, 01MAMTQ8XW, 01MAMY9PF8
   answer turn (`todo_line_pick._with_fresh_line_tag`). A grouped delete confirm whose stored
   `line_due` is no longer the line's day is not said again on a past-size ordinal: the
   list-changed reply instead (`grouped_confirm_ordinal._stored_line_due_still_true`).
+- **A fresh "complete the overdue one" describes a row, never a title** (issue 2864 change A;
+  Arch's ruling, mail 01MATWJBW0AD6ECNGKARFNFRZG; CXO's words, mail 01MATWFYA3KA9VKA82E7ZDBXG6).
+  With no pick armed the words used to be read as the name `overdue one` and matched a title
+  holding "one". `overdue_reference.asks_for_overdue_row` applies the pick's own test
+  (`reminder_clear._asks_for_overdue`, no new pattern) to the whole message and to the router's
+  one `name:` target; a complete that passes is never name-matched. It is called on the three
+  complete roads: the router's targets (`handle_complete_todo_targets`), the classifier's handler
+  (`handle_complete_todo`) and the floor's ask (`floor_write_ask.complete_todo_write_ask`).
+  `overdue_lines` counts the list's own lines whose due day is before the person's today
+  (`due_day`, `group_todo_lines`, the day from `reminder_clear.answer_day`). None: `None of your
+  to-dos is overdue.` Exactly one row: the one-item confirm bound by id (the 2506 and 2854
+  record). Several: the armed no-list pick over the overdue lines only, opened with the count.
+  A re-entry that carries bound ids (a confirm's yes, a clear ask's set) is not read this way.
+  Pinned in `test_overdue_reference_2864.py`.
 - **"The overdue one" on a line with none overdue offers the overdue line** (issue 2808; Arch's
   mechanics, mail 01MASFVHSX6KZ5M3B8CDYP15WS; CXO's words, mail 01MASG22QS9JRPX046JTAMFVQM).
   Complete only. In `todo_line_pick._overdue_answer`, when no copy of the asked line is overdue,
