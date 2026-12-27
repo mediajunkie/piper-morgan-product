@@ -24,7 +24,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## Waiting on others (each with its trigger)
 
-- **Step 2 for 2869/2871:** the first candidate (an additive example) is NO-GO, confirmed in 01MAWMS9MZ. The targets don't move, and the neighbour `I finished the thing` routes complete with `last`. Spent $2.7645 of $8.00.
+- **Step 2 for 2869/2871:** the first candidate (an additive example) is NO-GO, confirmed in 01MAWMS9MZ. 2871's targets passed, but 2869's `bake the loaf done` stayed NONE 6/6, and the neighbour `I finished the thing` routes complete with `last`. Spent $2.7645 of $8.00.
   - **The second candidate:** the router-only sentence pair I worded in 01MAWMS9MZ, appended to complete_todo's `router_description`. Screen first (the nine phrases ×6); the corpus pass only if every screen line passes. Same bar, 01MAWC0DMK.
   - **PPM's stop rule:** a failed screen closes 2869 and 2871 as measured, not fixed. No third candidate.
   - **Trigger:** Lead's PLANNED, then HOST's GO, then the screen table comes to me for the verdict.
