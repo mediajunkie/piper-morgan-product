@@ -144,6 +144,21 @@ def _todos():
     ]
 
 
+def _show_todos(sid, rows):
+    """Record the list exactly as "show my to-dos" does (issue 2873): a number binds only
+    a line the person was shown, so every delete-by-number turn here follows a shown list."""
+    from services.intent_service.todo_handlers import TodoIntentHandlers
+
+    TodoIntentHandlers._remember_numbered_list(
+        sid,
+        _USER,
+        "todos",
+        [t.id for t in rows],
+        [t.text for t in rows],
+        groups=[[t.id] for t in rows],
+    )
+
+
 @pytest.fixture
 def todo_boundary(monkeypatch):
     """TodoManagementService boundary: list deterministic; delete EXPLOSIVE
@@ -265,8 +280,11 @@ class TestConfirmBuilder:
 
     async def test_resolved_target_binds_title_and_row(self):
         handlers = _BuilderHandlers()
+        _show_todos("builder-1666-bind", handlers._todos)
         intent = _delete_intent("delete todo 1")
-        gate = await build_todo_delete_confirmation(intent, handlers, _USER)
+        gate = await build_todo_delete_confirmation(
+            intent, handlers, _USER, session_id="builder-1666-bind"
+        )
         assert gate.offer is not None and not gate.passthrough
         assert gate.offer.question == 'Delete the to-do "Review the PR"? (yes/no)'
         record = gate.offer.offer
@@ -289,8 +307,9 @@ class TestConfirmBuilder:
         """#1666 AC: the user confirms WHAT, not just WHICH — every armed
         question carries the todo's text."""
         handlers = _BuilderHandlers()
+        _show_todos("builder-1666-title", handlers._todos)
         gate = await build_todo_delete_confirmation(
-            _delete_intent("delete todo 2"), handlers, _USER
+            _delete_intent("delete todo 2"), handlers, _USER, session_id="builder-1666-title"
         )
         assert '"Call the vendor"' in gate.offer.question
 
@@ -369,6 +388,7 @@ class TestEndToEndConfirmFlow:
         the #1190 confirm — title bound, ask stored verbatim (#1665),
         nothing deleted."""
         sid = "e2e-1666-ask"
+        _show_todos(sid, todo_boundary["todos"])
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         result = await live_service.process_intent(
             message="delete todo 1", session_id=sid, user_id=_USER
@@ -389,6 +409,7 @@ class TestEndToEndConfirmFlow:
         """The #1650 strict detector applies via the confirm carrier
         automatically; the deletion targets the row bound at ask time."""
         sid = "e2e-1666-yes"
+        _show_todos(sid, todo_boundary["todos"])
         first_id = todo_boundary["todos"][0].id
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         await live_service.process_intent(message="delete todo 1", session_id=sid, user_id=_USER)
@@ -405,6 +426,7 @@ class TestEndToEndConfirmFlow:
         between the ask and the yes — the delete still takes the row the
         user confirmed, never the new occupant of position 1."""
         sid = "e2e-1666-shift"
+        _show_todos(sid, todo_boundary["todos"])
         confirmed_id = todo_boundary["todos"][0].id
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         await live_service.process_intent(message="delete todo 1", session_id=sid, user_id=_USER)
@@ -427,6 +449,7 @@ class TestEndToEndConfirmFlow:
         self, live_service, monkeypatch, todo_boundary, negative
     ):
         sid = f"e2e-1666-no-{negative.replace(' ', '-')}"
+        _show_todos(sid, todo_boundary["todos"])
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         await live_service.process_intent(message="delete todo 1", session_id=sid, user_id=_USER)
         result = await live_service.process_intent(message=negative, session_id=sid, user_id=_USER)
@@ -444,6 +467,7 @@ class TestEndToEndConfirmFlow:
         and the turn falls to normal processing (here the explosive LLM
         boundary, proving no offer seam claimed it)."""
         sid = "e2e-1666-aside"
+        _show_todos(sid, todo_boundary["todos"])
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         await live_service.process_intent(message="delete todo 1", session_id=sid, user_id=_USER)
 
@@ -471,6 +495,7 @@ class TestEndToEndConfirmFlow:
         self, live_service, monkeypatch, todo_boundary
     ):
         sid = "e2e-1666-alias"
+        _show_todos(sid, todo_boundary["todos"])
         second_id = todo_boundary["todos"][1].id
         _stub_classification(monkeypatch, live_service, "remove todo 2", "remove_todo")
         result = await live_service.process_intent(
@@ -487,6 +512,7 @@ class TestEndToEndConfirmFlow:
         rationale) — a delete_todo emission under a non-EXECUTION category
         still gets the gate, not the floor."""
         sid = "e2e-1666-category"
+        _show_todos(sid, todo_boundary["todos"])
         _stub_classification(
             monkeypatch,
             live_service,
@@ -588,6 +614,7 @@ class TestClearFamilyBoundaryBothWays:
         """Direction 2: the imperative is this gate's — the clear flow's
         _EXPLICIT_VERB_RE guarantees it never claims 'delete todo 1'."""
         sid = "e2e-1666-imperative"
+        _show_todos(sid, todo_boundary["todos"])
         _stub_classification(monkeypatch, live_service, "delete todo 1", "delete_todo")
         result = await live_service.process_intent(
             message="delete todo 1", session_id=sid, user_id=_USER

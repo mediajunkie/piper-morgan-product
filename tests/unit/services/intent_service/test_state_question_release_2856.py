@@ -518,6 +518,7 @@ async def test_a_state_question_with_no_read_claim_restates_the_one_or_both_ques
 @pytest.mark.asyncio
 async def test_the_delete_confirm_is_unchanged(monkeypatch, service, todos):
     session_id = _session()
+    _show_the_list(session_id, todos["todos"])  # issue 2873: a number binds a shown line
     real = service.intent_classifier.classify_multiple
     _classified(monkeypatch, service, "delete 2", ["2"], "delete_todo")
     reply, _ = await _say(service, session_id, "delete 2")
