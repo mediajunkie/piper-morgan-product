@@ -57,9 +57,14 @@ MEASURED = [
 ]
 
 
-def test_time_is_the_last_of_the_ruled_keys():
-    assert TodoIntentHandlers.ROUTER_TODO_DUE_KEYS == ("due", "when", "due_date", "time")
-    assert "date" not in TodoIntentHandlers.ROUTER_TODO_DUE_KEYS  # never seen: not added
+def test_time_comes_after_the_first_three_keys_and_before_date():
+    """Until issue 2796 this asserted ``time`` was the last key and that ``date`` was
+    not in the list ("never seen: not added"). ``date`` was seen on 2026-12-26 (15 of
+    90 samples) and Arch ruled it in, last. ``time`` keeps its place after the first
+    three."""
+    keys = TodoIntentHandlers.ROUTER_TODO_DUE_KEYS
+    assert keys[:4] == ("due", "when", "due_date", "time")
+    assert keys[4:] == ("date",)
 
 
 # --- the consent question (the served road) --------------------------------------------
