@@ -604,10 +604,13 @@ def _is_positional(token: str) -> bool:
     return t == "last" or bool(_ORDINAL_TOKEN_RE.match(t)) or bool(_RANGE_TOKEN_RE.match(t))
 
 
-def _names_only(tokens: List[str]) -> bool:
-    """Issue 2822: every token is a NAME: none is ``all``, a position or a range."""
+def _reads_the_due_reminders(tokens: List[str]) -> bool:
+    """Issue 2867: the ask says ``all``, or names nothing. Those two read the due
+    reminders when any are due (``_name_pools``). A position, a range or a name
+    does not: it reads every open to-do. (Issue 2822's ``_names_only`` stood here;
+    it sent a position to the due reminders too.)"""
     cleaned = [t.strip().strip("\"'“”‘’").strip().lower() for t in tokens if t and t.strip()]
-    return bool(cleaned) and not any(t == "all" or _is_positional(t) for t in cleaned)
+    return not cleaned or "all" in cleaned
 
 
 # #2328: words that point at something without naming it. A completion target made
@@ -1456,14 +1459,20 @@ class TodoIntentHandlers:
         """Issues 2822 and 2823 (Arch, mail 01MANGJX2ZA05ADBKABJWWNHE7): the rows a
         router-named complete, delete or clear ask reads. Returns ``(name_pool,
         pool_kind, named_in)``. ``named_in`` is every open to-do, and names are
-        looked up there. ``name_pool`` is what ``all`` means and what a miss lists:
-        the due reminders when any are due (CXO 2026-10-06), unless every token is a
-        name, in which case it is every open to-do too."""
+        looked up there. ``name_pool`` is what ``all`` means and what a miss lists.
+
+        Issue 2867 (CXO 2026-12-27, mail 01MAW1V761CZDYVQ0P6RC6E481): the due
+        reminders are the pool when any are due and the ask says ``all`` (CXO
+        2026-10-06: that is what ``all`` means) or names nothing (the clear ask's own
+        list, unchanged). A position, a range or a name reads every open to-do, so a
+        reply that lists the pool under "Here are your to-dos" lists the to-dos.
+        Before, any due reminder made the due reminders the list a bare number got:
+        one line shown of thirty, served on beta."""
         due = await self._due_reminder_todos(user_id)
         open_rows = list(
             await self.todo_service.list_todos(user_id=user_id, include_completed=False) or []
         )
-        if due and not _names_only(tokens):
+        if due and _reads_the_due_reminders(tokens):
             return due, "due reminders", open_rows
         return open_rows, "active todos", open_rows
 
@@ -1484,8 +1493,9 @@ class TodoIntentHandlers:
         last shown NUMBERED (``conversation_context.last_numbered_list``);
         with no numbered list shown, an ordinal is unresolved — the reply
         shows the active list numbered (which then grounds the next turn).
-        Names and "all" resolve against the due reminders when any, else the
-        active to-dos. Nothing changes on an unresolved turn.
+        "all" resolves against the due reminders when any, else the active
+        to-dos; a name and the no-list reply read every open to-do (issues 2822
+        and 2867). Nothing changes on an unresolved turn.
 
         - confirmed re-entry (the #1190 "yes" re-dispatches this intent with
           ``destructive_confirmed`` + the bound ids): complete exactly the
@@ -1601,8 +1611,9 @@ class TodoIntentHandlers:
         # up among every open to-do, due or not. Before, any due reminder made the due
         # reminders the only rows a name could reach, so "mark sort the plinth as done"
         # was answered "couldn't find it in your due reminders" while it sat open.
-        # ``all``, positions and ranges are unchanged: ``all`` still means the due
-        # reminders when any are due (CXO 2026-10-06). Issue 2823: delete and the
+        # ``all`` still means the due reminders when any are due (CXO 2026-10-06).
+        # Issue 2867: a position or a range reads every open to-do as well, so the
+        # no-list reply and a miss list the to-dos. Issue 2823: delete and the
         # clear ask choose by the same rule (``_name_pools``), so a re-entry from a
         # clear ask (issue 2785) resolves the set the ask bound.
         name_pool, pool_kind, named_in = await self._name_pools(
@@ -2242,7 +2253,8 @@ class TodoIntentHandlers:
 
         # ── candidate sets: what names/"all" index, and what ordinals may index ──
         # Issue 2823: a name is looked up among every open to-do, as in complete
-        # (issue 2822). ``all`` and positions are unchanged.
+        # (issue 2822). ``all`` is unchanged; a position reads every open to-do
+        # (issue 2867).
         name_pool, pool_kind, named_in = await self._name_pools(
             user_id, list(targets) + list(exclude)
         )
