@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Rewritten 12-26 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/26/2026-12-26-0601-exec-code-log.md` (closed). Rollup: v1747. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Rewritten 12-26 at the 22:01 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/26/2026-12-26-0601-exec-code-log.md` (closed). Rollup: v1748. Card page: 13 cards. Read both live versions with `get_artifact` before updating. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
@@ -32,7 +32,7 @@
 - **`pm-seat-test-key`** (by Fri 01-15; Pard's check goes red 01-08): tell Web before xian starts; Web checks after.
 - **`pm-invitation-sent`:** on "sent", a one-line name-free fyi to HOST. Not before the holiday weekend is over.
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
-- **`pm-2533-vpn`:** AT STEP 7 (Docs' log 12-26 19:12). Phone and tablet are the two devices, both on the throwaway network; Amber was never switched and stays on xian's own account (its Tailscale app is xian's remote way in). Blocked on the owner password: Docs can mint a one-time reset code on xian's yes, given in Docs' session. The card stays. Docs sends me one line when done or stopped; then drop the card, rebuild both pages, tell Janus, tell HOST once the run's key is deleted, and remind xian to delete the key and the throwaway network.
+- **`pm-2533-vpn`:** PAUSED AT STEP 9 (Docs' 12-26 22:12 STOP). xian signed in on the phone; one invite code sits unread in the VM. Next: xian reads it there, makes the second account on the iPad, sends one chat message, tells Docs. Amber was never switched and stays on xian's own account (its Tailscale app is xian's remote way in). Janus carries step 9 on xian's own rollup as `pm-2533-finish`. The card stays. Docs sends me one line when done or stopped; then drop the card, rebuild both pages, tell Janus, tell HOST once the run's key is deleted, and remind xian to delete the key and the throwaway network.
 - The rest: 2572, 2683, 2473 (answer to Lead), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
