@@ -49,7 +49,7 @@ def _one_due_one_upcoming():
 
 
 async def _clear(monkeypatch, service, message, targets):
-    cc.get_or_create_context("s1").last_numbered_list = None
+    cc.get_or_create_context("s1", USER).last_numbered_list = None
     _stored_verb(monkeypatch, None)
     result = await ct.run_clear_todos(_intent("clear_todos", message, targets), "s1", USER, service)
     return result.message
