@@ -262,8 +262,14 @@ class TestCensusDenominators:
         claimed = sum(1 for r in records if r.claim.pattern_list is not None)
         unclaimed = sum(1 for r in records if r.claim.pattern_list is None)
         assert claimed + unclaimed == len(records)
-        assert claimed + unclaimed == 655, (
-            "the corpus is 655 rows as of the 2026-12-26 issue 2843 rows (+4, titled adds "
+        assert claimed + unclaimed == 662, (
+            "the corpus is 662 rows as of the 2026-12-27 rows for issues 2869 and 2871 (+7: "
+            "four neighbours that must not become a complete, Arch's bar, mail "
+            "01MAWC0DMKQ4ADMJNACJ9XC8XY, and three target rows, a "
+            "completion said without a verb in front: 'bake the loaf done', 'I finished "
+            "polish the lamp' and the same with 'today', action:complete_todo; PPM's "
+            "ruling, mail 01MAWBGE5H7ENS6MQDGDCK9GWM); "
+            "655 as of the 2026-12-26 issue 2843 rows (+4, titled adds "
             "with a month-and-day due date, action:create_todo, issue 2843's acceptance row "
             "4); 651 as of the 2026-12-21 landing of the issue 2547 rows (+3, "
             "the three spending-limit phrasings imported from corpus-1283 as REVIEW: a "
