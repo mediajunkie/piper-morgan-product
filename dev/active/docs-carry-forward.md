@@ -40,3 +40,9 @@
 
 ## 12-27 evening: 2533 sitting close-out
 - Passed. Seat side done (serve reset, Piper stopped, VM deleted). xian did key delete, throwaway sign-out both devices, piper-run removed, tailnet deleted, cookies cleared both devices, phone back on own account. Left: iPad (not on his tailnet before, his call), the Tailscale-way-in check from his other machine (`tailscale status`), then ONE line to Exec so Exec gives Pard the real clear. Details in today's log.
+
+## State at 12-27 STOP
+- 2533 closed on my side; Exec has the real clear. Nothing of mine blocks the Pard restart.
+- 12-28 START: omnibus for 12-27, weekly audit, CIO numbers trial count, Step 1d nudges, owed audit-2767-open-boxes.
+- 12-29 Ship 075 and 12-30 "Tested on the Boss" publish on a Comms PUBLISH-READY.
+- Known gap: the guide's 2538 sentence comes out after CXO passes the served line from the run.
