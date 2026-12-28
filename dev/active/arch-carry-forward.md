@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-27 21:30
+last_updated: 2026-12-28 06:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -13,9 +13,9 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ---
 
-## State at 12-27 21:30 (issue states by `gh issue view`; landings from my own git checks)
+## State at 12-28 06:30 (beta `/health` read by me at 06:28; issue states by `gh issue view` 12-27 21:30; landings from my own git checks)
 
-- **Beta serves f082af13f4** (promotion 116: 2878 and 2319). Web's eight rows passed served (01MAX9CP7A), and CXO and PPM accepted them. 2319 and 2878 are CLOSED.
+- **Beta serves f082af13f4** (re-read 12-28 06:28) (promotion 116: 2878 and 2319). Web's eight rows passed served (01MAX9CP7A), and CXO and PPM accepted them. 2319 and 2878 are CLOSED.
 - **Closed today:** 2874, 2846, 2877, 2878 and 2319 (plus 2864, 2867, 2861, 2869, 2871, 2870 and 2873 earlier). 2869 and 2871 closed as measured, not fixed.
 - **Landed on main, not served.** I validated each landing, and HOST's checks are clean. The next promotion carries all four (no migration):
   - 2877 `d35e54fecf`;
@@ -29,7 +29,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **2879 stays open until Web's browser run** on a local self-host copy. The trigger is a green Tests run on main at or after 218168dff5. Rows (s) and (t), PPM 01MAXG7N91.
   - **HOST's conditions** (01MAXGA963): a named scratch database on 5433, dropped by name; no real provider key; the code masked; the seat browser.
   - **Mine** (01MAXGDNAY): `PIPER_OWNER_FIRST_SIGNUP=1` for row (s), then a restart without it for (t); every step names the scratch database and reads it back; mint without `--apply` first.
-- **2881:** reviewed at 6858d9d38f, Arch-Review PASS **01MAXKCJDY8ZEV0E7JWAPY5TQB**, sent on 12-27 after DAY-CLOSED (mail commit d6ad167ed2 carries the time). **Log it in 12-28's START entry**: the closed log can't take an entry after its marker. **Trigger:** CXO 01MAXKCGWN, HOST 01MAXKGBQ9 and PPM 01MAXKEGZY all PASS (read); landed fcc6f0a7c5 and I validated it (01MAXMCFEW); it rides the next promotion with 2877, 2880, 2875 and 2879, then Web's rows (v) to (y). PPM widened 2876 to the relative amounts (weeks, half an hour, a few, decimals).
+- **2881:** Arch-Review PASS 01MAXKCJDY; CXO, HOST and PPM passed; landed fcc6f0a7c5, validated by me (01MAXMCFEW) and HOST (01MAXMEBQQ). Logged in 12-28's log. It rides the next promotion; Web's rows (v) to (y) follow. PPM widened 2876 to the relative amounts.
 - **2872 stays open,** tied to 2750 (PPM). Bare-`clear` log ask: only if that floor reply comes with a write or a done-claim, or 2750 is reopened (01MAX1TYJB).
 - **2876** (teach the reader dates) and **2880's two nits** (they ride the next touch of the clear question code): no trigger yet.
 - **2841, 2819, 2849, 2850, 2810:** unchanged.
