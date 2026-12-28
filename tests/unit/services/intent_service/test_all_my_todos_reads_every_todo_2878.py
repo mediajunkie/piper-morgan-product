@@ -179,3 +179,75 @@ async def test_a_to_do_list_shown_earlier_does_not_widen_a_later_bare_all(
 
     assert reply == ONE_REMINDER_COMPLETE
     assert todos["completed"] == []
+
+
+# --- twelve rows: a yes binds only what the confirm shows -----------------------------
+
+TWELVE = [f"errand {n}" for n in range(1, 12)] + [MOM]
+
+
+def _twelve(todos):
+    due = _todo(MOM)
+    due.reminder_date = datetime.now(timezone.utc) - timedelta(minutes=30)
+    todos["todos"][:] = [_todo(t) for t in TWELVE[:-1]] + [due]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "message, action, clear_means",
+    [
+        ("complete all my to-dos", "complete_todo", None),
+        ("clear all my to-dos", "clear_todos", "complete"),
+    ],
+)
+async def test_a_confirm_over_twelve_names_every_row_its_yes_completes(
+    monkeypatch, service, todos, message, action, clear_means
+):
+    """Arch, CXO and HOST (mails 01MAX02TJAH8HB2NG061SS1F1R, 01MAX00S1BXV0VB6HNNH9V3K2X,
+    01MAX059V77T0FT3247ZW1VK66): a confirm that shows fewer rows than its yes touches
+    is a write on rows the person was not shown. Today the confirm lists every row
+    (bullets above five) with the count. This fails if a cap is ever put on that list
+    without the binding following it."""
+    _twelve(todos)
+    _clear_means(monkeypatch, clear_means)
+    sid = _session()
+
+    asked = await _all(monkeypatch, service, sid, message, action)
+
+    assert asked.startswith("Complete 12 to-dos?")
+    assert all(f"• {title}" in asked for title in TWELVE)
+    assert "more" not in asked
+    assert todos["completed"] == []
+
+    await _yes(service, sid)
+    assert sorted(todos["completed"]) == sorted(TWELVE)
+
+
+@pytest.mark.asyncio
+async def test_the_clear_question_over_twelve_names_every_row(monkeypatch, service, todos):
+    _twelve(todos)
+    asked = await _all(monkeypatch, service, _session(), "clear all my to-dos", "clear_todos")
+
+    assert asked.startswith("You want to clear 12 to-dos: ")
+    assert all(f'"{title}"' in asked for title in TWELVE)
+    assert "more" not in asked
+    assert todos["completed"] == [] and todos["deleted"] == []
+
+
+@pytest.mark.asyncio
+async def test_delete_over_twelve_shows_ten_says_two_more_and_binds_nothing(
+    monkeypatch, service, todos
+):
+    """The one cut list. It is a pick question under the one-at-a-time cap: it says
+    how many it leaves out, and no yes follows it, so nothing unseen can be bound."""
+    _twelve(todos)
+    sid = _session()
+    asked = await _all(monkeypatch, service, sid, "delete all my to-dos", "delete_todo")
+
+    assert asked.startswith("I can delete one to-do at a time for now. You asked about these:")
+    assert '10. "errand 10"' in asked and '"errand 11"' not in asked
+    assert "…and 2 more." in asked
+    assert "Which one should I delete first?" in asked
+
+    await _yes(service, sid)
+    assert todos["deleted"] == [] and todos["completed"] == []
