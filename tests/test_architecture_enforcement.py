@@ -3420,7 +3420,7 @@ class TestExtractionPatternRatchet:
         "todo-create": 11,  # 5 + _extract_completion_text's 6, frozen at measured value 2026-09-01
         "reminder-extraction": 11,
         # NOT COUNTED HERE: a GUARD, not an extraction row (Arch 2026-12-27, mail
-        # 01MAWRW5CFYD9AKX6M1TYY3KJE, issue 2319). ``temporal_utils.written_date_token``
+        # 01MAWRW5CFYD9AKX6M1TYY3KJE, issue 2319). ``temporal_utils.unread_written_date``
         # says a reminder's message holds a written date ("12/30", "2026-12-30",
         # "Dec 30") by closed checks with no pattern (``str.split``, ``str.isdigit``,
         # the month word set). It reads no date and binds nothing: its one effect is

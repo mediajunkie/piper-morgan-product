@@ -29,7 +29,7 @@ import pytest
 from services.domain.models import Intent
 from services.intent_service import temporal_utils
 from services.intent_service.reminder_copy import unread_date_statement
-from services.intent_service.temporal_utils import written_date_token
+from services.intent_service.temporal_utils import UNREAD_DATE_PREFIX, unread_written_date
 from services.shared_types import IntentCategory
 from tests.unit.services.intent_service.test_floor_category_write_2219 import _USER as _GATE_USER
 from tests.unit.services.intent_service.test_floor_category_write_2219 import (  # noqa: F401
@@ -92,7 +92,18 @@ async def _classifier_road(monkeypatch, service, message, sid):
         )
 
     monkeypatch.setattr(service.intent_classifier, "classify_multiple", _classify_multiple)
-    return await service.process_intent(message=message, session_id=sid, user_id=_USER)
+    return _checked(await service.process_intent(message=message, session_id=sid, user_id=_USER))
+
+
+def _checked(out):
+    """Arch's pin (mail 01MAWYFCVK6WF62PH4WH9N72WX): the marker rides inside the time
+    label, so every whole turn in this file checks it never reaches a person."""
+    assert UNREAD_DATE_PREFIX not in (out.message or ""), out.message
+    return out
+
+
+async def _router_say(svc, message, sid):
+    return _checked(await svc.process_intent(message=message, session_id=sid, user_id=_GATE_USER))
 
 
 @pytest.fixture
@@ -191,6 +202,64 @@ async def test_a_month_word_before_a_number_asks_even_when_it_is_a_verb(
     assert stored == []
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "message, token",
+    [
+        ("remind me to call mom on 12/30 at 3pm", "12/30"),
+        ("remind me to call mom at 3pm on Dec 30", "Dec 30"),
+        # As it falls (Arch): this saved at 3pm before. The price of never saving
+        # the wrong day; it stops a write and the person says it another way.
+        ("remind me at 3pm to buy 1/2 lb butter", "1/2"),
+    ],
+)
+async def test_a_written_date_beside_a_time_the_reader_reads_still_asks(
+    monkeypatch, service, stored, message, token
+):
+    """Fails before the change: saved for today at 3pm, the date left in or out of
+    the title. The time looks right, so the dropped date is easy to miss."""
+    sid = f"s-2319-both-{token}"
+    out = await _classifier_road(monkeypatch, service, message, sid)
+
+    assert out.message == CXO_LINE.format(token=token)
+    assert stored == []
+    assert _nothing_armed(service, sid, _USER)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "message", ["remind me on 12/30 at 3pm to call mom", "remind me at 3pm on Dec 30 to call mom"]
+)
+async def test_the_date_first_word_order_saves_nothing_over_two_turns(
+    monkeypatch, service, stored, message
+):
+    """Arch's two phrasings, as they fall on the classifier's road. The text reader
+    finds no task in this word order, so turn one asks for the task; the task
+    answered, nothing is saved. Both hold with and without this change (the pin
+    passes with the guard moved back behind the reader), so this is a boundary, not
+    a fix: the date-beside-a-time fault shows in the word order pinned above."""
+    sid = f"s-2319-order-{len(message)}"
+    first = await _classifier_road(monkeypatch, service, message, sid)
+    assert first.message.startswith("I didn't catch what you'd like to be reminded about.")
+    assert stored == []
+
+    second = _checked(
+        await service.process_intent(message="call mom", session_id=sid, user_id=_USER)
+    )
+    assert stored == []
+    assert "Reminder saved" not in second.message
+
+
+@pytest.mark.asyncio
+async def test_the_router_road_asks_about_a_date_beside_a_time(router_road, stored):
+    sid = "s-2319-gate-both"
+    out = await _router_say(router_road, "remind me to call mom on 12/30 at 3pm", sid)
+
+    assert out.message == CXO_LINE.format(token="12/30")
+    assert stored == []
+    assert _nothing_armed(router_road, sid, _GATE_USER)
+
+
 # --- the router's road, through the consent gate ---------------------------------------
 
 
@@ -206,7 +275,7 @@ async def test_the_router_road_asks_about_the_date(router_road, stored, message)
     "call mom on 12/30"?``: a time answered there is saved under a title that names
     another day."""
     sid = f"s-2319-gate-{len(message)}"
-    out = await router_road.process_intent(message=message, session_id=sid, user_id=_GATE_USER)
+    out = await _router_say(router_road, message, sid)
 
     assert out.message == CXO_LINE.format(token="12/30")
     assert stored == []
@@ -215,9 +284,7 @@ async def test_the_router_road_asks_about_the_date(router_road, stored, message)
 
 @pytest.mark.asyncio
 async def test_the_lines_own_example_schedules_on_the_router_road_too(router_road, stored):
-    out = await router_road.process_intent(
-        message=THE_LINES_OWN_EXAMPLE, session_id="s-2319-gate-example", user_id=_GATE_USER
-    )
+    out = await _router_say(router_road, THE_LINES_OWN_EXAMPLE, "s-2319-gate-example")
 
     assert [row["text"] for row in stored] == ["call mom"]
     assert stored[0]["reminder_date"] == FRIDAY_3
@@ -240,14 +307,12 @@ def test_the_line_is_cxos_words():
         ("call mom on 12-30-26", "12-30-26"),
         ("call mom on December 30th", "December 30th"),
         ("pay rent may 5", "may 5"),
-        # As they fall. Each is a false ask that stops a fallback write, never a write.
-        ("stretch in 2-3 hours", "2-3"),
+        # As it falls, accepted by CXO: a false ask that stops a fallback write.
         ("buy 1/2 lb butter", "1/2"),
-        ("check the 24/7 line", "24/7"),
     ],
 )
 def test_what_counts_as_a_written_date(message, token):
-    assert written_date_token(message) == token
+    assert unread_written_date(message) == token
 
 
 @pytest.mark.parametrize(
@@ -257,6 +322,12 @@ def test_what_counts_as_a_written_date(message, token):
         "call mom on Friday at 3pm",
         "send the may report",
         "call 555-1234",
+        # CXO's condition (mail 01MAWYDMSVS54E3FF0ZFQV0539): a range of hours is not a
+        # date, and neither is 24/7. Both keep the fallback they had.
+        "stretch in 2-3 hours",
+        "check the 24/7 line",
+        "call mom on 12-30",
+        "call mom on 13/30",
         "call mom on the 30th",
         "call mom 30 Dec",
         "read chapter 12/30/26/1",
@@ -264,14 +335,16 @@ def test_what_counts_as_a_written_date(message, token):
     ],
 )
 def test_what_does_not(message):
-    assert written_date_token(message) is None
+    assert unread_written_date(message) is None
 
 
-def test_the_guard_only_ever_stops_the_fallback():
-    """A message the reader reads is returned as read, whatever else it holds."""
+def test_the_guard_only_ever_stops_a_write():
+    """A message with no written date is returned as read. One with a written date
+    gets no time at all, whatever else the reader would have read in it."""
     read = temporal_utils.parse_reminder_time("call mom tomorrow at 3pm", PACIFIC)
     assert read[0] is not None and read[1] == "tomorrow at 3pm"
     unread = temporal_utils.parse_reminder_time("call mom on 12/30", PACIFIC)
     assert unread == (None, "unread-date:12/30")
+    assert temporal_utils.parse_reminder_time("call mom on 12/30 at 3pm", PACIFIC) == unread
     assert temporal_utils.label_as_written(unread[1]) == "12/30"
     assert temporal_utils.label_as_written("at 25:99") == "at 25:99"

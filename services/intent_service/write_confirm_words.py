@@ -305,11 +305,7 @@ async def create_reminder_write_ask(request: WriteAskRequest) -> WriteAsk:
     said. The text is read first so that case is told apart from a reminder with
     text and no time, which asks for the time (issue 2802)."""
     from services.intent_service.reminder_copy import unread_date_statement
-    from services.intent_service.temporal_utils import (
-        parse_reminder_time,
-        read_time_expression,
-        written_date_token,
-    )
+    from services.intent_service.temporal_utils import parse_reminder_time, unread_written_date
     from services.intent_service.todo_handlers import _has_time_signal
 
     handlers = getattr(request.intent_service, "todo_handlers", None)
@@ -319,12 +315,12 @@ async def create_reminder_write_ask(request: WriteAskRequest) -> WriteAsk:
     text = _text(handlers._extract_reminder_text(message))
     if not text:
         return WriteAsk(reply=REMINDER_NOT_NAMED_STATEMENT)
-    # Issue 2319: a written date the reader does not read ("on 12/30"). Before the
-    # time question, which would bind a time to a title that dropped the date.
-    if read_time_expression(message) is None:
-        unread = written_date_token(message)
-        if unread is not None:
-            return WriteAsk(reply=unread_date_statement(unread))
+    # Issue 2319: a written date the reader does not read ("on 12/30"). Asked before
+    # the time question and before any time is bound: either would save a time under
+    # a title that names another day.
+    unread = unread_written_date(message)
+    if unread is not None:
+        return WriteAsk(reply=unread_date_statement(unread))
     if not _has_time_signal(message):
         return _ask_reminder_time_before_consent(request, text)
     user_tz = None

@@ -253,19 +253,21 @@ def parse_reminder_time(
     ``read_time_expression``; this wrapper adds only the fallback, so every answer it gave
     before the split is the answer it gives now.
 
-    Issue 2319: one exception to the fallback. When nothing was read and the message
-    holds a written date (``written_date_token``), the answer is ``(None,
-    UNREAD_DATE_PREFIX + token)`` and the caller asks instead of saving tomorrow 9 AM
-    under a title that still names another day.
+    Issue 2319: one exception, checked first. When the message holds a written date
+    the reader does not read (``unread_written_date``), the answer is ``(None,
+    UNREAD_DATE_PREFIX + token)`` whatever else the message holds, and the caller asks
+    instead of saving a time under a title that still names another day.
     """
+    # Issue 2319 (Arch, mails 01MAWRW5CFYD9AKX6M1TYY3KJE and 01MAWYFCVK6WF62PH4WH9N72WX):
+    # the message holds a written date the reader does not read. Asked first, whatever
+    # else the reader would read: "on 12/30 at 3pm" must not save today at 3pm. No
+    # time and no fallback, so the handler asks and nothing is saved.
+    token = unread_written_date(message)
+    if token is not None:
+        return (None, f"{UNREAD_DATE_PREFIX}{token}")
     read = read_time_expression(message, user_timezone)
     if read is not None:
         return read
-    # Issue 2319 (Arch, mail 01MAWRW5CFYD9AKX6M1TYY3KJE): the message holds a written
-    # date the reader did not read. No fallback: the handler asks, and nothing is saved.
-    token = written_date_token(message)
-    if token is not None:
-        return (None, f"{UNREAD_DATE_PREFIX}{token}")
     # --- Fallback: tomorrow morning at 9 AM ---
     tomorrow = _anchor_now(user_timezone) + timedelta(days=1)
     dt = tomorrow.replace(hour=9, minute=0, second=0, microsecond=0)
@@ -630,38 +632,48 @@ def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[dat
 # ``parse_reminder_time`` returns ``(None, UNREAD_DATE_PREFIX + token)`` for it.
 UNREAD_DATE_PREFIX = "unread-date:"
 _TOKEN_EDGE_CHARACTERS = ".,!?;:\"'“”‘’()"
-_DATE_SEPARATORS = ("/", "-")
 
 
 def _numbers_shaped_like_a_date(word: str) -> bool:
-    """Digits with ``/`` or ``-`` between: two or three parts of one or two digits
-    ("12/30", "12-30-26"), where a three-part form may open or close on a four-digit
-    year ("2026-12-30", "12/30/2026"). A longer run of digits is not a date ("555-1234")."""
-    for separator in _DATE_SEPARATORS:
-        parts = word.split(separator)
-        if len(parts) not in (2, 3) or not all(part.isdigit() for part in parts):
-            continue
-        lengths = [len(part) for part in parts]
-        if all(n <= 2 for n in lengths):
+    """Digits written as a date, by closed checks (CXO's bounds, mail
+    01MAWYDMSVS54E3FF0ZFQV0539):
+
+    - with ``/``: a first part from 1 to 12 and a second from 1 to 31, each of one or
+      two digits, and optionally a year of two or four digits ("12/30", "12/30/2026").
+      "24/7" is no date. "1/2" is one, though it may be half a pound of butter.
+    - with ``-``: three parts only, a four-digit year first or a two- or four-digit
+      year last ("2026-12-30", "12-30-26"). Two parts are a range ("in 2-3 hours") or
+      a phone number ("555-1234"), not a date."""
+    slash = word.split("/")
+    if len(slash) in (2, 3) and all(part.isdigit() for part in slash):
+        short = len(slash[0]) <= 2 and len(slash[1]) <= 2
+        year_ok = len(slash) == 2 or len(slash[2]) in (2, 4)
+        if short and year_ok and 1 <= int(slash[0]) <= 12 and 1 <= int(slash[1]) <= 31:
             return True
-        if len(parts) == 3 and lengths[1] <= 2:
-            ends = sorted((lengths[0], lengths[2]))
-            if ends[1] == 4 and ends[0] <= 2:
-                return True
+    dash = word.split("-")
+    if len(dash) == 3 and all(part.isdigit() for part in dash):
+        lengths = [len(part) for part in dash]
+        if lengths[0] == 4 and lengths[1] <= 2 and lengths[2] <= 2:
+            return True
+        if lengths[0] <= 2 and lengths[1] <= 2 and lengths[2] in (2, 4):
+            return True
     return False
 
 
-def written_date_token(message: str) -> Optional[str]:
-    """Issue 2319: the first thing in ``message`` written as a calendar date, as the
-    person wrote it, or ``None``. Two shapes, both closed checks with no pattern:
+def unread_written_date(message: str) -> Optional[str]:
+    """Issue 2319: the first thing in ``message`` written as a calendar date that the
+    time reader does not read, as the person wrote it, or ``None``. The one place this
+    rule lives: ``parse_reminder_time`` and the reminder consent gate both ask it
+    first. Today the reader reads no written date, so any such token is unread; when
+    it learns these forms (issue 2876), this function returns ``None`` for a date that
+    was read, here and nowhere else. Two shapes, both closed checks with no pattern:
 
-    - digits with ``/`` or ``-`` between (``_numbers_shaped_like_a_date``);
+    - digits with ``/`` or ``-`` between, in a date's shape (``_numbers_shaped_like_a_date``);
     - a month word followed directly by a day number ("Dec 30", "December 30th").
       A month word alone is not a date ("the may report").
 
-    This reads no date. It says only that the person wrote one, so a caller that read
-    nothing else can ask instead of writing a time they did not give. When the reader
-    learns these forms (issue 2876), this guard goes."""
+    This reads no date. It says only that the person wrote one, so a caller can ask
+    instead of writing a time that leaves the date behind."""
     words = [w.strip(_TOKEN_EDGE_CHARACTERS) for w in (message or "").split()]
     for index, word in enumerate(words):
         if not word:
