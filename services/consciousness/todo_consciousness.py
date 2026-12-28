@@ -244,13 +244,14 @@ def format_completed_todos(done_todos: List[Todo]) -> str:
     count = len(done_todos)
     noun = "to-do" if count == 1 else "to-dos"  # issue 2655: the shown word
     here = "Here it is:" if len(groups) == 1 else "Here they are:"
-    lines = [f"You have {count} completed {noun}. {here}"]
-    for group in groups:
-        line = f"• {group[0].text}"
-        if len(group) > 1:
-            line += f" (×{len(group)})"
-        lines.append(line + " ✓")
-    return "\n".join(lines)
+    # Issue 2885: the list through the one helper (a Markdown list the chat page renders).
+    from services.intent_service.reminder_copy import listed
+
+    return listed(
+        f"You have {count} completed {noun}. {here}",
+        [group[0].text for group in groups],
+        suffixes=[(f" (×{len(group)})" if len(group) > 1 else "") + " ✓" for group in groups],
+    )
 
 
 def format_todo_created_conscious(

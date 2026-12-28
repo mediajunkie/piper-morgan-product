@@ -1,0 +1,60 @@
+{
+  "about": "Issue 2885. Written by reminder_copy.listed; test_listed_replies_2885.py fails if text drifts from the helper. Rendered by listed-reply-render-2885.test.js.",
+  "cases": [
+    {
+      "name": "six plain titles then a question",
+      "lead": "You want to clear 6 to-dos:",
+      "items": [
+        "scratch alpha 2885",
+        "scratch bravo 2885",
+        "scratch charlie 2885",
+        "scratch delta 2885",
+        "scratch echo 2885",
+        "scratch foxtrot 2885"
+      ],
+      "after": [
+        "Before I touch these — when you say 'clear' on a to-do, do you want me to mark it done, or delete it?"
+      ],
+      "text": "You want to clear 6 to-dos:\n\n- scratch alpha 2885\n- scratch bravo 2885\n- scratch charlie 2885\n- scratch delta 2885\n- scratch echo 2885\n- scratch foxtrot 2885\n\nBefore I touch these — when you say 'clear' on a to-do, do you want me to mark it done, or delete it?"
+    },
+    {
+      "name": "a leaving line and a question",
+      "lead": "You want to clear 6 to-dos:",
+      "items": [
+        "scratch alpha 2885",
+        "scratch bravo 2885",
+        "scratch charlie 2885",
+        "scratch delta 2885",
+        "scratch echo 2885",
+        "scratch foxtrot 2885"
+      ],
+      "after": [
+        "Leaving the other 2 as is.",
+        "Before I touch these — when you say 'clear' on a to-do, do you want me to mark it done, or delete it?"
+      ],
+      "text": "You want to clear 6 to-dos:\n\n- scratch alpha 2885\n- scratch bravo 2885\n- scratch charlie 2885\n- scratch delta 2885\n- scratch echo 2885\n- scratch foxtrot 2885\n\nLeaving the other 2 as is.\n\nBefore I touch these — when you say 'clear' on a to-do, do you want me to mark it done, or delete it?"
+    },
+    {
+      "name": "titles that hold Markdown or a tag",
+      "lead": "Complete 12 to-dos?",
+      "items": [
+        "#1 priority",
+        "- groceries",
+        "1. first thing",
+        "ship *now*",
+        "the _real_ plan",
+        "run `make`",
+        "see [docs](http://x.test)",
+        "a <b>bold</b> idea",
+        "> quoted",
+        "+ one more",
+        "R&D sync",
+        "back\\slash"
+      ],
+      "after": [
+        "(yes/no)"
+      ],
+      "text": "Complete 12 to-dos?\n\n- \\#1 priority\n- \\- groceries\n- 1\\. first thing\n- ship \\*now\\*\n- the \\_real\\_ plan\n- run \\`make\\`\n- see \\[docs\\](http://x.test)\n- a \\<b\\>bold\\</b\\> idea\n- \\> quoted\n- \\+ one more\n- R\\&D sync\n- back\\\\slash\n\n(yes/no)"
+    }
+  ]
+}

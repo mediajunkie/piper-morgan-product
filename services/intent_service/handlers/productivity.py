@@ -264,18 +264,20 @@ async def handle_session_activity_query(
             "reminder_created": "reminder",
             "project_created": "project",
         }
-        lines = []
+        rows = []
         for a in activities:  # newest first
             kind = _label.get(a.action_type, a.action_type.replace("_", " "))
             ref = a.target_ref or ""
             if ref.split(":", 1)[0] in ("todo", "reminder", "project"):
                 # Piper's own record: the title is what the person knows it by;
                 # the id is a database fact nobody typed.
-                lines.append(f"• a {kind}: {a.target_title or '(untitled)'}")
+                rows.append(f"a {kind}: {a.target_title or '(untitled)'}")
             else:
                 title = f" — {a.target_title}" if a.target_title else ""
-                lines.append(f"• {ref} ({kind}){title}")
-        message = "Here's what we created this session:\n" + "\n".join(lines)
+                rows.append(f"{ref} ({kind}){title}")
+        from services.intent_service.reminder_copy import listed
+
+        message = listed("Here's what we created this session:", rows)  # issue 2885
 
     return IntentProcessingResult(
         success=True,

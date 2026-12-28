@@ -120,7 +120,7 @@ class TestRecallNamesTheRecord:
                 target_title="review the roadmap",
             )
         res = await IntentService._handle_session_activity_query(_self(), _intent(), "wf", _CONV)
-        assert "• a todo: review the roadmap" in res.message
+        assert "- a todo: review the roadmap" in res.message
         assert "3b1c" not in res.message
         assert "haven't created anything" not in res.message
 
