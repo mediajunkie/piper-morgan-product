@@ -484,8 +484,14 @@ async def run_clear_todos(
         # The person's own noun, as complete and delete take it. CXO's opening says
         # "to-do", so a reminder ask keeps the list's standing opening.
         noun = conversation_noun(original_message, pool_kind)
+        # Issue 2874 (CXO's choice (a), mail 01MAWHXT35AA4204GJ150R6K1A; Arch and PPM
+        # agreeing): "clear my to-dos" names the whole list, so it reads every open
+        # to-do, as a position does since issue 2867. With a reminder due it used to
+        # list the due reminders under the to-do opening. The due reminders stay the
+        # pool for an ask that names no kind, or says reminders.
+        listed = named_in if noun != "reminder" and pool_kind == "due reminders" else name_pool
         msg, armed = todo_handlers._no_list_ordinal_pick(
-            name_pool,
+            listed,
             noun,
             "clear",
             "",

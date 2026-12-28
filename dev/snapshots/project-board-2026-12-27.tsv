@@ -2112,7 +2112,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2317	OPEN	Production	PROD-TECHDEBT - General Cleanup	Route log stamps complete-pick answers as clarify_delete_todo_pick	owner:ppm		
 2320	OPEN	Production	PROD-CONVO - Conversation Reliability	Alpha LLM calls: about 4 in 10 take ~2.2 s longer inside LLMClient.complete(), not in the model	owner:ppm		
 2321	CLOSED	Production		No-list ordinal asks ('complete/delete the second one') skip the armed reply, one invents a guess; the no-list list numbers a repeated title differently	UX		COMPLETED
-2319	OPEN	Production	PROD-CONVO - Conversation Reliability	Reminder with an absolute date ('on December 20 at 9am') is scheduled for tomorrow 9am, and the date stays in the title	bug,owner:ppm		
+2319	OPEN	Production	PROD-CONVO - Conversation Reliability	Reminder with an absolute date ('on December 20 at 9am') is scheduled for tomorrow 9am, and the date stays in the title	bug,owner:lead		
 2322	OPEN	Production	PROD-CONVO - Conversation Reliability	Clear-family detector widens a positional clear ('clear todo 2') to every todo; a stored 'done' default completes them all	P1,architecture,bug,owner:ppm		
 2323	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Repo-analysis reply's option 1 is a leaked guard sentence with an unclosed bold: '**Nothing has been done yet. Tell me what you'd like as a direct request.'	bug,owner:ppm		
 2324	CLOSED	Production		Repo analysis calls a past-due milestone 'runway': 'due date out in late October 2026 there's runway' on 11-07 for a milestone due 10-29	bug		COMPLETED
@@ -2639,8 +2639,12 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2867	CLOSED	Production	PROD-CONVO - Conversation Reliability	'complete 2' with no list shown lists only the due reminders under 'Here are your to-dos', one line with no number (router's road)	owner:lead		COMPLETED
 2868	CLOSED	Production	PROD-CONVO - Conversation Reliability	The one-row complete confirm answers yes and no in different words on the floor's road than on the handler's	owner:lead		COMPLETED
 2869	CLOSED	Production	PROD-CONVO - Conversation Reliability	'X done' with an exact to-do title answers that it doesn't see the to-do (generated reply; 2862's fifth phrasing)	UX,owner:lead		COMPLETED
-2870	OPEN	Production	PROD-CONVO - Conversation Reliability	'mark the overdue one as done' asks about a title holding 'overdue', not the overdue rows (the shape change A does not catch)	UX,owner:lead		
+2870	CLOSED	Production	PROD-CONVO - Conversation Reliability	'mark the overdue one as done' asks about a title holding 'overdue', not the overdue rows (the shape change A does not catch)	UX,owner:lead		COMPLETED
 2871	CLOSED	Production	PROD-CONVO - Conversation Reliability	'I finished polish the lamp' (an exact title) gets 'I haven't changed anything. Tell me again what you'd like done.' and no ask; another title reaches the ask	UX,owner:lead		COMPLETED
-2873	OPEN	Production	PROD-CONVO - Conversation Reliability	'delete 9' with no list shown asks about a row the person was never shown (account with 30 open to-dos)	UX,owner:lead		
+2873	CLOSED	Production	PROD-CONVO - Conversation Reliability	'delete 9' with no list shown asks about a row the person was never shown (account with 30 open to-dos)	UX,owner:lead		COMPLETED
 2872	OPEN	Production	PROD-CONVO - Conversation Reliability	The unnamed clear ask says 'Here are your reminders:' over the due reminders only: say 'due reminders' (CXO's words)	UX,owner:lead		
 2874	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-dos' with a reminder due lists only the reminder under a to-do heading	UX,owner:lead		
+2875	OPEN	Production	PROD-CONVO - Conversation Reliability	'change my default repo from a/b to a/c' stores a/b, the old repository, as the default	bug,owner:lead		
+2876	OPEN	Production	PROD-CONVO - Conversation Reliability	Read absolute dates in reminders ('on December 20', 'on 12/30') in the one time parser (capability after 2319's ask)	enhancement,owner:ppm		
+2877	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PatternRecognitionService has no caller once semantic_indexing_service is deleted (2846): delete or name a caller	owner:ppm		
+2878	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-dos' with router targets all and a reminder due covers only the due reminder, called a to-do (the branch 2874 does not touch)	bug,owner:lead		
