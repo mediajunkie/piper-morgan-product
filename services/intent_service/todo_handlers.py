@@ -1873,13 +1873,14 @@ class TodoIntentHandlers:
             # No way to bind the answer — never arm what nothing can pop.
             if single_loose:
                 return (
-                    f'I found "{picked[0].text}", but I need a session to confirm before '
-                    "marking it done. Nothing has been changed.",
+                    # Issue 2858: CXO's words, the same as the tight match's line below.
+                    f'I found "{picked[0].text}", but I can\'t ask you to confirm here, '
+                    "so I haven't marked it done. Nothing has been changed.",
                     False,
                 )
             return (
-                "I can mark several at once, but I need a session to confirm first. "
-                "Try them one at a time: 'complete to-do 1'.",
+                "I can mark several at once, but I can't ask you to confirm here. "
+                "Nothing has been changed. Try them one at a time: 'complete to-do 1'.",
                 False,
             )
         offer_service.set_pending_offer(
@@ -2512,8 +2513,8 @@ class TodoIntentHandlers:
         if offer_service is None or not session_id:
             # No way to bind the answer — never arm what nothing can pop.
             return (
-                "I can delete several at once, but I need a session to confirm first. "
-                "Try them one at a time: 'delete to-do 1'.",
+                "I can delete several at once, but I can't ask you to confirm here. "
+                "Nothing has been deleted. Try them one at a time: 'delete to-do 1'.",
                 False,
             )
         offer_service.set_pending_offer(
