@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-28 03:29 PST",
+ "as_of": "2026-12-28 06:18 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -83,6 +83,78 @@
    "rank": 3
   },
   {
+   "id": "pm-session-secret-check",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "write",
+   "essence": "Check that neither server uses an old example secret",
+   "hover": "Two pastes in your own terminal, about two minutes.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "No date; a match is very unlikely"
+   },
+   "briefing": "An old release note shows an example session secret. The code never falls back to one, so a server could only have it if someone typed it in. In a terminal on Amber, run these two lines one at a time. Each shows the first six characters of one server's secret. Compare each with ea31f4 and answer only match or no match for each, never the characters. Beta: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | cut -c1-6\"' Staging: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | cut -c1-6\"'",
+   "brief": "An old release note shows an example session secret. The code never falls back to one, so a server could only have it if someone typed it in. If one does match, tell Exec right away and HOST has it changed the same day.",
+   "steps": [
+    {
+     "text": "In your own terminal on Amber (not in a Claude session), run this for beta:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | cut -c1-6\"'"
+    },
+    {
+     "text": "Then this for staging:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | cut -c1-6\"'"
+    },
+    {
+     "text": "Compare each with ea31f4. Answer only 'match' or 'no match' for each. Don't send the characters."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/services/auth/jwt_service.py",
+   "ctxlabel": "The code that reads the secret",
+   "ask": {
+    "prompt": "Beta, then staging: match or no match",
+    "placeholder": "no match, no match"
+   },
+   "effort": "minutes",
+   "rank": 4
+  },
+  {
+   "id": "pm-staging-oauth-cleanup",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Arch",
+   "type": "misc",
+   "essence": "Tidy the 'Piper Morgan Staging' GitHub app, or drop it",
+   "hover": "Two small edits, two minutes. Arch checked it again today.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "No date; it has waited since early December"
+   },
+   "briefing": "Open the pipermorgan org's OAuth Apps list on GitHub and click Piper Morgan Staging. Delete the redirect line that starts https://beta.pipermorgan.ai/api/v1 and keep the staging line. Untick Enable Device Flow. Press Update application. Keep the app and its secret. No code uses this app now, so neither edit can break Piper. If you'd rather not bother, say drop.",
+   "brief": "No code uses this app now, so neither edit can break Piper. Keep the app and its secret. If you'd rather not bother, tell Exec 'drop'.",
+   "steps": [
+    {
+     "text": "Open the org's OAuth Apps list and click Piper Morgan Staging. (Signed out, GitHub shows a 404.)",
+     "url": "https://github.com/organizations/pipermorgan/settings/applications"
+    },
+    {
+     "text": "Beside the redirect line starting https://beta.pipermorgan.ai/api/v1, press Delete. The staging line stays."
+    },
+    {
+     "text": "Untick Enable Device Flow, then press Update application."
+    }
+   ],
+   "context": "https://github.com/organizations/pipermorgan/settings/applications",
+   "ctxlabel": "The org's OAuth Apps",
+   "ask": {
+    "done": "Both edits saved"
+   },
+   "effort": "minutes",
+   "rank": 5
+  },
+  {
    "id": "pm-2473-looks-2",
    "project": "Piper",
    "poc": "Exec",
@@ -103,7 +175,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 6
   },
   {
    "id": "pm-2577-rollback-token",
@@ -140,7 +212,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 5
+   "rank": 7
   },
   {
    "id": "pm-vision-talk",
@@ -162,7 +234,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 8
   },
   {
    "id": "pm-invitation-sent",
@@ -184,7 +256,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 9
   },
   {
    "id": "pm-2439-write",
@@ -206,7 +278,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 8
+   "rank": 10
   },
   {
    "id": "pm-openai-sitting",
@@ -228,7 +300,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 11
   },
   {
    "id": "pm-2468-sitting",
@@ -250,7 +322,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 12
   },
   {
    "id": "pm-2703-hand-counts",
@@ -279,7 +351,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 13
   },
   {
    "id": "pm-posture-paper",
@@ -301,7 +373,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 14
   },
   {
    "id": "pm-seat-test-key",
@@ -342,7 +414,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 15
   }
  ]
 }

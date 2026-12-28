@@ -3,8 +3,8 @@
 **Updated at the 12-28 START.** Model: Opus 5.6. Log: `dev/2026/12/28/2026-12-28-0330-exec-code-log.md`. Amber restarted late on 12-27 and runs macOS 27.3.1. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1758 = 1798466599-02a3, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798457419-838b, 13 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "One new quick one: a single paste in CIO's session, no rush. No other card is due before Fri 01-15."
+- Rollup, v1759 = 1798467543-47b0, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798467544-7106, 15 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "Three quick ones near the top, none urgent. No card here is due before Fri 01-15."
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
@@ -17,7 +17,7 @@
 
 
 ## Resume here (Mon 12-28 START)
-- **START done 06:01.** Open from it: (1) CIO's full read of 2608, after CIO's 10:07 fire, then put it to xian with the widen, keep or stop choice; (2) answers to the Monday walk (01MAYFC6R22YWTPP292A4927F6: web, cxo, host, lead, arch), then drop, keep or card each; what survives of the folded five goes to xian as one-line keep or drop; (3) if HOST and Lead both keep theirs, one card for two Fly looks (session-secret first six; Slack secret names, 2764); (4) Ship #075 is xian's Monday writing, for Tue 12-29.
+- **START done 06:01.** Open from it: (1) CIO's full read of 2608, after CIO's 10:07 fire, then put it to xian with the widen, keep or stop choice; (2) Web looks at seat-github-1's GitHub connection (01MAYG9H7BRHGNA5KAYK0BQBEQ); if it needs reconnecting, card that one; (3) Ship #075 is xian's Monday writing, for Tue 12-29.
 - **Lead's morning promotion** (window opens 07:00): 2880, 2875 and 2879 are landed, not served. Web reads after, plus a self-host browser run for 2879. 2881 has its reviews in and is not landed yet. Update the rollup's 2879 line once Web has read it.
 - **xian is off for the holiday weekend** but worked lightly on 12-25 and 12-26. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
 - **Served:** beta f082af13f4 (promotion 116: 2878, 2319), read live 19:53 on 12-27. Web read all six of 12-27's promotions. Closed 12-27: 2846, 2861, 2862, 2864 to 2871, 2873, 2874 (2869 and 2871 measured, not fixed). Also closed: 2877, 2878, 2319. Open: 2872 (no served turn reaches its wording), 2875, 2876, 2881, 2879 (setup order, xian's point), 2880. 2796's router wording is a NO-GO (12-26); it rides 2810 (choice 4; serving needs xian's own yes, through me). Four admin pages stay unread since 2845.
@@ -35,6 +35,9 @@
 
 ### Cards open (none dated before 01-15)
 - **`pm-fly-rules-record`** (12-28): xian pastes one line in CIO's session. Drop the card when CIO reports `--check` OK.
+- **`pm-session-secret-check`** (12-28, HOST): answer is match or no match only. On a match, tell HOST before anything else.
+- **`pm-staging-oauth-cleanup`** (12-28, Arch): two edits, or xian says drop. Deleting the app outright is not in it.
+- **Monday walk of 12-28 is closed.** Next walk Mon 01-04; only 2572 and the staging app are still folded, both also cards. Off the list until a trigger: 1514 (Lead's Slack manifest on main), 2764's test workspace and the `tools/list` call (both ride 2247's first live sitting).
 - **`pm-2577-rollback-token`:** HOST's go is 01MANDBFB4. On the masked form: HOST (names check, rotation at 11 months) and Pard (register row the same day).
 - **`pm-seat-test-key`** (by Fri 01-15; Pard's check goes red 01-08): tell Web before xian starts; Web checks after.
 - **`pm-invitation-sent`:** on "sent", a one-line name-free fyi to HOST. Not before the holiday weekend is over.
@@ -49,7 +52,7 @@
 - **Piper Local:** stage 1 passed on the 27B, only with the tuned prompt, which is not the app's. Any change to the app is a later call of xian's.
 - **Export (2159):** goes into a sprint after the documents work (xian 12-25).
 - **2600:** repo seeded; tools moving. CIO tells me when steps 5 and 7 are tested; I name the cutover window (a morning between 06:01 and 10:01, no promotion, no sitting). The stall alert moves to v4, to Exec and CIO. Open: Duet's login, asked through Janus 12-24 (f297e47701); pass it to CIO and HOST.
-- **2764:** a local Slack read; blocked on a test workspace, which may need xian. Weigh it before asking.
+- **2764:** needs a test Slack workspace; rides 2247's first live sitting (Lead, 12-28).
 - **2608:** xian read the interim 12-26 11:00 and is ready to discuss; card dropped, opened in chat 12-26. CIO's full read is Mon 12-28 START; put it in front of xian then, with the widen-or-not question.
 - **2611:** closed for xian. HOST wants one line, "30", if xian ever reruns the listing.
 - **Key register:** live in mediajunkie `docs/api-orgs-and-keys.md`. Same-day rows. Pard asks xian for the gaps once.
