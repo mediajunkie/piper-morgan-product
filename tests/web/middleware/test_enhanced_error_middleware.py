@@ -112,7 +112,10 @@ class TestEnhancedErrorMiddleware:
         content = json.loads(result.body.decode())
 
         assert "trouble accessing the database" in content["message"]
-        assert "reconnecting" in content["message"]
+        # Issue 2882: the reply no longer says Piper is reconnecting, because no code
+        # reconnects or retries. It says what the person can do.
+        assert "Try again in a moment." in content["message"]
+        assert "reconnecting" not in content["message"]
         assert content["category"] == "database"
 
     @pytest.mark.asyncio
