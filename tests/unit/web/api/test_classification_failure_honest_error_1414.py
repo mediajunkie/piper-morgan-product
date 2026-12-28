@@ -13,7 +13,7 @@ actionable #1404 messages on the classification path.
 """
 
 from services.api.errors import IntentClassificationFailedError
-from web.api.routes.intent import _extract_degradation_message
+from web.api.routes.intent import LOST_CONNECTION_LINE, _extract_degradation_message
 
 QUOTA_ERROR = (
     "All configured LLM providers failed. Details: openai: Error code: 429 - "
@@ -46,7 +46,7 @@ def test_wrapper_without_details_still_degrades_gracefully():
 
 def test_unwrapped_exceptions_unchanged():
     msg = _extract_degradation_message(Exception("database connection refused"))
-    assert "Database service is temporarily unavailable" in msg
+    assert msg == LOST_CONNECTION_LINE  # issue 2882: CXO's line replaced the Docker one
 
 
 def test_provider_connection_failure_is_an_llm_message_not_a_docker_one():
@@ -61,4 +61,4 @@ def test_provider_connection_failure_is_an_llm_message_not_a_docker_one():
 def test_a_real_database_connection_error_still_gets_the_database_message():
     err = Exception("could not connect to database: connection refused")
     msg = _extract_degradation_message(err)
-    assert "Database service is temporarily unavailable" in msg
+    assert msg == LOST_CONNECTION_LINE  # issue 2882

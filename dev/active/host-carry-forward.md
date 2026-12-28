@@ -40,3 +40,6 @@ max_age_days: 1
 ## 12-28 late morning update
 - 2885 landed `3720c1f93f`, landing check clean (mail `01MAZ3A482`). Promotion 118 row owed when the next promotion serves (2850, 2852, 2858, 2885).
 - 2884: HOST read owed on item 4 (census diff in the architecture enforcement file), after 2882 lands. 2887 split out (personality package).
+- 2882: Custody-Read PASS sent `01MAZ4R38K`; landing check owed vs final re-tip (user_friendly_errors.py + pin only). 2884 batch 1 and 2887 need my read of what `cache`/`repository` store or call; item 4 census read after 2882.
+- 12:26: Promotion 118 row complete. 2882 re-tip `b19b3528f5` PASS stands, landing check owed after Lead lands. 2887: agreed cut the five, leave `personality_profiles` table; later drop = migration + inventory change, needs my read and an xian row count via Exec.
+- 2882 landed 97cefe0d84, landing check clean; row 119 owed when the next promotion serves.

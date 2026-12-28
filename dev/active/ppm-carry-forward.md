@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 2026-12-28 09:33 PT (12-28 09:33 WORK). Today's detail is in `dev/2026/12/28/2026-12-28-0634-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
+**Last rewritten**: 2026-12-28 12:36 PT (12-28 12:33 WORK). Today's detail is in `dev/2026/12/28/2026-12-28-0634-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
@@ -19,26 +19,27 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Routing**: never mail PM. Anything for xian goes to `exec`, naming which of the three kinds. Never pair close/fix/resolve with `#N`.
 
-**Placing**: `gh issue edit N --milestone Production`; `gh project item-add 1 --owner mediajunkie --url … --format json --jq .id`; `gh project item-edit` for Status (`PVTSSF_lAHOADE-8s4A-JwAzgxpGyU`, Product Backlog `e7d1c990`) and Epic (`PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`: PROD-CONVO `3675e4c4`, PROD-DATA `c773445b`, PROD-INFRA `d10beb01`, PROD-DOCS `c8b87049`) and Sprint (`PVTIF_lAHOADE-8s4A-JwAzhumfe0`: Sprint 5 `047ffb2b`, Sprint 6 `235839f9`; `--iteration-id`); graphql readback. Then the plan row, the heading count, the Total prefix, heading sum = gh, snapshot, generate the map, update the artifact.
+**Placing**: `gh issue edit N --milestone Production`; `gh project item-add 1 --owner mediajunkie --url … --format json --jq .id`; `gh project item-edit` for Status (`PVTSSF_lAHOADE-8s4A-JwAzgxpGyU`, Product Backlog `e7d1c990`) and Epic (`PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`: PROD-CONVO `3675e4c4`, PROD-DATA `c773445b`, PROD-INFRA `d10beb01`, PROD-DOCS `c8b87049`, PROD-HONESTY `5a50aa31`) and Sprint (`PVTIF_lAHOADE-8s4A-JwAzhumfe0`: Sprint 5 `047ffb2b`, Sprint 6 `235839f9`; `--iteration-id`); graphql readback. Then the plan row, the heading count, the Total prefix, heading sum = gh, snapshot, generate the map, update the artifact.
 
-## Now (12-28 `09:33`; sprint 5 runs 12-25 to Thu 01-07)
+## Now (12-28 `12:36`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 433 = heading sum = gh 433. Map v580 `1798477887-3989` is the next base_version.
-  - Closed and marked 12-28: 2875, 2879, 2881 (07:35); 2849 (07:42).
-  - Placed 12-28: 2882, 2883, 2884, 2885, 2886.
-- **Beta:** fcc6f0a7c5 (promotion 117: 2877, 2880, 2875, 2879, 2881). Main CI green at START.
-- **2880:** open, tied to 2885. Its layout fails on screen (Web 01MAYPAJAT); it closes on 2885's served read of the two-turn input (`clear all my to-dos`, then `2, 3, 4, 5, 6 and 7`).
-- **2885:** seam (c), a shared list helper with escaped titles; 7 builders in 5 files; pin 2 is a named table; the Jest render pin passes. Lead runs the Python pins, then Arch reviews (routine). HOST: no objection if the sanitizer is untouched.
-- **2886:** the escape for the sentence form and the numbered list, after 2885.
-- **2882:** Lead builds. Write contexts get `Check whether it went through before you try again.`; one generic line. Served read through `served_fault_run.py` rows plus one write-context row (none on beta).
-- **2850** (Arch and HOST PASS) and **2852** (Arch PASS): Lead lands. **2858:** CXO's one-item delete words go in, then Lead lands (unit pins are the acceptance).
-- **2883** (Docs) and **2884** (Rule 0 proposal; it now includes Arch's two candidates from 2885) are placed.
-- **2876** (dates and relative amounts): after 2881, weeks first. **2872** open, tied to 2750.
-- **Still queued:** 2857, 2858, then 2809, then 2810 (xian's yes is build-and-test only; serving it is a new question through Exec, 01MATTZ6W8).
+- **Plan:** Total 431 = heading sum = gh 431. Map v583 `1798490089-e254` is the next base_version.
+  - Closed and marked 12-28: 2875, 2879, 2881, 2849, 2852, 2850, 2858, 2885, 2880.
+  - Placed 12-28: 2882, 2883, 2884, 2885, 2886, 2887, 2888, 2889.
+- **Beta:** 3720c1f93f (promotion 118: 2849, 2852, 2850, 2858, 2885).
+- **2882:** re-tip b19b3528f5. Arch, CXO and HOST all PASS; my condition is met (01MAZ5Q1Z6). It lands on the wide run, then closes on CXO's served read after the next promotion. The two lines no fault row reaches stay unit-pinned.
+- **2884:** Arch's Rule 0 makes items 1, 2, 3 and 5 deletable (batch 1, waiting on Lead's runs). Item 4 (the table and its log field) comes after 2882 lands and is read, with HOST's Custody-Read.
+- **2887:** five modules plus three grammar modules; the design record is written. Store line: `repository` is the only reader and writer of `personality_profiles`. PPM and HOST: cut and leave the table. Arch rules. Drop-the-table follow-up to be filed (migration; xian through Exec for a row count). **Place it when it's filed.**
+- **2886:** escape for the sentence form and the numbered list (the pick list too, Web's served before). Comes after 2882 and 2884 batch 1.
+- **2888** (fault-run row 955): after 2882. **2889** (500 page toast): Lead builds, CXO reads the words.
+- **2883** (Docs). **2876** (dates and relative amounts). **2872** open, tied to 2750.
+- **Still queued:** 2857, then 2809, then 2810 (xian's yes is build-and-test only; serving it is a new question through Exec, 01MATTZ6W8).
 - **Lessons 12-28:**
   - A served read row names an input that reaches the code on the served road, not the test fixture's (2880 r).
   - Ack only after the send prints.
-- **Marks owed when each closes:** 2880, 2885, 2886, 2882, 2850, 2852, 2858, 2883, 2884, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+  - Re-run the snapshot if the map comes back unchanged after a placement.
+  - A product condition can ride a reviewer's gap: say so in the acceptance (2885 strict zip, 2882 pin).
+- **Marks owed when each closes:** 2882, 2884, 2886, 2887, 2888, 2889, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
