@@ -84,3 +84,5 @@ CIO's 08-31 audit confirmed these are genuinely "awaiting PM direction by nature
 ---
 
 *Edit conventions: any role can read; only Comms hand-edits. Per methodology-36, prefer derived views (the 3 scripts in `scripts/`) over hand-maintained tracking where the calendar/code is the source of truth. Closed-item history lives in dated session logs (`dev/2026/MM/DD/`) and git — not duplicated here anymore as of the 2026-08-31 cleanup.*
+
+- **Ship 075 PUBLISH-READY** (key: ship075-publish-ready) **Filed**: 2026-12-28. Audit clean at 32725a1f5e (12 PASS, 4 N/A, 0 FAIL). Trigger: Exec relays xian's go for Tue 12-29, then send PUBLISH-READY to Docs, cc Exec, and run the served check after publish.
