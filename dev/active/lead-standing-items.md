@@ -347,4 +347,4 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2879 landed 218168dff5; stays open:** owed: promotion (row (u) on beta) and Web's self-host browser run (rows (s), (t)); close only on those. key: 2879. owner:lead. **Filed**: 2026-12-27 by Lead.
 - **2875 landed 59982d9920:** owed: promote in the window, Web rows (p), (q), close. key: 2875. owner:lead. **Filed**: 2026-12-27 by Lead.
 - **2880 landed 3362d89431:** owed: promote in the window, Web row (r), close. key: 2880. owner:lead. **Filed**: 2026-12-27 by Lead.
-- **2881: ruled (ask, save nothing; CXO's line; Arch's helper shape);** owed: build, runs, review (Arch, CXO), squash, Web rows (v), (w). key: 2881. owner:lead. **Filed**: 2026-12-27 by Lead.
+- **2881: built, local commit on `lead/2881-unread-time-amount`;** owed: wide run result, push, review (Arch, CXO), squash, promote, Web rows (v), (w). key: 2881. owner:lead. **Filed**: 2026-12-27 by Lead.
