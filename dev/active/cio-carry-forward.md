@@ -10,6 +10,8 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
+**Owed (12-28, overnight):** key: flyctl-sitting-3-rules; to: pard; **Filed**: 2026-12-28. Go sent 03:12 (mediajunkie `5855c86b94`). When Pard reports the new version: `gen-fly-permissions.py --check`, regenerate, check again, then tell Pard and HOST.
+
 **Now (12-27 STOP, 22:07 fire).** Mail 0; owed 0 open (7 of 7 closed); 0 owed over 24h; main 14 of 14 green.
 - **Today:** shim PATH wording fixed (`b5f0586652`; Pard told, mediajunkie `3fc2c3466f`); m-43 instance 12 landed (comments and docs that state facts about other files give a denominator or are written as a rule); Janus's three draft session-memory standards answered with Piper evidence (designinproduct `2d4534e3b5`), no reply asked. Three restart handoffs (`8bfc18d8c6`, `06ef30a18b`, `ef8876af57`).
 - **2600 class (b) 2** waits on the cutover commit (not on main at 22:07). The plan's MANIFEST-retirement table is `393020e072`; the cutover removes the regenerator and its test, the MANIFEST files, cohort-status's `m` column, and the tick's two MANIFEST lines, and adds Arch's `--today`/`--execute` refusal (01MASXTD98). Send the diff to HOST and Arch with the delete-module-safely sweep.
