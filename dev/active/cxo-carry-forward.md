@@ -27,3 +27,4 @@ max_age_days: 1
 **CIO numbers trial:** counted Mon 12-28 START (mails carrying counts from a file go out with `--evidence FILE`).
 **Mail habits:** never read through a pipe, head, `$(...)` or `>/dev/null`; a send is held while mail to me is unread (read plain, resend); the `sent <ID>` line is the only proof; a review's trailer id is the review mail's own id, not the ruling mail (I got that wrong once on 2875, corrected 01MAXED5DH); the clock hook refuses an estimated minute.
 **Next START (12-28):** Step 0 DAY-CLOSED check on 12-27; mail; whether the next promotion went and Web's reads; 2881 build; the 2879 run; CIO numbers count; standing items.
+**Before the 12-28 log exists (06:04):** Exec's Monday walk, my item 3 (xian's admin Settings screenshot): answered drop-as-ask-to-xian, Web may read it from an admin seat account if one exists (mail 01MAYFH9DA51X09EACQXN8DX8H). Log it at the 12-28 START.
