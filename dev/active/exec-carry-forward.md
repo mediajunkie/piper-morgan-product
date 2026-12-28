@@ -17,7 +17,7 @@
 
 
 ## Resume here (Mon 12-28 START)
-- **START done 06:01.** Open from it: (1) CIO's full read of 2608, after CIO's 10:07 fire, then put it to xian with the widen, keep or stop choice; (2) Web looks at seat-github-1's GitHub connection (01MAYG9H7BRHGNA5KAYK0BQBEQ); if it needs reconnecting, card that one; (3) Ship #075 is xian's Monday writing, for Tue 12-29.
+- **START done 06:01.** Open from it: (1) CIO's full read of 2608, after CIO's 10:07 fire, then put it to xian with the widen, keep or stop choice; (2) nothing on GitHub reconnects unless Web says seat-github-1 fails its first live read (01MAYGBYGJMJEYMR80ZD3X18YB); (3) Ship #075 is xian's Monday writing, for Tue 12-29.
 - **Lead's morning promotion** (window opens 07:00): 2880, 2875 and 2879 are landed, not served. Web reads after, plus a self-host browser run for 2879. 2881 has its reviews in and is not landed yet. Update the rollup's 2879 line once Web has read it.
 - **xian is off for the holiday weekend** but worked lightly on 12-25 and 12-26. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
 - **Served:** beta f082af13f4 (promotion 116: 2878, 2319), read live 19:53 on 12-27. Web read all six of 12-27's promotions. Closed 12-27: 2846, 2861, 2862, 2864 to 2871, 2873, 2874 (2869 and 2871 measured, not fixed). Also closed: 2877, 2878, 2319. Open: 2872 (no served turn reaches its wording), 2875, 2876, 2881, 2879 (setup order, xian's point), 2880. 2796's router wording is a NO-GO (12-26); it rides 2810 (choice 4; serving needs xian's own yes, through me). Four admin pages stay unread since 2845.
