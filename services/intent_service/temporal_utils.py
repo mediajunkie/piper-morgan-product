@@ -252,7 +252,19 @@ def parse_reminder_time(
     Issue 2524 (Arch, 2026-12-18): one parser, two policies. The patterns live once, in
     ``read_time_expression``; this wrapper adds only the fallback, so every answer it gave
     before the split is the answer it gives now.
+
+    Issue 2319: one exception, checked first. When the message holds a written date
+    the reader does not read (``unread_written_date``), the answer is ``(None,
+    UNREAD_DATE_PREFIX + token)`` whatever else the message holds, and the caller asks
+    instead of saving a time under a title that still names another day.
     """
+    # Issue 2319 (Arch, mails 01MAWRW5CFYD9AKX6M1TYY3KJE and 01MAWYFCVK6WF62PH4WH9N72WX):
+    # the message holds a written date the reader does not read. Asked first, whatever
+    # else the reader would read: "on 12/30 at 3pm" must not save today at 3pm. No
+    # time and no fallback, so the handler asks and nothing is saved.
+    token = unread_written_date(message)
+    if token is not None:
+        return (None, f"{UNREAD_DATE_PREFIX}{token}")
     read = read_time_expression(message, user_timezone)
     if read is not None:
         return read
@@ -613,6 +625,82 @@ def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[dat
         if candidate >= earliest:
             return candidate
     return None
+
+
+# Issue 2319 (Arch, mail 01MAWRW5CFYD9AKX6M1TYY3KJE): a guard, not a reader. It can only
+# stop a reminder's fallback write, never make one, and it reads no date from the token.
+# ``parse_reminder_time`` returns ``(None, UNREAD_DATE_PREFIX + token)`` for it.
+UNREAD_DATE_PREFIX = "unread-date:"
+_TOKEN_EDGE_CHARACTERS = ".,!?;:\"'“”‘’()"
+
+
+def _month_and_day(first: str, second: str) -> bool:
+    """Two numbers that are a month and a day in either order: "12/30" or "30/12"."""
+    a, b = int(first), int(second)
+    return (1 <= a <= 12 and 1 <= b <= 31) or (1 <= a <= 31 and 1 <= b <= 12)
+
+
+def _numbers_shaped_like_a_date(word: str) -> bool:
+    """Digits written as a date, by closed checks (CXO's bounds, mails
+    01MAWYDMSVS54E3FF0ZFQV0539 and 01MAX3FH7VV7QAHKQQ12EPRMZ5):
+
+    - with ``/``: two numbers of one or two digits that are a month and a day in
+      either order ("12/30", "30/12"), and optionally a year of two or four digits
+      ("12/30/2026"); or a four-digit year first ("2026/12/30"). "13/30" is no date.
+      "1/2" is one, though it may be half a pound of butter, and so is "24/7"
+      (24 July): accepted false asks, which stop a write and quote what was read.
+    - with ``-``: three parts only, a four-digit year first or a two- or four-digit
+      year last ("2026-12-30", "12-30-26"). Two parts are a range ("in 2-3 hours") or
+      a phone number ("555-1234"), not a date.
+
+    This does not say which order was meant. It reads no date."""
+    for separator in ("/", "-"):
+        parts = word.split(separator)
+        if len(parts) not in (2, 3) or not all(part.isdigit() for part in parts):
+            continue
+        lengths = [len(part) for part in parts]
+        if len(parts) == 3 and lengths[0] == 4 and lengths[1] <= 2 and lengths[2] <= 2:
+            return True
+        if lengths[0] > 2 or lengths[1] > 2:
+            continue
+        if len(parts) == 3 and lengths[2] in (2, 4):
+            return separator == "-" or _month_and_day(parts[0], parts[1])
+        if len(parts) == 2 and separator == "/":
+            return _month_and_day(parts[0], parts[1])
+    return False
+
+
+def unread_written_date(message: str) -> Optional[str]:
+    """Issue 2319: the first thing in ``message`` written as a calendar date that the
+    time reader does not read, as the person wrote it, or ``None``. The one place this
+    rule lives: ``parse_reminder_time`` and the reminder consent gate both ask it
+    first. Today the reader reads no written date, so any such token is unread; when
+    it learns these forms (issue 2876), this function returns ``None`` for a date that
+    was read, here and nowhere else. Two shapes, both closed checks with no pattern:
+
+    - digits with ``/`` or ``-`` between, in a date's shape (``_numbers_shaped_like_a_date``);
+    - a month word followed directly by a day number ("Dec 30", "December 30th").
+      A month word alone is not a date ("the may report").
+
+    This reads no date. It says only that the person wrote one, so a caller can ask
+    instead of writing a time that leaves the date behind."""
+    words = [w.strip(_TOKEN_EDGE_CHARACTERS) for w in (message or "").split()]
+    for index, word in enumerate(words):
+        if not word:
+            continue
+        if _numbers_shaped_like_a_date(word):
+            return word
+        if word.lower() in _MONTH_WORDS and index + 1 < len(words):
+            day = _day_number(words[index + 1].lower())
+            if day is not None and 1 <= day <= 31:
+                return f"{word} {words[index + 1]}"
+    return None
+
+
+def label_as_written(label: str) -> str:
+    """A ``parse_reminder_time`` label for echoing to the person: the written date
+    itself, without the marker that says it went unread."""
+    return label[len(UNREAD_DATE_PREFIX) :] if label.startswith(UNREAD_DATE_PREFIX) else label
 
 
 class DueDayReading(NamedTuple):
