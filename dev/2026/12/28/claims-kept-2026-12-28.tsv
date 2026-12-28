@@ -1,0 +1,43 @@
+01MAD90G13	B	ppm: 6 new rows, not 7
+01MADHWBKA	C	lead: B1 was my mistake in the ask
+01MADRCR58	C	lead: '4 bound, 6 shown' may be a probe artefact (01MADSC65B is its follow-up, not counted again)
+01MAF64YS5	D	host: 2776 stage 1 starts after CXO's ruling
+01MAG475P0	D	arch: your trace is right (issue corrected)
+01MAG86D9E	D	exec: the router does see session state
+01MAGM9FX4	C	lead: Read 2 was my wrong expectation
+01MAHKJV5M	B	exec: ten grouped lines, not eight; 38 issues, not 37
+01MAHNQVM9	D	host: 2788 delta read backwards
+01MAJ9REDT	D	exec: router explainer, option 2 as written was wrong
+01MAJAC7CS	E	host: time in my field-table mail
+01MAJAKF1B	D	arch: explainer corrected (D4a)
+01MAJAS0FN	D	cxo: my half of the explainer (my slip)
+01MAJCZE66	D	ppm: 2796 and 2776 clearing rows corrected
+01MAM8KX7D	D	ppm: goal 4 corrected to met
+01MAMRYBSZ	D	ppm: goal 2 corrected (snapshot, not a yes)
+01MAMY9XGW	D	arch: my ruling was keyed wrong
+01MAN12TRQ	B	lead: ceiling 10693 leaves no room, 10695
+01MAN1BNH5	D	ppm: sprint 6 slip on 2662 and 2663
+01MAPKS2FE	?	web: workstream review correction (three lines)
+01MAQ49JHM	D	arch: my main-ci-status claim corrected
+01MAQ4C2E3	D	cxo: 'built word' point withdrawn, the line is model-written
+01MAQ6A7MS	D	cio: CITATIONS corrected (ONNX Runtime is installed)
+01MAQADZR1	D	host: no extra row allowed for Web's save and remove
+01MAR9PD3F	D	arch: 2841 guess withdrawn
+01MAR9PVW3	D	arch: my 12-24 D1 premise
+01MARD4ESB	C	arch: my landing-validation method was broken
+01MARD7MB5	D	lead: list of differences was incomplete
+01MASGPFXH	B	lead: 21 samples, not 30
+01MASGY4NP	D	arch: my row-3 read was wrong
+01MASVV2SY	D	arch: my 2808 note was wrong
+01MAT9GD2P	D	arch: my claim about the 2755/2771 path was wrong
+01MATQNGZR	B	lead: 2796 table 2 PLANNED, corrected call count
+01MATS3K5D	D	arch: 2862 my cause was wrong
+01MATYREFP	A	arch: Arch-Review trailer id correction
+01MAWFFRJF	D	ppm: the delete fix rides 2873
+01MAWSWYG8	C	lead: my probes were the handler, not the turn
+01MAX3CV8N	?	lead: a claim of mine corrected
+01MAXED5DH	A	cxo: CXO-Review trailer id correction
+01MAYM43K8	B	cxo: 9 of 10 rows judged, not 11 of 12
+01MAYN62TG	D	arch: my single-message guess was wrong
+01MAYQ1QZ1	D	arch: 2885 is routine
+01MAYRH1MM	B	lead: my count was wrong (7 chat builders in 5 files)
