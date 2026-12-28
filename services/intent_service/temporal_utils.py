@@ -634,29 +634,39 @@ UNREAD_DATE_PREFIX = "unread-date:"
 _TOKEN_EDGE_CHARACTERS = ".,!?;:\"'“”‘’()"
 
 
-def _numbers_shaped_like_a_date(word: str) -> bool:
-    """Digits written as a date, by closed checks (CXO's bounds, mail
-    01MAWYDMSVS54E3FF0ZFQV0539):
+def _month_and_day(first: str, second: str) -> bool:
+    """Two numbers that are a month and a day in either order: "12/30" or "30/12"."""
+    a, b = int(first), int(second)
+    return (1 <= a <= 12 and 1 <= b <= 31) or (1 <= a <= 31 and 1 <= b <= 12)
 
-    - with ``/``: a first part from 1 to 12 and a second from 1 to 31, each of one or
-      two digits, and optionally a year of two or four digits ("12/30", "12/30/2026").
-      "24/7" is no date. "1/2" is one, though it may be half a pound of butter.
+
+def _numbers_shaped_like_a_date(word: str) -> bool:
+    """Digits written as a date, by closed checks (CXO's bounds, mails
+    01MAWYDMSVS54E3FF0ZFQV0539 and 01MAX3FH7VV7QAHKQQ12EPRMZ5):
+
+    - with ``/``: two numbers of one or two digits that are a month and a day in
+      either order ("12/30", "30/12"), and optionally a year of two or four digits
+      ("12/30/2026"); or a four-digit year first ("2026/12/30"). "13/30" is no date.
+      "1/2" is one, though it may be half a pound of butter, and so is "24/7"
+      (24 July): accepted false asks, which stop a write and quote what was read.
     - with ``-``: three parts only, a four-digit year first or a two- or four-digit
       year last ("2026-12-30", "12-30-26"). Two parts are a range ("in 2-3 hours") or
-      a phone number ("555-1234"), not a date."""
-    slash = word.split("/")
-    if len(slash) in (2, 3) and all(part.isdigit() for part in slash):
-        short = len(slash[0]) <= 2 and len(slash[1]) <= 2
-        year_ok = len(slash) == 2 or len(slash[2]) in (2, 4)
-        if short and year_ok and 1 <= int(slash[0]) <= 12 and 1 <= int(slash[1]) <= 31:
+      a phone number ("555-1234"), not a date.
+
+    This does not say which order was meant. It reads no date."""
+    for separator in ("/", "-"):
+        parts = word.split(separator)
+        if len(parts) not in (2, 3) or not all(part.isdigit() for part in parts):
+            continue
+        lengths = [len(part) for part in parts]
+        if len(parts) == 3 and lengths[0] == 4 and lengths[1] <= 2 and lengths[2] <= 2:
             return True
-    dash = word.split("-")
-    if len(dash) == 3 and all(part.isdigit() for part in dash):
-        lengths = [len(part) for part in dash]
-        if lengths[0] == 4 and lengths[1] <= 2 and lengths[2] <= 2:
-            return True
-        if lengths[0] <= 2 and lengths[1] <= 2 and lengths[2] in (2, 4):
-            return True
+        if lengths[0] > 2 or lengths[1] > 2:
+            continue
+        if len(parts) == 3 and lengths[2] in (2, 4):
+            return separator == "-" or _month_and_day(parts[0], parts[1])
+        if len(parts) == 2 and separator == "/":
+            return _month_and_day(parts[0], parts[1])
     return False
 
 

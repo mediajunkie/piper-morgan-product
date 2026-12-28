@@ -307,8 +307,13 @@ def test_the_line_is_cxos_words():
         ("call mom on 12-30-26", "12-30-26"),
         ("call mom on December 30th", "December 30th"),
         ("pay rent may 5", "may 5"),
-        # As it falls, accepted by CXO: a false ask that stops a fallback write.
+        # As they fall, accepted by CXO (mail 01MAX3FH7VV7QAHKQQ12EPRMZ5): false asks
+        # that stop a fallback write. 24/7 is a token since day-first dates ask.
         ("buy 1/2 lb butter", "1/2"),
+        ("check the 24/7 line", "24/7"),
+        # Day first, and year first with slashes: both saved tomorrow 9 AM before.
+        ("call mom on 30/12", "30/12"),
+        ("call mom on 2026/12/30", "2026/12/30"),
     ],
 )
 def test_what_counts_as_a_written_date(message, token):
@@ -323,9 +328,10 @@ def test_what_counts_as_a_written_date(message, token):
         "send the may report",
         "call 555-1234",
         # CXO's condition (mail 01MAWYDMSVS54E3FF0ZFQV0539): a range of hours is not a
-        # date, and neither is 24/7. Both keep the fallback they had.
+        # date. It keeps the fallback it had.
         "stretch in 2-3 hours",
-        "check the 24/7 line",
+        "call mom on 0/5",
+        "call mom on 12/32",
         "call mom on 12-30",
         "call mom on 13/30",
         "call mom on the 30th",
