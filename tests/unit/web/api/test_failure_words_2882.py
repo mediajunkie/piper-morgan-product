@@ -23,6 +23,7 @@ from services.ui_messages.user_friendly_errors import (
     CHECK_BEFORE_RETRY_LINE,
     UNKNOWN_FAILURE_LINE,
     WRITE_CONTEXTS,
+    usage_limit_sentence,
     user_friendly_errors,
 )
 from web.api.routes.intent import LOST_CONNECTION_LINE, _extract_degradation_message
@@ -183,6 +184,84 @@ def test_a_failed_write_says_to_check_and_never_to_just_try_again(context, error
     assert CHECK_BEFORE_RETRY_LINE in reply, reply
     assert "try again in a moment" not in reply.lower(), reply
     assert f"while {context}" in reply
+
+
+def _every_entry():
+    """Every table entry, and the fallback an unmatched error gets."""
+    entries = []
+    for i, (pattern, entry) in enumerate(user_friendly_errors.error_patterns.items()):
+        entry = dict(entry)
+        if entry["category"] == "llm_usage_limit":
+            # This entry's message is written when it is matched (issue 2107).
+            entry["message"] = usage_limit_sentence("")
+        entries.append((f"entry {i}: {pattern[:40]}", entry))
+    entries.append(("fallback", user_friendly_errors.make_user_friendly(Exception("\x00"))))
+    return entries
+
+
+_ENTRIES = _every_entry()
+
+
+def test_the_outage_entry_keeps_its_advice_and_ends_on_the_check_line():
+    """CXO's words (mail 01MAZ4KYP4909THYK43J28R59M): two sentences, and on a write the
+    last becomes the check line. The conversational format keeps one recovery sentence,
+    so the advice joins the message and the check line is what remains."""
+    reply = user_friendly_errors.get_conversational_error(
+        Exception("All configured LLM providers failed"), context="creating a new issue"
+    )
+    assert reply.endswith(
+        "I couldn't reach a language model just now. If you've added your own API key, "
+        "check it under Settings → LLM API Keys; otherwise this is usually a brief outage. "
+        + CHECK_BEFORE_RETRY_LINE
+    ), reply
+
+
+def test_the_outage_entry_keeps_its_retry_sentence_on_a_read():
+    reply = user_friendly_errors.get_conversational_error(
+        Exception("All configured LLM providers failed"), context="reviewing that issue"
+    )
+    assert reply.endswith("otherwise this is usually a brief outage. Try again in a moment."), reply
+    assert CHECK_BEFORE_RETRY_LINE not in reply
+
+
+def test_the_entry_list_is_the_whole_table():
+    assert len(_ENTRIES) == len(user_friendly_errors.error_patterns) + 1
+    assert len(_ENTRIES) >= 20, len(_ENTRIES)
+    assert _ENTRIES[-1][1]["category"] == "unknown"
+
+
+@pytest.mark.parametrize("context", sorted(WRITE_CONTEXTS))
+@pytest.mark.parametrize("entry", [e for _, e in _ENTRIES], ids=[name for name, _ in _ENTRIES])
+def test_no_entry_tells_a_failed_write_to_try_again_in_a_moment(monkeypatch, context, entry):
+    """Arch's pin (mail 01MAZ4GTBFJDK86SP7E5JWWGGG): every entry, rendered in each write
+    context, never says "try again in a moment" in any case or position, and an entry
+    that had a retry sentence says CHECK_BEFORE_RETRY_LINE exactly once. The swap reads
+    whole sentences, so an entry that words its retry another way fails here."""
+    monkeypatch.setattr(
+        user_friendly_errors, "make_user_friendly", lambda *args, **kwargs: dict(entry)
+    )
+    reply = user_friendly_errors.get_conversational_error(Exception("x"), context=context)
+    had_retry = "try again in a moment" in f"{entry['message']} {entry['recovery']}".lower()
+    assert "try again in a moment" not in reply.lower(), reply
+    assert reply.count(CHECK_BEFORE_RETRY_LINE) == (1 if had_retry else 0), reply
+
+
+def test_the_pin_sees_a_retry_worded_inside_a_longer_sentence(monkeypatch):
+    """The form the pin exists for: lower case, after a dash, inside a sentence. The
+    swap does not read it, so the reply still says it and the pin's first check fails."""
+    entry = {
+        "message": "I couldn't reach a language model just now.",
+        "recovery": "This is usually a brief outage — try again in a moment.",
+        "severity": "error",
+        "category": "llm",
+    }
+    monkeypatch.setattr(
+        user_friendly_errors, "make_user_friendly", lambda *args, **kwargs: dict(entry)
+    )
+    reply = user_friendly_errors.get_conversational_error(
+        Exception("x"), context="creating a new issue"
+    )
+    assert "try again in a moment" in reply.lower()
 
 
 def test_a_failed_read_keeps_the_retry_sentence():

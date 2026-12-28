@@ -226,6 +226,18 @@ def _check_before_retrying(text: str) -> str:
     return text
 
 
+def _keep_the_closing_instruction(message: str, recovery: str) -> tuple[str, str]:
+    """The conversational format keeps a recovery's first sentence only. Where a
+    recovery closes on the retry sentence or the check line after other advice, that
+    advice joins the message, so the closing instruction is never the part cut."""
+    for line in (CHECK_BEFORE_RETRY_LINE, *_RETRY_SENTENCES):
+        if recovery.endswith(line) and recovery != line:
+            before = recovery[: -len(line)].strip()
+            if before.endswith("."):
+                return f"{message} {before}", line
+    return message, recovery
+
+
 class UserFriendlyErrorService:
     """Service to convert technical errors into helpful user messages"""
 
@@ -289,7 +301,9 @@ class UserFriendlyErrorService:
             },
             r"all configured llm providers failed": {
                 "message": "I couldn't reach a language model just now.",
-                "recovery": "If you've added your own API key, check it under Settings → LLM API Keys; otherwise this is usually a brief outage — try again in a moment.",
+                # Issue 2882 (CXO, mail 01MAZ4KYP4909THYK43J28R59M): the retry is its own
+                # sentence, so a failed write swaps it for CHECK_BEFORE_RETRY_LINE.
+                "recovery": "If you've added your own API key, check it under Settings → LLM API Keys; otherwise this is usually a brief outage. Try again in a moment.",
                 "severity": ErrorSeverity.ERROR,
                 "category": "llm",
             },
@@ -538,6 +552,7 @@ class UserFriendlyErrorService:
             # cannot know. The reply never tells the person to simply try again.
             message = _check_before_retrying(message)
             recovery = _check_before_retrying(recovery)
+        message, recovery = _keep_the_closing_instruction(message, recovery)
         severity = friendly_error["severity"]
 
         # Get severity value for consciousness function
