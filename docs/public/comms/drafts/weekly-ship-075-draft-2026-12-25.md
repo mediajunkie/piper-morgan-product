@@ -127,18 +127,18 @@ Here are the planned goals:
 
 **Example from this week**
 - If you told Piper "add a todo: tomorrow call mom," it used to save "call mom" and could lose the date. The fix passed all its tests and went to beta on Friday morning.
-- Web then tried it on the live app. With the date typed first, it worked. With the date typed last ("call mom tomorrow"), Piper kept every word but set no due date.
+- Web then tried it on the live app. With the date typed first, it worked. With the date typed last ("call mom tomorrow"), Piper caught every word but still set no due date.
 - The tests had handed the code a due date. On the live app, that date has to come from the router (the step that works out what you're asking for), and the router almost never sent one.
-- Lead owned the miss within minutes, then measured the router directly to see when it does send a date.
-- The issue closed that day with a smaller promise: a date typed first becomes a due date, and a date typed last stays in the title, so no words are lost. Handling dates typed last is still on the list.
+- Lead took ownership of the gap  within minute and measured the router directly to see when it does send a date.
+- The issue closed that day with a smaller promise: a date typed first becomes a due date, and a date typed last stays in the title, so no words are lost (for now: handling dates typed last is still on the list of things to that need fixing).
 
 **Why it matters**
 - Every test passed, and a person could still have added a to-do for tomorrow and ended up with no due date.
-- It took someone using the live app, and reading the whole result, to see it.
+- It took someone (or, in this case, an agent) using the live app, and reading the whole result, to see it.
 
 **Application beyond this week**
-- When a test feeds in a value, ask who supplies that value in real life. Then check that they really do.
-- Before calling something done, try it the way a person would, including the ways you didn't plan for.
+- When a test feeds in a value, ask for the expected source of that value and then check that it comes from where it should.
+- Before calling something done, try it the way a real person would, including ways you didn't plan for up front (this helps avoid the whole "teaching to the test" problem that delivers narrow brittle solutions).
 
 **Related patterns**
 - **#074, "A hook inherits from its parent":** there too, the problem was outside the code being reviewed.
