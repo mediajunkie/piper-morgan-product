@@ -13,7 +13,7 @@ This week I realized that even agents need a holiday schedule. We had loaded up 
 The Piper Morgan agent team nonetheless closed 28 of 38 issues, with this progress against the sprint goals:
 
 - **Met:** the first cohort of testers is in and supported.
-- **Met:** projects and documents implementations planned
+- **Met:** projects and documents implementations planned.
 - **Partly met:** the outside review's fixes, 11 of 15.
 - **In process:** the process stretch goal: The checks are in place, but the wider rate of corrections (3.6 per 100) isn't falling yet.
 - **Converted to a rule:** Piper must exhibit the same behavior on Anthropic and OpenAI. No account on OpenAI hit a gap, so there is nothing to score yet.
@@ -33,7 +33,7 @@ The team is still opening more issues than we close. I see this as information, 
 
 Most of the work was focused on supporting a common daily need: the to-do list. Here's what a person can do at the end of this week that they couldn't the week before:
 
-- **See when things are due.** "Show my to-dos" prints each due date (2794), and the date info survives when Piper has to ask which project first to clarify.
+- **See when things are due.** "Show my to-dos" prints each due date, and the date info survives when Piper has to ask which project first to clarify.
 - **Have Piper act on the right item.** Pick by number, by name, or by plain-language reference (such as "the overdue one"), to delete, complete or clear a to-do. (In that example, if no to-do is overdue, Piper will say so.)
 - **Have a chance to confirm an action with multiple changes.** "Mark them done" gets a "yes or no" first (before, it could complete a whole list without verifying first).
 - **Ask "What can you do?"** and hear about the to-do and reminder capabilities.
@@ -44,7 +44,7 @@ Most of the work was focused on supporting a common daily need: the to-do list. 
 - **Read privacy commitments and terms of service on the pipermorgan.ai website that match the product's current functionality** (and Google Analytics is turned off until an opt-in banner for site visitors goes live).
 
 Some issues found in agent-run testing this week:
-- The request "tomorrow, add a to-do to buy milk" adds nothing
+- The request "tomorrow, add a to-do to buy milk" adds nothing.
 - On OpenAI, Piper can still call a partial list complete (as distinct from how Anthropic handles it).
 - The CXO closed 24 UX issues, which is great, but 69 remain open.
 
@@ -129,8 +129,8 @@ Here are the planned goals:
 - If you told Piper "add a todo: tomorrow call mom," it used to save "call mom" and could lose the date. The fix passed all its tests and went to beta on Friday morning.
 - Web then tried it on the live app. With the date typed first, it worked. With the date typed last ("call mom tomorrow"), Piper caught every word but still set no due date.
 - The tests had handed the code a due date. On the live app, that date has to come from the router (the step that works out what you're asking for), and the router almost never sent one.
-- Lead took ownership of the gap  within minute and measured the router directly to see when it does send a date.
-- The issue closed that day with a smaller promise: a date typed first becomes a due date, and a date typed last stays in the title, so no words are lost (for now: handling dates typed last is still on the list of things to that need fixing).
+- Lead took ownership of the gap within minutes and measured the router directly to see when it does send a date.
+- The issue closed that day with a smaller promise: a date typed first becomes a due date, and a date typed last stays in the title, so no words are lost (for now: handling dates typed last is still on the list of things that need fixing).
 
 **Why it matters**
 - Every test passed, and a person could still have added a to-do for tomorrow and ended up with no due date.
