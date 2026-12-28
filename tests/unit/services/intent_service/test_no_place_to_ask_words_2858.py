@@ -18,7 +18,10 @@ import pytest
 
 from services.domain.models import Intent, Todo
 from services.intent_service import clear_todos
-from services.intent_service.todo_handlers import TodoIntentHandlers
+from services.intent_service.todo_handlers import (
+    TodoIntentHandlers,
+    delete_no_place_to_ask_line,
+)
 from services.shared_types import IntentCategory
 
 SERVICES = Path(__file__).resolve().parents[4] / "services"
@@ -29,9 +32,9 @@ SEVERAL_COMPLETE = (
     "I can mark several at once, but I can't ask you to confirm here. "
     "Nothing has been changed. Try them one at a time: 'complete to-do 1'."
 )
-SEVERAL_DELETE = (
-    "I can delete several at once, but I can't ask you to confirm here. "
-    "Nothing has been deleted. Try them one at a time: 'delete to-do 1'."
+ONE_DELETE = (
+    f'I found the to-do "{VENDOR}", but I can\'t ask you to confirm here, '
+    "so I haven't deleted it. Nothing has been deleted."
 )
 CLEAR_LINE = (
     "I can ask you about several at once, but I can't do that here. Nothing has been "
@@ -89,18 +92,33 @@ async def test_several_to_complete_with_nowhere_to_ask(handlers):
 
 
 @pytest.mark.asyncio
-async def test_the_delete_line_with_nowhere_to_ask_as_it_falls(handlers):
-    """As it falls: since issue 2019 a delete confirms one item at most, so this line
-    is reached with ONE to-do picked, and still says "several". The old line did too.
-    Said to CXO in the review of this change; the words here are hers as ruled."""
+async def test_one_picked_for_delete_with_nowhere_to_ask_names_the_to_do(handlers):
+    """Since issue 2019 a delete confirms one item at most, so this line is reached
+    with one to-do picked. CXO's one-item words (mail 01MAYRK6ZTV5CPE2RMYB52S06T) name
+    it; the earlier "I can delete several at once" was untrue every time it showed."""
     offers = MagicMock()
     msg, armed = await handlers.handle_delete_todo_targets(
         _intent("delete_todo", f"delete {VENDOR}", [f"name:{VENDOR}"]), None, uuid4(), offers, "u"
     )
 
-    assert (msg, armed) == (SEVERAL_DELETE, False)
+    assert (msg, armed) == (ONE_DELETE, False)
     handlers.todo_service.delete_todo.assert_not_awaited()
     offers.set_pending_offer.assert_not_called()
+
+
+def test_the_delete_line_carries_the_date_words_the_confirm_would_show():
+    assert delete_no_place_to_ask_line("call mom", "todo", "due Dec 19") == (
+        'I found the to-do "call mom" (due Dec 19), but I can\'t ask you to confirm here, '
+        "so I haven't deleted it. Nothing has been deleted."
+    )
+    assert delete_no_place_to_ask_line("buy milk", "reminder").startswith(
+        'I found the reminder "buy milk", but'
+    )
+
+
+def test_the_several_form_for_delete_is_gone():
+    source = (SERVICES / "intent_service" / "todo_handlers.py").read_text()
+    assert "I can delete several at once" not in source
 
 
 def test_the_clear_line_is_cxos_words_and_both_places_say_it():
