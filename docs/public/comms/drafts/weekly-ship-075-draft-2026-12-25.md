@@ -25,7 +25,7 @@ The Piper Morgan agent team nonetheless closed 28 of 38 issues, with this progre
 
 The beta was updated 45 times this week (as compared with 29 updated builds the week before). At the end of the week, the first release with support for people hosting their own copy of the beta (v0.9.0.1) was ready for release and "on deck."
 
-Ongoing work on optimizing (shrinking) the chat model and moving to a single event loop continues.
+Ongoing work on optimizing (shrinking) the chat module and moving to a single event loop continues.
 
 The team is still opening more issues than we close. I see this as information, running ahead of human beta testers. As long as we are not spinning in place but revealing actual gaps and adding them to the roadmap against other priorities, the process is working as I expect.
 
@@ -41,12 +41,12 @@ Most of the work was focused on supporting a common daily need: the to-do list. 
 - **Sign in by email** as an alternative to signing in with your username.
 - **Have Piper remember which project you're discussing.** "Show me the todos in the Launch project" no longer asks which project.
 - **Keep your words out of Piper Morgan's logs.** Error logging no longer includes what you typed in the chat.
-- **Read privacy commitments and terms of service on the pipermorgan.ai website that match the product's current functionality (and Google Analytics is turned off until an opt-in banner for site visitors goes live).
+- **Read privacy commitments and terms of service on the pipermorgan.ai website that match the product's current functionality** (and Google Analytics is turned off until an opt-in banner for site visitors goes live).
 
 Some issues found in agent-run testing this week:
 - The request "tomorrow, add a to-do to buy milk" adds nothing
 - On OpenAI, Piper can still call a partial list complete (as distinct from how Anthropic handles it).
-- The CXO closed 24 UX issues, which is great, but 69 remain open..
+- The CXO closed 24 UX issues, which is great, but 69 remain open.
 
 ## 🔬 Methodology & process innovation
 
@@ -65,7 +65,7 @@ It also told us when to stop. Test after test failed to help Piper recognize whe
 
 ## 🌍 External relations & community
 
-The team ran the three scheduled pieces this week and announced a more relaxed holiday publishing scheduled, as much to give me some time off as to give you readers a break.
+The team ran the three scheduled pieces this week and announced a more relaxed holiday publishing schedule, as much to give me some time off as to give you readers a break.
 
 - Saturday, Dec 19: [It's Not a Plan If You Don't Read It First](https://pipermorgan.ai/blog/its-not-a-plan-if-you-dont-read-it-first/), insight
 - Tuesday, Dec 22: [Weekly Ship #074: Root Causes](https://pipermorgan.ai/shipping-news/weekly-ship-074-root-causes/)
@@ -95,7 +95,7 @@ All beta testers on the waiting list were invited in (the waiting list remains o
 
 The terms of service are ready for a legal review, although I do not yet have a lawyer lined up (or budgeted for) and would welcome support with that if anyone is inclined to offer some.
 
-**▸ Metrics**
+**Metrics**
 - **Sprint 4:** 28 of 38 closed
 - **Updates to beta:** 45 (74 over the two-week sprint)
 - **Issues filed / closed:** 126 / 71 (Production 118 / 65)
@@ -110,12 +110,13 @@ Here are the planned goals:
 
 1. Fix the faults testers hit on beta. (Two identified ones were fixed before the sprint began.)
 2. Document support, the first two parts: one record for every upload and saved output, then document deletion.
-3. Narrower permissions for the agents [, and an inventory of the phone and tablet screens. <= Exec: how is this part related to the first]
-4. A test of newer local LLMs to see if some of Piper Morgan's functionality can be run on its own server instead of relying on an API call to a consumer frontier-modelp provider. The first tests are to see if prompting improvements can close the initial clear quality gap.
+3. Narrower permissions for the agents.
+4. An inventory of how each screen works on a phone or tablet, before we build fixes.
+5. A test of newer local LLMs to see if some of Piper Morgan's functionality can be run on its own server instead of relying on an API call to a consumer frontier-model provider. The first tests are to see if prompting improvements can close the initial clear quality gap.
 
 # 🚧 Blockers & asks
 
-- My availability remains the biggest blocker on the team, holding up approval and setup of the private mail repo for about a week), the prompting discussion for about three days), and a renewal of OpenAI credits for one day.
+- My availability remains the biggest blocker on the team, holding up approval and setup of the private mail repo for about a week, the prompting discussion for about three days, and a renewal of OpenAI credits for one day.
 - Discovering 118 new Production issues on top of a 38-item sprint would challenge any team, but this was partly due to the spike involved with addressing faults discovered by an external tester. This is also why we pushed back some of the big planned refactors.
 - As noted above, I need legal support to review the draft terms of service.
 
