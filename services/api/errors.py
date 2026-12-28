@@ -252,14 +252,14 @@ class RateLimitError(APIError):
 
 ERROR_MESSAGES = {
     # Intent errors with contextual help
-    # ask-census: question answered by its own directive on the same line; nothing waits for a reply; CXO 2026-10-14
-    "INTENT_CLASSIFICATION_FAILED": "I couldn't understand that request. Try using natural language like 'Show me that issue' or 'Update my tasks'. Need help? Check our conversation guide at /docs/public/user-guides/legacy-user-guides/getting-started-conversational-ai.md",
-    # ask-census: question answered by its own directive on the same line; nothing waits for a reply; CXO 2026-10-14
-    "LOW_CONFIDENCE_INTENT": "I'm not sure what you're asking for. Did you mean to '{suggestions}'? For more examples, see our reference guide at /docs/public/user-guides/legacy-user-guides/understanding-anaphoric-references.md",
+    # Issue 2850: no message here names an address. The guide files these three pointed
+    # at are repo paths, and the app serves nothing at them.
+    "INTENT_CLASSIFICATION_FAILED": "I couldn't understand that request. Try using natural language like 'Show me that issue' or 'Update my tasks'.",
+    # ask-census: reaches no reply (the error has no raiser; issue 2884); nothing waits for an answer
+    "LOW_CONFIDENCE_INTENT": "I'm not sure what you're asking for. Did you mean to '{suggestions}'?",
     # Workflow errors with recovery guidance
     "WORKFLOW_TIMEOUT": "This task is taking longer than expected. I'll continue working on it in the background and notify you when complete. You can check status or try a simpler request in the meantime.",
     "TASK_FAILED": "I encountered an issue while {task_description}. {recovery_suggestion}. If this persists, try breaking your request into smaller steps.",
-    "CONTEXT_VALIDATION_FAILED": "{user_message}. For help with context and references, see /docs/public/user-guides/legacy-user-guides/conversation-memory-guide.md",
     # Integration errors with troubleshooting
     "GITHUB_RATE_LIMIT": "GitHub is temporarily limiting our requests. Please wait {retry_after} minutes before trying again. This helps ensure stable service for all users.",
     # ask-census: question answered by its own directive on the same line; nothing waits for a reply; CXO 2026-10-14

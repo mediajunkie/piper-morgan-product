@@ -139,31 +139,50 @@ class TestUserFriendlyErrors:
         assert "please check your input" in message.lower()
         assert "try again" in message.lower()
 
-    def test_user_guide_links_functional(self):
-        """#1204: every /docs/*.md link embedded in a user-facing ERROR_MESSAGES
-        entry must point to a file that exists.
+    def test_no_message_names_an_address(self):
+        """Issue 2850: no ERROR_MESSAGES entry names a path, a file or a link.
 
-        Validates the links *actually shown to users* (extracted from
-        ERROR_MESSAGES), not a hardcoded list that can silently drift from the
-        error content — the point is to protect users from dead links. The prior
-        version checked a fixed list at docs/user-guides/, which moved to
-        docs/public/user-guides/legacy-user-guides/ and broke."""
-        import os
-
+        Three entries pointed at guide files under /docs/, which are repo paths: the
+        app serves nothing there. Issue 1204's version of this test checked that each
+        such file existed on disk and required at least one link; a file on disk is not
+        an address a person can open, so the pin is now that there is none (Arch, mail
+        01MAYJCACV4DCMT2EPB4JCEGFA)."""
         from services.api.errors import ERROR_MESSAGES
 
-        link_re = re.compile(r"/?(docs/[\w./-]+\.md)")
-        checked = []
-        for key, message in ERROR_MESSAGES.items():
-            for match in link_re.finditer(message):
-                rel_path = match.group(1)  # strip any leading slash → repo-relative
-                checked.append((key, rel_path))
-                assert os.path.exists(
-                    rel_path
-                ), f"Dead doc link in ERROR_MESSAGES[{key!r}]: {rel_path}"
+        address_re = re.compile(
+            r"(?<![\w.])/[A-Za-z][\w./-]*"  # a path: /docs/..., /settings
+            r"|\b[\w./-]+\.(?:md|html?|pdf|txt)\b"  # a file name
+            r"|https?://|www\."  # a link
+        )
+        assert len(ERROR_MESSAGES) >= 15, len(ERROR_MESSAGES)
+        named = {
+            key: address_re.findall(message)
+            for key, message in ERROR_MESSAGES.items()
+            if address_re.search(message)
+        }
+        assert named == {}, f"ERROR_MESSAGES entries that name an address: {named}"
 
-        # Guard against a vacuous pass if the link format ever changes.
-        assert checked, "expected at least one /docs/*.md link in ERROR_MESSAGES to validate"
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "See /docs/public/user-guides/guide.md",
+            "Open /settings to fix it",
+            "Read getting-started.md",
+            "Go to https://example.com/help",
+            "Visit www.example.com",
+        ],
+    )
+    def test_the_address_pattern_sees_each_kind(self, text):
+        address_re = re.compile(
+            r"(?<![\w.])/[A-Za-z][\w./-]*|\b[\w./-]+\.(?:md|html?|pdf|txt)\b|https?://|www\."
+        )
+        assert address_re.search(text)
+
+    def test_the_context_validation_entry_is_gone(self):
+        """Issue 2850: the entry had no error class and no raiser."""
+        from services.api.errors import ERROR_MESSAGES
+
+        assert "CONTEXT_VALIDATION_FAILED" not in ERROR_MESSAGES
 
     def test_error_message_clarity(self):
         """Ensure messages are non-technical and clear"""

@@ -68,7 +68,7 @@ def store(monkeypatch):
         return "UTC"
 
     monkeypatch.setattr(TodoManagementService, "list_todos", _list)
-    monkeypatch.setattr("services.intent_service.context_assembler.user_timezone_name", _zone)
+    monkeypatch.setattr("services.utils.datetime_utils.user_timezone_name", _zone)
     return state
 
 

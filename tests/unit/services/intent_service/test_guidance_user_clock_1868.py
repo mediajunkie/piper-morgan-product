@@ -87,7 +87,7 @@ class TestGuidanceUsesTheUsersClockNotTheServers:
             stubs[2],
             stubs[3],
             patch(
-                "services.intent_service.canonical_handlers.user_timezone_name",
+                "services.utils.datetime_utils.user_timezone_name",
                 new=AsyncMock(return_value="Asia/Tokyo"),
             ),
             patch(
@@ -130,7 +130,7 @@ class TestGuidanceUsesTheUsersClockNotTheServers:
             stubs[2],
             stubs[3],
             patch(
-                "services.intent_service.canonical_handlers.user_timezone_name",
+                "services.utils.datetime_utils.user_timezone_name",
                 new=AsyncMock(return_value=None),
             ),
             patch(

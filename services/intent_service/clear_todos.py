@@ -350,6 +350,13 @@ def _clear_disclosure_clause() -> str:
 # Issue 2768. CXO, verbatim (mail 01MADR825DZV63SW6NW1KTRJEQ): the opening of the pick a
 # clear ask gets when it names no to-do. The tail is the clear pick's own.
 NO_TARGETS_OPENING = "I'm not sure which to-do you mean to clear. Here they are:"
+# Issue 2858 (CXO, on the issue): said when there is nowhere to hold the question.
+# "Session" is our word, not a person's.
+NO_PLACE_TO_ASK_LINE = (
+    "I can ask you about several at once, but I can't do that here. Nothing has been "
+    "changed. Try one at a time: 'complete to-do 1' or 'delete to-do 1'."
+)
+
 #: Issue 2872 (CXO's words, mail 01MAWAQY6V8YCEDEWSEX6DWR1N): a clear that names nothing
 #: lists the reminders that are due, so its heading says "due reminders". The standing
 #: no-list opening said "your reminders" over a list that left the upcoming ones out.
@@ -693,10 +700,7 @@ async def run_clear_todos(
         # rest of the function (mypy gate, #1436).
         return IntentProcessingResult(
             success=True,
-            message=(
-                "I can ask you about several at once, but I need a session to do "
-                "that. Try one at a time: 'complete to-do 1' or 'delete to-do 1'."
-            ),
+            message=NO_PLACE_TO_ASK_LINE,
             intent_data={"category": category, "action": intent.action},
         )
 
@@ -813,10 +817,7 @@ async def run_clear_todos(
     if offer_service is None or not session_id:
         return IntentProcessingResult(
             success=True,
-            message=(
-                "I can ask you about several at once, but I need a session to do "
-                "that. Try one at a time: 'complete to-do 1' or 'delete to-do 1'."
-            ),
+            message=NO_PLACE_TO_ASK_LINE,
             intent_data={"category": category, "action": intent.action},
         )
     from services.intent_service.reminder_copy import copy_noun

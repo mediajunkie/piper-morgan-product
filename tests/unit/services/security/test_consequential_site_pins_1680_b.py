@@ -144,7 +144,10 @@ class TestStandupSlackPostSite:
         skill.slack_service.post_message = AsyncMock(**post_kw)
         parent, audit = _recorder(skill.slack_service.post_message)
         with (
-            patch(f"{SKILL_MODULE}.user_timezone_name", new=AsyncMock(return_value="UTC")),
+            patch(
+                "services.utils.datetime_utils.user_timezone_name",
+                new=AsyncMock(return_value="UTC"),
+            ),
             patch.object(al.audit_logger, "log_consequential_action", audit),
         ):
             result = await skill._post_to_slack(_USER, {"text": "x"})
@@ -186,7 +189,10 @@ class TestStandupGithubItemsSite:
         skill.github_service.create_issue = AsyncMock(**create_kw)
         parent, audit = _recorder(skill.github_service.create_issue)
         with (
-            patch(f"{SKILL_MODULE}.user_timezone_name", new=AsyncMock(return_value="UTC")),
+            patch(
+                "services.utils.datetime_utils.user_timezone_name",
+                new=AsyncMock(return_value="UTC"),
+            ),
             patch.object(al.audit_logger, "log_consequential_action", audit),
         ):
             result = await skill._process_github_items(_USER, dict(self.STANDUP))

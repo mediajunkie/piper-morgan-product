@@ -304,8 +304,8 @@ class TestOneLooselyBoundItemAsksFirst:
         )
         assert armed is False
         assert msg == (
-            f'I found "{VENDOR}", but I need a session to confirm before marking it done. '
-            "Nothing has been changed."
+            f"I found \"{VENDOR}\", but I can't ask you to confirm here, so I haven't marked "
+            "it done. Nothing has been changed."
         )
         handlers.todo_service.complete_todo.assert_not_awaited()
         offers.set_pending_offer.assert_not_called()
