@@ -346,10 +346,15 @@ def _no_targets_opening(noun: str, pool_kind: str) -> Optional[str]:
 _nothing_left_sentence = nothing_left_sentence
 
 
-async def _candidate_pools(todo_handlers, todo_user_id, session_id, principal, tokens=()):
+async def _candidate_pools(
+    todo_handlers, todo_user_id, session_id, principal, tokens=(), said=None
+):
     # Issue 2823: the same rule complete and delete use (``_name_pools``), so the set
-    # this ask binds is the set the concrete op's re-entry resolves.
-    name_pool, pool_kind, named_in = await todo_handlers._name_pools(todo_user_id, list(tokens))
+    # this ask binds is the set the concrete op's re-entry resolves. Issue 2878: the
+    # noun said in this message goes with it, for the same reason.
+    name_pool, pool_kind, named_in = await todo_handlers._name_pools(
+        todo_user_id, list(tokens), said
+    )
     numbered = todo_handlers._recall_numbered_list(session_id, principal or todo_user_id)
     ordinal_pool: List[Any] = []
     ordinal_kind = pool_kind
@@ -460,8 +465,15 @@ async def run_clear_todos(
     original_message = intent.original_message or icx.get("original_message") or ""
 
     todo_handlers = intent_service.todo_handlers
+    from services.intent_service.reminder_copy import said_noun
+
     name_pool, pool_kind, ordinal_pool, ordinal_kind, named_in = await _candidate_pools(
-        todo_handlers, todo_user_id, session_id, principal, list(targets) + list(exclude)
+        todo_handlers,
+        todo_user_id,
+        session_id,
+        principal,
+        list(targets) + list(exclude),
+        said_noun(original_message),
     )
     if not name_pool:
         return IntentProcessingResult(
@@ -488,10 +500,11 @@ async def run_clear_todos(
         # agreeing): "clear my to-dos" names the whole list, so it reads every open
         # to-do, as a position does since issue 2867. With a reminder due it used to
         # list the due reminders under the to-do opening. The due reminders stay the
-        # pool for an ask that names no kind, or says reminders.
-        listed = named_in if noun != "reminder" and pool_kind == "due reminders" else name_pool
+        # pool for an ask that names no kind, or says reminders. Issue 2878: that
+        # choice is now the shared pool rule's (``_name_pools``), so ``name_pool`` is
+        # already the to-dos here.
         msg, armed = todo_handlers._no_list_ordinal_pick(
-            listed,
+            name_pool,
             noun,
             "clear",
             "",
