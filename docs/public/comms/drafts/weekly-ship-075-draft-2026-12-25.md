@@ -50,21 +50,18 @@ Some issues found in agent-run testing this week:
 
 ## 🔬 Methodology & process innovation
 
-[Exec, please write up or ask CIO to write up a brief draft of this section for me to revise.]
+This week's title comes from how the team tests changes to Piper's prompts. Each test calls a paid model, and the same request can get a different answer each time, so every request runs several times. Arch writes down the passing score before anyone sees a result.
 
-**▸ Write about**
-- The theme's home section: how a test with the pass mark set first runs in practice.
-- What it cost to be told no: a lot of failed tries, a few dollars, and no arguments.
-- The change of direction it led to: rewording a prompt stopped paying off, so the team stopped rewording.
+On Tuesday alone, six tests missed their marks. None of those six changes went live as tested. The six cost less than $4 in model calls, and each result was a quick decision.
 
-**▸ Facts**
-- On Tuesday 12-22 alone, six tests missed their pass marks. None of the six changes went live as tested (omnibus 12-22).
-- **The near miss** (12-22): a new wording fixed its target 6 times out of 6, where the live version managed 0. It also slipped on one neighboring request, 5 of 6 against a mark of 6 of 6. It didn't ship. Asking for more tries on just that row was refused, because that would be setting the mark after seeing the result (Arch, decisions.log 12-22 08:48).
-- **The tie** (12-19 to 12-21): two wordings for the spending-limit reply each met three of four marks on OpenAI. A tie rule had been written down before the results, so it chose, and nobody debated it (Arch, decisions.log 12-19 20:58 and 12-21 10:54).
-- **The mark can be wrong too** (12-23): Arch set one in the wrong place, where even the live version missed it. Arch said so, and restated it with a reason before the next run (decisions.log 12-23 11:55).
-- After try upon try at helping Piper follow its own question, the team stopped rewording and brought you the question. You said yes on 12-24 to building and testing two small AI calls (2809, 2810) and to measuring what today's router misses (2811).
-- Lead, Arch and CXO each named "bars set before a paid run" as the thing to keep.
-- Two short methods were written down: read the check before you act on it, and a decision waiting on a person needs someone to actually ask them. The second came from sprint 5's plan, which sat "waiting for xian" from 12-07 until Exec asked on 12-24.
+The closest call was a new wording that fixed its target request 6 times out of 6, where the live version managed 0. It also slipped on a neighboring request, getting 5 of 6 where the mark was 6 of 6. Arch ruled out running just that request again, because that would be setting the mark after seeing the result.
+
+Setting the bar first helped in other ways too:
+
+- **It settled a tie.** Two wordings for handling spending-limit requests each met three of four marks on OpenAI. A tie rule written two days earlier picked the winner.
+- **It made a bad mark easy to spot.** Arch set one mark that even the live version missed, said so, and restated it with a reason before the next run.
+
+It also told us when to stop. Test after test failed to help Piper recognize when someone is answering a question it just asked. So the team stopped rewording and brought the question to me. I approved building and testing two small, separate AI calls: one to read replies to its reminder question, and one to pick out the details of a to-do. I also approved measuring how often today's version loses track of a follow-up.
 
 ## 🌍 External relations & community
 
@@ -124,22 +121,27 @@ Here are the planned goals:
 
 # 🔎 This week's learning pattern: A test can pass and still miss
 
-[Exec, please also write up or ask CIO to write up a brief draft of this section in the usual format, for me to revise.]
+**Discovery**
+- A test that supplies its own answer can't tell you whether the real system would have come up with it.
 
-**▸ The five parts, with facts** (your pick, 12-25; "Set the Bar First" stays in the opening and the methodology section)
-- **Discovery:** A test that supplies its own answer can't show you whether the real system would have given it.
-- **Example from this week:**
-  - "Add a todo: tomorrow call mom" saved "call mom" and silently dropped the date (2524). The fix had every unit test passing when it went to beta on Friday 12-18.
-  - Web then tried five requests on the live app with the date at the end. All five kept every word, and all five showed "No due date". A sixth, with the date first, worked.
-  - The tests had handed the code a due date. In real use, the step before it (the router, which works out what you're asking for) almost never sent one: only when the date came first, and only on Anthropic.
-  - Lead owned the miss within minutes, then measured the router itself, which took 72 short calls and cost about 15 cents.
-  - It closed that day with a smaller promise: a date typed first is saved as a due date, and a date typed last stays in the title, so no word is lost.
-- **Why it matters:** every check was green, and a person would still have lost the date. Only trying it on the live app showed that.
-- **Application beyond this week:**
-  - When a test feeds in a value, ask who supplies it in real life, then check that they really do.
-  - Before calling something done, try it the way a person would and read the whole reply.
-  - A close cousin (12-24): CIO broke working code on purpose, six different ways in one day, and the tests still passed each time. They couldn't tell right from wrong.
-- **Related patterns:** #074's "A hook inherits from its parent" (the danger wasn't visible in the code under review), and #070's "The second reader catches what the first one missed".
+**Example from this week**
+- If you told Piper "add a todo: tomorrow call mom," it used to save "call mom" and could lose the date. The fix passed all its tests and went to beta on Friday morning.
+- Web then tried it on the live app. With the date typed first, it worked. With the date typed last ("call mom tomorrow"), Piper kept every word but set no due date.
+- The tests had handed the code a due date. On the live app, that date has to come from the router (the step that works out what you're asking for), and the router almost never sent one.
+- Lead owned the miss within minutes, then measured the router directly to see when it does send a date.
+- The issue closed that day with a smaller promise: a date typed first becomes a due date, and a date typed last stays in the title, so no words are lost. Handling dates typed last is still on the list.
+
+**Why it matters**
+- Every test passed, and a person could still have added a to-do for tomorrow and ended up with no due date.
+- It took someone using the live app, and reading the whole result, to see it.
+
+**Application beyond this week**
+- When a test feeds in a value, ask who supplies that value in real life. Then check that they really do.
+- Before calling something done, try it the way a person would, including the ways you didn't plan for.
+
+**Related patterns**
+- **#074, "A hook inherits from its parent":** there too, the problem was outside the code being reviewed.
+- **#070, "The second reader catches what the first one missed":** this time the second reader was someone using the app.
 
 ---
 
