@@ -31,6 +31,16 @@ Rows (``--rows``, comma-separated; default: all; none needs a real LLM key):
                run) and the repository list comes from a local MCP stub at
                GITHUB_MCP_SERVER_URL (Arch, decisions.log 2026-11-11 10:19).
 
+  2882-llm     chat turn while the model's API answers 500 (a scripted stub failure)
+               -> the humanizer's "I couldn't reach a language model just now…"
+  2882-malformed  chat turn where the model answers with text the classifier cannot
+               read -> the one generic line, "Something unexpected happened…"
+  2882-db      chat turn while the scratch database refuses the app role's connections
+               -> the spending-count line of issue 2547 ("…Nothing was sent…"): the
+               turn is refused before the route's own lost-connection line can be
+               reached, and the row reports that as what a person reads
+               (issue 2882, Arch's rows; mail 01MAYN7541TQF9SGPXRR0MPFX3).
+
 Arch's conditions for the database row (decisions.log 2026-11-10 19:02):
   1. the app connects as a NON-superuser login role (the compose role ``piper``
      is a superuser and ignores grants); the denial is PROVED with a probe query
@@ -70,6 +80,9 @@ PG_SUPERUSER = "piper"
 PG_PORT = os.environ.get("POSTGRES_PORT", "5433")
 SCRATCH_DB = "piper_fault_run"
 APP_ROLE = "piper_fault_app"
+# The tree's own environment when it has one. A side worktree has none, so the run
+# falls back to the interpreter this script was started with (issue 2882).
+PYTHON = str(ROOT / "venv/bin/python") if (ROOT / "venv/bin/python").exists() else sys.executable
 STRIPPED = (
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_BASE_URL",
@@ -143,7 +156,7 @@ def prepare_scratch_db() -> str:
         f"postgresql://{PG_SUPERUSER}:{_superuser_password()}@localhost:{PG_PORT}/{SCRATCH_DB}"
     )
     mig = subprocess.run(
-        [str(ROOT / "venv/bin/python"), "-m", "alembic", "upgrade", "head"],
+        [PYTHON, "-m", "alembic", "upgrade", "head"],
         cwd=ROOT,
         env=env,
         capture_output=True,
@@ -282,7 +295,7 @@ class Server:
         self.proc = subprocess.Popen(
             # --no-browser: main.py opens the default browser at startup otherwise, one
             # dead localhost tab per server start on the machine this runs on.
-            [str(ROOT / "venv/bin/python"), "main.py", "--no-browser"],
+            [PYTHON, "main.py", "--no-browser"],
             cwd=ROOT,
             env=env,
             stdout=self._log,
@@ -621,7 +634,7 @@ def _setup_2337(
         user_id = _psql_ok(f"SELECT id FROM users WHERE username = '{username}'", db=SCRATCH_DB)
         fake_grant = "fault-run-not-a-grant-" + secrets.token_hex(12)
         seed = subprocess.run(
-            [str(ROOT / "venv/bin/python"), "-c", SEED_2337, user_id, fake_grant],
+            [PYTHON, "-c", SEED_2337, user_id, fake_grant],
             cwd=ROOT,
             env=server.env,
             capture_output=True,
@@ -813,15 +826,30 @@ def _prompt_text(req: Dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+class StubFailure:
+    """A scripted upstream failure for ``LLMStub``: the HTTP status and the error body
+    the stub answers with. It is the row's fault, stated in the row's evidence."""
+
+    def __init__(self, status: int, error_type: str, message: str) -> None:
+        self.status = status
+        self.error_type = error_type
+        self.message = message
+
+    def as_evidence(self) -> Dict[str, Any]:
+        return {"status": self.status, "type": self.error_type, "message": self.message}
+
+
 class LLMStub:
     """Answers ``POST /v1/messages`` from a script (Arch, decisions.log 2026-11-11
-    06:55). Each rule is ``(name, needles, reply text)``; a request whose prompt holds
-    every needle gets that reply in the Messages API shape. A request no rule matches
+    06:55). Each rule is ``(name, needles, reply)``; a request whose prompt holds
+    every needle gets that reply in the Messages API shape. A reply that is a
+    ``StubFailure`` is answered as that HTTP error instead (issue 2882: a scripted
+    upstream failure, written down like any other answer). A request no rule matches
     is answered 500 and counted as unscripted, so a run never rests on an answer nobody
     wrote down. Records, per request: the rule, the model asked for, and whether the
     key header was the run's throwaway string (never the header itself)."""
 
-    def __init__(self, rules: List[Tuple[str, Tuple[str, ...], str]], fake_key: str) -> None:
+    def __init__(self, rules: List[Tuple[str, Tuple[str, ...], Any]], fake_key: str) -> None:
         import http.server
 
         self.rules = rules
@@ -858,6 +886,12 @@ class LLMStub:
                         "error": {"type": "api_error", "message": "unscripted"},
                     }
                     code = 500
+                elif isinstance(rule[2], StubFailure):
+                    body = {
+                        "type": "error",
+                        "error": {"type": rule[2].error_type, "message": rule[2].message},
+                    }
+                    code = rule[2].status
                 else:
                     body = {
                         "id": "msg_fault_run_stub",
@@ -938,7 +972,7 @@ def _seed_clear_preference(db_url: str, user_id: str) -> None:
         "sys.exit(0 if ok else 1)\n"
     )
     out = subprocess.run(
-        [str(ROOT / "venv/bin/python"), "-c", code],
+        [PYTHON, "-c", code],
         cwd=ROOT,
         env=env,
         capture_output=True,
@@ -1118,12 +1152,240 @@ def row_955(db_url: str, log_dir: Path) -> Dict[str, Any]:
         stub.close()
 
 
+# ── issue 2882: what a person reads when a chat turn fails ─────────────────
+#
+# Three rows through the chat route's last catch (``_extract_degradation_message``).
+# No served code is changed and no real provider is called: the model is the stub,
+# and each fault is an upstream that fails (a scripted model error, a model answer
+# that is not what the classifier can read, a database that refuses the app's role).
+
+HEALTHY_2882 = PHRASE_955  # a turn the stub's scripted answers carry to a reply
+PHRASE_2882_LLM = "what should I look at first this morning"
+PHRASE_2882_MALFORMED = "tell me how the week is shaping up"
+FAILURE_2882_LLM = StubFailure(500, "api_error", "Internal server error")
+MALFORMED_2882 = "scripted for issue 2882: this answer is not the JSON the classifier asks for"
+# Every turn first asks the boundary detector (services/ethics). Its answer is scripted
+# too, as an ordinary request, so that no answer in these rows is one nobody wrote.
+BOUNDARY_2882 = (
+    "boundary",
+    ("boundary-detection classifier",),
+    json.dumps(
+        {
+            "violation_detected": False,
+            "category": "none",
+            "confidence": 0.9,
+            "reasoning": "scripted for issue 2882: an ordinary product request",
+            "redirect_hint": None,
+        }
+    ),
+)
+OLD_WORDS_2882 = (
+    "docker",
+    "containers",
+    "i'll",
+    "let me",
+    "been notified",
+    "keep trying",
+    "keep working",
+)
+
+
+def _words_2882(reply: Any) -> Dict[str, Any]:
+    text = reply if isinstance(reply, str) else json.dumps(reply)
+    low = text.lower()
+    return {
+        "old_words_found": [w for w in OLD_WORDS_2882 if w in low],
+        "says_try_again_in_a_moment": "try again in a moment" in low,
+        "says_check_before_trying_again": "before you try again" in low
+        or "before trying again" in low
+        or "check it first" in low,
+        "says_nothing_changed": "nothing was changed" in low or "nothing changed" in low,
+        "says_nothing_was_sent": "nothing was sent" in low,
+    }
+
+
+def _route_errors(server: Server) -> List[str]:
+    """The route's own error line for each failed turn: its head, and its tail, where
+    the traceback ends with the exception that reached the route's last catch."""
+    return [
+        ln if len(ln) <= 700 else f"{ln[:260]} […] {ln[-420:]}"
+        for ln in server.log_lines("Intent route error")
+    ]
+
+
+def _setup_2882(
+    db_url: str, log_dir: Path, name: str, extra_rules: List[Tuple[str, Tuple[str, ...], Any]]
+) -> Tuple[Server, LLMStub, httpx.Client, str, Dict[str, Any]]:
+    """Server + scripted model + a scratch account, with one healthy turn proved."""
+    fake_key = "fault-run-not-a-key-" + secrets.token_hex(8)
+    stub = LLMStub(
+        extra_rules
+        + [
+            ("classifier", (HEALTHY_2882, "forget_clear_preference"), CLASSIFIER_955),
+            ("router", (HEALTHY_2882, '"operation"'), ROUTER_955),
+        ],
+        fake_key,
+    )
+    server = Server(
+        db_url,
+        log_dir,
+        name,
+        extra_env={
+            "ANTHROPIC_BASE_URL": stub.url,
+            "PIPER_INVERSION_LIVE_CATEGORIES": ALPHA_LIVE_MIRROR,
+        },
+    )
+    try:
+        server.wait_healthy()
+        client = _create_account(server)
+        healthy = _chat(client, HEALTHY_2882, fake_key)
+        if healthy["status"] != 200 or _route_errors(server):
+            raise NotRun(f"the healthy turn failed: {healthy}; {_route_errors(server)}")
+        if not any(h["rule"] == "classifier" for h in stub.hits):
+            raise NotRun(f"the healthy turn did not ask the scripted model: {stub.hits}")
+        unscripted = [h for h in stub.hits if h["rule"] is None]
+        if unscripted:
+            raise NotRun(f"the healthy turn asked the model something unscripted: {unscripted}")
+        return server, stub, client, fake_key, {"healthy_first": healthy}
+    except BaseException:
+        server.stop()
+        stub.close()
+        raise
+
+
+def _model_evidence_2882(server: Server, stub: LLMStub, fault_hits: List[Any]) -> Dict[str, Any]:
+    unscripted = [h for h in stub.hits if h["rule"] is None]
+    if unscripted:
+        raise NotRun(f"the server asked the model something unscripted: {unscripted}")
+    return {
+        "model": "the stub at ANTHROPIC_BASE_URL; every answer scripted in this file",
+        "stub_hits_by_rule_on_fault_turn": {
+            rule: sum(1 for h in fault_hits if h["rule"] == rule)
+            for rule in sorted({str(h["rule"]) for h in fault_hits})
+        },
+        "unscripted_requests": unscripted,
+        "requests_to_real_provider": [q for q in server.sink.requests if "anthropic" in q.lower()],
+        "sink_saw": sorted(set(server.sink.requests)),
+    }
+
+
+def row_2882_llm(db_url: str, log_dir: Path) -> Dict[str, Any]:
+    """The humanizer through the route: the model's API answers 500."""
+    server, stub, client, fake_key, facts = _setup_2882(
+        db_url,
+        log_dir,
+        "2882-llm",
+        # The provider is down for every call of the fault turn, the boundary call included.
+        [("fault-500", (PHRASE_2882_LLM,), FAILURE_2882_LLM), BOUNDARY_2882],
+    )
+    try:
+        before = len(stub.hits)
+        failed = _chat(client, PHRASE_2882_LLM, fake_key)
+        fault_hits = stub.hits[before:]
+        if not any(h["rule"] == "fault-500" for h in stub.hits[before:]):
+            raise NotRun(f"the scripted failure was never asked for: {stub.hits[before:]}")
+        return {
+            "row": "2882 (the model's API fails; the chat route's last catch)",
+            "fault": {"scripted_model_answer": FAILURE_2882_LLM.as_evidence()},
+            "request": f"POST /api/v1/intent {{message: {PHRASE_2882_LLM!r}}}",
+            **facts,
+            "status": failed["status"],
+            "route": failed["route"],
+            "reply": failed["reply"],
+            "words": _words_2882(failed["reply"]),
+            "route_error_log": _route_errors(server),
+            **_model_evidence_2882(server, stub, fault_hits),
+        }
+    finally:
+        server.stop()
+        stub.close()
+
+
+def row_2882_malformed(db_url: str, log_dir: Path) -> Dict[str, Any]:
+    """The default branch candidate: the model answers, and not with what was asked."""
+    server, stub, client, fake_key, facts = _setup_2882(
+        db_url,
+        log_dir,
+        "2882-malformed",
+        # The boundary call is answered properly; the classifier gets the unreadable text.
+        [BOUNDARY_2882, ("fault-malformed", (PHRASE_2882_MALFORMED,), MALFORMED_2882)],
+    )
+    try:
+        before = len(stub.hits)
+        failed = _chat(client, PHRASE_2882_MALFORMED, fake_key)
+        fault_hits = stub.hits[before:]
+        if not any(h["rule"] == "fault-malformed" for h in stub.hits[before:]):
+            raise NotRun(f"the scripted answer was never asked for: {stub.hits[before:]}")
+        return {
+            "row": "2882 (the model answers with text the classifier cannot read)",
+            "fault": {"scripted_model_answer": MALFORMED_2882},
+            "request": f"POST /api/v1/intent {{message: {PHRASE_2882_MALFORMED!r}}}",
+            **facts,
+            "status": failed["status"],
+            "route": failed["route"],
+            "reply": failed["reply"],
+            "words": _words_2882(failed["reply"]),
+            "route_error_log": _route_errors(server),
+            **_model_evidence_2882(server, stub, fault_hits),
+        }
+    finally:
+        server.stop()
+        stub.close()
+
+
+def row_2882_db(db_url: str, log_dir: Path) -> Dict[str, Any]:
+    """The database branch: the scratch database refuses the app's role mid-session."""
+    server, stub, client, fake_key, facts = _setup_2882(db_url, log_dir, "2882-db", [BOUNDARY_2882])
+    try:
+        before = len(stub.hits)
+        _psql_ok(f"REVOKE CONNECT ON DATABASE {SCRATCH_DB} FROM PUBLIC, {APP_ROLE}")
+        try:
+            dropped = _psql_ok(
+                "SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity "
+                f"WHERE datname = '{SCRATCH_DB}' AND usename = '{APP_ROLE}'"
+            )
+            probe = _psql("SELECT 1", db=SCRATCH_DB, role=APP_ROLE)
+            if probe.returncode == 0:
+                raise NotRun("the app role can still connect; the fault was not in force")
+            failed = _chat(client, HEALTHY_2882, fake_key)
+            fault_hits = stub.hits[before:]
+            spend_refusal = [ln[:300] for ln in server.log_lines("intent_spend_refusal_2547")]
+        finally:
+            _psql_ok(f"GRANT CONNECT ON DATABASE {SCRATCH_DB} TO {APP_ROLE}")
+        after = _chat(client, HEALTHY_2882, fake_key)
+        return {
+            "row": "2882 (the database refuses the app's connections; chat turn)",
+            "fault": (
+                f"REVOKE CONNECT ON DATABASE {SCRATCH_DB} FROM PUBLIC, {APP_ROLE}; "
+                f"{dropped} open connection(s) of {APP_ROLE} on it ended (scratch database only)"
+            ),
+            "probe": probe.stderr.strip()[-300:],
+            "request": f"POST /api/v1/intent {{message: {HEALTHY_2882!r}}} (signed-in scratch account)",
+            **facts,
+            "status": failed["status"],
+            "route": failed["route"],
+            "reply": failed["reply"],
+            "words": _words_2882(failed["reply"]),
+            "route_error_log": _route_errors(server),
+            "branch": spend_refusal,
+            "model_calls_on_fault_turn": len(fault_hits),
+            "after_the_grant_is_restored": after,
+            **_model_evidence_2882(server, stub, fault_hits),
+        }
+    finally:
+        server.stop()
+        stub.close()
+
+
 ROWS: Dict[str, Callable[[str, Path], Dict[str, Any]]] = {
     "2125-store": row_2125_store,
     "2125-check": row_2125_check,
     "2154": row_2154,
     "955": row_955,
     "2337": row_2337,
+    "2882-llm": row_2882_llm,
+    "2882-malformed": row_2882_malformed,
+    "2882-db": row_2882_db,
 }
 
 
