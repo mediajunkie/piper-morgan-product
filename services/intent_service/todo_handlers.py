@@ -59,6 +59,7 @@ from services.intent_service.reminder_copy import (
     noun_word,
     overflow_line,
     paragraph_line,
+    said_noun,
 )
 from services.intent_service.temporal_utils import DURATION_NUMBER_SRC
 from services.todo.todo_management_service import TodoManagementService
@@ -1454,7 +1455,7 @@ class TodoIntentHandlers:
             return None
 
     async def _name_pools(
-        self, user_id: Any, tokens: List[str]
+        self, user_id: Any, tokens: List[str], said: Optional[str] = None
     ) -> Tuple[List[Todo], str, List[Todo]]:
         """Issues 2822 and 2823 (Arch, mail 01MANGJX2ZA05ADBKABJWWNHE7): the rows a
         router-named complete, delete or clear ask reads. Returns ``(name_pool,
@@ -1467,12 +1468,21 @@ class TodoIntentHandlers:
         list, unchanged). A position, a range or a name reads every open to-do, so a
         reply that lists the pool under "Here are your to-dos" lists the to-dos.
         Before, any due reminder made the due reminders the list a bare number got:
-        one line shown of thirty, served on beta."""
+        one line shown of thirty, served on beta.
+
+        Issue 2878 (Arch, mail 01MAWV8SDSARHQRSTNXRD29F51; CXO, mail
+        01MAWVPGN19AAD7BBP1YRD0AF5): ``said`` is the noun the person said in the
+        message that acts (``reminder_copy.said_noun``; never the kind of a list shown
+        earlier). When it is ``"todo"``, ``all`` and an ask that names nothing read
+        every open to-do too: "all my to-dos" is not the one reminder that is due.
+        Complete, delete and clear pass the same value, so a clear ask's re-entry
+        resolves the set it bound (issue 2785's check). This function takes the noun
+        as a value and reads no text."""
         due = await self._due_reminder_todos(user_id)
         open_rows = list(
             await self.todo_service.list_todos(user_id=user_id, include_completed=False) or []
         )
-        if due and _reads_the_due_reminders(tokens):
+        if due and _reads_the_due_reminders(tokens) and said != "todo":
             return due, "due reminders", open_rows
         return open_rows, "active todos", open_rows
 
@@ -1617,7 +1627,9 @@ class TodoIntentHandlers:
         # clear ask choose by the same rule (``_name_pools``), so a re-entry from a
         # clear ask (issue 2785) resolves the set the ask bound.
         name_pool, pool_kind, named_in = await self._name_pools(
-            user_id, list(targets) + list(exclude)
+            user_id,
+            list(targets) + list(exclude),
+            said_noun(intent.original_message or ctx.get("original_message")),
         )
         if not name_pool:
             return (f"You have no {kind_words(pool_kind)} to mark done.", False)
@@ -2256,7 +2268,9 @@ class TodoIntentHandlers:
         # (issue 2822). ``all`` is unchanged; a position reads every open to-do
         # (issue 2867).
         name_pool, pool_kind, named_in = await self._name_pools(
-            user_id, list(targets) + list(exclude)
+            user_id,
+            list(targets) + list(exclude),
+            said_noun(intent.original_message or ctx.get("original_message")),
         )
         if not name_pool:
             return (f"You have no {kind_words(pool_kind)} to delete.", False)
