@@ -2620,15 +2620,15 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2846	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	SemanticIndexingService.similarity_search has no caller once TodoKnowledgeService is deleted (2812): delete or name a caller	owner:ppm		COMPLETED
 2847	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-do <title>': resolve the named title through the router's targets, so it reaches that row's confirm (follow-up to 2842)	owner:lead		
 2849	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	config/PIPER.defaults.md names docs/ and dev/ folders the served app does not have (Knowledge Sources Structure block)	owner:lead		COMPLETED
-2850	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Three error messages link to /docs/public/user-guides/..., an address the app has never served	owner:lead		
+2850	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Three error messages link to /docs/public/user-guides/..., an address the app has never served	owner:lead		COMPLETED
 2851	CLOSED	Production	PROD-CONVO - Conversation Reliability	A to-do create below the router's confidence floor stores date words as the title (classifier road): 'for 12/28', 'for friday', '… due Dec 28'	owner:lead		COMPLETED
-2852	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Tests: context_assembler keeps whichever zone getter is patched in when it is first imported, so one file's stand-in leaks to later tests	owner:lead		
+2852	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Tests: context_assembler keeps whichever zone getter is patched in when it is first imported, so one file's stand-in leaks to later tests	owner:lead		COMPLETED
 2853	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Armed-offer answers: one pattern-wide pin asked in the 2808 reviews (details by mail)	owner:lead		COMPLETED
 2854	OPEN	Production	PROD-CONVO - Conversation Reliability	After a below-floor router answer: trace what each of the eleven live writes does on the classifier's road (follow-up to 2851)	owner:lead		
 2855	CLOSED	Production	PROD-CONVO - Conversation Reliability	A to-do can't be given a recently passed date in chat: 'due Dec 20' (written Dec 26) moves to next year	owner:lead		COMPLETED
 2856	CLOSED	Production	PROD-CONVO - Conversation Reliability	A pending write question (e.g. 2808's 'Complete it? (yes/no)') can survive an unrelated turn without being restated; a later 'yes' still acts	owner:lead		COMPLETED
 2857	OPEN	Production	PROD-CONVO - Conversation Reliability	'Which should I do first?' ranks the first 5 of 30 to-dos; honest about it, but the answer is thin	UX,owner:cxo		
-2858	OPEN	Production	PROD-CONVO - Conversation Reliability	Five replies say 'I need a session': reword in CXO's words (not reachable in chat; rides with the next change there)	owner:lead		
+2858	CLOSED	Production	PROD-CONVO - Conversation Reliability	Five replies say 'I need a session': reword in CXO's words (not reachable in chat; rides with the next change there)	owner:lead		COMPLETED
 2860	CLOSED	Production	PROD-CONVO - Conversation Reliability	A below-floor to-do create with no title asks 'Add "for tomorrow" to your to-dos?' instead of the no-title statement	UX,owner:lead		COMPLETED
 2861	CLOSED	Production	PROD-CONVO - Conversation Reliability	Complete naming a title two rows share (no list shown): 'I haven't changed anything', then a reply that says it is marking the row done and that nothing changed	UX,owner:lead		NOT_PLANNED
 2862	CLOSED	Production	PROD-CONVO - Conversation Reliability	Five of twelve exact-title 'done' phrasings do not complete on beta: four get the no-numbered-list pick, one a no-match (served measure after 2854)	UX,owner:lead		COMPLETED
@@ -2656,3 +2656,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2884	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Proposal to delete: uninstalled ErrorHandlingMiddleware, never-raised LowConfidenceIntentError, and an error-message table that feeds only a log field	owner:lead		
 2885	OPEN	Production	PROD-CONVO - Conversation Reliability	Bulleted replies run together on the chat page: single newlines collapse (2880's question, the complete confirm above five)	UX,owner:lead		
 2886	OPEN	Production	PROD-CONVO - Conversation Reliability	A title holding Markdown renders as emphasis or a link in the sentence and numbered-list replies (escape is in the 2885 list helper only)	owner:lead		
+2887	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Proposal to delete: eight personality modules no live code imports (five helpers, plus the three grammar-bridge modules from issue 627)	owner:lead		
