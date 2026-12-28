@@ -82,7 +82,9 @@ def _rows(titles, reminders=True):
 
 
 def _confirm_question(titles, noun="reminders"):
-    return f"Complete {len(titles)} {noun}?\n" + "\n".join(f"• {t}" for t in titles) + "\n(yes/no)"
+    return (
+        f"Complete {len(titles)} {noun}?\n\n" + "\n".join(f"- {t}" for t in titles) + "\n\n(yes/no)"
+    )
 
 
 async def _say(service, sid, message):
@@ -141,7 +143,7 @@ async def test_yes_stores_the_meaning_and_marks_exactly_the_eight_done(
     out = await _say(live_service, sid, "yes")
 
     assert out.message == (
-        f"{GOT_IT}\n\nMarked 8 reminders done:\n" + "\n".join(f"• {t}" for t in TITLES)
+        f"{GOT_IT}\n\nMarked 8 reminders done:\n\n" + "\n".join(f"- {t}" for t in TITLES)
     )
     assert todo_boundary["completed"] == [f"00000000-0000-4000-8000-{n:012d}" for n in range(1, 9)]
     assert todo_boundary["deleted"] == []
@@ -191,7 +193,7 @@ async def test_one_row_keeps_the_direct_write(live_service, monkeypatch, pref_st
 
     out = await _say(live_service, sid, "mark it done")
 
-    assert out.message == f"{GOT_IT}\n\nMarked 1 reminder done:\n• errand 1"
+    assert out.message == f"{GOT_IT}\n\nMarked 1 reminder done:\n\n- errand 1"
     assert len(todo_boundary["completed"]) == 1
     assert pref_store["verified_inferences"][KEY]["value"] == rc.VALUE_COMPLETE
 
@@ -261,7 +263,7 @@ async def test_like_usual_over_eight_rows_asks_then_yes_writes(
     assert rc.PENDING_MEANING_KEY not in bound  # the stored default never moves here
     todo_boundary["allow_complete"] = True
     done = await _say(live_service, sid, "yes")
-    assert done.message == "Marked 8 reminders done:\n" + "\n".join(f"• {t}" for t in TITLES)
+    assert done.message == "Marked 8 reminders done:\n\n" + "\n".join(f"- {t}" for t in TITLES)
     assert len(todo_boundary["completed"]) == 8
     assert pref_store["verified_inferences"][KEY]["value"] == "complete"
 

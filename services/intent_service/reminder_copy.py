@@ -233,6 +233,61 @@ def paragraph_line(text: str) -> str:
     return f"\n{text}"
 
 
+#: Issue 2885 (was ``n > 5`` in the complete confirm and ``_CLEAR_SENTENCE_MAX`` in the
+#: clear question, issue 2880): above this many titles a question lists them instead
+#: of naming them in a sentence.
+SENTENCE_MAX_TITLES = 5
+
+_MD_ANYWHERE = "\\`*_[]<>&~"
+_MD_AT_START = "#>+-="
+
+
+def markdown_literal(text: str) -> str:
+    """Issue 2885 (Arch, mail 01MAYQ11MXJK3M2A1M8REBVT2G): a person's own text as one
+    line the chat page's Markdown shows as typed. A title is theirs, and the page
+    runs Markdown over the whole reply, so "#1 priority" would become a heading and
+    "- groceries" a nested item. This is about layout, not safety: the page's
+    sanitizer still runs after Markdown (issue 1732) and is untouched.
+
+    A backslash goes before each character Markdown reads anywhere, before a
+    character it reads only at the start of a line, and before the dot or bracket
+    of a leading "1." or "1)". Line breaks become spaces."""
+    line = " ".join(str(text).split())
+    out = "".join(f"\\{ch}" if ch in _MD_ANYWHERE else ch for ch in line)
+    if out[:1] in _MD_AT_START:
+        return f"\\{out}"
+    digits = len(out) - len(out.lstrip("0123456789"))
+    if digits and out[digits : digits + 1] in (".", ")"):
+        return f"{out[:digits]}\\{out[digits:]}"
+    return out
+
+
+def listed(
+    lead: str,
+    items: Sequence[str],
+    after: Sequence[str] = (),
+    suffixes: Optional[Sequence[str]] = None,
+) -> str:
+    """Issue 2885 (CXO, mail 01MAYPMWVJN0GP959VS6C1J0WZ): THE one way a reply lists
+    titles. ``lead``, a blank line, one ``- title`` line per item, then each of
+    ``after`` as a paragraph of its own. The chat page renders Markdown: single
+    newlines inside a paragraph collapse and a bullet glyph is not a list marker, so
+    the hand-written bullet lines this replaces read as one run-on paragraph (Web's
+    served read of issue 2880's row r). Every item is written; nothing is cut here.
+
+    ``items`` are the person's titles and are escaped (``markdown_literal``).
+    ``suffixes``, one per item, are code's own words (" (3 items)") and are not.
+    No reply builder writes a bullet line by hand (pinned in
+    test_listed_replies_2885.py)."""
+    tails = list(suffixes) if suffixes is not None else [""] * len(items)
+    # strict: a suffix list of another length raises. A plain zip would stop at the
+    # shorter one and the reply would name fewer rows than it binds (the 2878 rule).
+    rows = [f"- {markdown_literal(item)}{tail}" for item, tail in zip(items, tails, strict=True)]
+    parts = [lead, "\n".join(rows)] if rows else [lead]
+    parts.extend(part for part in after if part)
+    return "\n\n".join(parts)
+
+
 def overflow_line(hidden: int) -> str:
     """Issue 2739: "…and N more." after a capped list, as its own paragraph."""
     return paragraph_line(f"…and {hidden} more.")
