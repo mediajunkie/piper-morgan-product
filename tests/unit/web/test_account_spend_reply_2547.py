@@ -503,7 +503,8 @@ async def test_the_routes_catch_all_is_unchanged_when_nothing_is_marked(store, r
     req = _request(str(uuid4()))
     req.app.state.intent_service.process_intent = AsyncMock(side_effect=turn)
     reply = await intent_route.process_intent(req, current_user=_claims(USER_ID))
-    assert reply["message"] == "An unexpected error occurred. Please try again later."
+    # Issue 2882: the catch-all line is CXO's; this test still shows no spend line is added.
+    assert reply["message"] == intent_route.UNKNOWN_FAILURE_LINE
 
 
 @pytest.mark.asyncio

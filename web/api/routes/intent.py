@@ -46,7 +46,10 @@ from services.llm.request_key import (
     UserLLMKeyRequiredError,
     request_api_key,
 )
-from services.ui_messages.user_friendly_errors import make_error_user_friendly
+from services.ui_messages.user_friendly_errors import (
+    UNKNOWN_FAILURE_LINE,
+    make_error_user_friendly,
+)
 from services.utils.utterance_log import utterance_preview
 from web.utils.error_responses import internal_error, validation_error
 from web.utils.llm_key import resolve_user_llm_binding  # #1823 any-provider gate
@@ -110,6 +113,16 @@ async def get_current_user_optional(
 
 
 # Helper functions for graceful degradation (Pattern-007)
+# Issue 2882 (CXO's words, mail 01MAYK1ZSG0BS98PWK3SCJ870A): what a person reads when a
+# turn fails on a connection the route cannot name. Its last sentence is there because
+# this catch can sit after a write: the line never says or implies that nothing was
+# changed (ADR-080: a reply about a write comes from the write's result).
+LOST_CONNECTION_LINE = (
+    "I lost a connection I need, so I couldn't finish that. Try again in a moment. "
+    "If you asked me to change something, check it first so you don't repeat it."
+)
+
+
 def _extract_degradation_message(error: Exception) -> str:
     """Extract a user-friendly message from an exception.
 
@@ -154,20 +167,17 @@ def _extract_degradation_message(error: Exception) -> str:
         return f"{message} {recovery}".strip() if recovery else message
 
     # Database/Connection errors — AFTER the LLM branch: a provider failure whose
-    # Details say "Connection error" is an LLM fact, not a Docker one (#1872).
+    # Details say "Connection error" is an LLM fact, not a database one (#1872).
     if "database" in error_str or "connection" in error_str or "timeout" in error_str:
-        return "Database service is temporarily unavailable. Please ensure Docker containers are running and try again."
+        return LOST_CONNECTION_LINE
 
-    # File system errors
-    if "file" in error_str or "path" in error_str:
-        return "File system error. Please check your configuration and try again."
-
-    # Config errors
-    if "config" in error_str:
-        return "Configuration error. Please verify your setup and try again."
-
-    # Default message for unknown errors
-    return "An unexpected error occurred. Please try again later."
+    # Issue 2882 (CXO, mail 01MAYK1ZSG0BS98PWK3SCJ870A): the file-system and
+    # configuration lines told a person to check things they cannot see, and were
+    # chosen by "file", "path" or "config" anywhere in the error text ("profile"
+    # matched). Every other failure gets the humanizer's own unknown-error line, so a
+    # failure has one generic line whichever way it arrives (CXO, mail
+    # 01MAYN3FA9B7XB7CQ857XMGK82; the two had differed).
+    return UNKNOWN_FAILURE_LINE
 
 
 def _create_degradation_response(original_message: str, degradation_msg: str) -> dict:
