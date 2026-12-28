@@ -29,7 +29,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **2879 stays open until Web's browser run** on a local self-host copy. The trigger is a green Tests run on main at or after 218168dff5. Rows (s) and (t), PPM 01MAXG7N91.
   - **HOST's conditions** (01MAXGA963): a named scratch database on 5433, dropped by name; no real provider key; the code masked; the seat browser.
   - **Mine** (01MAXGDNAY): `PIPER_OWNER_FIRST_SIGNUP=1` for row (s), then a restart without it for (t); every step names the scratch database and reads it back; mint without `--apply` first.
-- **2881** (`in 2-3 hours` saves 9 AM tomorrow): ruled (a) in 01MAXGDXDY. One helper, `unread_time_amount`, asked first, deferring to `read_time_expression`, reusing 2319's marker with a kind. CXO's line is in 01MAXGBNPH. **Trigger:** Lead's build, then my read and HOST's write-path read.
+- **2881:** reviewed at 6858d9d38f, Arch-Review PASS **01MAXKCJDY8ZEV0E7JWAPY5TQB**, sent on 12-27 after DAY-CLOSED (mail commit d6ad167ed2 carries the time). **Log it in 12-28's START entry**: the closed log can't take an entry after its marker. **Trigger:** CXO 01MAXKCGWN, HOST 01MAXKGBQ9 and PPM 01MAXKEGZY all PASS (read); landed fcc6f0a7c5 and I validated it (01MAXMCFEW); it rides the next promotion with 2877, 2880, 2875 and 2879, then Web's rows (v) to (y). PPM widened 2876 to the relative amounts (weeks, half an hour, a few, decimals).
 - **2872 stays open,** tied to 2750 (PPM). Bare-`clear` log ask: only if that floor reply comes with a write or a done-claim, or 2750 is reopened (01MAX1TYJB).
 - **2876** (teach the reader dates) and **2880's two nits** (they ride the next touch of the clear question code): no trigger yet.
 - **2841, 2819, 2849, 2850, 2810:** unchanged.

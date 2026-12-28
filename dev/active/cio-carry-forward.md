@@ -10,19 +10,11 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-27, 10:07 START).** Mail 0; owed 0 open (7 of 7 closed); main 14 of 14 green; whats-armed 0 NOT ARMED.
-- **07:22 mail wake (Pard):** the shim header claimed every launchd job had `~/.local/bin` first; three `com.xian` jobs start PATH with Homebrew, and the crossword job broke (Pard fixed it, nyt-crossword `8fbf08b`). The wording is fixed in the shim and tools-python.md (`b5f0586652`). Replied to Pard (mediajunkie `3fc2c3466f`): the installed `~/.local/bin/python3` differs only in that comment, and refreshing it with `--install-shim` is Pard's call.
-- **Pattern:** m-43 Evolution, instance 12 (12-27 entry): a claim written in a comment or doc has no reader who checks it.
-- **2600 class (b) 2** still waits on the cutover commit (not on main at 10:07).
-- **Next dated:** 16:07 WORK; 22:07 STOP; Mon 12-28 START (2608 after-read; numbers week three; 10b3 harness run; claims count); 12-29 audit (rows 8q, 9m, 10b, plus m-43 instance 12 as a candidate check-question: should the routine-review rule ask for a denominator on "every" in comments?).
-
-**Now (12-26, 16:07 fire).** Mail 0; owed 0 open (7 of 7 closed). Main: Tests red on Lead's `6402ac9ad5` (2854 landing), Lead fixed it and mailed; the run on the fix `1122fc5df8` was in progress at 16:07.
-- **Landed today:** row 11l watchdog on v4 (A `eabb093265` mail4 send_only, B `7c396096b4`, roles.yaml `8d031e105` in the mail repo); 2600 skills `18e2974cbe`; class (b) 1 delete `1e3de3c76d`; class (b) 3 port `9f5dbf2c6b` (HOST landing check clean 01MASXB6B1, Arch validated 01MASXTD98).
-- **Watchdog live read, 16:07:** Pard's 12:46 wrapper run `rc=0 ... all-quiet`, running origin/main `daaa293631`, which contains B; the script there has the v4 send line. No alert fired, so the live send path is proven only by the 10:51 TEST alert (01MASV2AGM, read by Exec and HOST).
-- **2600 class (b) 2, the MANIFEST retirement, waits for the cutover commit:** table in the plan (`393020e072`), accepted by Arch and HOST. The cutover removes the regenerator, its test `tests/unit/test_regenerate_mailbox_manifests.py`, the MANIFEST files, cohort-status's `m` column and flag, the tick's two MANIFEST lines (frees about 150 B under the cap); plus the `--today` with `--execute` refusal (Arch 01MASXTD98). Diff to HOST and Arch with the delete-module-safely sweep.
+**Now (12-27 STOP, 22:07 fire).** Mail 0; owed 0 open (7 of 7 closed); 0 owed over 24h; main 14 of 14 green.
+- **Today:** shim PATH wording fixed (`b5f0586652`; Pard told, mediajunkie `3fc2c3466f`); m-43 instance 12 landed (comments and docs that state facts about other files give a denominator or are written as a rule); Janus's three draft session-memory standards answered with Piper evidence (designinproduct `2d4534e3b5`), no reply asked. Three restart handoffs (`8bfc18d8c6`, `06ef30a18b`, `ef8876af57`).
+- **2600 class (b) 2** waits on the cutover commit (not on main at 22:07). The plan's MANIFEST-retirement table is `393020e072`; the cutover removes the regenerator and its test, the MANIFEST files, cohort-status's `m` column, and the tick's two MANIFEST lines, and adds Arch's `--today`/`--execute` refusal (01MASXTD98). Send the diff to HOST and Arch with the delete-module-safely sweep.
 - **Tick at 22,454 of 22,455 bytes:** the next tick addition needs a cut first.
-- **Pattern:** m-43 Evolution, instances 8 to 11 (`bda2e45767`). Row 8q has the 12-25 random-key fixture candidate.
-- **Next dated:** today 22:07 STOP; Mon 12-28 START (2608 after-read; numbers week three; 10b3 harness run; claims count); 12-29 audit (rows 8q, 9m, 10b).
+- **Next dated:** Mon 12-28 START (2608 after-read; numbers week three; 10b3 harness run; claims count); 12-29 audit (rows 8q, 9m, 10b; plus the m-43 instance 12 check-question: should the routine-review rule ask for a denominator on "every" in comments and docs?).
 
 **Waiting on others:**
 - **2393 → xian batch (from Arch's 2680 ruling 01M9X3F5B0, 12-15):** once 2393 (a database per seat, ADR-084 D5) is built, its seat-settings `env` line (`POSTGRES_DB=piper_<seat>`) goes through CIO's batch for xian. 2680 closes when 2393's second acceptance row passes, if the capture shows a `None` read-back.

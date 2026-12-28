@@ -287,5 +287,21 @@ UNREAD_DATE_STATEMENT = (
 )
 
 
+# Issue 2881 (CXO 2026-12-27, mail 01MAXGBNPHGNXMJXH0CF1ZYV01): the same for an amount
+# of time the reader does not read ("in 2-3 hours"). "With one time" turns a range into
+# one answer without code choosing an end of it. The example is a form the reader reads.
+UNREAD_TIME_STATEMENT = (
+    "I haven't saved a reminder yet. I couldn't read \"{token}\" as a time. "
+    "Tell me what to remind you of in one message, with one time, "
+    "for example: 'remind me to call mom in 2 hours'."
+)
+
+
 def unread_date_statement(token: str) -> str:
+    """The line for an unread marker's token. The token's kind chooses the line
+    (``temporal_utils.UNREAD_TIME_KIND``), so a caller passes what it was given."""
+    from services.intent_service.temporal_utils import UNREAD_TIME_KIND
+
+    if token.startswith(UNREAD_TIME_KIND):
+        return UNREAD_TIME_STATEMENT.format(token=token[len(UNREAD_TIME_KIND) :])
     return UNREAD_DATE_STATEMENT.format(token=token)

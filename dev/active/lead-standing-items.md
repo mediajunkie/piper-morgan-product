@@ -347,4 +347,4 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 - **2879 landed 218168dff5; stays open:** owed: promotion (row (u) on beta) and Web's self-host browser run (rows (s), (t)); close only on those. key: 2879. owner:lead. **Filed**: 2026-12-27 by Lead.
 - **2875 landed 59982d9920:** owed: promote in the window, Web rows (p), (q), close. key: 2875. owner:lead. **Filed**: 2026-12-27 by Lead.
 - **2880 landed 3362d89431:** owed: promote in the window, Web row (r), close. key: 2880. owner:lead. **Filed**: 2026-12-27 by Lead.
-- **2881: in review** (01MAXK890S73P5AMRZ0E12Q8DG), branch on origin at 6858d9d38f; then squash, promote, Web rows (v), (w). key: 2881. owner:lead. **Filed**: 2026-12-27 by Lead.
+- **2881 landed fcc6f0a7c5;** owed: promotion, Web rows (v), (w), (x), (y), CXO's judgement, close per skill; and a log entry for the landing in the 12-28 log. key: 2881. owner:lead. **Filed**: 2026-12-27 by Lead.

@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Updated for a restart at 19:59 on 12-27 (Pard's third notice; Amber itself restarts for macOS 27.3.1).** Model: Opus 5.6. Resume today's log: `dev/2026/12/27/2026-12-27-0514-exec-code-log.md` (open unless its last line is the DAY-CLOSED marker; if the 22:01 STOP was missed, do it first at the next START). The conversation did not survive; this file and that log are the whole handoff. Nothing was in progress. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Updated at the 12-27 STOP (22:02).** Model: Opus 5.6. 12-27 is closed; the next fire is Mon 12-28's START, a new log. Amber had not restarted yet at 22:02 (up 78 days, macOS 26.7.1): Pard has the all-clear, and xian installs macOS 27.3.1 when ready. If this conversation did not survive, this file and the 12-27 log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
 - Rollup, v1755 = 1798430038-a192, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
@@ -16,7 +16,9 @@
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
 
-## Resume here (Sun 12-27 START)
+## Resume here (Mon 12-28 START)
+- **In order:** (1) close check: Docs' and CIO's 12-27 logs had no DAY-CLOSED marker at 22:02 (the other eight seats did); (2) CIO's full read of 2608, then put it to xian with the widen, keep or stop choice; (3) walk the folded "Whenever" cards; (4) rollup rebuild with `--new-day`; Ship #075 is xian's Monday writing, for Tue 12-29.
+- **Lead's morning promotion** (window opens 07:00): 2880, 2875 and 2879 are landed, not served. Web reads after, plus a self-host browser run for 2879. 2881 has its reviews in and is not landed yet. Update the rollup's 2879 line once Web has read it.
 - **xian is off for the holiday weekend** but worked lightly on 12-25 and 12-26. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
 - **Served:** beta f082af13f4 (promotion 116: 2878, 2319), read live 19:53 on 12-27. Web read all six of 12-27's promotions. Closed 12-27: 2846, 2861, 2862, 2864 to 2871, 2873, 2874 (2869 and 2871 measured, not fixed). Also closed: 2877, 2878, 2319. Open: 2872 (no served turn reaches its wording), 2875, 2876, 2881, 2879 (setup order, xian's point), 2880. 2796's router wording is a NO-GO (12-26); it rides 2810 (choice 4; serving needs xian's own yes, through me). Four admin pages stay unread since 2845.
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.

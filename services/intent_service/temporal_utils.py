@@ -262,7 +262,9 @@ def parse_reminder_time(
     # the message holds a written date the reader does not read. Asked first, whatever
     # else the reader would read: "on 12/30 at 3pm" must not save today at 3pm. No
     # time and no fallback, so the handler asks and nothing is saved.
-    token = unread_written_date(message)
+    # Issue 2881: the same for an "in …" amount the reader does not read ("in 2-3
+    # hours"), which would otherwise fall to 9 AM tomorrow. One marker, with a kind.
+    token = unread_when(message)
     if token is not None:
         return (None, f"{UNREAD_DATE_PREFIX}{token}")
     read = read_time_expression(message, user_timezone)
@@ -697,10 +699,84 @@ def unread_written_date(message: str) -> Optional[str]:
     return None
 
 
+# Issue 2881 (Arch, mail 01MAXGDXDYJ5BVSQ3TGZ7HQTGK): the unread marker carries a kind,
+# so the callers of ``parse_reminder_time`` learn no new case. A token that starts with
+# this is an unread amount of time ("in 2-3 hours"); any other token is a written date.
+# No written date starts with it: a date token is digits or a month word.
+UNREAD_TIME_KIND = "time:"
+
+_TIME_UNIT_WORDS = frozenset(
+    {"minute", "minutes", "min", "mins", "hour", "hours", "hr", "hrs"}
+    | {"day", "days", "week", "weeks"}
+)
+# The words an amount is made of, besides digits and the reader's own number words.
+_AMOUNT_JOINING_WORDS = frozenset({"a", "an", "couple", "of", "few", "several", "half", "or", "to"})
+_AMOUNT_MAX_WORDS = 4
+
+
+def _amount_word(word: str) -> bool:
+    """One word of an amount: digits ("2", "1.5"), a digit range ("2-3"), a number
+    word the reader knows, or a joining word ("a couple of", "2 or 3")."""
+    lowered = word.lower()
+    if lowered in _NUMBER_WORDS or lowered in _AMOUNT_JOINING_WORDS:
+        return True
+    for separator in ("-", "–", "—", "."):
+        parts = lowered.split(separator)
+        if len(parts) == 2 and all(part.isdigit() for part in parts):
+            return True
+    return lowered.isdigit()
+
+
+def unread_time_amount(message: str) -> Optional[str]:
+    """Issue 2881: the first "in <amount> <unit>" phrase in ``message`` that the time
+    reader does not read, as the person wrote it, or ``None``. Closed word checks, no
+    pattern: the word "in", then one to four amount words (``_amount_word``), then a
+    unit from a closed list.
+
+    It defers to the reader: the phrase is handed to ``read_time_expression`` alone,
+    and a phrase the reader reads is not returned ("in 2 hours", "in an hour"). When
+    the reader learns a form, this function lets it through with no edit here.
+
+    This reads no time. It says only that the person wrote an amount, so a caller can
+    ask instead of saving tomorrow at 9 AM for it."""
+    words = [w.strip(_TOKEN_EDGE_CHARACTERS) for w in (message or "").split()]
+    for index, word in enumerate(words):
+        if word.lower() != "in":
+            continue
+        for length in range(1, _AMOUNT_MAX_WORDS + 1):
+            unit_at = index + 1 + length
+            if unit_at >= len(words):
+                break
+            if not _amount_word(words[unit_at - 1]):
+                break
+            if words[unit_at].lower() in _TIME_UNIT_WORDS:
+                phrase = " ".join(words[index : unit_at + 1])
+                if read_time_expression(phrase) is None:
+                    return phrase
+                break
+    return None
+
+
+def unread_when(message: str) -> Optional[str]:
+    """The one question ``parse_reminder_time`` and the reminder consent gate ask
+    first (issues 2319 and 2881): does the message hold a written date, or an amount of
+    time, that the reader does not read? Returns the token for the unread marker (a
+    written date as it is, an amount behind ``UNREAD_TIME_KIND``), or ``None``. A
+    written date is looked for first."""
+    written_date = unread_written_date(message)
+    if written_date is not None:
+        return written_date
+    amount = unread_time_amount(message)
+    return f"{UNREAD_TIME_KIND}{amount}" if amount is not None else None
+
+
 def label_as_written(label: str) -> str:
-    """A ``parse_reminder_time`` label for echoing to the person: the written date
-    itself, without the marker that says it went unread."""
-    return label[len(UNREAD_DATE_PREFIX) :] if label.startswith(UNREAD_DATE_PREFIX) else label
+    """A ``parse_reminder_time`` label for echoing to the person: the written date or
+    amount itself, without the marker that says it went unread."""
+    if not label.startswith(UNREAD_DATE_PREFIX):
+        return label
+    token = label[len(UNREAD_DATE_PREFIX) :]
+    return token[len(UNREAD_TIME_KIND) :] if token.startswith(UNREAD_TIME_KIND) else token
 
 
 class DueDayReading(NamedTuple):
