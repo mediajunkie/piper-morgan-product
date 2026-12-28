@@ -396,10 +396,10 @@
          block, rendered for hosted's step 1 and for the self-host screen before
          step 1, so the fields and the check cannot drift apart. Both call
          continueFromInviteStep, which checks the code without spending it. #}
-      {% macro invite_screen(panel_id, button_id, placeholder) %}
+      {% macro invite_screen(panel_id, button_id, placeholder, the_code) %}
       <div id="{{ panel_id }}" class="setup-step active">
         <h2>Your invite code</h2>
-        <p id="before-you-start">Before you start, have two things ready: your invite code, and a key of your own for your AI provider. Each account uses its own key.</p>
+        <p id="before-you-start">Before you start, have two things ready: {{ the_code }}, and a key of your own for your AI provider. Each account uses its own key.</p>
         <div class="form-group">
           <label for="invite-token-first">Invite code</label>
           <input
@@ -418,14 +418,15 @@
       {% if hosted %}
       <!-- Step 1 (hosted; #2088, #2089, CXO 2026-10-19): the invite code comes
            first. The platform runs the services, so there is no System step. -->
-      {% call invite_screen("step-1", "next-1", "From your invitation") %}Piper is invite-only while it's in private beta. Paste the code you received.{% endcall %}
+      {% call invite_screen("step-1", "next-1", "From your invitation", "your invite code") %}Piper is invite-only while it's in private beta. Paste the code you received.{% endcall %}
       {% else %}
       {% if code_first %}
       <!-- Issue 2879: the invite code, asked before step 1. Not a numbered step: the
            progress bar is unchanged (CXO). The help text is the local-install one
            (CXO 2026-11-12, #2351), moved here from step 3: a code can't come from us
-           on a local install, so the person makes their own. -->
-      {% call invite_screen("step-0", "next-0", "Your invite code") %}Piper is invite-only while it's in private beta. On your own copy, you make your own code. Step 8 of the self-host guide (docs/installation/self-host-guide.md in the Piper Morgan repository) shows the one command.{% endcall %}
+           on a local install, so the person makes their own. For the same reason
+           the line says "an invite code" here (CXO, mail 01MAXG5H9MD1H8746WZWSTHK70). -->
+      {% call invite_screen("step-0", "next-0", "Your invite code", "an invite code") %}Piper is invite-only while it's in private beta. On your own copy, you make your own code. Step 8 of the self-host guide (docs/installation/self-host-guide.md in the Piper Morgan repository) shows the one command.{% endcall %}
       {% endif %}
       <!-- Step 1: System Check -->
       <div id="step-1" class="setup-step{% if not code_first %} active{% endif %}">

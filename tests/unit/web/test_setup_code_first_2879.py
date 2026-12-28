@@ -32,6 +32,9 @@ BOTH = (
     "Before you start, have two things ready: your invite code, and a key of your own "
     "for your AI provider. Each account uses its own key."
 )
+# CXO (mail 01MAXG5H9MD1H8746WZWSTHK70): on a self-hosted copy the person may have to
+# make the code, so it is "an invite code" there and "your invite code" on hosted.
+BOTH_SELF_HOST = BOTH.replace("your invite code", "an invite code")
 KEY_ONLY = (
     "Before you start, have a key from your AI provider ready. Setup asks for it right "
     "after this check."
@@ -147,6 +150,7 @@ def test_the_two_screens_differ_only_in_ids_placeholder_and_help():
         .replace('id="next-0"', 'id="next-1"')
         .replace('placeholder="Your invite code"', 'placeholder="From your invitation"')
         .replace(SELF_HOST_HELP, "Paste the code you received.")
+        .replace("ready: an invite code,", "ready: your invite code,")
     )
     assert same == hosted
 
@@ -166,7 +170,8 @@ def test_the_text_is_not_escaped_under_the_apps_escaping():
 def test_the_self_host_code_screen_names_the_code_and_the_key():
     html = _render(hosted=False, owner_first_open=False)
 
-    assert BOTH in _panel(html, 0)
+    assert BOTH_SELF_HOST in _panel(html, 0)
+    assert BOTH not in html
     assert KEY_ONLY not in html
 
 
@@ -174,6 +179,7 @@ def test_hosted_names_the_code_and_the_key():
     html = _render(hosted=True)
 
     assert BOTH in _first_panel(html)
+    assert BOTH_SELF_HOST not in html
     assert KEY_ONLY not in html
     assert 'id="step-0"' not in html
 
@@ -185,7 +191,7 @@ def test_the_owners_first_account_names_the_key_only():
 
     assert "<h2>System Requirements</h2>" in first
     assert KEY_ONLY in first
-    assert BOTH not in html
+    assert BOTH not in html and BOTH_SELF_HOST not in html
     assert 'id="step-0"' not in html and 'id="invite-token-first"' not in html
     assert '<div id="step-1" class="setup-step active">' in html
 
