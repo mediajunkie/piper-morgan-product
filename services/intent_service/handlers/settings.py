@@ -14,7 +14,7 @@ module (Arch, 2026-12-14).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, List, Optional
 
 from services.domain.models import Intent
 from services.intent.intent_service import IntentProcessingResult
@@ -111,6 +111,46 @@ def _default_repo_not_written_result(
     )
 
 
+# CXO's words (mail 01MAX8S1DVT9S4WVN48DJ0VRSX). A statement, not a question: no
+# pending question is armed, so nothing here invites an answer Piper could not read
+# (Arch, mail 01MAX8GP179CGNS05ZD39M46P0). The example names neither repository:
+# code does not pick which one was meant (ADR-080).
+SEVERAL_REPOSITORIES_LINE = (
+    "I see {count} repositories in that: {named}. I haven't changed your default. "
+    'Tell me which one it should be, like "set my default repo to owner/name".'
+)
+_COUNT_WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}
+
+
+def two_repositories_line(named: List[str]) -> str:
+    """Issue 2875: the repositories as typed, comma separated, the last with "and"."""
+    quoted = [f'"{n}"' for n in named]
+    listed = ", ".join(quoted[:-1]) + " and " + quoted[-1]
+    return SEVERAL_REPOSITORIES_LINE.format(
+        count=_COUNT_WORDS.get(len(named), str(len(named))), named=listed
+    )
+
+
+def _owner_name_tokens(message: str) -> List[str]:
+    """Every different ``owner/name`` in ``message``, as typed and in order, that
+    ``parse_full_name`` accepts. A closed check on each word: split on spaces, strip
+    the punctuation around it, one ``/``. No pattern."""
+    from services.integrations.github.repo_resolver import parse_full_name
+
+    found: List[str] = []
+    for word in message.split():
+        token = word.strip(".,;:!?\"'`()[]<>*")
+        if token.count("/") != 1:
+            continue
+        try:
+            parse_full_name(token)
+        except ValueError:
+            continue
+        if token.lower() not in [f.lower() for f in found]:
+            found.append(token)
+    return found
+
+
 async def handle_set_default_repo(
     svc: "IntentService", intent: Intent, workflow_id: str
 ) -> IntentProcessingResult:
@@ -165,6 +205,22 @@ async def handle_set_default_repo(
     # with parse_full_name (the same validator resolve_repo trusts). The candidate
     # regex is permissive; parse_full_name is the authority on shape.
     candidate_match = re.search(r"[\w.\-]+/[\w.\-]+", original_message)
+    # Issue 2875: "change my default repo from a/b to a/c" wrote a/b, the repository
+    # the person is leaving. Two different owner/name tokens: ask, write nothing.
+    # Nothing here reads which one was meant (Arch: no new reader pattern).
+    named = _owner_name_tokens(original_message)
+    if len(named) > 1:
+        return IntentProcessingResult(
+            success=True,
+            message=two_repositories_line(named),
+            intent_data={
+                "category": "query",
+                "action": "set_default_repo",
+                "context": {"error": "several_repositories_named", "named": named},
+            },
+            workflow_id=workflow_id,
+            requires_clarification=True,
+        )
     if not candidate_match:
         # 1944 (PM live 2026-10-05): "my default repo should be
         # test-piper-morgan" — a bare name the user already registered.
