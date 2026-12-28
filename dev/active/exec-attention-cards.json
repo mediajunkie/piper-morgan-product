@@ -133,28 +133,6 @@
    "rank": 5
   },
   {
-   "id": "pm-2533-vpn",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Docs",
-   "type": "misc",
-   "essence": "Clean up after the VPN sharing test (2533)",
-   "hover": "The test passed. Delete the throwaway network and put your devices back.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "The test passed; a few small steps are left"
-   },
-   "briefing": "The test passed on 12-27, the test machine is deleted, and you've deleted the test key. What's left: put the phone and iPad back on your own Tailscale account, clear the test site's cookies on both, and, signed in as the throwaway account, remove piper-run and delete the throwaway network (check the account name first, because this can't be undone). Then check that ssh studio still works. If the second account used a key you made only for this test, delete that key too.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
-   "ctxlabel": "The run card (GitHub)",
-   "ask": {
-    "done": "Finished the cleanup"
-   },
-   "effort": "sitting",
-   "rank": 6
-  },
-  {
    "id": "pm-invitation-sent",
    "project": "Piper",
    "poc": "Exec",
@@ -174,7 +152,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 6
   },
   {
    "id": "pm-2439-write",
@@ -196,7 +174,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 8
+   "rank": 7
   },
   {
    "id": "pm-openai-sitting",
@@ -218,7 +196,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "pm-2468-sitting",
@@ -240,7 +218,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "pm-2703-hand-counts",
@@ -269,7 +247,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "pm-posture-paper",
@@ -291,7 +269,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "pm-seat-test-key",
@@ -332,7 +310,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 12
   }
  ]
 }

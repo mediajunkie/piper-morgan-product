@@ -37,3 +37,6 @@
 - **Outside-name scan (changed 12-19):** my scratchpad token files are gone. Use `scripts/roster_name_check.py --against REF PATH` (REF is an older main commit that lacks the file) on every new omnibus and log, exit 0 with no output is clean, "not checked" means no hash file. It misses a bare last name or a first name with no context word, so read by eye too. Keep no list copy. Extra terms (client name) are xian's to give via Exec.
 - **Cleanup dry-run at 12-18 STOP:** no cycle-log files or tmp files past threshold, nothing deleted.
 - **Erase-plan line cites (OWED key erase-plan-line-refs):** blocker: Lead's landing note for 2159. When docs cite the owner inventory module, cite names (PLAN, EXPORT, JSON_NOT_YET_READ, ACTOR_COLUMNS), not line numbers.
+
+## 12-27 evening: 2533 sitting close-out
+- Passed. Seat side done (serve reset, Piper stopped, VM deleted). xian did key delete, throwaway sign-out both devices, piper-run removed, tailnet deleted, cookies cleared both devices, phone back on own account. Left: iPad (not on his tailnet before, his call), the Tailscale-way-in check from his other machine (`tailscale status`), then ONE line to Exec so Exec gives Pard the real clear. Details in today's log.
