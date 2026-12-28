@@ -8,20 +8,15 @@ caption: ''
 
 *December 18–24, 2026*
 
-**OUTLINE for xian to write from (Exec, 12-25).** Facts and prompts only, no prose. Each section has **▸ Write about** (points to cover) and **▸ Facts** (each with its source). Delete these lines as you write. Sources: the Ship #075 week review, discussed with you 12-25 (`docs/internal/planning/comms/ship-reviews/ship-075-week-review.html`), the nine workstream reviews plus Docs' note, the seven omnibus logs for 12-18 to 12-24, and decisions.log. I re-read the state of every issue cited here on the morning of 12-25. This is a **final-score Ship**: sprint 4, week 2 of 2. Publishes Tue 12-29.
 
-**▸ Write about (opening)**
-- The score first: sprint 4 closed 28 of its 38 items.
-- The theme: decide what counts as passing before you run the test. It kept the week's failed tests short and calm, because nobody had to argue about them.
-- Optional bridge from #074 ("Root Causes"): that week was about putting rules into the tools. This week is about putting the pass mark in before the result.
+This week I realized that even agents need a holiday schedule. We had loaded up a "normal" two-week sprint without reckoning with my own relaxed schedule and reluctance to sit at my laptop or even be glued to notifications and other interactions with my projects and processes that require my attention.
 
-**▸ Facts**
-- 28 of 38 closed, 10 open (PPM's close page, `docs/internal/planning/sprint-4-close-read-2026-12-24.md`).
-- The goals:
-  - Met: the first cohort of testers is in and supported.
-  - Met: projects and documents planned (12-11). It became sprint 5's documents goal.
-  - Mostly met: the outside review's fixes, 11 of 15.
-  - Partly met: the process stretch goal. The checks are in place, but the wider rate of corrections (3.6 per 100) isn't falling yet.
+The Piper Morgan agent team nonetheless closed 28 of 38 issues, with this progress against the two-week sprint goals:
+
+- **Met:** the first cohort of testers is in and supported.
+- Met: projects and documents implementations planned
+- Partly met: the outside review's fixes, 11 of 15.
+- Partly met: the process stretch goal. The checks are in place, but the wider rate of corrections (3.6 per 100) isn't falling yet.
   - A rule now, not a goal: the same behavior on Anthropic and OpenAI. No account on OpenAI hit a gap, so there was nothing to score.
   - Moved: export. You let it slide to sprint 5 on 12-24. *Since the window (12-25): it goes into a sprint after the documents work is done.*
 
