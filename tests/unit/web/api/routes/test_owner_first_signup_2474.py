@@ -628,10 +628,11 @@ def test_page_in_owner_setup_shows_the_line_and_no_invite_field():
 @pytest.mark.parametrize(
     "context", [{"hosted": False}, {"hosted": False, "owner_first_open": False}]
 )
-def test_page_otherwise_is_as_today(context):
+def test_page_otherwise_asks_for_a_code(context):
+    """Issue 2879 moved the field: the code is asked on the first screen."""
     html = _render(**context)
     assert ofs.SIGNUP_PAGE_LINE not in html
-    assert '<label for="invite-token">' in html
+    assert '<label for="invite-token-first">' in html
     assert "data-owner-first" not in html
 
 

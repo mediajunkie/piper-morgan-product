@@ -258,6 +258,22 @@ async def owner_first_signup_is_open() -> bool:
         return False
 
 
+async def self_host_copy_has_an_account() -> bool:
+    """Issue 2879 (HOST, mail 01MAX9BF8Q8JJR13WJX65TKR2D): does this self-hosted copy
+    already hold an account? The sign-up page says so on Connect Your AI, because a
+    later account brings its own key. A boolean only: no count, nothing from the row.
+    Never read on a hosted copy. A failed read is False, so the page shows no line."""
+    if wizard_is_hosted():
+        return False
+    try:
+        async with AsyncSessionFactory.session_scope_no_autocommit() as session:
+            row = await session.execute(text("SELECT 1 FROM users LIMIT 1"))
+            return row.first() is not None
+    except Exception as e:  # silent-ok: the page shows no line
+        logger.warning("setup_page_account_read_failed", error=type(e).__name__)
+        return False
+
+
 def wizard_is_hosted() -> bool:
     """#2089 (CXO 2026-10-19): the setup page renders without the System step
     when the platform runs the services (Fly, Docker, or a declared production

@@ -77,6 +77,9 @@
     // there is no System step; step 1 is the invite code (#2088). Self-host keeps
     // the System check unchanged.
     const hosted = document.body.dataset.hosted === 'true';
+    // Issue 2879: the server rendered the invite screen before step 1 (self-host).
+    const codeFirstBtn = document.getElementById('next-0');
+    const codeFirst = codeFirstBtn !== null;
 
     // Step 1 (self-host): System Check
     const checkSystemBtn = document.getElementById('check-system-btn');
@@ -198,7 +201,8 @@
             if (input) input.focus();
             return;
         }
-        const btn = document.getElementById('next-1');
+        // Issue 2879: on a self-hosted copy the code is asked on a screen before step 1.
+        const btn = codeFirst ? codeFirstBtn : document.getElementById('next-1');
         btn.disabled = true;
         try {
             const response = await fetch('/api/v1/setup/check-invite', {
@@ -217,6 +221,10 @@
             }
             // Carry the checked code to Create Account (#1344 requires it there).
             document.getElementById('invite-token').value = code;
+            if (codeFirst) {
+                showStep(1);
+                return;
+            }
             showStep(2);
         } catch (err) {
             showError('Unable to reach server. Please try again.', 'Connection Failed');
@@ -232,6 +240,10 @@
             showStep(2);
         }
     });
+
+    // Issue 2879 (CXO 2026-12-27): a self-hosted copy that asks for an invite code
+    // asks for it first. The same check as hosted's: nothing is spent here.
+    if (codeFirst) codeFirstBtn.addEventListener('click', continueFromInviteStep);
 
     // Back button handlers for navigation between steps
     const back2Btn = document.getElementById('back-2');
