@@ -22,12 +22,23 @@ from fastapi.testclient import TestClient
 from services.api.errors import (
     ERROR_MESSAGES,
     APIError,
-    GitHubAuthFailedError,
+    AuthenticationRequiredError,
     IntentClassificationFailedError,
-    LowConfidenceIntentError,
-    TaskFailedError,
-    WorkflowTimeoutError,
+    PermissionDeniedError,
+    ServiceUnavailableError,
+    SlackAuthFailedError,
 )
+
+# Issue 2884: the classes these tests once sampled (low confidence, workflow timeout,
+# task failed, GitHub auth) had no raise site and are gone. The samples are now the
+# five classes the app does raise.
+RAISED_CLASSES = [
+    IntentClassificationFailedError,
+    SlackAuthFailedError,
+    AuthenticationRequiredError,
+    PermissionDeniedError,
+    ServiceUnavailableError,
+]
 from web.app import app
 
 
@@ -45,10 +56,10 @@ class TestErrorMessageRegression:
         # Test all APIError subclasses maintain correct status codes
         error_tests = [
             (IntentClassificationFailedError(), 500),
-            (LowConfidenceIntentError(), 422),
-            (WorkflowTimeoutError(), 504),
-            (TaskFailedError(), 500),
-            (GitHubAuthFailedError(), 502),
+            (SlackAuthFailedError(), 502),
+            (AuthenticationRequiredError(), 401),
+            (PermissionDeniedError(), 403),
+            (ServiceUnavailableError(), 503),
         ]
 
         for error, expected_status in error_tests:
@@ -56,62 +67,13 @@ class TestErrorMessageRegression:
                 error.status_code == expected_status
             ), f"Status code mismatch for {type(error).__name__}"
 
-    def test_error_logging_maintained(self):
-        """Verify technical details still logged for debugging"""
-
-        # Test that error details are preserved in the error object
-        error = TaskFailedError(
-            task_description="test task",
-            recovery_suggestion="try again",
-            details={"technical_info": "debug_data"},
-        )
-
-        assert error.details["task_description"] == "test task"
-        assert error.details["recovery_suggestion"] == "try again"
-        assert error.details["technical_info"] == "debug_data"
-
-    def test_error_context_preserved(self):
-        """Ensure error context/details not lost in user-friendly messages"""
-
-        # Test that error codes remain consistent
-        error = LowConfidenceIntentError(suggestions="try 'list projects'")
-        assert error.error_code == "LOW_CONFIDENCE_INTENT"
-
-        # Test that details are preserved
-        assert "suggestions" in error.details
-        assert error.details["suggestions"] == "try 'list projects'"
-
     def test_centralized_error_messages_consistency(self):
         """Verify ERROR_MESSAGES dictionary maintains consistency"""
 
         # Test that all error codes have corresponding messages
-        error_classes = [
-            IntentClassificationFailedError,
-            LowConfidenceIntentError,
-            WorkflowTimeoutError,
-            TaskFailedError,
-            GitHubAuthFailedError,
-        ]
-
-        for error_class in error_classes:
+        for error_class in RAISED_CLASSES:
             error = error_class()
             assert error.error_code in ERROR_MESSAGES, f"Missing message for {error.error_code}"
-
-    def test_error_message_formatting(self):
-        """Test that error message formatting works correctly"""
-
-        # Test message with placeholders
-        error = TaskFailedError(
-            task_description="creating a ticket", recovery_suggestion="check your project settings"
-        )
-
-        message = ERROR_MESSAGES["TASK_FAILED"].format(
-            task_description=error.details["task_description"],
-            recovery_suggestion=error.details["recovery_suggestion"],
-        )
-
-        assert "creating a ticket" in message
-        assert "check your project settings" in message
 
 
 class TestUserFriendlyErrors:
@@ -121,23 +83,6 @@ class TestUserFriendlyErrors:
     def test_client(self):
         """Test client for API testing"""
         return TestClient(app)
-
-    def test_actionable_guidance_included(self):
-        """Verify errors include next steps for users"""
-
-        # Test that TaskFailedError includes recovery suggestions
-        error = TaskFailedError(
-            task_description="processing your request",
-            recovery_suggestion="please check your input and try again",
-        )
-
-        message = ERROR_MESSAGES["TASK_FAILED"].format(
-            task_description=error.details["task_description"],
-            recovery_suggestion=error.details["recovery_suggestion"],
-        )
-
-        assert "please check your input" in message.lower()
-        assert "try again" in message.lower()
 
     def test_no_message_names_an_address(self):
         """Issue 2850: no ERROR_MESSAGES entry names a path, a file or a link.
@@ -296,9 +241,9 @@ class TestIntegrationErrorScenarios:
 
     def test_missing_authentication_handling(self, test_client, failing_intent_service):
         """Integration auth failures degrade to guidance, not a 5xx."""
-        failing_intent_service.process_intent.side_effect = GitHubAuthFailedError()
+        failing_intent_service.process_intent.side_effect = SlackAuthFailedError()
 
-        response = test_client.post("/api/v1/intent", json={"message": "create GitHub issue"})
+        response = test_client.post("/api/v1/intent", json={"message": "post that to Slack"})
 
         assert response.status_code == 200
         data = response.json()
@@ -338,27 +283,6 @@ class TestPerformanceValidation:
         """Test client for API testing"""
         return TestClient(app)
 
-    def test_error_message_generation_performance(self):
-        """Test that error message generation is fast"""
-
-        import time
-
-        # Test error message generation speed
-        start_time = time.time()
-
-        for _ in range(100):
-            error = TaskFailedError(task_description="test task", recovery_suggestion="try again")
-            message = ERROR_MESSAGES["TASK_FAILED"].format(
-                task_description=error.details["task_description"],
-                recovery_suggestion=error.details["recovery_suggestion"],
-            )
-
-        end_time = time.time()
-        elapsed = (end_time - start_time) * 1000  # Convert to milliseconds
-
-        # Should complete 100 error messages in under 100ms
-        assert elapsed < 100, f"Error message generation too slow: {elapsed:.2f}ms"
-
     def test_error_handling_response_time(self, test_client):
         """Error responses are fast (degradation path does no heavy work)."""
         import time
@@ -379,37 +303,6 @@ class TestPerformanceValidation:
         assert elapsed < 500, f"Error response too slow: {elapsed:.2f}ms"
 
 
-class TestErrorRecoverySuggestions:
-    """Test automatic recovery suggestions for common errors"""
-
-    def test_common_error_patterns(self):
-        """Test that common error patterns have recovery suggestions"""
-
-        # Test common error scenarios and their recovery suggestions
-        error_scenarios = [
-            {
-                "error": TaskFailedError(task_description="database operation"),
-                "expected_suggestion": "try again",
-            },
-            {
-                "error": LowConfidenceIntentError(suggestions="try 'list projects'"),
-                "expected_suggestion": "list projects",
-            },
-            {"error": GitHubAuthFailedError(), "expected_suggestion": "check your access token"},
-        ]
-
-        for scenario in error_scenarios:
-            error = scenario["error"]
-            expected = scenario["expected_suggestion"]
-
-            # Verify error includes recovery suggestion
-            if hasattr(error, "details") and error.details:
-                if "recovery_suggestion" in error.details:
-                    assert expected.lower() in error.details["recovery_suggestion"].lower()
-                elif "suggestions" in error.details:
-                    assert expected.lower() in error.details["suggestions"].lower()
-
-
 class TestErrorCategorization:
     """Test error categorization and severity levels"""
 
@@ -417,33 +310,26 @@ class TestErrorCategorization:
         """Test that errors are properly categorized by severity"""
 
         # Define expected severity levels
-        critical_errors = [IntentClassificationFailedError, TaskFailedError]
-        warning_errors = [LowConfidenceIntentError]
-        info_errors = [WorkflowTimeoutError]  # Timeout might be expected in some cases
+        critical_errors = [
+            IntentClassificationFailedError,
+            SlackAuthFailedError,
+            ServiceUnavailableError,
+        ]
+        client_errors = [AuthenticationRequiredError, PermissionDeniedError]
 
-        # Test severity classification
         for error_class in critical_errors:
             error = error_class()
             assert error.status_code >= 500, f"{error_class.__name__} should be critical"
 
-        for error_class in warning_errors:
+        for error_class in client_errors:
             error = error_class()
-            assert error.status_code == 422, f"{error_class.__name__} should be warning"
+            assert 400 <= error.status_code < 500, f"{error_class.__name__} is the caller's"
 
     def test_error_context_categorization(self):
         """Test that errors are properly categorized by context"""
 
         # Test API errors
-        api_errors = [IntentClassificationFailedError, TaskFailedError]
-        for error_class in api_errors:
-            error = error_class()
-            assert isinstance(
-                error, APIError
-            ), f"{error_class.__name__} should inherit from APIError"
-
-        # Test integration errors
-        integration_errors = [GitHubAuthFailedError]
-        for error_class in integration_errors:
+        for error_class in RAISED_CLASSES:
             error = error_class()
             assert isinstance(
                 error, APIError
@@ -461,13 +347,7 @@ class TestErrorDocumentation:
 
         # Get all actual error codes from error classes
         actual_error_codes = set()
-        for error_class in [
-            IntentClassificationFailedError,
-            LowConfidenceIntentError,
-            WorkflowTimeoutError,
-            TaskFailedError,
-            GitHubAuthFailedError,
-        ]:
+        for error_class in RAISED_CLASSES:
             error = error_class()
             actual_error_codes.add(error.error_code)
 

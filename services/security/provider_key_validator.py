@@ -245,26 +245,3 @@ class ProviderKeyValidator:
             results.append(result)
 
         return results
-
-    def get_format_help(self, provider: str) -> str:
-        """Get help text for provider key format"""
-        provider = provider.lower().strip()
-
-        if provider not in self.rules:
-            return f"No format information available for '{provider}'"
-
-        rules = self.rules[provider]
-        prefixes = "', '".join(rules["prefixes"])
-
-        help_text = f"""
-{rules['description']}
-
-Format Requirements:
-• Must start with: '{prefixes}'
-• Length: {rules['min_length']}-{rules['max_length']} characters
-• Pattern: {rules['pattern']}
-
-Example: {rules['prefixes'][0]}{'x' * (rules['min_length'] - len(rules['prefixes'][0]))}
-        """.strip()
-
-        return help_text

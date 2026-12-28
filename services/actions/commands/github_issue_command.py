@@ -13,7 +13,6 @@ together in the WIRE-* PR.
 
 from typing import Any, Dict, Optional
 
-from services.api.errors import GitHubAuthFailedError, GitHubRateLimitError
 from services.integrations.github.github_integration_router import (
     GitHubWriteTargetUndesignated,
 )
@@ -132,20 +131,6 @@ class GithubIssueCommand(BaseCommand):
                 "action": "create_github_issue",
                 "error": BARE_REPO_REFUSAL_LINE,
                 "message": BARE_REPO_REFUSAL_LINE,
-                "detail": str(e),
-            }
-        except GitHubAuthFailedError as e:
-            return {
-                "status": "error",
-                "action": "create_github_issue",
-                "error": "GitHub authentication failed",
-                "detail": str(e),
-            }
-        except GitHubRateLimitError as e:
-            return {
-                "status": "error",
-                "action": "create_github_issue",
-                "error": "GitHub rate limit exceeded",
                 "detail": str(e),
             }
         except Exception as e:

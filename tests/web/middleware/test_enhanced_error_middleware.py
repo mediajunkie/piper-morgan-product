@@ -6,7 +6,7 @@ import pytest
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from services.api.errors import APIError, ValidationError
+from services.api.errors import APIError
 from web.middleware.enhanced_error_middleware import EnhancedErrorMiddleware
 
 
@@ -49,7 +49,11 @@ class TestEnhancedErrorMiddleware:
         """Test handling of structured API errors"""
 
         # Create API error
-        api_error = ValidationError(field="test_field", details={"issue": "invalid format"})
+        # Issue 2884: ValidationError had no raise site and is gone; the base class
+        # carries the same status and code.
+        api_error = APIError(
+            422, "VALIDATION_ERROR", {"field": "test_field", "issue": "invalid format"}
+        )
 
         # Mock call_next to raise the error
         call_next = AsyncMock(side_effect=api_error)

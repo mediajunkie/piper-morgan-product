@@ -10,15 +10,13 @@ from typing import Any, Dict, List, Optional
 
 import structlog
 
-from services.api.errors import GitHubAuthFailedError, GitHubRateLimitError
 from services.integrations.github.github_integration_router import GitHubIntegrationRouter
 from services.security.consequential_outcomes import (
     github_write_outcome,
     github_write_result_outcome,
 )
 
-# Re-export exceptions for clean domain boundary
-__all__ = ["GitHubDomainService", "GitHubAuthFailedError", "GitHubRateLimitError"]
+__all__ = ["GitHubDomainService"]
 
 logger = structlog.get_logger()
 
@@ -53,12 +51,6 @@ class GitHubDomainService:
             # #1436 B13: router signature is (issue_number, *, owner, repo_name)
             # — the old positional call put repo_name into issue_number.
             return await self._github_agent.get_issue(issue_number, repo_name=repo_name)
-        except GitHubAuthFailedError:
-            logger.error("GitHub authentication failed", repo=repo_name, issue=issue_number)
-            raise
-        except GitHubRateLimitError:
-            logger.warning("GitHub rate limit exceeded", repo=repo_name, issue=issue_number)
-            raise
         except Exception as e:
             logger.error(
                 "GitHub issue retrieval failed", repo=repo_name, issue=issue_number, error=str(e)
@@ -69,12 +61,6 @@ class GitHubDomainService:
         """Get recent GitHub issues for domain consumption"""
         try:
             return await self._github_agent.get_recent_issues(limit)
-        except GitHubAuthFailedError:
-            logger.error("GitHub authentication failed for recent issues")
-            raise
-        except GitHubRateLimitError:
-            logger.warning("GitHub rate limit exceeded for recent issues")
-            raise
         except Exception as e:
             logger.error("GitHub recent issues retrieval failed", error=str(e))
             raise
@@ -83,12 +69,6 @@ class GitHubDomainService:
         """Get open GitHub issues for domain consumption"""
         try:
             return await self._github_agent.get_open_issues(repo_name, days_back)
-        except GitHubAuthFailedError:
-            logger.error("GitHub authentication failed for open issues", repo=repo_name)
-            raise
-        except GitHubRateLimitError:
-            logger.warning("GitHub rate limit exceeded for open issues", repo=repo_name)
-            raise
         except Exception as e:
             logger.error("GitHub open issues retrieval failed", repo=repo_name, error=str(e))
             raise
@@ -104,12 +84,6 @@ class GitHubDomainService:
         """
         try:
             return await self._github_agent.list_repositories()
-        except GitHubAuthFailedError:
-            logger.error("GitHub authentication failed for repository listing")
-            raise
-        except GitHubRateLimitError:
-            logger.warning("GitHub rate limit exceeded for repository listing")
-            raise
         except Exception as e:
             logger.error("GitHub repository listing failed", error=str(e))
             raise
@@ -180,12 +154,6 @@ class GitHubDomainService:
                 status=_a_status, details=_a_details, **_audit_kwargs
             )
             return issue
-        except GitHubAuthFailedError:
-            logger.error("GitHub authentication failed for issue creation", repo=repo_name)
-            raise
-        except GitHubRateLimitError:
-            logger.warning("GitHub rate limit exceeded for issue creation", repo=repo_name)
-            raise
         except Exception as e:
             logger.error("GitHub issue creation failed", repo=repo_name, title=title, error=str(e))
             raise
@@ -249,16 +217,6 @@ class GitHubDomainService:
                 **_audit_kwargs,
             )
             return updated
-        except GitHubAuthFailedError:
-            logger.error(
-                "GitHub authentication failed for issue update", repo=repo_name, issue=issue_number
-            )
-            raise
-        except GitHubRateLimitError:
-            logger.warning(
-                "GitHub rate limit exceeded for issue update", repo=repo_name, issue=issue_number
-            )
-            raise
         except Exception as e:
             logger.error(
                 "GitHub issue update failed", repo=repo_name, issue=issue_number, error=str(e)

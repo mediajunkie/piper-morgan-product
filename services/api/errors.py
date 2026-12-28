@@ -137,47 +137,7 @@ class IntentClassificationFailedError(APIError):
         super().__init__(500, "INTENT_CLASSIFICATION_FAILED", details)
 
 
-class LowConfidenceIntentError(APIError):
-    def __init__(self, suggestions: str = "clarify your request", details: Dict[str, Any] = None):
-        details = details or {}
-        details["suggestions"] = suggestions
-        super().__init__(422, "LOW_CONFIDENCE_INTENT", details)
-
-
-# --- Workflow Errors ---
-
-
-class WorkflowTimeoutError(APIError):
-    def __init__(self, details: Dict[str, Any] = None):
-        super().__init__(504, "WORKFLOW_TIMEOUT", details)
-
-
-class TaskFailedError(APIError):
-    def __init__(
-        self,
-        task_description: str = "a task",
-        recovery_suggestion: str = "please try again",
-        details: Dict[str, Any] = None,
-    ):
-        details = details or {}
-        details["task_description"] = task_description
-        details["recovery_suggestion"] = recovery_suggestion
-        super().__init__(500, "TASK_FAILED", details)
-
-
 # --- Integration Errors ---
-
-
-class GitHubRateLimitError(APIError):
-    def __init__(self, retry_after: int = 1, details: Dict[str, Any] = None):
-        details = details or {}
-        details["retry_after"] = retry_after
-        super().__init__(429, "GITHUB_RATE_LIMIT", details)
-
-
-class GitHubAuthFailedError(APIError):
-    def __init__(self, details: Dict[str, Any] = None):
-        super().__init__(502, "GITHUB_AUTH_FAILED", details)
 
 
 class SlackAuthFailedError(APIError):
@@ -192,34 +152,7 @@ class SlackInitializationError(APIError):
         super().__init__(503, "SLACK_INIT_FAILED", {"message": details})
 
 
-# --- Knowledge Base Errors ---
-
-
-class NoRelevantKnowledgeError(APIError):
-    def __init__(self, details: Dict[str, Any] = None):
-        super().__init__(404, "NO_RELEVANT_KNOWLEDGE", details)
-
-
-class DocumentProcessingError(APIError):
-    def __init__(self, details: Dict[str, Any] = None):
-        super().__init__(500, "DOCUMENT_PROCESSING_FAILED", details)
-
-
 # --- Enhanced User Experience Errors ---
-
-
-class ConfigurationError(APIError):
-    def __init__(self, config_item: str = "system settings", details: Dict[str, Any] = None):
-        details = details or {}
-        details["config_item"] = config_item
-        super().__init__(500, "CONFIGURATION_ERROR", details)
-
-
-class ValidationError(APIError):
-    def __init__(self, field: str = "input", details: Dict[str, Any] = None):
-        details = details or {}
-        details["field"] = field
-        super().__init__(422, "VALIDATION_ERROR", details)
 
 
 class AuthenticationRequiredError(APIError):
@@ -239,13 +172,6 @@ class ServiceUnavailableError(APIError):
         details = details or {}
         details["service"] = service
         super().__init__(503, "SERVICE_UNAVAILABLE", details)
-
-
-class RateLimitError(APIError):
-    def __init__(self, retry_after: int = 60, details: Dict[str, Any] = None):
-        details = details or {}
-        details["retry_after"] = retry_after
-        super().__init__(429, "RATE_LIMIT_EXCEEDED", details)
 
 
 # --- Enhanced User-Friendly Error Messages ---

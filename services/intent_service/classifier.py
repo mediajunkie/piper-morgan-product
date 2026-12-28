@@ -16,11 +16,7 @@ from uuid import UUID
 
 import structlog
 
-from services.api.errors import (
-    IntentClassificationFailedError,
-    LowConfidenceIntentError,
-    NoRelevantKnowledgeError,
-)
+from services.api.errors import IntentClassificationFailedError
 from services.api.serializers import intent_to_dict
 from services.domain.models import Intent, IntentCategory
 
@@ -631,9 +627,6 @@ class IntentClassifier:
 
             return intent
 
-        except LowConfidenceIntentError:
-            # Re-raise to be caught by the middleware
-            raise
         except LLMKeyRequiredError:
             # #1809: a key refusal is a correct ANSWER, not a classification
             # failure. Wrapping it in IntentClassificationFailedError erases the

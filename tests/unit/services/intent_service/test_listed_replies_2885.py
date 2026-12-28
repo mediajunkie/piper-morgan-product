@@ -148,10 +148,6 @@ STILL_BY_HAND = {
         1,
         "no reader outside its package (Arch, 12-28, mail 01MAYRPFTWV4NYTETB8XVRDQQS)",
     ),
-    "services/security/provider_key_validator.py": (
-        3,
-        "no caller of get_format_help (Arch, 12-28, mail 01MAYRPFTWV4NYTETB8XVRDQQS)",
-    ),
 }
 
 

@@ -82,46 +82,6 @@ class MockAnyFactory:
 
         return mock_agent
 
-    @staticmethod
-    def create_auth_failure_mock() -> Mock:
-        """Create a mock GitHub agent that simulates authentication failure"""
-        from services.api.errors import GitHubAuthFailedError
-
-        mock_agent = Mock()
-        mock_agent.create_issue_from_work_item = Mock()
-        mock_agent.create_issue = Mock()
-        mock_agent.test_connection = Mock()
-
-        # Mock authentication failure
-        mock_agent.create_issue_from_work_item.side_effect = GitHubAuthFailedError(
-            details={"reason": "Invalid token"}
-        )
-        mock_agent.create_issue.side_effect = GitHubAuthFailedError(
-            details={"reason": "Invalid token"}
-        )
-        mock_agent.test_connection.side_effect = GitHubAuthFailedError(
-            details={"reason": "Invalid token"}
-        )
-
-        return mock_agent
-
-    @staticmethod
-    def create_rate_limit_mock() -> Mock:
-        """Create a mock GitHub agent that simulates rate limit exceeded"""
-        from services.api.errors import GitHubRateLimitError
-
-        mock_agent = Mock()
-        mock_agent.create_issue_from_work_item = Mock()
-        mock_agent.create_issue = Mock()
-        mock_agent.test_connection = Mock()
-
-        # Mock rate limit error
-        mock_agent.create_issue_from_work_item.side_effect = GitHubRateLimitError(retry_after=5)
-        mock_agent.create_issue.side_effect = GitHubRateLimitError(retry_after=5)
-        mock_agent.test_connection.side_effect = GitHubRateLimitError(retry_after=5)
-
-        return mock_agent
-
 
 def skip_if_no_real_api():
     """Decorator to skip tests if real GitHub API is not available"""
