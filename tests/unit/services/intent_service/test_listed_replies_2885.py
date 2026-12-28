@@ -56,6 +56,15 @@ def test_a_suffix_follows_its_title_unescaped():
     assert text == "Lead:\n\n- buy milk (3 items)\n- call home"
 
 
+def test_suffixes_of_another_length_raise_instead_of_cutting_the_list():
+    """Arch's review (mail 01MAYZMTJDD2H6ZJ3CSKK539EP): a plain ``zip`` stops at the
+    shorter list, so the reply would silently name fewer rows than it binds."""
+    with pytest.raises(ValueError):
+        listed("x", ["a", "b"], suffixes=[" (1)"])
+    with pytest.raises(ValueError):
+        listed("x", ["a"], suffixes=[" (1)", " (2)"])
+
+
 def test_no_items_leaves_the_lead_and_the_closing_paragraphs():
     assert listed("Nothing was changed.", [], ["Left it as is."]) == (
         "Nothing was changed.\n\nLeft it as is."

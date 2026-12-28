@@ -280,7 +280,9 @@ def listed(
     No reply builder writes a bullet line by hand (pinned in
     test_listed_replies_2885.py)."""
     tails = list(suffixes) if suffixes is not None else [""] * len(items)
-    rows = [f"- {markdown_literal(item)}{tail}" for item, tail in zip(items, tails)]
+    # strict: a suffix list of another length raises. A plain zip would stop at the
+    # shorter one and the reply would name fewer rows than it binds (the 2878 rule).
+    rows = [f"- {markdown_literal(item)}{tail}" for item, tail in zip(items, tails, strict=True)]
     parts = [lead, "\n".join(rows)] if rows else [lead]
     parts.extend(part for part in after if part)
     return "\n\n".join(parts)
