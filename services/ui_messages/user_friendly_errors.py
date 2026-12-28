@@ -188,6 +188,44 @@ def classify_llm_error_text(text: str) -> str:
     return "transient"
 
 
+# Issue 2882: the line for a failure no pattern matches. The chat route's last catch
+# says the same one (web/api/routes/intent.py), so a failure has one generic line.
+UNKNOWN_FAILURE_MESSAGE = "Something unexpected happened."
+UNKNOWN_FAILURE_RECOVERY = "Please try again in a moment."
+UNKNOWN_FAILURE_LINE = f"{UNKNOWN_FAILURE_MESSAGE} {UNKNOWN_FAILURE_RECOVERY}"
+
+# Issue 2882 (CXO, mail 01MAYN3FA9B7XB7CQ857XMGK82): the contexts a handler passes to
+# ``IntentService._make_error_result`` when the failed step was a write. A blind retry
+# of one of these can do the thing twice ("creating a new issue" can make two), so on
+# these the retry sentence becomes CHECK_BEFORE_RETRY_LINE. A new handler context must
+# be classed as a write or a read in test_failure_words_2882.py.
+WRITE_CONTEXTS = frozenset(
+    {
+        "creating a new issue",
+        "closing that issue",
+        "reopening that issue",
+        "updating that issue",
+        "adding a comment to that issue",
+        "updating that document",
+    }
+)
+CHECK_BEFORE_RETRY_LINE = "Check whether it went through before you try again."
+_RETRY_SENTENCES = (
+    "Try a simpler request, or try again in a moment.",
+    "Please try again in a moment.",
+    "Try again in a moment.",
+)
+
+
+def _check_before_retrying(text: str) -> str:
+    """``text`` with its plain retry sentence replaced by CHECK_BEFORE_RETRY_LINE.
+    It says nothing about whether the write ran: the catch cannot know."""
+    for sentence in _RETRY_SENTENCES:
+        if sentence in text:
+            return text.replace(sentence, CHECK_BEFORE_RETRY_LINE)
+    return text
+
+
 class UserFriendlyErrorService:
     """Service to convert technical errors into helpful user messages"""
 
@@ -257,14 +295,14 @@ class UserFriendlyErrorService:
             },
             # Database errors
             r"relation '(\w+)' does not exist": {
-                "message": "I'm having trouble accessing the database. Let me try reconnecting...",
+                "message": "I'm having trouble accessing the database. Try again in a moment.",
                 "recovery": "This usually resolves itself in a moment. If it persists, please contact support.",
                 "severity": ErrorSeverity.ERROR,
                 "category": "database",
             },
             r"connection.*refused|connection.*timeout": {
-                "message": "I can't connect to the database right now. Let me try again...",
-                "recovery": "I'll keep trying to reconnect. This usually resolves quickly.",
+                "message": "I can't connect to the database right now. Try again in a moment.",
+                "recovery": "This usually resolves quickly.",
                 "severity": ErrorSeverity.WARNING,
                 "category": "database",
             },
@@ -290,7 +328,7 @@ class UserFriendlyErrorService:
             # GitHub-specific errors (must come before general HTTP errors)
             r"GitHub.*rate limit": {
                 "message": "GitHub is asking me to slow down my requests.",
-                "recovery": "I'll wait and try again. This helps GitHub stay responsive for everyone.",
+                "recovery": "Try again in a moment. This helps GitHub stay responsive for everyone.",
                 "severity": ErrorSeverity.INFO,
                 "category": "github",
             },
@@ -303,13 +341,13 @@ class UserFriendlyErrorService:
             # General rate limit (after GitHub-specific)
             r"HTTP.*429|Rate limit": {
                 "message": "I'm being asked to slow down by the service.",
-                "recovery": "Let me wait a moment and try again. This helps keep things running smoothly for everyone.",
+                "recovery": "Try again in a moment. This helps keep things running smoothly for everyone.",
                 "severity": ErrorSeverity.INFO,
                 "category": "rate_limit",
             },
             r"HTTP.*500|Internal Server Error": {
                 "message": "The service I'm trying to reach is having issues.",
-                "recovery": "I'll try again in a moment. If this continues, the service team has been notified.",
+                "recovery": "Try again in a moment.",
                 "severity": ErrorSeverity.ERROR,
                 "category": "api",
             },
@@ -358,7 +396,7 @@ class UserFriendlyErrorService:
             # Timeout errors
             r"timeout|timed out": {
                 "message": "That operation is taking longer than expected.",
-                "recovery": "I'll keep working on it. You can try a simpler request or check back in a moment.",
+                "recovery": "Try a simpler request, or try again in a moment.",
                 "severity": ErrorSeverity.WARNING,
                 "category": "timeout",
             },
@@ -422,11 +460,11 @@ class UserFriendlyErrorService:
                 return result
 
         # Fallback for unknown errors
-        fallback_message = "Something unexpected happened."
+        fallback_message = UNKNOWN_FAILURE_MESSAGE
         if context:
             fallback_message = f"I encountered an issue while {context.lower()}."
 
-        fallback_recovery = "Please try again in a moment."
+        fallback_recovery = UNKNOWN_FAILURE_RECOVERY
         if user_action and user_action in self.contextual_suggestions:
             fallback_recovery = f"{fallback_recovery} {self.contextual_suggestions[user_action]}"
 
@@ -495,6 +533,11 @@ class UserFriendlyErrorService:
         # Issue #631: Error messages now use consciousness patterns
         message = friendly_error["message"]
         recovery = friendly_error["recovery"]
+        if context in WRITE_CONTEXTS:
+            # Issue 2882 (CXO): a failed write may have gone through, and this catch
+            # cannot know. The reply never tells the person to simply try again.
+            message = _check_before_retrying(message)
+            recovery = _check_before_retrying(recovery)
         severity = friendly_error["severity"]
 
         # Get severity value for consciousness function
