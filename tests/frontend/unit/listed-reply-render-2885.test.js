@@ -139,3 +139,84 @@ describe('issue 2885: a listed reply through the page renderer (real marked + DO
     });
   });
 });
+
+/**
+ * Issue 2886: the other two forms that name a title. The sentence form (five or
+ * fewer titles, in quotation marks) and the numbered list now write each title
+ * through the same escape, so a title holding Markdown or a tag shows as typed there
+ * too. The text rendered is `tests/frontend/fixtures/title-forms-2886.json`, which
+ * `tests/unit/services/intent_service/test_title_forms_2886.py` pins as the builders'
+ * own output.
+ */
+const FORM_CASES = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../fixtures/title-forms-2886.json'), 'utf8')
+).cases;
+
+const FORMATTING_TAGS = ['h1', 'h2', 'h3', 'em', 'strong', 'code', 'del', 'blockquote', 'b', 'ul'];
+
+describe('issue 2886: the sentence form and the numbered list show a title as typed', () => {
+  let renderBotMessage;
+
+  beforeEach(() => {
+    renderBotMessage = loadRenderer(realMarked(), realPurify());
+  });
+
+  test('the fixture covers both forms', () => {
+    expect(new Set(FORM_CASES.map((c) => c.form))).toEqual(new Set(['sentence', 'numbered']));
+  });
+
+  for (const c of FORM_CASES.filter((x) => x.form === 'sentence')) {
+    describe(c.name, () => {
+      test('the sentence is one paragraph that reads as typed', () => {
+        const el = asElement(renderBotMessage(c.text));
+        const paras = Array.from(el.querySelectorAll('p'));
+        expect(paras.length).toBe(1);
+        expect(paras[0].textContent.trim()).toBe(c.shown);
+      });
+
+      test('no title became a heading, emphasis, code, a tag or a list', () => {
+        const el = asElement(renderBotMessage(c.text));
+        for (const tag of [...FORMATTING_TAGS, 'ol', 'li']) {
+          expect(el.querySelectorAll(tag).length).toBe(0);
+        }
+      });
+
+      test('no title became a link by its brackets', () => {
+        const el = asElement(renderBotMessage(c.text));
+        for (const a of Array.from(el.querySelectorAll('a'))) {
+          // A bare address may be linked by the renderer; a bracketed label may not.
+          expect(a.textContent).not.toBe('docs');
+        }
+      });
+    });
+  }
+
+  for (const c of FORM_CASES.filter((x) => x.form === 'numbered')) {
+    describe(c.name, () => {
+      test('every title is one numbered item whose text is the title as typed', () => {
+        const el = asElement(renderBotMessage(c.text));
+        expect(el.querySelectorAll('ol').length).toBe(1);
+        const items = Array.from(el.querySelectorAll('ol > li'));
+        expect(items.map((li) => li.textContent.trim())).toEqual(c.items);
+      });
+
+      test('no title became a heading, emphasis, code, a tag or a nested list', () => {
+        const el = asElement(renderBotMessage(c.text));
+        for (const tag of [...FORMATTING_TAGS, 'li li', 'ol ol']) {
+          expect(el.querySelectorAll(tag).length).toBe(0);
+        }
+      });
+
+      test('the closing words are their own paragraph, outside the list', () => {
+        const el = asElement(renderBotMessage(c.text));
+        const paras = paragraphs(el).map((p) => p.textContent.trim());
+        expect(paras[paras.length - 1]).toBe(c.tail);
+      });
+    });
+  }
+
+  test('the old form is the fault: a bare title in a sentence renders as emphasis', () => {
+    const el = asElement(renderBotMessage('Complete 1 to-do: "ship *now*"? (yes/no)'));
+    expect(el.querySelectorAll('em').length).toBe(1);
+  });
+});
