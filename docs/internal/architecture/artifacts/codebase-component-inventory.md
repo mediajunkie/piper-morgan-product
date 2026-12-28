@@ -76,7 +76,6 @@
   - `knowledge_graph_service.py` - Core graph operations (CRUD nodes/edges)
   - `semantic_indexing_service.py` - Embedding generation and semantic indexing
   - `graph_query_service.py` - Query and traversal operations
-  - `pattern_recognition_service.py` - Pattern detection in knowledge
 - **Purpose**: Build and maintain semantic knowledge graph of codebase entities, relationships, and patterns
 - **Type**: Custom-built
 - **Dependencies**: ChromaDB, LLM for embeddings, domain models
