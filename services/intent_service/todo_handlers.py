@@ -56,6 +56,7 @@ from services.intent_service.reminder_copy import (
     delete_no_list_lead,
     kind_words,
     listed,
+    markdown_literal,
     nothing_left_sentence,
     noun_plural,
     noun_word,
@@ -686,10 +687,14 @@ def _collapse_titles(texts: List[str]) -> List[Tuple[str, int]]:
 
 def _title_phrase(texts: List[str], notes: Optional[dict] = None) -> str:
     """``notes`` (#2219 Gap A): a title's own note, e.g. "1 of 3" for one copy of a
-    grouped line, said in place of the collapsed count."""
+    grouped line, said in place of the collapsed count.
+
+    Issue 2886: each title goes through ``markdown_literal``, so a title holding
+    Markdown reads as typed in the sentence form, as it does in the list form."""
     notes = notes or {}
     parts = [
-        f'"{t}"' + (f" ({notes[t]})" if t in notes else f" ({c} items)" if c > 1 else "")
+        f'"{markdown_literal(t)}"'
+        + (f" ({notes[t]})" if t in notes else f" ({c} items)" if c > 1 else "")
         for t, c in _collapse_titles(texts)
     ]
     if len(parts) <= 1:

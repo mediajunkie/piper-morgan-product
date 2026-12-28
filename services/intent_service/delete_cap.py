@@ -61,14 +61,16 @@ def capped_delete_reply(
     list showed it, ``"review prs" (×3)``; 1 or absent shows no count."""
     # Issue 2655 (CXO 2026-12-12): ``noun`` is a key; the word a person reads comes
     # from ``noun_word`` ("to-do", with the hyphen).
-    from services.intent_service.reminder_copy import noun_word, overflow_line
+    from services.intent_service.reminder_copy import markdown_literal, noun_word, overflow_line
 
     word = noun_word(noun)
     counts = list(copies) if copies is not None else [1] * len(texts)
     shown = list(zip(texts, counts))[:CAPPED_LIST_ROWS]
     lines = [f"I can delete one {word} at a time for now. You asked about these:"]
     lines += [
-        f'{i}. "{text}"' + (f" (×{n})" if n > 1 else "") for i, (text, n) in enumerate(shown, 1)
+        # Issue 2886: the title as typed.
+        f'{i}. "{markdown_literal(text)}"' + (f" (×{n})" if n > 1 else "")
+        for i, (text, n) in enumerate(shown, 1)
     ]
     if len(texts) > len(shown):  # issue 2744
         lines.append(overflow_line(len(texts) - len(shown)))

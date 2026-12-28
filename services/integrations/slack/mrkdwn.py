@@ -11,6 +11,14 @@ differs from the GitHub-flavored markdown (GFM) the floor emits:
 | bullets     | ``- `` / ``* `` / ``+ `` | ``• ``         |
 | links       | ``[label](url)``   | ``<url|label>``   |
 | code        | `` `x` `` / ```` ```x``` ```` | same (preserved) |
+| escape      | ``\\*`` (a literal star)  | ``*`` written as typed |
+
+Issue 2886: a reply writes a person's own title through
+``reminder_copy.markdown_literal``, which puts a backslash before each character
+Markdown would read. Slack has no backslash escape, so each escaped character is set
+aside before the other steps and written back at the end without its backslash
+(``&``, ``<`` and ``>`` as the entities Slack reads them from). The title then reads
+as typed on Slack too.
 
 Without this adapter, Slack shows literal ``**`` / ``#`` clutter (PM confirmed
 on a live mobile test, #1227). The converter is **idempotent** and safe on
@@ -23,11 +31,18 @@ from __future__ import annotations
 import re
 
 _CODE_BLOCK = re.compile(r"```.*?```", re.DOTALL)
-_INLINE_CODE = re.compile(r"`[^`\n]+`")
+# Issue 2886: a backtick with a backslash before it is a literal backtick, not the
+# start or end of a code span.
+_INLINE_CODE = re.compile(r"(?<!\\)`[^`\n]+(?<!\\)`")
 
 # Sentinel for bold output, so the italic pass (single ``*``) can't re-match the
 # ``*x*`` that bold/header passes produce. Restored to ``*`` at the very end.
 _BOLD = "\x01"
+
+# Issue 2886: a backslash before one of the characters ``markdown_literal`` escapes.
+# Kept in step with it by test (the two character sets are compared).
+_ESCAPED = re.compile(r"\\([\\`*_\[\]<>&~#+\-=.)])")
+_SLACK_ENTITY = {"&": "&amp;", "<": "&lt;", ">": "&gt;"}
 
 
 def markdown_to_mrkdwn(text: str) -> str:
@@ -44,6 +59,17 @@ def markdown_to_mrkdwn(text: str) -> str:
 
     text = _CODE_BLOCK.sub(_stash, text)
     text = _INLINE_CODE.sub(_stash, text)
+
+    # 1b. Issue 2886: set aside each backslash-escaped character, so no step below
+    #     reads it as formatting. It comes back as the character itself.
+    literal: list[str] = []
+
+    def _keep(match: "re.Match[str]") -> str:
+        ch = match.group(1)
+        literal.append(_SLACK_ENTITY.get(ch, ch))
+        return f"\x00L{len(literal) - 1}\x00"
+
+    text = _ESCAPED.sub(_keep, text)
 
     # 2. Links: [label](url) → <url|label>
     text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r"<\2|\1>", text)
@@ -73,5 +99,9 @@ def markdown_to_mrkdwn(text: str) -> str:
     # 8. Restore protected code.
     for i, code in enumerate(stash):
         text = text.replace(f"\x00C{i}\x00", code)
+
+    # 9. Issue 2886: the escaped characters, as typed.
+    for i, ch in enumerate(literal):
+        text = text.replace(f"\x00L{i}\x00", ch)
 
     return text
