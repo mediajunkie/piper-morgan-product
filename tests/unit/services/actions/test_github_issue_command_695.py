@@ -18,7 +18,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from services.actions.commands.github_issue_command import GithubIssueCommand
-from services.api.errors import GitHubAuthFailedError, GitHubRateLimitError
 
 # -------------------------------------------------------------------
 # Helpers
@@ -147,31 +146,6 @@ class TestMissingRepoGuard:
 
 
 class TestErrorPaths:
-    @pytest.mark.asyncio
-    async def test_auth_failure_returns_error_envelope(self):
-        """GitHubAuthFailedError → status=error with auth message."""
-        svc = _svc(side_effect=GitHubAuthFailedError({"reason": "token rejected"}))
-        cmd = GithubIssueCommand({"repo": "test-org/test-repo"}, {"github_service": svc})
-
-        result = await cmd.execute()
-
-        assert result["status"] == "error"
-        assert result["error"] == "GitHub authentication failed"
-        # APIError str() format is "API Error [CODE]"; the code identifies the path
-        assert "GITHUB_AUTH_FAILED" in result["detail"]
-
-    @pytest.mark.asyncio
-    async def test_rate_limit_returns_error_envelope(self):
-        """GitHubRateLimitError → status=error with rate-limit message."""
-        svc = _svc(side_effect=GitHubRateLimitError(retry_after=60))
-        cmd = GithubIssueCommand({"repo": "test-org/test-repo"}, {"github_service": svc})
-
-        result = await cmd.execute()
-
-        assert result["status"] == "error"
-        assert result["error"] == "GitHub rate limit exceeded"
-        assert "GITHUB_RATE_LIMIT" in result["detail"]
-
     @pytest.mark.asyncio
     async def test_unexpected_exception_returns_error_envelope(self):
         """Generic exception → status=error with raw error string."""
@@ -348,16 +322,17 @@ class TestDomainServiceSignature1112:
         assert kwargs["repo_name"] == "piper-morgan-product"
 
     @pytest.mark.asyncio
-    async def test_auth_error_propagates(self):
-        """GitHubAuthFailedError from router bubbles up unchanged."""
+    async def test_router_error_propagates(self):
+        """An error from the router bubbles up unchanged (issue 2884: this once raised
+        GitHubAuthFailedError, a class nothing but tests raised)."""
         from services.domain.github_domain_service import GitHubDomainService
         from services.integrations.github.github_integration_router import (
             GitHubIntegrationRouter,
         )
 
         mock_router = MagicMock(spec=GitHubIntegrationRouter)
-        mock_router.create_issue = AsyncMock(side_effect=GitHubAuthFailedError({"reason": "nope"}))
+        mock_router.create_issue = AsyncMock(side_effect=RuntimeError("nope"))
 
         svc = GitHubDomainService(github_agent=mock_router)
-        with pytest.raises(GitHubAuthFailedError):
+        with pytest.raises(RuntimeError, match="nope"):
             await svc.create_issue(repo_name="o/r", title="t", body="b", labels=[], assignees=[])

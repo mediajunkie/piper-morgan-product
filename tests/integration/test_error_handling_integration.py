@@ -16,7 +16,11 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi.testclient import TestClient
 
-from services.api.errors import GitHubAuthFailedError, LowConfidenceIntentError, TaskFailedError
+from services.api.errors import (
+    IntentClassificationFailedError,
+    ServiceUnavailableError,
+    SlackAuthFailedError,
+)
 from web.app import app
 
 
@@ -35,10 +39,15 @@ def failing_intent_service():
     app.state.intent_service = original
 
 
-def test_low_confidence_intent_error(test_client, failing_intent_service):
-    """Low-confidence errors degrade to 200 with a usable message."""
-    failing_intent_service.process_intent.side_effect = LowConfidenceIntentError(
-        suggestions="try 'list projects'"
+# Issue 2884: these three once raised LowConfidenceIntentError, TaskFailedError and
+# GitHubAuthFailedError, classes with no raise site that are now gone. Each raises a
+# class the app does raise; the route contract asserted is unchanged.
+
+
+def test_classification_failed_error(test_client, failing_intent_service):
+    """A classification failure degrades to 200 with a usable message."""
+    failing_intent_service.process_intent.side_effect = IntentClassificationFailedError(
+        details={"original_error": "unreadable answer"}
     )
 
     response = test_client.post("/api/v1/intent", json={"message": "uhhh, i dunno, show me stuff?"})
@@ -49,10 +58,10 @@ def test_low_confidence_intent_error(test_client, failing_intent_service):
     assert "Traceback" not in data["message"]
 
 
-def test_workflow_task_failed_error(test_client, failing_intent_service):
-    """Task failures degrade to 200 with a friendly message."""
-    failing_intent_service.process_intent.side_effect = TaskFailedError(
-        task_description="create issue", recovery_suggestion="try again"
+def test_service_unavailable_error(test_client, failing_intent_service):
+    """An unavailable service degrades to 200 with a friendly message."""
+    failing_intent_service.process_intent.side_effect = ServiceUnavailableError(
+        service="the issue tracker"
     )
 
     response = test_client.post("/api/v1/intent", json={"message": "create an issue"})
@@ -61,11 +70,11 @@ def test_workflow_task_failed_error(test_client, failing_intent_service):
     assert response.json()["message"]
 
 
-def test_github_auth_failed_error(test_client, failing_intent_service):
-    """GitHub auth failures degrade to 200 without leaking internals."""
-    failing_intent_service.process_intent.side_effect = GitHubAuthFailedError()
+def test_slack_auth_failed_error(test_client, failing_intent_service):
+    """Integration auth failures degrade to 200 without leaking internals."""
+    failing_intent_service.process_intent.side_effect = SlackAuthFailedError()
 
-    response = test_client.post("/api/v1/intent", json={"message": "create GitHub issue"})
+    response = test_client.post("/api/v1/intent", json={"message": "post that to Slack"})
 
     assert response.status_code == 200
     data = response.json()
