@@ -49,11 +49,13 @@ from services.consciousness.todo_consciousness import (
 )
 from services.domain.models import Intent, Todo
 from services.intent_service.reminder_copy import (
+    SENTENCE_MAX_TITLES,
     conversation_noun,
     copy_noun,
     delete_confirm_question,
     delete_no_list_lead,
     kind_words,
+    listed,
     nothing_left_sentence,
     noun_plural,
     noun_word,
@@ -732,16 +734,20 @@ def _confirm_question(
         if leaving:
             q += f" {leaving}"
         return q + " (yes/no)"
-    if n > 5:
+    if n > SENTENCE_MAX_TITLES:
         notes = notes or {}
-        lines = [f"{verb} {n} {noun}?"] + [
-            f"• {t}" + (f" ({notes[t]})" if t in notes else f" ({c} items)" if c > 1 else "")
-            for t, c in _collapse_titles(targets)
-        ]
-        if leaving:
-            lines.append(leaving)
-        lines.append("(yes/no)")
-        return "\n".join(lines)
+        collapsed = _collapse_titles(targets)
+        # Issue 2885: the list through the one helper; the leaving clause and the
+        # answer words share a closing paragraph, as they share the sentence below.
+        return listed(
+            f"{verb} {n} {noun}?",
+            [t for t, _ in collapsed],
+            [f"{leaving} (yes/no)" if leaving else "(yes/no)"],
+            suffixes=[
+                f" ({notes[t]})" if t in notes else f" ({c} items)" if c > 1 else ""
+                for t, c in collapsed
+            ],
+        )
     q = f"{verb} {n} {noun}: {_title_phrase(targets, notes)}?"
     if leaving:
         q += f" {leaving}"
@@ -999,15 +1005,22 @@ def _mutation_summary(
     separately with its own reason; the summary never restates the confirm."""
     n = len(done)
     word = noun_word(noun)
-    lines = (
-        [f"{verb_past} {n} {word}{'s' if n != 1 else ''}{header_suffix}:"] if n else [none_header]
-    )
-    lines += [f"• {t}" + (f" ({c} items)" if c > 1 else "") for t, c in _collapse_titles(done)]
-    for text, why in failed:
-        lines.append(f"Couldn't {fail_verb} \"{text}\"{fail_suffix} — it's {why}.")
+    lead = f"{verb_past} {n} {word}{'s' if n != 1 else ''}{header_suffix}:" if n else none_header
+    collapsed = _collapse_titles(done)
+    after = [f"Couldn't {fail_verb} \"{text}\"{fail_suffix} — it's {why}." for text, why in failed]
     if left:
-        lines.append(f"Left {_title_phrase(left)} as is.")
-    return "\n".join(lines)
+        after.append(f"Left {_title_phrase(left)} as is.")
+    if not collapsed:
+        # Nothing was done, so there is no list: the header and its reasons stay
+        # joined line by line, as before issue 2885 (unchanged words and layout).
+        return "\n".join([lead] + after)
+    # Issue 2885: the list through the one helper, each closing line its own paragraph.
+    return listed(
+        lead,
+        [t for t, _ in collapsed],
+        after,
+        suffixes=[f" ({c} items)" if c > 1 else "" for _, c in collapsed],
+    )
 
 
 def _batch_summary(done: List[str], failed: List[Tuple[str, str]], left: List[str]) -> str:

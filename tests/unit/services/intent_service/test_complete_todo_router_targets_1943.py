@@ -123,18 +123,24 @@ class TestCopyHelpers:
     def test_confirm_more_than_five_uses_bullets_and_counts_the_left(self):
         q = th._batch_confirm_question([f"t{i}" for i in range(7)], [f"l{i}" for i in range(4)])
         lines = q.splitlines()
+        # Issue 2885: a Markdown list with blank lines around it; the leaving clause and
+        # the answer words close it as one paragraph, as they close the sentence form.
         assert lines[0] == "Complete 7 to-dos?"
-        assert lines[1:8] == [f"• t{i}" for i in range(7)]
-        assert lines[8] == "Leaving the other 4 as is."
-        assert lines[-1] == "(yes/no)"
+        assert lines[1] == ""
+        assert lines[2:9] == [f"- t{i}" for i in range(7)]
+        assert lines[9] == ""
+        assert lines[10:] == ["Leaving the other 4 as is. (yes/no)"]
 
     def test_summary_reports_only_what_completed(self):
         s = th._batch_summary(["a", "a", "b"], [("c", "no longer there")], ["d"])
         assert s.splitlines() == [
             "Marked 3 to-dos done:",
-            "• a (2 items)",
-            "• b",
+            "",
+            "- a (2 items)",
+            "- b",
+            "",
             "Couldn't mark \"c\" done — it's no longer there.",
+            "",
             'Left "d" as is.',
         ]
         assert th._batch_summary(["only"], [], []).startswith("Marked 1 to-do done:")
@@ -288,8 +294,10 @@ class TestHandleCompleteTodoTargets:
         assert called == [t.id for t in four[:3]]
         assert msg.splitlines() == [
             "Marked 3 to-dos done:",
-            "• check the test card again (2 items)",
-            "• review the pr",
+            "",
+            "- check the test card again (2 items)",
+            "- review the pr",
+            "",
             'Left "revise the pr" as is.',
         ]
         offers.set_pending_offer.assert_not_called()

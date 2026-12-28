@@ -230,7 +230,7 @@ async def test_mark_them_done_completes_the_named_rows_only(monkeypatch):
     assert asked.message == 'Complete 2 to-dos: "call the vet" (2 items)? (yes/no)'
     assert _wrote_nothing(state)
     done = await h._turn(service, state, "yes")
-    assert "Marked 2 to-dos done:\n• call the vet\n• call the vet" in done.message
+    assert "Marked 2 to-dos done:\n\n- call the vet\n- call the vet" in done.message
     vet_ids = {str(t.id) for t in state["todos"] if t.text == "call the vet"}
     assert {str(i) for i in state["completed"]} == vet_ids
     assert len(state["completed"]) == 2
