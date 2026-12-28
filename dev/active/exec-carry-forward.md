@@ -1,6 +1,6 @@
 # Exec carry-forward
 
-**Updated for a restart at 12:53 on 12-27 (Pard's notice).** Model: Opus 5.6. Resume today's log: `dev/2026/12/27/2026-12-27-0514-exec-code-log.md` (open; the 22:01 STOP closes it). The conversation did not survive; this file and that log are the whole handoff. Nothing was in progress. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Updated for a restart at 18:57 on 12-27 (Pard's second notice).** Model: Opus 5.6. Resume today's log: `dev/2026/12/27/2026-12-27-0514-exec-code-log.md` (open; the 22:01 STOP closes it). The conversation did not survive; this file and that log are the whole handoff. Nothing was in progress. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
 - Rollup, v1754 = 1798426522-3a9f, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
