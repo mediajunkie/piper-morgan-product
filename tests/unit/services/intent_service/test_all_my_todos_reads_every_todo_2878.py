@@ -228,8 +228,9 @@ async def test_the_clear_question_over_twelve_names_every_row(monkeypatch, servi
     _twelve(todos)
     asked = await _all(monkeypatch, service, _session(), "clear all my to-dos", "clear_todos")
 
-    assert asked.startswith("You want to clear 12 to-dos: ")
-    assert all(f'"{title}"' in asked for title in TWELVE)
+    # Issue 2880 (CXO): above five the titles are bullets. Still every row, no cut.
+    assert asked.startswith("You want to clear 12 to-dos:\n• errand 1\n")
+    assert all(f"• {title}" in asked for title in TWELVE)
     assert "more" not in asked
     assert todos["completed"] == [] and todos["deleted"] == []
 

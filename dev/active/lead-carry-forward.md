@@ -4,14 +4,15 @@ Rewritten 18:49 PST 2026-12-27. The session log is the record: dev/2026/12/27/20
 
 ## Do first
 
-1. **2880** (clear question bullets above five): branch `lead/2880-clear-question-bullets` at 9b1f42e2f5, pushed. Wide run rc 0 (28122 passed). In review with Arch and CXO: 01MAXAHETX1AKBAQV0BXHRWSE9. On their mail ids: one squash with trailers, promote in the window, Web's served read, close.
-2. **2875** (two repositories get a statement): ../lead-2730 on `lead/2875-two-repos-ask`, local commit daf3188967 then a merge of main, not pushed. Narrow run rc 0 (5380 passed, both enforcement files included). A wide run on the merged tip was started after that, writing /private/tmp/claude-501/s/864106691684/scratchpad/m1227/wide2875.txt (the tip is in wide2875.tip beside it). If that file has no pytest summary line, rerun it. Then push, review mail (Arch; CXO reads the rendered turns; HOST for the write path), squash. Web's rows (p) and (q) are in PPM's 01MAX935ZQ4HJYFF08W4MN97V9.
-3. **2879** (self-host asks for the code first): ../lead-2732 on `lead/2879-selfhost-code-first`, local commit d0eec8dc7c, not pushed. Pins 25 passed (11 fail on the old template); the 64 test files naming the setup page: all pass after one fix to my own pin helper; type gate rc 0; both enforcement files rc 0. Owed: wide run (after 2875's; one suite at a time), push, review mail to Arch (order), CXO (the rendered first screens, the panel heading, the help text in its new place), HOST (the context boolean and the panel script). Rulings: HOST 01MAX9BF8Q8JJR13WJX65TKR2D, CXO 01MAX9KEVS74TYEY62AQ95A9BK. Arch has not answered 01MAX91E5WN25W5Q2NHENAWQKV. The served read needs a self-host-shaped run (beta is hosted); say so to Web and PPM in the review mail.
-4. **2881** (`in 2-3 hours` saves 9 AM tomorrow): owner Lead, placed after 2875 and 2879; CXO's ruling on the issue is the acceptance.
+0. **The 21:46 STOP fire is owed today** if this session restarts before it: final mail check, day arc, sign-off output, the DAY-CLOSED marker as the last line of the log.
+1. **2880** landed on main as 3362d89431 (note 01MAXDEADXQJ0KM8C098WSGZ1E). Not promoted: the window (07:00 to 21:00 PT) was closing and CI on the tip had not finished. Next: `scripts/main-ci-status.sh`, `scripts/promote_precheck.sh` read whole, re-read the inbox, dispatch in its own call, tell HOST, served note; then Web's row (r) (PPM 01MAXATS0MYNT3QKRJZCWN5XXR) and CXO's two forms; close per skill. Arch's two nits (01MAXAY2H92C0PACAVBGCNEB3C) are an optional follow-up.
+2. **2875** (two repositories get a statement): branch `lead/2875-two-repos-ask` on origin at f857a0ac23 (commit daf3188967 plus a merge of main). Narrow run rc 0 (5380 passed); type gate rc 0; wide run on f857a0ac23 rc 0, 28135 passed, 354 skipped, 0 failed; branch push rc 0. **Owed: the review mail** to Arch, CXO (rendered turns for two, three and the router road; CXO has passed the behaviour in 01MAX8S1DVT9S4WVN48DJ0VRSX) and HOST (write path), with the eight checks. Then one squash with their ids, promote, Web's rows (p) and (q) (PPM 01MAX935ZQ4HJYFF08W4MN97V9), close.
+3. **2879** (self-host asks for the code first): branch `lead/2879-selfhost-code-first` on origin at 3d79ac5dd7 (two commits). Rulings: HOST 01MAX9BF8Q8JJR13WJX65TKR2D, CXO 01MAX9KEVS74TYEY62AQ95A9BK, Arch 01MAXAXT5MX7BJMCW3VCFZHBZV (one shared invite block: done as a template macro; order keyed on the page's one value: done in the template; the line's boolean a separate read: done). Pins and the three older setup test files: 102 passed. Branch push rc 0 (gates 16, architecture 202, smoke 588). **Owed:** rerun the 64 test files naming the setup page on the tip (the list is in git grep for setup.html, setup.js, routes.setup, setup_page under tests, Python files only), both enforcement files, the type gate, the **wide run**, then the review mail to Arch (template and script diff), CXO (the three rendered first screens, the panel heading, the help text in its new place; the password rule already shows under its field, no change) and HOST (the context boolean and the panel script). Say in it: no browser run was made, the script is pinned as text; a page reload restarts at the code screen; beta is hosted, so the served read needs a self-host-shaped run, which Web and PPM must arrange.
+4. **2881** (`in 2-3 hours` saves 9 AM tomorrow): owner Lead, after 2875 and 2879; CXO's ruling on the issue is the acceptance.
 
 ## State
 
-- Beta serves f082af13f4 (promotion 116: 2878, 2319). On main, not on beta: 2877 (d35e54fecf; no served read). The next promotion waits for the health watch; window 07:00 to 21:00 PT.
+- Beta serves f082af13f4 (promotion 116: 2878, 2319). On main, not on beta: 2877 (d35e54fecf; no served read) and 2880 (3362d89431). The next promotion waits for the health watch; window 07:00 to 21:00 PT.
 - Closed today: 2864, 2866, 2861, 2870, 2873, 2846, 2874, 2878, 2319, 2877.
 - 2872 stays open, tied to 2750; no log ask for the bare `clear` reply (Arch 01MAX1TYJB188QZYP9B7PASBJZ).
 - Step 2's spend is closed at 2.963049 of 8.00; no paid call is authorised.
@@ -20,9 +21,9 @@ Rewritten 18:49 PST 2026-12-27. The session log is the record: dev/2026/12/27/20
 
 ## Side trees (all under ~/Development/piper-morgan-worktrees)
 
-- lead-2730: lead/2875-two-repos-ask, local only. Mine; do not discard.
-- lead-2732: lead/2879-selfhost-code-first, local only. Mine; do not discard.
-- lead-2696: lead/2880-clear-question-bullets, pushed.
+- lead-2730: lead/2875-two-repos-ask, clean, on origin.
+- lead-2732: lead/2879-selfhost-code-first, clean, on origin.
+- lead-2696: lead/land-2880, clean, landed.
 
 ## After these
 
