@@ -1,6 +1,12 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-26 close (log `dev/2026/12/26/2026-12-26-0619-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-27 close (log `dev/2026/12/27/2026-12-27-0620-comms-code-log.md`)
+
+- 12-27: quiet. Six fires, mail 0 each, CI green, no draft commits, PM checkout clean. Carry-forward pruned at START (12-17/12-18 blocks out, standing notes kept). Two Pard restart handoffs (daa3f29d3a, 24e063a081). xian's screenshot of a self-hosted first chat was meant for Docs: nothing for Comms, no scaffold change.
+- Ship 075 publishes Tue 12-29, so Mon 12-28 is likely its writing day. Fact-check his prose when it lands. Don't slip, nudge or offer a draft.
+- The 12-26 lines below still stand.
+
+## Previous state — 2026-12-26 close (log `dev/2026/12/26/2026-12-26-0619-comms-code-log.md`)
 
 - 12-26: The What changed release-notes pointer is on Web's branch (ecfb0d9, CXO pass). Otherwise quiet: no prose from xian on any piece. The pubDates are his. Ship 075 publishes Tue 12-29, so Mon 12-28 is likely its writing day.
 - 2845 (Lead): docs-only pushes no longer deploy staging.
