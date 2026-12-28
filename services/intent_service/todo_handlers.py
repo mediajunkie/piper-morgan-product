@@ -873,6 +873,19 @@ def one_row_delete_decline_line(title: str, noun: str, due: str) -> str:
     return f'Okay — I won\'t delete the {noun_word(noun)} "{title}" ({words}). Nothing has been changed.'
 
 
+def delete_no_place_to_ask_line(title: str, noun: str = "todo", tag: str = "") -> str:
+    """Issue 2858 (CXO, mail 01MAYRK6ZTV5CPE2RMYB52S06T), verbatim: ``I found the to-do
+    "{title}", but I can't ask you to confirm here, so I haven't deleted it. Nothing has
+    been deleted.`` Said when one row is picked for delete and there is nowhere to hold
+    the confirm. ``tag`` is the date words the confirm would show ("due Dec 19",
+    "no due date"), in brackets after the title; empty when the confirm shows none."""
+    shown = f' "{title}" ({tag})' if tag else f' "{title}"'
+    return (
+        f"I found the {noun_word(noun)}{shown}, but I can't ask you to confirm here, "
+        "so I haven't deleted it. Nothing has been deleted."
+    )
+
+
 def grouped_delete_confirm_question(
     title: str, copies: int, noun: str = "todo", due: str = ""
 ) -> str:
@@ -1873,13 +1886,14 @@ class TodoIntentHandlers:
             # No way to bind the answer — never arm what nothing can pop.
             if single_loose:
                 return (
-                    f'I found "{picked[0].text}", but I need a session to confirm before '
-                    "marking it done. Nothing has been changed.",
+                    # Issue 2858: CXO's words, the same as the tight match's line below.
+                    f'I found "{picked[0].text}", but I can\'t ask you to confirm here, '
+                    "so I haven't marked it done. Nothing has been changed.",
                     False,
                 )
             return (
-                "I can mark several at once, but I need a session to confirm first. "
-                "Try them one at a time: 'complete to-do 1'.",
+                "I can mark several at once, but I can't ask you to confirm here. "
+                "Nothing has been changed. Try them one at a time: 'complete to-do 1'.",
                 False,
             )
         offer_service.set_pending_offer(
@@ -2473,6 +2487,7 @@ class TodoIntentHandlers:
             BATCH_DELETE_LEFT_KEY: left,
         }
         line = _grouped_line_of(picked[0], shown_lines) if len(picked) == 1 else None
+        _confirm_tag = ""  # issue 2858: the date words the confirm shows, if any
         if line is not None and not exclude:
             # #2219 Gap A (CXO 11-06 08:3x): one copy of a grouped line says the count.
             # Issue 2794: the date, when another shown line has this title.
@@ -2483,6 +2498,7 @@ class TodoIntentHandlers:
             bound_ctx[BATCH_DELETE_LINE_COPIES_KEY] = len(line)
             if _due:
                 bound_ctx[BATCH_DELETE_LINE_DUE_KEY] = _due
+                _confirm_tag = f"due {_due}"
             decline = grouped_delete_decline_line(picked[0].text, len(line), noun, _due)
         else:
             decline = _delete_decline_message([t.text for t in picked])
@@ -2499,6 +2515,7 @@ class TodoIntentHandlers:
                         picked[0].text, noun, due=_one_due, tag=_one_tag
                     )
                     bound_ctx[BATCH_DELETE_ONE_ROW_DUE_KEY] = _one_due or _one_tag
+                    _confirm_tag = f"due {_one_due}" if _one_due else _one_tag
                     decline = one_row_delete_decline_line(
                         picked[0].text, noun, _one_due or _one_tag
                     )
@@ -2511,11 +2528,9 @@ class TodoIntentHandlers:
         )
         if offer_service is None or not session_id:
             # No way to bind the answer — never arm what nothing can pop.
-            return (
-                "I can delete several at once, but I need a session to confirm first. "
-                "Try them one at a time: 'delete to-do 1'.",
-                False,
-            )
+            # Issue 2858 (CXO, mail 01MAYRK6ZTV5CPE2RMYB52S06T): since issue 2019 only
+            # one picked row reaches here, so the line names it, as the confirm would.
+            return delete_no_place_to_ask_line(picked[0].text, noun, _confirm_tag), False
         offer_service.set_pending_offer(
             session_id,
             {
