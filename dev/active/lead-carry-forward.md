@@ -4,16 +4,15 @@ Rewritten 18:49 PST 2026-12-27. The session log is the record: dev/2026/12/27/20
 
 ## Do first
 
-1. **Close 2878 and 2319** on Web's served rows (asked 01MAX882YPZTJ16Z8GRSV8A39V): rows (l) to (n) for 2878, (h) to (k) and (o) for 2319. Per skill close-issue-properly. Then tick 2854's rows.
-2. **Close 2877** (landed d35e54fecf) when the Tests run on main's tip is green; no served read.
-3. **2880** (clear question bullets above five): branch `lead/2880-clear-question-bullets` in ../lead-2696, committed, wide run started at this fire. Then push, review mail to Arch and CXO (rendered turns; one 2878 assertion changed and named), squash, promote, Web read.
-4. **2875** (two repositories ask): built and uncommitted in ../lead-2730 on `lead/2875-two-repos-ask`. Arch: statement form, no question mark, example must not pick one (01MAX8GP179CGNS05ZD39M46P0). Waiting for CXO's words (asked 01MAX83T0JVS1B79M9XH9PKYD6). Then update the line and pins, narrow run (both enforcement files must pass), wide run, review (Arch, CXO, HOST for the write path), squash.
-5. **2879** (self-host setup: invite code first; first screen names what to have in hand). CXO's ruling and amendment are on the issue; list every gate in `setup.js` and `setup.py`.
+1. **2880** (clear question bullets above five): branch `lead/2880-clear-question-bullets` at 9b1f42e2f5, pushed. Wide run rc 0 (28122 passed). In review with Arch and CXO: 01MAXAHETX1AKBAQV0BXHRWSE9. On their mail ids: one squash with trailers, promote in the window, Web's served read, close.
+2. **2875** (two repositories get a statement): ../lead-2730 on `lead/2875-two-repos-ask`, local commit daf3188967 then a merge of main, not pushed. Narrow run rc 0 (5380 passed, both enforcement files included). A wide run on the merged tip was started after that, writing /private/tmp/claude-501/s/864106691684/scratchpad/m1227/wide2875.txt (the tip is in wide2875.tip beside it). If that file has no pytest summary line, rerun it. Then push, review mail (Arch; CXO reads the rendered turns; HOST for the write path), squash. Web's rows (p) and (q) are in PPM's 01MAX935ZQ4HJYFF08W4MN97V9.
+3. **2879** (self-host asks for the code first): ../lead-2732 on `lead/2879-selfhost-code-first`, local commit d0eec8dc7c, not pushed. Pins 25 passed (11 fail on the old template); the 64 test files naming the setup page: all pass after one fix to my own pin helper; type gate rc 0; both enforcement files rc 0. Owed: wide run (after 2875's; one suite at a time), push, review mail to Arch (order), CXO (the rendered first screens, the panel heading, the help text in its new place), HOST (the context boolean and the panel script). Rulings: HOST 01MAX9BF8Q8JJR13WJX65TKR2D, CXO 01MAX9KEVS74TYEY62AQ95A9BK. Arch has not answered 01MAX91E5WN25W5Q2NHENAWQKV. The served read needs a self-host-shaped run (beta is hosted); say so to Web and PPM in the review mail.
+4. **2881** (`in 2-3 hours` saves 9 AM tomorrow): owner Lead, placed after 2875 and 2879; CXO's ruling on the issue is the acceptance.
 
 ## State
 
-- Beta serves f082af13f4 (promotion 116: 2878, 2319). On main, not on beta: 2877 (d35e54fecf). The next promotion waits for the health watch; window 07:00 to 21:00 PT.
-- Closed today: 2864, 2866, 2861, 2870, 2873, 2846, 2874.
+- Beta serves f082af13f4 (promotion 116: 2878, 2319). On main, not on beta: 2877 (d35e54fecf; no served read). The next promotion waits for the health watch; window 07:00 to 21:00 PT.
+- Closed today: 2864, 2866, 2861, 2870, 2873, 2846, 2874, 2878, 2319, 2877.
 - 2872 stays open, tied to 2750; no log ask for the bare `clear` reply (Arch 01MAX1TYJB188QZYP9B7PASBJZ).
 - Step 2's spend is closed at 2.963049 of 8.00; no paid call is authorised.
 - A served read that completes or deletes uses a scratch row (HOST).
@@ -21,9 +20,9 @@ Rewritten 18:49 PST 2026-12-27. The session log is the record: dev/2026/12/27/20
 
 ## Side trees (all under ~/Development/piper-morgan-worktrees)
 
-- lead-2730: lead/2875-two-repos-ask, UNCOMMITTED (settings.py and a new pin file). Mine; do not discard.
-- lead-2696: lead/2880-clear-question-bullets, committed, not pushed.
-- lead-2732: lead/land-2877, clean, landed.
+- lead-2730: lead/2875-two-repos-ask, local only. Mine; do not discard.
+- lead-2732: lead/2879-selfhost-code-first, local only. Mine; do not discard.
+- lead-2696: lead/2880-clear-question-bullets, pushed.
 
 ## After these
 
