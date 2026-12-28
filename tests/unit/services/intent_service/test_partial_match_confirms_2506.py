@@ -240,7 +240,7 @@ class TestOneLooselyBoundItemAsksFirst:
         msg, armed = await handlers.handle_complete_todo_targets(
             self._confirmed_from(bound), "s1", uuid4(), offers, "u"
         )
-        assert msg.splitlines() == ["Marked 1 to-do done:", f"• {VENDOR}", f'Left "{PLAN}" as is.']
+        assert msg.split("\n\n") == ["Marked 1 to-do done:", f"- {VENDOR}", f'Left "{PLAN}" as is.']
 
     @pytest.mark.asyncio
     async def test_a_stale_marker_never_rides_into_a_batch_confirm(
@@ -304,8 +304,8 @@ class TestOneLooselyBoundItemAsksFirst:
         )
         assert armed is False
         assert msg == (
-            f'I found "{VENDOR}", but I need a session to confirm before marking it done. '
-            "Nothing has been changed."
+            f"I found \"{VENDOR}\", but I can't ask you to confirm here, so I haven't marked "
+            "it done. Nothing has been changed."
         )
         handlers.todo_service.complete_todo.assert_not_awaited()
         offers.set_pending_offer.assert_not_called()

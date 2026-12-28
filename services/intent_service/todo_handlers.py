@@ -49,11 +49,13 @@ from services.consciousness.todo_consciousness import (
 )
 from services.domain.models import Intent, Todo
 from services.intent_service.reminder_copy import (
+    SENTENCE_MAX_TITLES,
     conversation_noun,
     copy_noun,
     delete_confirm_question,
     delete_no_list_lead,
     kind_words,
+    listed,
     nothing_left_sentence,
     noun_plural,
     noun_word,
@@ -732,16 +734,20 @@ def _confirm_question(
         if leaving:
             q += f" {leaving}"
         return q + " (yes/no)"
-    if n > 5:
+    if n > SENTENCE_MAX_TITLES:
         notes = notes or {}
-        lines = [f"{verb} {n} {noun}?"] + [
-            f"• {t}" + (f" ({notes[t]})" if t in notes else f" ({c} items)" if c > 1 else "")
-            for t, c in _collapse_titles(targets)
-        ]
-        if leaving:
-            lines.append(leaving)
-        lines.append("(yes/no)")
-        return "\n".join(lines)
+        collapsed = _collapse_titles(targets)
+        # Issue 2885: the list through the one helper; the leaving clause and the
+        # answer words share a closing paragraph, as they share the sentence below.
+        return listed(
+            f"{verb} {n} {noun}?",
+            [t for t, _ in collapsed],
+            [f"{leaving} (yes/no)" if leaving else "(yes/no)"],
+            suffixes=[
+                f" ({notes[t]})" if t in notes else f" ({c} items)" if c > 1 else ""
+                for t, c in collapsed
+            ],
+        )
     q = f"{verb} {n} {noun}: {_title_phrase(targets, notes)}?"
     if leaving:
         q += f" {leaving}"
@@ -873,6 +879,19 @@ def one_row_delete_decline_line(title: str, noun: str, due: str) -> str:
     return f'Okay — I won\'t delete the {noun_word(noun)} "{title}" ({words}). Nothing has been changed.'
 
 
+def delete_no_place_to_ask_line(title: str, noun: str = "todo", tag: str = "") -> str:
+    """Issue 2858 (CXO, mail 01MAYRK6ZTV5CPE2RMYB52S06T), verbatim: ``I found the to-do
+    "{title}", but I can't ask you to confirm here, so I haven't deleted it. Nothing has
+    been deleted.`` Said when one row is picked for delete and there is nowhere to hold
+    the confirm. ``tag`` is the date words the confirm would show ("due Dec 19",
+    "no due date"), in brackets after the title; empty when the confirm shows none."""
+    shown = f' "{title}" ({tag})' if tag else f' "{title}"'
+    return (
+        f"I found the {noun_word(noun)}{shown}, but I can't ask you to confirm here, "
+        "so I haven't deleted it. Nothing has been deleted."
+    )
+
+
 def grouped_delete_confirm_question(
     title: str, copies: int, noun: str = "todo", due: str = ""
 ) -> str:
@@ -986,15 +1005,22 @@ def _mutation_summary(
     separately with its own reason; the summary never restates the confirm."""
     n = len(done)
     word = noun_word(noun)
-    lines = (
-        [f"{verb_past} {n} {word}{'s' if n != 1 else ''}{header_suffix}:"] if n else [none_header]
-    )
-    lines += [f"• {t}" + (f" ({c} items)" if c > 1 else "") for t, c in _collapse_titles(done)]
-    for text, why in failed:
-        lines.append(f"Couldn't {fail_verb} \"{text}\"{fail_suffix} — it's {why}.")
+    lead = f"{verb_past} {n} {word}{'s' if n != 1 else ''}{header_suffix}:" if n else none_header
+    collapsed = _collapse_titles(done)
+    after = [f"Couldn't {fail_verb} \"{text}\"{fail_suffix} — it's {why}." for text, why in failed]
     if left:
-        lines.append(f"Left {_title_phrase(left)} as is.")
-    return "\n".join(lines)
+        after.append(f"Left {_title_phrase(left)} as is.")
+    if not collapsed:
+        # Nothing was done, so there is no list: the header and its reasons stay
+        # joined line by line, as before issue 2885 (unchanged words and layout).
+        return "\n".join([lead] + after)
+    # Issue 2885: the list through the one helper, each closing line its own paragraph.
+    return listed(
+        lead,
+        [t for t, _ in collapsed],
+        after,
+        suffixes=[f" ({c} items)" if c > 1 else "" for _, c in collapsed],
+    )
 
 
 def _batch_summary(done: List[str], failed: List[Tuple[str, str]], left: List[str]) -> str:
@@ -1873,13 +1899,14 @@ class TodoIntentHandlers:
             # No way to bind the answer — never arm what nothing can pop.
             if single_loose:
                 return (
-                    f'I found "{picked[0].text}", but I need a session to confirm before '
-                    "marking it done. Nothing has been changed.",
+                    # Issue 2858: CXO's words, the same as the tight match's line below.
+                    f'I found "{picked[0].text}", but I can\'t ask you to confirm here, '
+                    "so I haven't marked it done. Nothing has been changed.",
                     False,
                 )
             return (
-                "I can mark several at once, but I need a session to confirm first. "
-                "Try them one at a time: 'complete to-do 1'.",
+                "I can mark several at once, but I can't ask you to confirm here. "
+                "Nothing has been changed. Try them one at a time: 'complete to-do 1'.",
                 False,
             )
         offer_service.set_pending_offer(
@@ -2473,6 +2500,7 @@ class TodoIntentHandlers:
             BATCH_DELETE_LEFT_KEY: left,
         }
         line = _grouped_line_of(picked[0], shown_lines) if len(picked) == 1 else None
+        _confirm_tag = ""  # issue 2858: the date words the confirm shows, if any
         if line is not None and not exclude:
             # #2219 Gap A (CXO 11-06 08:3x): one copy of a grouped line says the count.
             # Issue 2794: the date, when another shown line has this title.
@@ -2483,6 +2511,7 @@ class TodoIntentHandlers:
             bound_ctx[BATCH_DELETE_LINE_COPIES_KEY] = len(line)
             if _due:
                 bound_ctx[BATCH_DELETE_LINE_DUE_KEY] = _due
+                _confirm_tag = f"due {_due}"
             decline = grouped_delete_decline_line(picked[0].text, len(line), noun, _due)
         else:
             decline = _delete_decline_message([t.text for t in picked])
@@ -2499,6 +2528,7 @@ class TodoIntentHandlers:
                         picked[0].text, noun, due=_one_due, tag=_one_tag
                     )
                     bound_ctx[BATCH_DELETE_ONE_ROW_DUE_KEY] = _one_due or _one_tag
+                    _confirm_tag = f"due {_one_due}" if _one_due else _one_tag
                     decline = one_row_delete_decline_line(
                         picked[0].text, noun, _one_due or _one_tag
                     )
@@ -2511,11 +2541,9 @@ class TodoIntentHandlers:
         )
         if offer_service is None or not session_id:
             # No way to bind the answer — never arm what nothing can pop.
-            return (
-                "I can delete several at once, but I need a session to confirm first. "
-                "Try them one at a time: 'delete to-do 1'.",
-                False,
-            )
+            # Issue 2858 (CXO, mail 01MAYRK6ZTV5CPE2RMYB52S06T): since issue 2019 only
+            # one picked row reaches here, so the line names it, as the confirm would.
+            return delete_no_place_to_ask_line(picked[0].text, noun, _confirm_tag), False
         offer_service.set_pending_offer(
             session_id,
             {

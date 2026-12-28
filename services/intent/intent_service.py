@@ -126,7 +126,7 @@ from services.slot_filling.slot_filling_adapter import SlotFillingProcessAdapter
 from services.slot_filling.slot_template import MEETING_TEMPLATE
 from services.standup.greeting import standup_greeting_for
 from services.ui_messages.user_friendly_errors import UserFriendlyErrorService
-from services.utils.datetime_utils import now_in_zone, user_timezone_name
+from services.utils.datetime_utils import now_in_zone
 from services.utils.text_sanitation import display_title
 from services.utils.utterance_log import utterance_fields as _utterance_fields
 from services.utils.utterance_log import utterance_preview

@@ -239,10 +239,6 @@ def _title_phrase_and_leaving(picked_texts: List[str], left_texts: List[str]):
     return _title_phrase(picked_texts), _leaving_line(left_texts)
 
 
-# Issue 2880: the same threshold the complete confirm bullets at (``_confirm_question``).
-_CLEAR_SENTENCE_MAX = 5
-
-
 def _clear_set_lead(
     picked_texts: List[str], left_texts: List[str], noun: str = _CLEAR_NOUN_LITERAL
 ) -> str:
@@ -251,7 +247,12 @@ def _clear_set_lead(
     'You want to clear N reminders: …'. A Leaving clause only with a
     carve-out (CXO: "No set extracted: the ratified string alone" — i.e. no
     Leaving sentence without one)."""
-    from services.intent_service.reminder_copy import noun_plural, noun_word
+    from services.intent_service.reminder_copy import (
+        SENTENCE_MAX_TITLES,
+        listed,
+        noun_plural,
+        noun_word,
+    )
     from services.intent_service.todo_handlers import (
         _collapse_titles,
         _leaving_line,
@@ -261,17 +262,17 @@ def _clear_set_lead(
     # #2219 (CXO 11-07 14:12 for this lead): the person's noun, "todo" by default.
     n = len(picked_texts)
     leaving = _leaving_line(left_texts)
-    if n > _CLEAR_SENTENCE_MAX:
-        # Issue 2880 (CXO): above five the titles are bullets, as the complete
+    if n > SENTENCE_MAX_TITLES:
+        # Issue 2880 (CXO): above five the titles are a list, as the complete
         # confirm's are, and every row is still named (no "and N more": the answer
-        # goes on to a confirm over them).
-        lines = [f"You want to clear {n} {noun_plural(noun)}:"] + [
-            f"• {title}" + (f" ({count} items)" if count > 1 else "")
-            for title, count in _collapse_titles(picked_texts)
-        ]
-        if leaving:
-            lines.append(leaving)
-        return "\n".join(lines)
+        # goes on to a confirm over them). Issue 2885: through the one list helper.
+        collapsed = _collapse_titles(picked_texts)
+        return listed(
+            f"You want to clear {n} {noun_plural(noun)}:",
+            [title for title, _ in collapsed],
+            [leaving] if leaving else [],
+            suffixes=[f" ({count} items)" if count > 1 else "" for _, count in collapsed],
+        )
     if n == 1:
         lead = f'You want to clear the {noun_word(noun)} "{picked_texts[0]}".'
     else:
@@ -292,9 +293,10 @@ def _clear_variant_one_with_set(
     from services.intent_service.reminder_clear import variant_one_question
 
     lead = _clear_set_lead(picked_texts, left_texts, noun)
-    # Issue 2880: a bulleted lead ends on a line of its own, so the question starts one.
-    joiner = "\n" if len(picked_texts) > _CLEAR_SENTENCE_MAX else " "
-    return f"{lead}{joiner}{variant_one_question(_CLEAR_VERB_LITERAL, noun)}"
+    question = variant_one_question(_CLEAR_VERB_LITERAL, noun)
+    # Issue 2885: after a list the question is its own paragraph (a line straight after
+    # a list item renders inside it); after a sentence it follows on the same line.
+    return f"{lead}\n\n{question}" if "\n" in lead else f"{lead} {question}"
 
 
 def _clear_variant_three_question(
@@ -348,6 +350,13 @@ def _clear_disclosure_clause() -> str:
 # Issue 2768. CXO, verbatim (mail 01MADR825DZV63SW6NW1KTRJEQ): the opening of the pick a
 # clear ask gets when it names no to-do. The tail is the clear pick's own.
 NO_TARGETS_OPENING = "I'm not sure which to-do you mean to clear. Here they are:"
+# Issue 2858 (CXO, on the issue): said when there is nowhere to hold the question.
+# "Session" is our word, not a person's.
+NO_PLACE_TO_ASK_LINE = (
+    "I can ask you about several at once, but I can't do that here. Nothing has been "
+    "changed. Try one at a time: 'complete to-do 1' or 'delete to-do 1'."
+)
+
 #: Issue 2872 (CXO's words, mail 01MAWAQY6V8YCEDEWSEX6DWR1N): a clear that names nothing
 #: lists the reminders that are due, so its heading says "due reminders". The standing
 #: no-list opening said "your reminders" over a list that left the upcoming ones out.
@@ -691,10 +700,7 @@ async def run_clear_todos(
         # rest of the function (mypy gate, #1436).
         return IntentProcessingResult(
             success=True,
-            message=(
-                "I can ask you about several at once, but I need a session to do "
-                "that. Try one at a time: 'complete to-do 1' or 'delete to-do 1'."
-            ),
+            message=NO_PLACE_TO_ASK_LINE,
             intent_data={"category": category, "action": intent.action},
         )
 
@@ -811,10 +817,7 @@ async def run_clear_todos(
     if offer_service is None or not session_id:
         return IntentProcessingResult(
             success=True,
-            message=(
-                "I can ask you about several at once, but I need a session to do "
-                "that. Try one at a time: 'complete to-do 1' or 'delete to-do 1'."
-            ),
+            message=NO_PLACE_TO_ASK_LINE,
             intent_data={"category": category, "action": intent.action},
         )
     from services.intent_service.reminder_copy import copy_noun

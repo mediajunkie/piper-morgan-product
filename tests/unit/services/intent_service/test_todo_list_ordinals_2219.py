@@ -496,7 +496,7 @@ def test_the_bulleted_batch_confirm_says_one_of_three_too():
 
     targets = ["a", "b", "c", "d", "e", "review prs"]
     q = _batch_confirm_question(targets, [], "todo", notes={"review prs": "1 of 3"})
-    assert "• review prs (1 of 3)" in q.split("\n")
+    assert "- review prs (1 of 3)" in q.split("\n")
     # Without notes the old forms hold.
     assert (
         _batch_confirm_question(["x", "x"], [], "todo")

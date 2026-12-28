@@ -122,12 +122,12 @@ def test_the_next_line_counts_the_first_rows_repeats():
 def test_the_completed_list_never_says_open():
     assert format_completed_todos([]) == "You haven't completed any to-dos yet."
     assert format_completed_todos([_todo("a", completed=True)]) == (
-        "You have 1 completed to-do. Here it is:\n• a ✓"
+        "You have 1 completed to-do. Here it is:\n\n- a ✓"
     )
     reply = format_completed_todos(
         [_todo("a", completed=True), _todo("b", completed=True), _todo("a", completed=True)]
     )
-    assert reply == "You have 3 completed to-dos. Here they are:\n• a (×2) ✓\n• b ✓"
+    assert reply == "You have 3 completed to-dos. Here they are:\n\n- a (×2) ✓\n- b ✓"
     assert "open" not in reply
 
 
@@ -155,7 +155,7 @@ async def test_completed_reads_the_done_rows_even_when_the_first_read_was_open_o
     h = _handlers(open_rows, OUTCOME_COMPLETED)
     h.todo_service.list_todos = AsyncMock(side_effect=[open_rows, all_rows])
     reply = await h.handle_list_todos(_intent("what have I finished?"), "s", USER)
-    assert reply == "You have 1 completed to-do. Here it is:\n• b ✓"
+    assert reply == "You have 1 completed to-do. Here it is:\n\n- b ✓"
     assert h.todo_service.list_todos.await_args_list[-1].kwargs["include_completed"] is True
 
 

@@ -30,7 +30,10 @@ from services.security.consequential_outcomes import (
 )
 from services.security.consequential_sites import outer_site
 from services.standup.assembler import build_user_standup_summary
-from services.utils.datetime_utils import format_iso_as_user_datetime, user_timezone_name
+
+# Issue 2852: the zone getter is read through the module at call time, never bound here.
+from services.utils import datetime_utils
+from services.utils.datetime_utils import format_iso_as_user_datetime
 
 
 def _summary_to_legacy_dict(summary) -> dict:
@@ -273,7 +276,7 @@ class StandupWorkflowSkill(BaseSkill):
             # Format standup for Slack with rich formatting — tz resolved from
             # the #1574 preference store (user_id is in scope here), NOT
             # Slack's own users.info.tz (#1869 ruling, decisions.log 2026-09-23).
-            tz_name = await user_timezone_name(user_id)
+            tz_name = await datetime_utils.user_timezone_name(user_id)
             slack_formatted = self._format_for_slack(standup, tz_name)
 
             # Post to Slack — user_id scopes the send to the acting user, never
@@ -371,7 +374,7 @@ class StandupWorkflowSkill(BaseSkill):
 
             # tz resolved from the #1574 preference store (user_id is in scope
             # here) — same source as every other user-facing face (#1869).
-            tz_name = await user_timezone_name(user_id)
+            tz_name = await datetime_utils.user_timezone_name(user_id)
 
             # #1680: one consequential row per create_issue call, written right after
             # it on every outcome; credits_spent=False (no LLM call in this method).

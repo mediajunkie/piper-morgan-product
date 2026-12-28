@@ -128,7 +128,7 @@ async def test_pm_first_three_served_answer_enumerates_then_completes_exactly_th
         print(f"[turn 2] reply: {reply2.replace(chr(10), ' ⏎ ')[:400]}")
         assert reply2.startswith("Marked 3 reminders done:"), reply2
         assert (
-            "• check the test card again (2 items)" in reply2 and "• review the pr" in reply2
+            "- check the test card again (2 items)" in reply2 and "- review the pr" in reply2
         ), reply2
         assert 'Left "revise the pr" as is.' in reply2, reply2
 

@@ -849,11 +849,16 @@ async def _complete_ids(
 
 
 def _completion_summary(done: List[str], failed: int, noun: str) -> str:
-    lines = [f"Marked {len(done)} {_plural(noun, len(done))} done:"]
-    lines.extend(f"• {text}" for text in done)
-    if failed:
-        lines.append(f"({failed} couldn't be updated just now — say 'show my to-dos' to check.)")
-    return "\n".join(lines)
+    from services.intent_service.reminder_copy import listed
+
+    after = (
+        [f"({failed} couldn't be updated just now — say 'show my to-dos' to check.)"]
+        if failed
+        else []
+    )
+    lead = f"Marked {len(done)} {_plural(noun, len(done))} done:"
+    # Issue 2885: a list goes through the one helper; with no list the lines stay joined.
+    return listed(lead, done, after) if done else "\n".join([lead] + after)
 
 
 def _empty_targets_message(verb: str, noun: str) -> str:
@@ -3633,16 +3638,22 @@ async def run_clear_reminders_delete_workflow(
         # Issue 2521 (CXO 2026-12-04): the one-item line, the same on every delete leg.
         from services.intent_service.reminder_copy import one_item_deleted_line
 
-        lines = [one_item_deleted_line(deleted[0], noun)]
+        lead, listed_titles = one_item_deleted_line(deleted[0], noun), []
     else:
-        lines = [f"Deleted {n} {_plural(noun, n)}:"]
-        lines.extend(f"• {text}" for text in deleted)
-    if failed:
-        lines.append(
+        lead, listed_titles = f"Deleted {n} {_plural(noun, n)}:", list(deleted)
+    from services.intent_service.reminder_copy import listed
+
+    after = (
+        [
             f"({failed} couldn't be deleted just now — it may already be gone. "
             f"Say 'show my to-dos' to check.)"
-        )
-    message = "\n".join(lines)
+        ]
+        if failed
+        else []
+    )
+    # Issue 2885: a list goes through the one helper. With no list (the one-item line,
+    # or nothing deleted) the lines stay joined as before.
+    message = listed(lead, listed_titles, after) if listed_titles else "\n".join([lead] + after)
     if persisted:
         # CXO 01MAHS8RBDXS650PEJAAKEJCZK: the verb question promised to remember, and
         # the "yes" is where that is kept. Said only when the store succeeded.

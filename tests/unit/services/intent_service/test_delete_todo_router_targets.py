@@ -79,18 +79,24 @@ class TestCopyHelpers:
     def test_d3_more_than_five_uses_bullets(self):
         q = th._delete_confirm_question([f"t{i}" for i in range(7)], [f"l{i}" for i in range(4)])
         lines = q.splitlines()
+        # Issue 2885: a Markdown list with blank lines around it; the leaving clause and
+        # the answer words close it as one paragraph.
         assert lines[0] == "Delete 7 to-dos?"
-        assert lines[1:8] == [f"• t{i}" for i in range(7)]
-        assert lines[8] == "Leaving the other 4 as is."
-        assert lines[-1] == "(yes/no)"
+        assert lines[1] == ""
+        assert lines[2:9] == [f"- t{i}" for i in range(7)]
+        assert lines[9] == ""
+        assert lines[10:] == ["Leaving the other 4 as is. (yes/no)"]
 
     def test_d4_summary_reports_only_what_deleted_and_partial_failure(self):
         s = th._delete_summary(["a", "a", "b"], [("c", "already gone")], ["d"])
         assert s.splitlines() == [
             "Deleted 3 to-dos:",
-            "• a (2 items)",
-            "• b",
+            "",
+            "- a (2 items)",
+            "- b",
+            "",
             "Couldn't delete \"c\" — it's already gone.",
+            "",
             'Left "d" as is.',
         ]
 
@@ -131,9 +137,12 @@ class TestCopyHelpers:
         s = th._batch_summary(["a", "a", "b"], [("c", "no longer there")], ["d"])
         assert s.splitlines() == [
             "Marked 3 to-dos done:",
-            "• a (2 items)",
-            "• b",
+            "",
+            "- a (2 items)",
+            "- b",
+            "",
             "Couldn't mark \"c\" done — it's no longer there.",
+            "",
             'Left "d" as is.',
         ]
         assert th._batch_summary(["only"], [], []).startswith("Marked 1 to-do done:")
