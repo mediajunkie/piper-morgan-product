@@ -23,7 +23,8 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-28 `12:36`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 433 = heading sum = gh 433. Map v586 `1798501000-4604` is the next base_version.
+- **Plan:** Total 434 = heading sum = gh 434. Map v587 `1798501214-883f` is the next base_version.
+- **2886 re-cut (15:40):** the three forms, the Slack step (with its named limit; product view (a)) and the census ratchet. 2894 (the person's own text, about 115 sites) and 2893 (GitHub and calendar titles) drain the ratchet. Sequence: 2886, then 2894, then 2893.
 - **15:33 update:**
   - 2882 closed 14:37. The three deletions landed (2884 batch 1, 2889, 2887); 2889 and 2887 close on green CI, and 2884 stays open for item 4 (unblocked).
   - 2888 built 79f0514e00; Arch and HOST are reviewing.
@@ -44,7 +45,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Ack only after the send prints.
   - Re-run the snapshot if the map comes back unchanged after a placement.
   - A product condition can ride a reviewer's gap: say so in the acceptance (2885 strict zip, 2882 pin).
-- **Marks owed when each closes:** 2891, 2892, 2893, 2884, 2886, 2887, 2888, 2889, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+- **Marks owed when each closes:** 2894, 2891, 2892, 2893, 2884, 2886, 2887, 2888, 2889, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
