@@ -6,9 +6,10 @@ Rewritten 18:49 PST 2026-12-27. The session log is the record: dev/2026/12/27/20
 
 1. **Close 2878 and 2319** on Web's served rows (asked 01MAX882YPZTJ16Z8GRSV8A39V): rows (l) to (n) for 2878, (h) to (k) and (o) for 2319. Per skill close-issue-properly. Then tick 2854's rows.
 2. **Close 2877** (landed d35e54fecf) when the Tests run on main's tip is green; no served read.
-3. **2880** (clear question bullets above five): branch `lead/2880-clear-question-bullets` in ../lead-2696, committed, wide run started at this fire. Then push, review mail to Arch and CXO (rendered turns; one 2878 assertion changed and named), squash, promote, Web read.
-4. **2875** (two repositories ask): built and uncommitted in ../lead-2730 on `lead/2875-two-repos-ask`. Arch: statement form, no question mark, example must not pick one (01MAX8GP179CGNS05ZD39M46P0). Waiting for CXO's words (asked 01MAX83T0JVS1B79M9XH9PKYD6). Then update the line and pins, narrow run (both enforcement files must pass), wide run, review (Arch, CXO, HOST for the write path), squash.
-5. **2879** (self-host setup: invite code first; first screen names what to have in hand). CXO's ruling and amendment are on the issue; list every gate in `setup.js` and `setup.py`.
+3. **2880** (clear question bullets above five): branch `lead/2880-clear-question-bullets` in ../lead-2696, committed LOCALLY as 9b1f42e2f5, not pushed. A wide run was started during the evening WORK fire, writing to /private/tmp/claude-501/s/864106691684/scratchpad/m1227/wide2880.txt and was at 9% when Pard's restart notice came (18:58 PST). After a restart: if that file ends with a pytest summary line and no `^FAILED`, use it; otherwise rerun the wide run (nothing else beside it). Then push the branch, review mail to Arch and CXO (rendered turns; one 2878 assertion changed and named in the commit), squash, promote, Web read.
+4. **2875** (two repositories ask): ../lead-2730 on `lead/2875-two-repos-ask`, committed LOCALLY as wip c4b7de1077, not pushed. CXO's ruled statement (01MAX8S1DVT9S4WVN48DJ0VRSX) and Arch's ruling (01MAX8GP179CGNS05ZD39M46P0) are applied but NOT YET RUN. Owed: the pin file, the narrow run (both enforcement files must pass untouched), mypy gate, wide run, amend the wip message into a real one, push, review (Arch, CXO has passed the behaviour and reads the rendered turns, HOST for the write path), squash.
+5. **2879** (self-host setup): nothing built. Gate list and four design questions sent to CXO, Arch, HOST: 01MAX91E5WN25W5Q2NHENAWQKV. Build on their answers.
+6. A waiter on the Tests run for main's tip after 2877's landing was running in the old session; after a restart read `scripts/main-ci-status.sh` instead.
 
 ## State
 
@@ -21,8 +22,8 @@ Rewritten 18:49 PST 2026-12-27. The session log is the record: dev/2026/12/27/20
 
 ## Side trees (all under ~/Development/piper-morgan-worktrees)
 
-- lead-2730: lead/2875-two-repos-ask, UNCOMMITTED (settings.py and a new pin file). Mine; do not discard.
-- lead-2696: lead/2880-clear-question-bullets, committed, not pushed.
+- lead-2730: lead/2875-two-repos-ask, wip commit c4b7de1077, local only. Mine; do not discard.
+- lead-2696: lead/2880-clear-question-bullets, commit 9b1f42e2f5, local only.
 - lead-2732: lead/land-2877, clean, landed.
 
 ## After these
