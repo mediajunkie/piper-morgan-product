@@ -325,7 +325,7 @@ class TestFocusRecommendationCarriesTheFailure:
                 new=AsyncMock(return_value=user_ctx),
             ),
             patch(
-                "services.intent_service.canonical_handlers.user_timezone_name",
+                "services.utils.datetime_utils.user_timezone_name",
                 new=AsyncMock(return_value="America/Los_Angeles"),
             ),
             patch.object(handlers, "_get_calendar_context", new=AsyncMock(return_value=None)),

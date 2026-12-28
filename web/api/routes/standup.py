@@ -36,7 +36,10 @@ from services.domain.standup_orchestration_service import (
     StandupOrchestrationService,
 )
 from services.features.morning_standup import StandupResult
-from services.utils.datetime_utils import format_user_datetime, user_timezone_name, utc_now
+
+# Issue 2852: the zone getter is read through the module at call time, never bound here.
+from services.utils import datetime_utils
+from services.utils.datetime_utils import format_user_datetime, utc_now
 from services.utils.standup_formatting import format_standup_metrics
 from web.utils.error_responses import internal_error, not_found_error, validation_error
 
@@ -729,7 +732,7 @@ async def generate_standup(
         # user's zone to label their face; `json` ignores it and hands the
         # browser an aware ISO instead.
         formatted_standup = format_standup(
-            result, request.format, await user_timezone_name(user_id)
+            result, request.format, await datetime_utils.user_timezone_name(user_id)
         )
 
         # Calculate total generation time

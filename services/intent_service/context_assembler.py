@@ -35,7 +35,10 @@ import structlog
 
 from services.intent_service.context_cache import ContextCache
 from services.intent_service.temporal_utils import due_day_of, read_due_day
-from services.utils.datetime_utils import ensure_utc, user_timezone_name, utc_now
+
+# Issue 2852: the zone getter is read through the module at call time, never bound here.
+from services.utils import datetime_utils
+from services.utils.datetime_utils import ensure_utc, utc_now
 
 logger = structlog.get_logger()
 
@@ -309,7 +312,7 @@ async def _resolve_user_today(user_id: Any) -> Tuple[date, tzinfo]:
     try:
         from zoneinfo import ZoneInfo
 
-        zone = ZoneInfo(await user_timezone_name(user_id))
+        zone = ZoneInfo(await datetime_utils.user_timezone_name(user_id))
     except Exception:  # silent-ok: an unusable or unknown zone degrades to UTC, never a dead turn
         zone = timezone.utc
     return utc_now().astimezone(zone).date(), zone

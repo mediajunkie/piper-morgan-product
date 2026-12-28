@@ -31,13 +31,15 @@ from services.integrations.integration_status_service import (
 from services.plugins import get_plugin_registry
 from services.shared_types import IntentCategory as IntentCategoryEnum
 from services.user_context_service import user_context_service
+
+# Issue 2852: the zone getter is read through the module at call time, never bound here.
+from services.utils import datetime_utils
 from services.utils.datetime_utils import (
     ALL_DAY_FACE,
     DEFAULT_USER_TIMEZONE,
     format_iso_as_user_time,
     format_user_time,
     now_in_zone,
-    user_timezone_name,
     zone_label,
 )
 from services.utils.text_sanitation import display_title
@@ -382,7 +384,7 @@ class CanonicalHandlers:
         # no cue that the label describes the deployment rather than them. Now
         # it is the user's stored zone (#1574), via the one getter the calendar
         # adapter's day-boundary math already uses.
-        user_tz = await user_timezone_name(user_id)
+        user_tz = await datetime_utils.user_timezone_name(user_id)
         _now = now_in_zone(user_tz)
         timezone_short = zone_label(_now)
         current_date = _now.strftime("%A, %B %d, %Y")
@@ -1642,7 +1644,7 @@ class CanonicalHandlers:
             free_blocks = await calendar_router.get_free_time_blocks()
 
             # #1576: the zone for every FACE below, resolved once.
-            tz_name = await user_timezone_name(user_id)
+            tz_name = await datetime_utils.user_timezone_name(user_id)
 
             # Annotated because the literal makes mypy infer dict[str, bool]
             # from its single `True`, and every subsequent key here is a dict,
@@ -3206,7 +3208,7 @@ What would you like to set up first?"""
         # #1576: the zone this response reports is the USER's, not the config
         # file's (audit F2, "config-tz labeled"). Same getter the faces below
         # use, so the label and the faces cannot disagree.
-        user_tz = await user_timezone_name(user_id)
+        user_tz = await datetime_utils.user_timezone_name(user_id)
         timezone_short = zone_label(now_in_zone(user_tz))
 
         # 1. Get calendar context (reuse existing helper)
@@ -4555,7 +4557,7 @@ What would you like to set up first?"""
 
         # One user-clock instant drives both the day-part bucket and the printed
         # face (#1868) — never the server's hour under a config-file label.
-        user_tz = await user_timezone_name(user_id)
+        user_tz = await datetime_utils.user_timezone_name(user_id)
         now_user = now_in_zone(user_tz)
         current_hour = now_user.hour
         timezone_short = zone_label(now_user)
