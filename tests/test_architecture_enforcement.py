@@ -4924,7 +4924,10 @@ class TestUnarmedAskSiteRatchet:
     #      examples."). CXO's templates.py TEMPORAL_GREETINGS ×3 were NOT
     #      marked: the module was unreachable and deleted (Arch 14:2x).
     #      6 -> 10, the measured count.
-    MAX_MARKER_EXEMPTIONS = 9
+    #   Issue 2850 (MEASURED 2026-12-28): ERROR_MESSAGES' INTENT_CLASSIFICATION_FAILED
+    #      lost its "Need help? Check our …" sentence with the address it named, so
+    #      that literal asks nothing and its marker is removed. 9 -> 8.
+    MAX_MARKER_EXEMPTIONS = 8
 
     # THE RATCHET TABLE — census MEASURED 2026-09-12 (predicate above, run
     # over the scope above). SHRINK-ONLY: arm the site through the one-slot
