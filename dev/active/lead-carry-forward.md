@@ -4,8 +4,8 @@ Rewritten 21:51 PST 2026-12-27. The session log is the record: dev/2026/12/27/20
 
 ## Do first
 
-1. **Promote 2880, 2875 and 2879** (all on main: 3362d89431, 59982d9920, 218168dff5; also 2877, no served read; no migration) when the window is open (07:00 to 21:00 PT). At the 21:46 fire the Tests run on 59982d9920 (2880 and 2875 together) was success; the run on fec4fb9db5 (with 2879) completed success before STOP. Read `scripts/main-ci-status.sh` again first. Then `scripts/promote_precheck.sh` read whole, re-read the inbox, dispatch in its own call, tell HOST, served note. Then Web's rows: (p), (q) for 2875 (PPM 01MAX935ZQ4HJYFF08W4MN97V9), (r) for 2880 (PPM 01MAXATS0MYNT3QKRJZCWN5XXR), (u) for 2879 on beta. Close 2880 and 2875 per skill on those.
-2. **2881** (an `in …` amount the reader does not read gets CXO's line, nothing saved): branch `lead/2881-unread-time-amount` on origin at 6858d9d38f. All runs green (wide run 28213 passed). **In review** with Arch, CXO, HOST: 01MAXK890S73P5AMRZ0E12Q8DG. I asked CXO whether the line reads acceptably for `in 3 weeks` (the reader reads no weeks, so it now asks). On their mail ids: one squash; equality check in its own call, read before the push. Web rows (v), (w) in PPM 01MAXGBH0617RBHMEK40H68M8B.
+1. **Promote 2880, 2875, 2879 and 2881** (all on main: 3362d89431, 59982d9920, 218168dff5, fcc6f0a7c5; also 2877, no served read; no migration) when the window is open (07:00 to 21:00 PT). The Tests run on fec4fb9db5 (2880, 2875, 2879 together) completed success before STOP; **CI on fcc6f0a7c5 (with 2881) was not read**: `scripts/main-ci-status.sh` first. Then `scripts/promote_precheck.sh` read whole, re-read the inbox, dispatch in its own call, tell HOST, served note. Then Web's rows: (p), (q) for 2875 (PPM 01MAX935ZQ4HJYFF08W4MN97V9), (r) for 2880 (PPM 01MAXATS0MYNT3QKRJZCWN5XXR), (u) for 2879, (v), (w), (x), (y) for 2881 (PPM 01MAXKEGZY3MN8CR714HFGBJXF). Close 2880, 2875 and 2881 per skill on those.
+2. **2881 landed after the 12-27 log was closed** (reviews arrived by mail wake after STOP): one squash fcc6f0a7c5 with Arch-Review 01MAXKCJDY8ZEV0E7JWAPY5TQB, CXO-Review 01MAXKCGWN6PMPTQKXN2KWZTX0, Custody-Read 01MAXKGBQ9D9K3GMHPS4Q64229; equality check read before the push (4 files equal 6858d9d38f; nothing differs under services, tests, web, templates, scripts); custody 1 commit, 0 guard touches; push rc 0. Landing note 01MAXM594QVD08H06HD9VA4AYK. **Tomorrow's first log entry records this**, since nothing may follow the day-closed marker. PPM widened 2876 to the relative amounts that now ask (weeks, half an hour, a few minutes, decimals).
 3. **2879 stays open** for Web's self-host-shaped browser run (rows (s), (t) in PPM 01MAXG7N912R1075A3KSMMKTEM), under HOST's conditions (01MAXGA9638T5MVCNG4JCB18SQ) and Arch's (01MAXGDNAYJTGDHQRSX8YRSYW1), from main at or after 218168dff5 once Tests is green (landing note 01MAXH2BDCGB3XYAF4KXF6GDZJ). Close only on the quoted browser rows and CXO's judgement.
 4. Arch's two nits on 2880 (01MAXAY2H92C0PACAVBGCNEB3C) ride the next change to `clear_todos.py`'s question code.
 5. A habit to keep: an equality check before a landing push goes in its own call and is read first (the 2875 landing went out before I read it; the difference was 2880 only).
@@ -23,7 +23,7 @@ Rewritten 21:51 PST 2026-12-27. The session log is the record: dev/2026/12/27/20
 
 - lead-2730: lead/land-2875, clean, landed.
 - lead-2732: lead/land-2879, clean, landed.
-- lead-2696: lead/2881-unread-time-amount, clean, on origin.
+- lead-2696: lead/land-2881, clean, landed.
 
 ## After these
 
