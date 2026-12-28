@@ -2649,3 +2649,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2877	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	PatternRecognitionService has no caller once semantic_indexing_service is deleted (2846): delete or name a caller	owner:ppm		
 2878	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear my to-dos' with router targets all and a reminder due covers only the due reminder, called a to-do (the branch 2874 does not touch)	bug,owner:lead		
 2879	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-host with an existing account: ask for the invite code first, and say why a later account needs its own key (2533 sitting)	UX,owner:lead		
+2880	OPEN	Production	PROD-CONVO - Conversation Reliability	'clear all my to-dos' verb question names every title in one sentence; bullet them above five	UX,owner:lead		
