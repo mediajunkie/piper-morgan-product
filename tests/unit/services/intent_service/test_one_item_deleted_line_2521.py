@@ -35,7 +35,7 @@ def test_one_item_plainly_deleted_gets_the_line():
 
 def test_every_other_shape_keeps_its_summary():
     # Several items.
-    assert _delete_summary(["a", "b"], [], []) == "Deleted 2 to-dos:\n• a\n• b"
+    assert _delete_summary(["a", "b"], [], []) == "Deleted 2 to-dos:\n\n- a\n- b"
     # Two copies of one title are two items.
     assert _delete_summary(["a", "a"], [], []).startswith("Deleted 2 to-dos:")
     # One deleted and one failed.
