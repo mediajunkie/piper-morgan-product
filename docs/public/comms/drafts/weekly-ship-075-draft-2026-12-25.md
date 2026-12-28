@@ -12,7 +12,7 @@ This week I realized that even agents need a holiday schedule. We had loaded up 
 
 The Piper Morgan agent team nonetheless closed 28 of 38 issues, with this progress against the sprint goals:
 
-- **Met:** the first cohort of testers is in and supported.
+- **Met:** the first group of testers is in and supported.
 - **Met:** projects and documents implementations planned.
 - **Partly met:** the outside review's fixes, 11 of 15.
 - **In process:** the process stretch goal: The checks are in place, but the wider rate of corrections (3.6 per 100) isn't falling yet.
@@ -33,20 +33,19 @@ The team is still opening more issues than we close. I see this as information, 
 
 Most of the work was focused on supporting a common daily need: the to-do list. Here's what a person can do at the end of this week that they couldn't the week before:
 
-- **See when things are due.** "Show my to-dos" prints each due date, and the date info survives when Piper has to ask which project first to clarify.
+- **See when things are due.** "Show my to-dos" prints each due date, and the date survives when Piper first has to ask which project.
 - **Have Piper act on the right item.** Pick by number, by name, or by plain-language reference (such as "the overdue one"), to delete, complete or clear a to-do. (In that example, if no to-do is overdue, Piper will say so.)
 - **Have a chance to confirm an action with multiple changes.** "Mark them done" gets a "yes or no" first (before, it could complete a whole list without verifying first).
 - **Ask "What can you do?"** and hear about the to-do and reminder capabilities.
 - **Set a spending limit** on your own key, and have Piper tell you if you hit it.
-- **Sign in by email** as an alternative to signing in with your username.
-- **Have Piper remember which project you're discussing.** "Show me the todos in the Launch project" no longer asks which project.
+- **Name a project once, in the same request.** "Show me the todos in the Launch project" no longer asks which project.
 - **Keep your words out of Piper Morgan's logs.** Error logging no longer includes what you typed in the chat.
 - **Read privacy commitments and terms of service on the pipermorgan.ai website that match the product's current functionality** (and Google Analytics is turned off until an opt-in banner for site visitors goes live).
 
 Some issues found in agent-run testing this week:
 - The request "tomorrow, add a to-do to buy milk" adds nothing.
 - On OpenAI, Piper can still call a partial list complete (as distinct from how Anthropic handles it).
-- The CXO closed 24 UX issues, which is great, but 69 remain open.
+- 24 UX issues were closed, which is great, but 69 remain open.
 
 ## 🔬 Methodology & process innovation
 
@@ -76,18 +75,18 @@ The team ran the three scheduled pieces this week and announced a more relaxed h
 I found myself restating the meaning and intent of the version numbering system frequently enough that I looked for a way to get it "written in stone" for the team. For the record:
 
 - 0.8.x = alpha (started when the Alpha milestone was complete)
-- 0.9.x beta (started when the MVP milestone was complete)
-- 0.9.0.x private beta
-- (0.9.0.1 self-hosting supported)
-- 0.9.1.x public beta
-- 1.0.0 the first production release (when the Production milestone is complete), the public launch
+- 0.9.x = beta (started when the MVP milestone was complete)
+- 0.9.0.x = private beta
+- (0.9.0.1 = self-hosting supported)
+- 0.9.1.x = public beta
+- 1.0.0 = the first production release (when the Production milestone is complete), the public launch
 
 Not necessarily clarified with the team before writing up this Ship but I also have this mental model for releases after the 1.0 public "launch":
 
-- 1.0.0.x fast follow release
-- 1.0.x dot release with significant changes
-- 1.x update to functionality
-- 2.0 theoretical major change, upgrade or pivot for the entire project
+- 1.0.0.x = fast follow release
+- 1.0.x = dot release with significant changes
+- 1.x = update to functionality
+- 2.0 = theoretical major change, upgrade or pivot for the entire project
 
 We moved issues out of the Production milestone, deeming them not needed until after the 1.0 release.
 
@@ -112,12 +111,13 @@ Here are the planned goals:
 2. Document support, the first two parts: one record for every upload and saved output, then document deletion.
 3. Narrower permissions for the agents.
 4. An inventory of how each screen works on a phone or tablet, before we build fixes.
-5. A test of newer local LLMs to see if some of Piper Morgan's functionality can be run on its own server instead of relying on an API call to a consumer frontier-model provider. The first tests are to see if prompting improvements can close the initial clear quality gap.
+
+Alongside the sprint, CIO is preparing a test of newer local models, to see whether some of Piper Morgan's work could run on its own server instead of calling a frontier-model API.
 
 # 🚧 Blockers & asks
 
 - My availability remains the biggest blocker on the team, holding up approval and setup of the private mail repo for about a week, the prompting discussion for about three days, and a renewal of OpenAI credits for one day.
-- Discovering 118 new Production issues on top of a 38-item sprint would challenge any team, but this was partly due to the spike involved with addressing faults discovered by an external tester. This is also why we pushed back some of the big planned refactors.
+- Discovering 118 new Production issues on top of a 38-item sprint would challenge any team, but this was partly due to the spike of faults found by testers and by the team's own testing. This is also why we pushed back some of the big planned refactors.
 - As noted above, I need legal support to review the draft terms of service.
 
 # 🔎 This week's learning pattern: A test can pass and still miss the mark
@@ -142,7 +142,7 @@ Here are the planned goals:
 
 **Related patterns**
 - **#074, "A hook inherits from its parent":** there too, the problem was outside the code being reviewed.
-- **#070, "The second reader catches what the first one missed":** this time the second reader was someone using the app.
+- **#070, "The second reader catches what the first one missed":** this time the second reader was an agent using the live app.
 
 ---
 
