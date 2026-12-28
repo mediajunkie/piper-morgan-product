@@ -398,10 +398,11 @@ _HTML_LITERAL = re.compile(r"""['"]([\w\-/\.]+\.html)['"]""")
 # and navigation.html's own header comment already documented it as dead
 # pending #1298's verified-safe removal). dark_templates ceiling lowered
 # 18->16 in the same commit (scripts/ratchet_ceilings.json).
+# 2026-12-28 (issue 2889, Arch's Rule 0, mail 01MAZ6MM5BXW3R9EADP9EXB382): "404.html",
+# "500.html" and "network-error.html" removed from this allowlist: the three files
+# were deleted (no exception handler rendered them; the app answers JSON, a refusal
+# page or not_found.html). dark_templates ceiling lowered 13->10 in the same commit.
 DARK_TEMPLATE_ALLOWLIST = {
-    "404.html",  # no exception handler renders it — app answers JSON
-    "500.html",  # same
-    "network-error.html",  # same family
     "components/channel_continuity.html",
     "components/insight_card.html",
     "components/insight_controls.html",

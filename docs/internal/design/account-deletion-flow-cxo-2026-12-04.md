@@ -39,7 +39,7 @@ Settings, Account, a section at the bottom titled "Delete your account". Not in 
 
 **4. When it cannot run** (the deletion record could not be written, or the pre-flight would fail; Arch's rules 3 and 5, nothing removed, account NOT closed):
 
-`We couldn't delete your account just now, and nothing was removed. Please try again in a little while. If it keeps happening, email support@pipermorgan.ai.` The address is the one `404.html` and `500.html` already carry.
+`We couldn't delete your account just now, and nothing was removed. Please try again in a little while. If it keeps happening, email support@pipermorgan.ai.` The address is the one `404.html` and `500.html` already carry. (2026-12-28: those two files were never rendered and were deleted under issue 2889; `login.html`, `reset_password.html` and `setup.html` carry the same address.)
 
 **5. A deleted account trying to come back** (sign-in and every other way in refuses a closed user; HOST's list):
 

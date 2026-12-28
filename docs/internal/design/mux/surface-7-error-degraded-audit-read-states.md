@@ -108,9 +108,9 @@ Surface 7 has **three coordinated UI tiers** plus the **dedicated transparency p
 ### Tier 3 — Page (full-page error states)
 
 **When it fires**: The session itself cannot proceed. Examples:
-- Network error (existing `templates/network-error.html`)
-- 404 (page not found — existing `templates/404.html`)
-- 500 (server error — existing `templates/500.html`)
+- Network error (`templates/network-error.html` was never rendered by any code and was deleted under issue 2889, 2026-12-28)
+- 404 (page not found — served by `templates/not_found.html`; the unrendered `templates/404.html` was deleted under issue 2889)
+- 500 (server error — no page is rendered today; the unrendered `templates/500.html` was deleted under issue 2889)
 - Auth-required (route requires JWT user isn't bound to)
 
 **Voice register**: Three lines max. Name what's happening, name what the user can do, name where to go next.
