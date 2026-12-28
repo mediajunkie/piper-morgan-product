@@ -3419,6 +3419,14 @@ class TestExtractionPatternRatchet:
         # needs its own ruling.
         "todo-create": 11,  # 5 + _extract_completion_text's 6, frozen at measured value 2026-09-01
         "reminder-extraction": 11,
+        # NOT COUNTED HERE: a GUARD, not an extraction row (Arch 2026-12-27, mail
+        # 01MAWRW5CFYD9AKX6M1TYY3KJE, issue 2319). ``temporal_utils.unread_written_date``
+        # says a reminder's message holds a written date ("12/30", "2026-12-30",
+        # "Dec 30") by closed checks with no pattern (``str.split``, ``str.isdigit``,
+        # the month word set). It reads no date and binds nothing: its one effect is
+        # that ``parse_reminder_time`` gives no fallback time, so the handler asks and
+        # saves nothing. It can stop a write and never make one. It goes when the
+        # reader learns these forms (issue 2876). A second guard needs its own ruling.
         # NOT COUNTED HERE, and named so this ratchet is not read as the whole count (Arch
         # 2026-12-02, mail 01M8W234ET, issue 2500): one non-pattern string step,
         # ``drafted_issue.first_answer_in_ask`` (``str.partition(":")``), seeds the
