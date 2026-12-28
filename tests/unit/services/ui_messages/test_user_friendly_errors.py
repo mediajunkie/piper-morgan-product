@@ -27,7 +27,10 @@ class TestUserFriendlyErrorService:
         result = error_service.make_user_friendly(error)
 
         assert "can't connect to the database" in result["message"]
-        assert "keep trying" in result["recovery"]
+        # Issue 2882: the entry no longer promises a retry the code does not make.
+        assert result["message"].endswith("Try again in a moment.")
+        assert result["recovery"] == "This usually resolves quickly."
+        assert "keep trying" not in result["message"] + result["recovery"]
         assert result["severity"] == ErrorSeverity.WARNING
         assert result["category"] == "database"
 
@@ -38,7 +41,9 @@ class TestUserFriendlyErrorService:
         result = error_service.make_user_friendly(error)
 
         assert "trouble accessing the database" in result["message"]
-        assert "reconnecting" in result["message"]
+        # Issue 2882: "Let me try reconnecting..." was a promise nothing kept.
+        assert result["message"].endswith("Try again in a moment.")
+        assert "reconnecting" not in result["message"]
         assert result["severity"] == ErrorSeverity.ERROR
         assert result["category"] == "database"
 
@@ -71,7 +76,9 @@ class TestUserFriendlyErrorService:
         result = error_service.make_user_friendly(error)
 
         assert "GitHub is asking me to slow down" in result["message"]
-        assert "wait and try again" in result["recovery"]
+        # Issue 2882: "I'll wait and try again." was a promise nothing kept.
+        assert result["recovery"].startswith("Try again in a moment.")
+        assert "I'll" not in result["recovery"]
         assert result["severity"] == ErrorSeverity.INFO
         assert result["category"] == "github"
 
@@ -104,7 +111,8 @@ class TestUserFriendlyErrorService:
         result = error_service.make_user_friendly(error)
 
         assert "taking longer than expected" in result["message"]
-        assert "keep working on it" in result["recovery"]
+        # Issue 2882: "I'll keep working on it." was a promise nothing kept.
+        assert result["recovery"] == "Try a simpler request, or try again in a moment."
         assert result["severity"] == ErrorSeverity.WARNING
         assert result["category"] == "timeout"
 

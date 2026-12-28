@@ -2659,3 +2659,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2887	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Proposal to delete: eight personality modules no live code imports (five helpers, plus the three grammar-bridge modules from issue 627)	owner:lead		
 2888	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Fault-run row 955 no longer runs: the boundary detector's model call has no scripted answer	owner:lead		
 2889	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Server error page toast says the team has been notified (nothing notifies anyone)	UX,owner:lead		
+2891	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	personality_profiles table: unread and unwritten after 2887; decide and drop with a migration	owner:arch		

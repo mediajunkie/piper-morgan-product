@@ -393,11 +393,13 @@ class TestAPIDegradationIntegration:
             error_message = data["error"]
 
             # Verify message quality criteria
-            assert "temporarily unavailable" in error_message.lower()
-            assert any(
-                word in error_message.lower()
-                for word in ["docker", "try again", "ensure", "containers"]
-            )
+            # Issue 2882: the reply is CXO's line. It names nothing a person cannot
+            # see (the old line told them to check Docker containers).
+            from web.api.routes.intent import LOST_CONNECTION_LINE
+
+            assert error_message == LOST_CONNECTION_LINE
+            assert "try again" in error_message.lower()
+            assert not any(word in error_message.lower() for word in ["docker", "containers"])
             assert len(error_message) > 20  # Should be informative
             assert not any(
                 word in error_message.lower() for word in ["traceback"]
