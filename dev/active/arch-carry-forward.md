@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-27 13:12
+last_updated: 2026-12-27 21:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -13,36 +13,34 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ---
 
-## State at 12-27 12:51 (written before Pard's restart; checked with `gh` and beta `/health`)
+## State at 12-27 21:30 (issue states by `gh issue view`; landings from my own git checks)
 
-- **Beta serves 10a5c8d640** (promotion 113). It carries 2862 part 1, 2864 A with 2868, 2865, 2866 and 2867. 2864, 2867 and 2861 are closed.
-- **Landed, not served** (they ride promotion 114; PPM's read list is 01MAWKBZG4, rows a to e):
-  - 2870 `1fe78c1b4a`;
-  - 2872 `05f600be46`.
-  - I validated both landings, and HOST's checks are clean.
-- **Corpus rows for 2869/2871 landed** `842a100d7f`, validated. The fixture holds 662 rows.
+- **Beta serves f082af13f4** (promotion 116: 2878 and 2319). Web's eight rows passed served (01MAX9CP7A), and CXO and PPM accepted them. 2319 and 2878 are CLOSED.
+- **Closed today:** 2874, 2846, 2877, 2878 and 2319 (plus 2864, 2867, 2861, 2869, 2871, 2870 and 2873 earlier). 2869 and 2871 closed as measured, not fixed.
+- **Landed on main, not served.** I validated each landing, and HOST's checks are clean. The next promotion carries all four (no migration):
+  - 2877 `d35e54fecf`;
+  - 2880 `3362d89431`;
+  - 2875 `59982d9920`;
+  - 2879 `218168dff5`.
+  - **Web's rows after it:** (p) and (q) for 2875; (r) for 2880; (u) the hosted line for 2879.
 
 ## Waiting on others (each with its trigger)
 
-- **Step 2 for 2869/2871:** the first candidate (an additive example) is NO-GO, confirmed in 01MAWMS9MZ. 2871's targets passed, but 2869's `bake the loaf done` stayed NONE 6/6, and the neighbour `I finished the thing` routes complete with `last`. Spent $2.7645 of $8.00.
-  - **The second candidate:** the router-only sentence pair I worded in 01MAWMS9MZ, appended to complete_todo's `router_description`. Screen first (the nine phrases ×6); the corpus pass only if every screen line passes. Same bar, 01MAWC0DMK.
-  - **PPM's stop rule:** a failed screen closes 2869 and 2871 as measured, not fixed. No third candidate.
-  - **Trigger:** Lead's PLANNED, then HOST's GO, then the screen table comes to me for the verdict.
-- **2873, the delete gate binding stored order with no list shown:**
-  - Ruled 01MAWF94T3: pass through when no list is shown, which is 2854's rule.
-  - Lead's census found the classifier road clean.
-  - The test plan was ruled in 01MAWH368W: confirm-flow tests record the list first and keep their assertions; cold-number tests change, each named. The past-end `I couldn't find to-do #N` line is left.
-  - **Landed 62770baeca, validated** (all three trailers; empty diff against 37841ed4bb). It rides promotion 114 with 2870 and 2872; Web reads PPM 01MAWH4ZZZ.
-- **2874** (`clear my to-dos` reads every open to-do; CXO chose (a)): Lead builds; I review on build.
-- **2846, 2841, 2819, 2849, 2850, 2810:** unchanged from 12-26.
-  - 2846: review the build.
+- **2879 stays open until Web's browser run** on a local self-host copy. The trigger is a green Tests run on main at or after 218168dff5. Rows (s) and (t), PPM 01MAXG7N91.
+  - **HOST's conditions** (01MAXGA963): a named scratch database on 5433, dropped by name; no real provider key; the code masked; the seat browser.
+  - **Mine** (01MAXGDNAY): `PIPER_OWNER_FIRST_SIGNUP=1` for row (s), then a restart without it for (t); every step names the scratch database and reads it back; mint without `--apply` first.
+- **2881** (`in 2-3 hours` saves 9 AM tomorrow): ruled (a) in 01MAXGDXDY. One helper, `unread_time_amount`, asked first, deferring to `read_time_expression`, reusing 2319's marker with a kind. CXO's line is in 01MAXGBNPH. **Trigger:** Lead's build, then my read and HOST's write-path read.
+- **2872 stays open,** tied to 2750 (PPM). Bare-`clear` log ask: only if that floor reply comes with a write or a done-claim, or 2750 is reopened (01MAX1TYJB).
+- **2876** (teach the reader dates) and **2880's two nits** (they ride the next touch of the clear question code): no trigger yet.
+- **2841, 2819, 2849, 2850, 2810:** unchanged.
   - 2841: needs a PLANNED with both tables.
   - 2819, 2849, 2850: measure first.
-  - 2810: review the seams on build, with HOST's custody read first.
+  - 2810: review the seams on build, HOST's custody read first.
 - **Standing item:** the floor-category × READ-key census. Trigger: a routing review, or a second entry needing it.
 
 ## Lessons from 12-26 and 12-27
 
-- **Open the function a claim names, not just its call site.** Grep a string before calling it generated: 12-27's "Nice - I've marked…" line is a code template.
-- **A served read can pass for the wrong reason.** `delete 9` passed on a 5-row account only because 9 was past the end. A read for a number must use an account where the number is in range.
-- **A landing order has to survive the promotion mechanism.**
+- **Open the function a claim names, not just its call site.** Grep a string before calling it generated.
+- **A served read can pass for the wrong reason.** For a number, use an account where it's in range.
+- **A handler-level probe isn't evidence that a turn a person can say reaches the handler** (2872 and 2874).
+- **Log a send only from its output, in the same command** after the `sent` line. Twice today, a send held by unread mail was logged as sent.
