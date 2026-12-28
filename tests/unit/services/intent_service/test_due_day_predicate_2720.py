@@ -333,7 +333,7 @@ async def test_general_reply_standup_and_attention_agree(zone_name):
             "services.todo.todo_management_service.TodoManagementService",
             return_value=_FakeTodoService(rows),
         ),
-        patch("services.intent_service.context_assembler.user_timezone_name", new=tz_getter),
+        patch("services.utils.datetime_utils.user_timezone_name", new=tz_getter),
     ):
         gathered = await ContextAssembler()._compute_pending_todos(user_id)
     labels = {t["text"]: t["deadline_proximity"] for t in gathered["pending_todos"]}
@@ -388,7 +388,7 @@ async def test_unusable_zone_degrades_to_utc_on_every_surface():
 
     bad = AsyncMock(return_value="Not/AZone")
     before = datetime.now(timezone.utc).date()
-    with patch("services.intent_service.context_assembler.user_timezone_name", new=bad):
+    with patch("services.utils.datetime_utils.user_timezone_name", new=bad):
         today, zone = await _resolve_user_today(str(uuid4()))
     after = datetime.now(timezone.utc).date()
     assert zone is timezone.utc

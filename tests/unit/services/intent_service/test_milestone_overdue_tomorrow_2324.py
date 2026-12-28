@@ -138,7 +138,7 @@ async def test_every_time_reply_says_tomorrow(now, today_words, tomorrow_words):
             return_value=router,
         ),
         patch(
-            "services.intent_service.canonical_handlers.user_timezone_name",
+            "services.utils.datetime_utils.user_timezone_name",
             AsyncMock(return_value="America/Los_Angeles"),
         ),
         patch("services.intent_service.canonical_handlers.now_in_zone", return_value=now),

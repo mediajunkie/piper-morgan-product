@@ -54,7 +54,10 @@ from services.security.consequential_sites import (
     action_line,
     person_visible_site_keys,
 )
-from services.utils.datetime_utils import now_in_zone, user_timezone_name
+
+# Issue 2852: the zone getter is read through the module at call time, never bound here.
+from services.utils import datetime_utils
+from services.utils.datetime_utils import now_in_zone
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -493,7 +496,7 @@ async def _changes_window(
     span (#2143 hours, or days) and says its span.
     """
     if "yesterday" in message.lower():
-        tz_name = await user_timezone_name(owner_id)
+        tz_name = await datetime_utils.user_timezone_name(owner_id)
         local_now = now.astimezone(now_in_zone(tz_name).tzinfo)
         start = (local_now - timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
         words = CHANGES_WINDOW_SINCE_YESTERDAY.format(
