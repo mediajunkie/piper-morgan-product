@@ -50,7 +50,7 @@ Some issues found in agent-run testing this week:
 
 ## 🔬 Methodology & process innovation
 
-This week's title comes from how the team tests changes to Piper's prompts. Each test calls a paid model, and the same request can get a different answer each time, so every request runs several times. Arch writes down the passing score before anyone sees a result.
+The title for this week's Ship comes from how the team tests changes to Piper's prompts. Each test calls a paid model, and the same request can get a different answer each time, so every request runs several times. Arch writes down the passing score before anyone sees a result.
 
 On Tuesday alone, six tests missed their marks. None of those six changes went live as tested. The six cost less than $4 in model calls, and each result was a quick decision.
 
