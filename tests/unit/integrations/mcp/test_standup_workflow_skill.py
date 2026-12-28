@@ -357,7 +357,7 @@ class TestPostToSlackRealSendPath:
         with (
             patch(self._SEND_SEAM, new=AsyncMock(return_value=fake_response)) as mock_send,
             patch(
-                "services.integrations.mcp.skills.standup_workflow_skill.user_timezone_name",
+                "services.utils.datetime_utils.user_timezone_name",
                 new=AsyncMock(return_value="UTC"),
             ),
         ):
@@ -385,7 +385,7 @@ class TestPostToSlackRealSendPath:
         with (
             patch(self._SEND_SEAM, new=AsyncMock(side_effect=RuntimeError("channel_not_found"))),
             patch(
-                "services.integrations.mcp.skills.standup_workflow_skill.user_timezone_name",
+                "services.utils.datetime_utils.user_timezone_name",
                 new=AsyncMock(return_value="UTC"),
             ),
         ):

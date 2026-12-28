@@ -14,10 +14,9 @@ Slack's ``users.info.tz``. When no user resolves, fall back to UTC and label
 it "UTC". Both sites must render a *labeled* face (date + time + zone
 abbreviation) on the user's clock, never the raw ISO string.
 
-``user_timezone_name`` is patched at the skill module's own import seam
-(``from services.utils.datetime_utils import ... user_timezone_name`` in
-standup_workflow_skill.py) rather than at its defining module, per the
-skill's actual import binding.
+``user_timezone_name`` is patched on its defining module, ``datetime_utils``: since
+issue 2852 the skill reads the getter through that module at call time and binds no
+name of its own.
 """
 
 from __future__ import annotations
@@ -32,6 +31,7 @@ import pytest
 from services.domain.slack_domain_service import SlackDomainService
 
 SKILL_MODULE = "services.integrations.mcp.skills.standup_workflow_skill"
+ZONE_GETTER = "services.utils.datetime_utils.user_timezone_name"
 
 # A fixed UTC instant with no DST ambiguity in either zone under test:
 # 2026-01-15T00:00:00+00:00 == 2026-01-15 09:00 AM JST (Tokyo is UTC+9, no DST).
@@ -96,7 +96,7 @@ class TestSlackFallbackTextLabeledFace:
             return_value={"success": True, "channel": "#standups", "ts": "123.456"}
         )
 
-        with patch(f"{SKILL_MODULE}.user_timezone_name", new=AsyncMock(return_value="Asia/Tokyo")):
+        with patch(ZONE_GETTER, new=AsyncMock(return_value="Asia/Tokyo")):
             result = await skill._post_to_slack(
                 user_id=str(uuid4()), standup=_standup(GENERATED_AT_UTC_ISO)
             )
@@ -121,7 +121,7 @@ class TestSlackFallbackTextLabeledFace:
             return_value={"success": True, "channel": "#standups", "ts": "123.456"}
         )
 
-        with patch(f"{SKILL_MODULE}.user_timezone_name", new=AsyncMock(return_value="UTC")):
+        with patch(ZONE_GETTER, new=AsyncMock(return_value="UTC")):
             result = await skill._post_to_slack(
                 user_id=str(uuid4()), standup=_standup(GENERATED_AT_UTC_ISO)
             )
@@ -146,7 +146,7 @@ class TestSlackFallbackTextLabeledFace:
         )
         standup = _standup(None)
 
-        with patch(f"{SKILL_MODULE}.user_timezone_name", new=AsyncMock(return_value="Asia/Tokyo")):
+        with patch(ZONE_GETTER, new=AsyncMock(return_value="Asia/Tokyo")):
             await skill._post_to_slack(user_id=str(uuid4()), standup=standup)
 
         text = skill.slack_service.post_message.await_args.kwargs["message"]
@@ -170,7 +170,7 @@ class TestGithubIssueBodyLabeledFace:
         )
         standup = _standup(GENERATED_AT_UTC_ISO)
 
-        with patch(f"{SKILL_MODULE}.user_timezone_name", new=AsyncMock(return_value="Asia/Tokyo")):
+        with patch(ZONE_GETTER, new=AsyncMock(return_value="Asia/Tokyo")):
             result = await skill._process_github_items(user_id=str(uuid4()), standup=standup)
 
         assert result["success"] is True
@@ -192,7 +192,7 @@ class TestGithubIssueBodyLabeledFace:
         )
         standup = _standup(GENERATED_AT_UTC_ISO)
 
-        with patch(f"{SKILL_MODULE}.user_timezone_name", new=AsyncMock(return_value="UTC")):
+        with patch(ZONE_GETTER, new=AsyncMock(return_value="UTC")):
             result = await skill._process_github_items(user_id=str(uuid4()), standup=standup)
 
         assert result["success"] is True
@@ -213,7 +213,7 @@ class TestGithubIssueBodyLabeledFace:
         )
         standup = _standup("not-a-real-timestamp")
 
-        with patch(f"{SKILL_MODULE}.user_timezone_name", new=AsyncMock(return_value="Asia/Tokyo")):
+        with patch(ZONE_GETTER, new=AsyncMock(return_value="Asia/Tokyo")):
             await skill._process_github_items(user_id=str(uuid4()), standup=standup)
 
         body = skill.github_service.create_issue.await_args.kwargs["body"]
