@@ -186,6 +186,8 @@ layer is superseded by the routing graph above.
 │  (Built & Working)          │  (Built & Working)      │  (Not Yet Designed)   │
 └─────────────────────────────────────────────────────────────────────────────┘
 
+> **Not current (2026-12-28, issue 2887):** the box below describes code that no live path imported and that has been deleted: `ResponsePersonalityEnhancer`, `TransformationService`, the profile cache and repository. `PersonalityProfile` is live. The `personality_profiles` table is unread and unwritten until issue 2891 drops it.
+
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                         RESPONSE ENHANCEMENT LAYER                         │
 ├─────────────────────────────────────────────────────────────────────────────┤

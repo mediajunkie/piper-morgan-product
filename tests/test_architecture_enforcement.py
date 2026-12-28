@@ -10614,10 +10614,6 @@ class TestRaiseMessagesCarryNoUserText2801:
             1,
             "`name` is an MCP tool's name from the server's own tool registry",
         ),
-        "services/personality/response_enhancer.py::ResponsePersonalityEnhancer._validate_inputs::content": (
-            1,
-            "`len(content)` is a count of characters, never the content",
-        ),
     }
 
     @classmethod
@@ -10691,9 +10687,10 @@ class TestRaiseMessagesCarryNoUserText2801:
         }
         assert stale == {}, f"RAISE_ALLOW entries that no longer match a live site: {stale}"
         assert all(len(reason) > 20 for _count, reason in self.RAISE_ALLOW.values())
-        assert (
-            len(self.RAISE_ALLOW) == 5
-        ), "2801 row 3 was ruled at 5 sites, all system text. A sixth needs Arch's read."
+        assert len(self.RAISE_ALLOW) == 4, (
+            "2801 row 3 was ruled at 5 sites, all system text; issue 2887 deleted one "
+            "(response_enhancer.py). A fifth needs Arch's read."
+        )
 
     def test_the_census_sees_a_planted_raise_and_its_scope_2801(self):
         source = (

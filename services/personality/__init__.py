@@ -1,59 +1,21 @@
 """
-Personality Enhancement Module
+Personality package.
 
-Provides personality enhancement for responses across all interfaces.
-Built on DDD principles with ResponsePersonalityEnhancer as aggregate root.
+What is live here: the personality profile entity (``personality_profile``), preference
+detection from conversation (``preference_detection``, ``conversation_analyzer``) and
+the formality labels (``formality``). Callers import those modules directly.
 
-Core Components:
-- ResponsePersonalityEnhancer: Aggregate root for response enhancement
-- PersonalityProfile: User personality preferences entity
-- TransformationService: Content transformation domain service
-
-Grammar Components (Issue #627):
-- PersonalityGrammarContext: Rich context for grammar-conscious responses
-- PersonalityGrammarBridge: Transform context into phrases
-- Grammar helpers: apply_personality, get_greeting, etc.
-
-Performance: <100ms enhancement constraint with circuit breaker protection
+Issue 2887 (2026-12-28) removed the response enhancer, its transformations, cache,
+repository and exceptions, and the three grammar modules: nothing outside the package
+imported any of them. The ``personality_profiles`` table they read and wrote is left
+as it is (issue 2891 owns dropping it); the design reasoning for the grammar modules
+is in ``pattern-052-personality-bridge.md`` and decisions.log, 2026-12-28.
 """
 
-from .grammar_bridge import PersonalityGrammarBridge
-
-# Issue #627: Grammar-conscious response components
-from .grammar_context import GrammarLens, PersonalityGrammarContext, SituationType
-from .grammar_helpers import (
-    apply_personality,
-    get_closing,
-    get_confidence_phrase,
-    get_error_phrase,
-    get_formality,
-    get_greeting,
-    get_situation_tone,
-    is_warm_user,
-)
 from .personality_profile import EnhancedResponse, PersonalityProfile, ResponseContext
-from .response_enhancer import ResponsePersonalityEnhancer
-from .transformations import TransformationService
 
 __all__ = [
-    # Core personality
-    "ResponsePersonalityEnhancer",
     "PersonalityProfile",
     "ResponseContext",
     "EnhancedResponse",
-    "TransformationService",
-    # Grammar context
-    "PersonalityGrammarContext",
-    "SituationType",
-    "GrammarLens",
-    "PersonalityGrammarBridge",
-    # Grammar helpers
-    "apply_personality",
-    "get_greeting",
-    "get_error_phrase",
-    "get_closing",
-    "get_confidence_phrase",
-    "get_situation_tone",
-    "get_formality",
-    "is_warm_user",
 ]
