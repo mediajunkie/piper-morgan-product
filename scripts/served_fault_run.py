@@ -40,6 +40,11 @@ Rows (``--rows``, comma-separated; default: all; none needs a real LLM key):
                turn is refused before the route's own lost-connection line can be
                reached, and the row reports that as what a person reads
                (issue 2882, Arch's rows; mail 01MAYN7541TQF9SGPXRR0MPFX3).
+  2882-write   chat turn "create an issue in <repo> about …" on an account with a seeded
+               GitHub connection, while a local GitHub stub answers 502 to the create
+               after the request arrived -> a reply that tells the person to check
+               before trying again (issue 2097's line; the row checks the property and
+               names the branch, Arch 01MAYZN70EV44KJQ3WD9P5QNKA).
 
 Arch's conditions for the database row (decisions.log 2026-11-10 19:02):
   1. the app connects as a NON-superuser login role (the compose role ``piper``
@@ -564,6 +569,20 @@ asyncio.run(main())
 """
 
 
+def _fresh_sse_state() -> None:
+    """sse_starlette keeps one exit event for the whole process, made on first use and
+    bound to that event loop. A second MCP stub in the same run (its own thread and
+    loop) would wait on the first stub's event and every tool call would fail (seen
+    2026-12-28: the write row passed alone and timed out after row 2337). Each stub
+    starts with none."""
+    try:
+        from sse_starlette.sse import AppStatus
+    except ImportError:
+        return
+    AppStatus.should_exit = False
+    AppStatus.should_exit_event = None
+
+
 class MCPStub:
     """A local streamable-HTTP MCP server with one tool, ``search_repositories``, that
     answers the fixture payload. It stands where GITHUB_MCP_SERVER_URL points, so the
@@ -575,6 +594,7 @@ class MCPStub:
         import uvicorn
         from mcp.server.fastmcp import FastMCP
 
+        _fresh_sse_state()
         self.port = _free_port()
         self.url = f"http://127.0.0.1:{self.port}/mcp"
         self.bearers: List[str] = []
@@ -1377,6 +1397,313 @@ def row_2882_db(db_url: str, log_dir: Path) -> Dict[str, Any]:
         stub.close()
 
 
+# ── issue 2882, the write row: "create an issue" while GitHub fails after the send ──
+
+ISSUES_EMPTY_2882 = json.dumps({"total_count": 0, "incomplete_results": False, "items": []})
+
+
+class GitHubWriteStub:
+    """A local streamable-HTTP MCP server standing where GITHUB_MCP_SERVER_URL points.
+    It lists the tools the served adapter calls around a create. While ``fail_writes``
+    is set, a ``tools/call`` of ``issue_write`` is answered ``502 Bad Gateway`` AFTER
+    the request has arrived whole (its tool name and arguments are recorded first): the
+    case where a person cannot know whether the write ran. Every other call is answered
+    by the tool and recorded. Nothing here reaches GitHub."""
+
+    def __init__(self, repos_payload: str) -> None:
+        import uvicorn
+        from mcp.server.fastmcp import FastMCP
+
+        _fresh_sse_state()
+        self.port = _free_port()
+        self.url = f"http://127.0.0.1:{self.port}/mcp"
+        self.bearers: List[str] = []
+        self.calls: List[Dict[str, Any]] = []
+        self.failed_writes: List[Dict[str, Any]] = []
+        self.fail_writes = False
+        mcp = FastMCP(
+            "fault-run-github-write-stub", host="127.0.0.1", port=self.port, log_level="WARNING"
+        )
+
+        @mcp.tool()
+        def search_repositories(query: str) -> str:
+            return repos_payload
+
+        @mcp.tool()
+        def search_issues(query: str, perPage: int = 30, page: int = 1) -> str:
+            return ISSUES_EMPTY_2882
+
+        @mcp.tool()
+        def list_issues(owner: str, repo: str, state: str = "OPEN", perPage: int = 30) -> str:
+            return "[]"
+
+        @mcp.tool()
+        def issue_write(
+            method: str,
+            owner: str,
+            repo: str,
+            title: str = "",
+            body: str = "",
+            issue_number: int = 0,
+        ) -> str:
+            # Reached only when fail_writes is off; this row never turns it off for a create.
+            raise RuntimeError("the fault-run stub does not create issues")
+
+        inner = mcp.streamable_http_app()
+        stub = self
+
+        async def app(scope: Any, receive: Any, send: Any) -> None:
+            if scope["type"] != "http":
+                await inner(scope, receive, send)
+                return
+            headers = dict(scope["headers"])
+            stub.bearers.append(headers.get(b"authorization", b"").decode("latin-1"))
+            if scope.get("method") != "POST":
+                await inner(scope, receive, send)
+                return
+            body = b""
+            more = True
+            while more:
+                msg = await receive()
+                body += msg.get("body", b"")
+                more = msg.get("more_body", False)
+            try:
+                rpc = json.loads(body)
+            except ValueError:
+                rpc = None
+            for one in rpc if isinstance(rpc, list) else [rpc]:
+                if not isinstance(one, dict) or one.get("method") != "tools/call":
+                    continue
+                params = one.get("params") or {}
+                args = params.get("arguments") or {}
+                call = {
+                    "tool": params.get("name"),
+                    "args": {
+                        k: args[k]
+                        for k in ("method", "owner", "repo", "title", "query", "issue_number")
+                        if k in args
+                    },
+                }
+                stub.calls.append(call)
+                if stub.fail_writes and params.get("name") == "issue_write":
+                    stub.failed_writes.append(call)
+                    await send(
+                        {
+                            "type": "http.response.start",
+                            "status": 502,
+                            "headers": [
+                                (b"content-type", b"text/plain"),
+                                (b"content-length", b"11"),
+                            ],
+                        }
+                    )
+                    await send({"type": "http.response.body", "body": b"Bad Gateway"})
+                    return
+            replayed = False
+
+            async def replay() -> Any:
+                nonlocal replayed
+                if not replayed:
+                    replayed = True
+                    return {"type": "http.request", "body": body, "more_body": False}
+                return await receive()
+
+            await inner(scope, replay, send)
+
+        self._server = uvicorn.Server(
+            uvicorn.Config(app, host="127.0.0.1", port=self.port, log_level="warning")
+        )
+        self._thread = threading.Thread(target=self._server.run, daemon=True)
+        self._thread.start()
+        deadline = time.time() + 20
+        while not self._server.started:
+            if time.time() > deadline or not self._thread.is_alive():
+                raise RuntimeError("the GitHub write stub did not start")
+            time.sleep(0.1)
+
+    def close(self) -> None:
+        self._server.should_exit = True
+        self._thread.join(timeout=10)
+
+
+REPO_2882 = "mediajunkie/other-project"  # a name from the stub's own repository list
+TITLE_2882 = "fault run check for issue 2882"
+# The form the app's own ask gives as its example ("create an issue in owner/repo about …").
+PHRASE_2882_WRITE = f"create an issue in {REPO_2882} about {TITLE_2882}"
+# Scripted, not copied from a served trace: the classifier's own category and action
+# for a create, and the router's NONE (CREATE_ISSUE is not in the live mirror above).
+CLASSIFIER_2882_WRITE = json.dumps(
+    {
+        "category": "execution",
+        "action": "create_issue",
+        "confidence": 0.95,
+        "reasoning": "scripted for issue 2882's write row",
+    }
+)
+ROUTER_2882_WRITE = json.dumps(
+    {
+        "operation": "NONE",
+        "args": {},
+        "confidence": 0.95,
+        "rationale": "scripted for issue 2882's write row: the router names no operation",
+    }
+)
+ROUTER_NEEDLE = "You are the intent router for Piper Morgan"
+CLASSIFIER_NEEDLE = "You are Piper Morgan, an intelligent product management assistant"
+WRITE_RULES_2882: List[Tuple[str, Tuple[str, ...], Any]] = [
+    BOUNDARY_2882,
+    ("router", (ROUTER_NEEDLE, TITLE_2882), ROUTER_2882_WRITE),
+    ("classifier", (CLASSIFIER_NEEDLE, TITLE_2882), CLASSIFIER_2882_WRITE),
+]
+
+
+def row_2882_write(db_url: str, log_dir: Path) -> Dict[str, Any]:
+    """The write row (Arch, mails 01MAYN7541TQF9SGPXRR0MPFX3 and
+    01MAYZN70EV44KJQ3WD9P5QNKA): "create an issue" on an account with a GitHub
+    connection, while GitHub answers 502 after the create request has arrived. The
+    check is a property of the reply, whichever branch writes it: it tells the person
+    to check before trying again, it does not say "try again in a moment", and it does
+    not say or imply that nothing changed."""
+    fake_key = "fault-run-not-a-key-" + secrets.token_hex(8)
+    stub = LLMStub(list(WRITE_RULES_2882), fake_key)
+    gh = GitHubWriteStub(REPO_PAYLOAD_2337)
+    server = Server(
+        db_url,
+        log_dir,
+        "2882-write",
+        extra_env={
+            "ANTHROPIC_BASE_URL": stub.url,
+            "GITHUB_MCP_SERVER_URL": gh.url,
+            "PIPER_INVERSION_LIVE_CATEGORIES": ALPHA_LIVE_MIRROR,
+        },
+    )
+    try:
+        server.wait_healthy()
+        client = _create_account(server)
+        username, _pw = client.fault_run_login  # type: ignore[attr-defined]
+        user_id = _psql_ok(f"SELECT id FROM users WHERE username = '{username}'", db=SCRATCH_DB)
+        fake_grant = "fault-run-not-a-grant-" + secrets.token_hex(12)
+        seed = subprocess.run(
+            [PYTHON, "-c", SEED_2337, user_id, fake_grant],
+            cwd=ROOT,
+            env=server.env,
+            capture_output=True,
+            text=True,
+        )
+        if seed.returncode != 0:
+            raise NotRun(f"persist_github_connection failed: {seed.stderr.strip()[-600:]}")
+        binding = _binding_row(user_id)
+        if not binding.startswith("bound"):
+            raise NotRun(f"the seeded binding is not bound: {binding!r}")
+
+        # Healthy first: the connection reads through the stub with the seeded grant.
+        healthy = client.get(REPOS_ROUTE)
+        healthy_body = _body(healthy)
+        names = (
+            [r.get("full_name") for r in healthy_body.get("repositories", [])]
+            if isinstance(healthy_body, dict)
+            else []
+        )
+        if healthy.status_code != 200 or REPO_2882 not in names:
+            raise NotRun(f"the healthy read failed: {healthy.status_code} {healthy_body!r}")
+        calls_before = len(gh.calls)
+
+        gh.fail_writes = True
+        r = client.post(
+            "/api/v1/intent",
+            json={"message": PHRASE_2882_WRITE, "session_id": str(uuid.uuid4())},
+            headers={"X-User-Api-Key": fake_key},
+            timeout=180.0,
+        )
+        body = _body(r)
+        data = body if isinstance(body, dict) else {}
+        intent = data.get("intent") or {}
+        reply = data.get("message") or body
+        route = f"{intent.get('category')}/{intent.get('action')}"
+
+        expected_bearer = f"Bearer {fake_grant}"
+        if any(b != expected_bearer for b in gh.bearers):
+            raise NotRun("the GitHub stub received a bearer that is not the seeded fake grant")
+        if len(gh.failed_writes) != 1 or gh.failed_writes[0]["args"].get("title") != TITLE_2882:
+            raise NotRun(
+                f"the create did not reach the stub once and whole: {gh.failed_writes}; "
+                f"route {route}; reply {reply!r}; model {stub.hits}"
+            )
+        unscripted = [h for h in stub.hits if h["rule"] is None]
+        if unscripted:
+            raise NotRun(f"the server asked the model something unscripted: {unscripted}")
+        words = _words_2882(reply)
+        if intent.get("write_unconfirmed"):
+            branch = "issue 2097's line, from _unverified_write_result (intent.write_unconfirmed)"
+        elif isinstance(reply, str) and reply.startswith("I ran into something"):
+            branch = "issue 2882's handler wrap, from _make_error_result"
+        else:
+            branch = "neither of the two expected branches; read the reply"
+        return {
+            "row": "2882 (a create that GitHub fails after the request arrived; chat turn)",
+            "fault": (
+                "the GitHub MCP stub answers 502 Bad Gateway to the issue_write call, after "
+                "reading the whole request (tool, method, owner, repo and title recorded)"
+            ),
+            "request": f"POST /api/v1/intent {{message: {PHRASE_2882_WRITE!r}}} (signed-in scratch account)",
+            "connection": {
+                "seed": "persist_github_connection with a fake grant; OAuth exchange not run",
+                "binding": binding,
+                "healthy_first": {"status": healthy.status_code, "repositories": names},
+            },
+            "status": r.status_code,
+            "route": route,
+            "reply": reply,
+            "branch": branch,
+            "property": {
+                "tells_the_person_to_check_before_trying_again": words[
+                    "says_check_before_trying_again"
+                ],
+                "says_try_again_in_a_moment": words["says_try_again_in_a_moment"],
+                "says_nothing_changed_or_nothing_was_sent": words["says_nothing_changed"]
+                or words["says_nothing_was_sent"],
+                "old_words_found": words["old_words_found"],
+                "holds": words["says_check_before_trying_again"]
+                and not words["says_try_again_in_a_moment"]
+                and not words["says_nothing_changed"]
+                and not words["says_nothing_was_sent"]
+                and not words["old_words_found"],
+            },
+            "server_log": [
+                ln[:300]
+                for needle in ("github_write_failed", "Failed to create issue")
+                for ln in server.log_lines(needle)
+            ],
+            "nothing_reached_github": {
+                "github_calls_on_the_turn": gh.calls[calls_before:],
+                "all_went_to": "the local stub at GITHUB_MCP_SERVER_URL, with the fake grant",
+                "sink_saw": sorted(set(server.sink.requests)),
+                "limit": (
+                    "the sink records proxy-honouring clients only (see FailingProxy); the "
+                    "account holds no GitHub token of its own, and its one grant is a "
+                    "string GitHub never issued"
+                ),
+            },
+            "model_was_the_stub": {
+                "routing": "scripted in this file, not copied from a served trace",
+                "scripted_classifier_answer": json.loads(CLASSIFIER_2882_WRITE),
+                "scripted_router_answer": json.loads(ROUTER_2882_WRITE),
+                "stub_hits_by_rule": {
+                    rule: sum(1 for h in stub.hits if h["rule"] == rule)
+                    for rule in sorted({str(h["rule"]) for h in stub.hits})
+                },
+                "unscripted_requests": unscripted,
+                "requests_to_real_provider": [
+                    q for q in server.sink.requests if "anthropic" in q.lower()
+                ],
+            },
+        }
+    finally:
+        server.stop()
+        stub.close()
+        gh.close()
+
+
 ROWS: Dict[str, Callable[[str, Path], Dict[str, Any]]] = {
     "2125-store": row_2125_store,
     "2125-check": row_2125_check,
@@ -1386,6 +1713,7 @@ ROWS: Dict[str, Callable[[str, Path], Dict[str, Any]]] = {
     "2882-llm": row_2882_llm,
     "2882-malformed": row_2882_malformed,
     "2882-db": row_2882_db,
+    "2882-write": row_2882_write,
 }
 
 
