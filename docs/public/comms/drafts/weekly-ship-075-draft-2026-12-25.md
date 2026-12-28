@@ -120,7 +120,7 @@ Here are the planned goals:
 - Discovering 118 new Production issues on top of a 38-item sprint would challenge any team, but this was partly due to the spike involved with addressing faults discovered by an external tester. This is also why we pushed back some of the big planned refactors.
 - As noted above, I need legal support to review the draft terms of service.
 
-# 🔎 This week's learning pattern: A test can pass and still miss
+# 🔎 This week's learning pattern: A test can pass and still miss the mark
 
 **Discovery**
 - A test that supplies its own answer can't tell you whether the real system would have come up with it.
