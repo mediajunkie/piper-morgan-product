@@ -57,12 +57,6 @@
 2. Secondary AI development (25% allocation)
 3. Maintenance and knowledge management (5% allocation)
 
-**Knowledge Sources Structure**:
-- Pattern Index: `docs/internal/architecture/patterns/`
-- Architecture Guides: `docs/internal/architecture/current/`
-- User Guides: `docs/public/user-guides/`
-- Session Logs: `dev/YYYY/MM/DD/` (dated working documents)
-
 ---
 
 ## 🔧 **System Configuration Notes**
