@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-28 06:18 PST",
+ "as_of": "2026-12-28 14:20 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -37,6 +37,39 @@
    "rank": 1
   },
   {
+   "id": "pm-2608-nightly-restart",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Exec",
+   "type": "pick",
+   "essence": "The nightly restart: keep it on CIO only, widen it, or end it? (2608)",
+   "hover": "CIO's full read is in. CIO and Exec both say CIO only.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "New Mon 12-28; no rush"
+   },
+   "briefing": "CIO's session has restarted every night as a trial. It hasn't saved tokens: CIO's cost per wake rose from 194k before the trial to 293k since 12-22. It does keep the session small: none of CIO's 147 wakes went over 400k of context, while Exec's session, which isn't restarted, went over in 31 of 133.\n\n'CIO only' changes nothing. With 'Every seat', Pard sets up the nightly restart for the rest of the team. With 'End it', Pard turns CIO's off. The trial's other half, not waking an agent for mail it's only copied on, saves up to about 55 wakes a day. CIO would keep that whatever you choose here.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2608",
+   "ctxlabel": "Issue 2608, with CIO's full read (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "CIO only",
+      "rec": true
+     },
+     {
+      "label": "Every seat"
+     },
+     {
+      "label": "End it"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 2
+  },
+  {
    "id": "pm-2572-usage-look",
    "project": "Piper",
    "poc": "Exec",
@@ -57,7 +90,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2683-chat-turn",
@@ -80,7 +113,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-session-secret-check",
@@ -117,7 +150,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -152,7 +185,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2473-looks-2",
@@ -175,7 +208,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2577-rollback-token",
@@ -212,7 +245,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-vision-talk",
@@ -234,7 +267,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-invitation-sent",
@@ -256,7 +289,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2439-write",
@@ -278,7 +311,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-openai-sitting",
@@ -300,7 +333,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-2468-sitting",
@@ -322,7 +355,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-2703-hand-counts",
@@ -351,7 +384,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-posture-paper",
@@ -373,7 +406,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 14
+   "rank": 15
   },
   {
    "id": "pm-seat-test-key",
@@ -414,7 +447,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 15
+   "rank": 16
   }
  ]
 }
