@@ -138,18 +138,18 @@
    "poc": "Exec",
    "owner": "Docs",
    "type": "misc",
-   "essence": "Finish the VPN sharing test (2533)",
-   "hover": "Paused at step 9. Make the second account on the iPad.",
+   "essence": "Clean up after the VPN sharing test (2533)",
+   "hover": "The test passed. Delete the test key and leave the throwaway network.",
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "Paused at step 9; carry on whenever you're back"
+    "text": "The test passed; Amber's restart waits for the cleanup"
    },
-   "briefing": "Amber is due to restart on Sun 12-27, which stops the test machine, so message Docs before you start: Docs brings it back up first. You signed in on the phone on 12-26, and one unread invite code is waiting in the test machine. In that machine's terminal, run cat ~/invite-2533.txt to read the code, and don't paste it into chat. On the iPad, open the same HTTPS address, make the second account with the code, and send one chat message. Then tell Docs whether the code was accepted and what the chat answered. \"No key\" or \"key rejected\" is a right answer here. Docs then runs its checks and takes you through the screenshots and cleanup. Amber was never moved to that network, so leave its Tailscale app as it is.",
+   "briefing": "The test passed on 12-27. Three things are left, with Docs guiding you. In the Anthropic Console, delete the key you made for this test (Delete, not Disable), and a second one if you made it only for the second account. On the phone and iPad, sign out of the throwaway Tailscale account only and switch back to your own; leave Amber's Tailscale app as it is. When Docs says it is finished with the network, delete the throwaway network.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/self-host-2533-run-card-DRAFT-2026-12-05.md",
    "ctxlabel": "The run card (GitHub)",
    "ask": {
-    "done": "Finished the test with Docs"
+    "done": "Finished the cleanup with Docs"
    },
    "effort": "sitting",
    "rank": 6
