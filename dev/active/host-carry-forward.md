@@ -24,7 +24,7 @@ max_age_days: 1
 - Promotion 117 row (clears: Lead dispatches). Web's rows v to y (clears: Web after the promotion). Choice 4 (2810) custody read when built (clears: Lead and Arch). 2879 run record into the custody line (clears: Web runs).
 - CIO: the class (b) item 2 cutover diff (the delete-module-safely sweep; regenerator, its test, MANIFEST files, `cohort-status.sh` row 111) and his check of the watchdog cron run (unread by me).
 - Watchdog `send_only` (row 11l): ruling given with six conditions; diff to me (clears: CIO). Docs' audit workflow removals hunk: whole diff to me and Arch after Exec answers (clears: Exec).
-- Counter reads later for Promotions 99 to 102 and 105 to 116 (103's and 104's are recorded; older processes become unmeasurable once beta moves on).
+- Counter reads for Promotions 99 to 116: closed as unmeasurable (each process ended at the next promotion); row 117 carries the live process counters.
 - Promotion 59 row when xian's rows arrive; 2611 second row; 2643 ceiling stays 20 until my word; `pard-row8-check-read` by 12-28.
 - Standing, weekly: mail-repo-pusher-watch, mailboxes-repo-scan; beta-rollback-token-rotation when Exec says stored.
 - xian via Exec: beta-rollback deploy token, Web key paste (old key lapses 2027-01-15), Duet login, tester invitation, Slack inbound question, prune count line.
