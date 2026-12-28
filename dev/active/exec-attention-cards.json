@@ -1,9 +1,41 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-26 11:08 PST",
+ "as_of": "2026-12-28 03:29 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-fly-rules-record",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "CIO",
+   "type": "misc",
+   "essence": "Refresh the Fly rules record in CIO's session",
+   "hover": "One paste, about a minute. Nothing is broken meanwhile.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "No rush; one of Pard's checks stays red until it's done"
+   },
+   "briefing": "Pard updated flyctl to 0.5.42 early on 12-28. The record of which flyctl version our Fly rules came from now needs a refresh. Seats aren't allowed to run fly, so CIO can't do it. The script only reads flyctl's version and help text, and sends nothing to Fly. The rules themselves stay in force either way. Paste this whole line in CIO's session: ! python3 scripts/gen-fly-permissions.py --check; python3 scripts/gen-fly-permissions.py; python3 scripts/gen-fly-permissions.py --check",
+   "brief": "Pard updated flyctl to 0.5.42. The record of which version our Fly rules came from needs a refresh, and seats aren't allowed to run fly. The script reads only flyctl's version and help text.",
+   "steps": [
+    {
+     "text": "In CIO's session, paste this whole line, including the ! at the start.",
+     "copy": "! python3 scripts/gen-fly-permissions.py --check; python3 scripts/gen-fly-permissions.py; python3 scripts/gen-fly-permissions.py --check"
+    },
+    {
+     "text": "The first check will report a difference. That's expected. The last one should say OK. CIO sees the output and does the rest."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/scripts/gen-fly-permissions.py",
+   "ctxlabel": "The script",
+   "ask": {
+    "done": "Pasted in CIO's session"
+   },
+   "effort": "minutes",
+   "rank": 1
+  },
   {
    "id": "pm-2572-usage-look",
    "project": "Piper",
@@ -22,10 +54,10 @@
    "ctxlabel": "Beta's Usage page",
    "ask": {
     "prompt": "The headline's three numbers",
-    "placeholder": "…"
+    "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2683-chat-turn",
@@ -45,10 +77,10 @@
    "ctxlabel": "The issue (GitHub)",
    "ask": {
     "prompt": "The whole reply",
-    "placeholder": "…"
+    "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2473-looks-2",
@@ -68,10 +100,10 @@
    "ctxlabel": "The other project's Clients page",
    "ask": {
     "prompt": "What each page showed",
-    "placeholder": "1: …\n2: …\n3: …"
+    "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2577-rollback-token",
@@ -108,7 +140,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -130,7 +162,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-invitation-sent",
@@ -152,7 +184,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2439-write",
@@ -174,7 +206,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-openai-sitting",
@@ -196,7 +228,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-2468-sitting",
@@ -218,7 +250,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2703-hand-counts",
@@ -247,7 +279,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-posture-paper",
@@ -269,7 +301,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-seat-test-key",
@@ -310,7 +342,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 13
   }
  ]
 }
