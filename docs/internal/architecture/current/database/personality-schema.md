@@ -3,6 +3,8 @@
 ## Overview
 Database schema for storing user personality preferences and supporting the ResponsePersonalityEnhancer system.
 
+> **Status (2026-12-28, issue 2887):** the `ResponsePersonalityEnhancer` system and the repository that read and wrote this table were deleted; nothing outside their package imported them. The table itself is unchanged, and is unread and unwritten by app code. Any rows are retained user data, still covered by the account erase and export inventory, until issue 2891 drops the table.
+
 ## PersonalityProfile Table
 
 ### Table Definition

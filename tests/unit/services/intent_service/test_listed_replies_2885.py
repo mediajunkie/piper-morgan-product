@@ -144,10 +144,6 @@ STILL_BY_HAND = {
     "services/integrations/mcp/skills/standup_workflow_skill.py": (1, _SLACK),
     "services/intent_service/floor_listed_records.py": (1, _PARSER),
     "services/standup/conversation_handler.py": (1, _PARSER),
-    "services/personality/transformations.py": (
-        1,
-        "no reader outside its package (Arch, 12-28, mail 01MAYRPFTWV4NYTETB8XVRDQQS)",
-    ),
 }
 
 

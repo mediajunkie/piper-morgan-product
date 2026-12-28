@@ -88,7 +88,7 @@
 
 **LOW (documented m-40 shims — guarded by the route layer, already tracked #1252/ADR-071):** `InsightRepository.get_for_object(user_id=None)` (`:2323`, WARN+unscoped, only dev route passes None); `ConversationRepository.get_by_id(user_id=None)` (`:1544`, route re-checks `conversation.user_id==sub`); by-id repo methods relying on upstream ownership checks (`archive/delete_conversation`, `get_conversation_turns`). Defense-in-depth lives in the caller — unscoped-but-guarded, the natural place to keep ratcheting toward mandatory principals.
 
-**Examined & CLEARED (this vector):** `PersonalizationService` (stateless, resolves principal every call — the ADR-075 fix, our reference pattern); `ContextCache`/`ProfileCache`/`UserContextService.cache` (all keyed by user_id); `RadarFeed`, `HomeStateService`, `UserTrustProfileRepository`, `DocumentRepository` (ADR-071 owner-gated), `ConversationRepository.{get_latest_for_user,list_for_user,search_for_user}` — all correctly scoped. Legit global infra: DB engine/session factory, Redis, keychain-as-machine-store, health, config-id singletons.
+**Examined & CLEARED (this vector):** `PersonalizationService` (stateless, resolves principal every call — the ADR-075 fix, our reference pattern); `ContextCache`/`ProfileCache` (deleted 2026-12-28, issue 2887)/`UserContextService.cache` (all keyed by user_id); `RadarFeed`, `HomeStateService`, `UserTrustProfileRepository`, `DocumentRepository` (ADR-071 owner-gated), `ConversationRepository.{get_latest_for_user,list_for_user,search_for_user}` — all correctly scoped. Legit global infra: DB engine/session factory, Redis, keychain-as-machine-store, health, config-id singletons.
 
 ---
 
