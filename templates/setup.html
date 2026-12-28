@@ -374,6 +374,11 @@
         </div>
       </div>
 
+      {# Issue 2879 (CXO 2026-12-27): a self-hosted copy that will ask for an invite
+         code at Create Account asks for it first, as hosted does. That is every
+         self-host page except the owner's first account (issue 2474), which is
+         never asked for a code. #}
+      {% set code_first = (not hosted) and (not owner_first_open) %}
       <!-- Progress indicator -->
       <div class="setup-progress">
         {% if hosted %}
@@ -387,11 +392,14 @@
         <div class="step" data-step="5">5. Complete</div>
       </div>
 
-      {% if hosted %}
-      <!-- Step 1 (hosted; #2088, #2089, CXO 2026-10-19): the invite code comes
-           first. The platform runs the services, so there is no System step. -->
-      <div id="step-1" class="setup-step active">
+      {# Issue 2879 (Arch, mail 01MAXAXT5MX7BJMCW3VCFZHBZV): the invite screen is one
+         block, rendered for hosted's step 1 and for the self-host screen before
+         step 1, so the fields and the check cannot drift apart. Both call
+         continueFromInviteStep, which checks the code without spending it. #}
+      {% macro invite_screen(panel_id, button_id, placeholder, the_code) %}
+      <div id="{{ panel_id }}" class="setup-step active">
         <h2>Your invite code</h2>
+        <p id="before-you-start">Before you start, have two things ready: {{ the_code }}, and a key of your own for your AI provider. Each account uses its own key.</p>
         <div class="form-group">
           <label for="invite-token-first">Invite code</label>
           <input
@@ -400,16 +408,32 @@
             name="invite_token_first"
             required
             autocomplete="off"
-            placeholder="From your invitation"
+            placeholder="{{ placeholder }}"
           />
-          <small>Piper is invite-only while it's in private beta. Paste the code you received.</small>
+          <small>{{ caller() }}</small>
         </div>
-        <button id="next-1" class="auth-button">Continue</button>
+        <button id="{{ button_id }}" class="auth-button">Continue</button>
       </div>
+      {% endmacro %}
+      {% if hosted %}
+      <!-- Step 1 (hosted; #2088, #2089, CXO 2026-10-19): the invite code comes
+           first. The platform runs the services, so there is no System step. -->
+      {% call invite_screen("step-1", "next-1", "From your invitation", "your invite code") %}Piper is invite-only while it's in private beta. Paste the code you received.{% endcall %}
       {% else %}
+      {% if code_first %}
+      <!-- Issue 2879: the invite code, asked before step 1. Not a numbered step: the
+           progress bar is unchanged (CXO). The help text is the local-install one
+           (CXO 2026-11-12, #2351), moved here from step 3: a code can't come from us
+           on a local install, so the person makes their own. For the same reason
+           the line says "an invite code" here (CXO, mail 01MAXG5H9MD1H8746WZWSTHK70). -->
+      {% call invite_screen("step-0", "next-0", "Your invite code", "an invite code") %}Piper is invite-only while it's in private beta. On your own copy, you make your own code. Step 8 of the self-host guide (docs/installation/self-host-guide.md in the Piper Morgan repository) shows the one command.{% endcall %}
+      {% endif %}
       <!-- Step 1: System Check -->
-      <div id="step-1" class="setup-step active">
+      <div id="step-1" class="setup-step{% if not code_first %} active{% endif %}">
         <h2>System Requirements</h2>
+        {% if not code_first %}
+        <p id="before-you-start">Before you start, have a key from your AI provider ready. Setup asks for it right after this check.</p>
+        {% endif %}
         <p id="step-1-description">Let's make sure everything's ready to go.</p>
         <div id="system-status"></div>
         <button id="check-system-btn" class="auth-button">Check System</button>
@@ -423,6 +447,10 @@
       <div id="step-2" class="setup-step">
         <h2>Connect Your AI</h2>
         <p>Choose your LLM provider and enter your API key.</p>
+        {% if copy_has_an_account and not hosted %}
+        <!-- Issue 2879 (CXO): why a later account needs its own key. -->
+        <p id="later-account-key-line">This copy already has an account, and each account uses its own key. Paste yours below.</p>
+        {% endif %}
 
         <!-- Primary LLM Provider Selection -->
         <div class="form-group">
@@ -702,9 +730,10 @@
         <form id="account-form" class="auth-form">
           <!-- #1344: account creation is invite-gated; the backend REQUIRES this
                token (the wizard omitted it entirely -- every create 422'd). -->
-          {% if hosted %}
-          <!-- #2088: the code was collected and checked at step 1; carried here
-               because create-user requires it. Never asked twice. -->
+          {% if hosted or code_first %}
+          <!-- #2088, and issue 2879 on a self-hosted copy: the code was collected and
+               checked on the first screen; carried here because create-user requires
+               it. Never asked twice. -->
           <input type="hidden" id="invite-token" name="invite_token" />
           {% elif owner_first_open %}
           <!-- Issue 2474 (CXO 2026-11-27): the first account of a self-hosted copy whose
@@ -712,21 +741,6 @@
                again for itself, so this page cannot grant anything. -->
           <input type="hidden" id="invite-token" name="invite_token" value="" data-owner-first="true" />
           <p id="owner-first-line" class="owner-first-line">{{ owner_first_line }}</p>
-          {% else %}
-          <div class="form-group">
-            <label for="invite-token">Invite code</label>
-            <input
-              type="text"
-              id="invite-token"
-              name="invite_token"
-              required
-              autocomplete="off"
-              placeholder="Your invite code"
-            />
-            <!-- CXO 2026-11-12 (#2351): the local-install form only. A code can't come
-                 from us: a local database starts empty, so the person makes their own. -->
-            <small>Piper is invite-only while it's in private beta. On your own copy, you make your own code. Step 8 of the self-host guide (docs/installation/self-host-guide.md in the Piper Morgan repository) shows the one command.</small>
-          </div>
           {% endif %}
           <div class="form-group">
             <label for="username">Username</label>

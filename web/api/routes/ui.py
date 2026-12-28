@@ -37,7 +37,11 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from services.auth.auth_middleware import JWTClaims, require_admin
 from services.auth.owner_first_signup import SIGNUP_PAGE_LINE
-from web.api.routes.setup import owner_first_signup_is_open, wizard_is_hosted
+from web.api.routes.setup import (
+    owner_first_signup_is_open,
+    self_host_copy_has_an_account,
+    wizard_is_hosted,
+)
 
 logger = structlog.get_logger()
 
@@ -400,6 +404,8 @@ async def setup_page(request: Request):
             # CXO's line in place of the invite field, never both.
             "owner_first_open": await owner_first_signup_is_open(),
             "owner_first_line": SIGNUP_PAGE_LINE,
+            # Issue 2879 (HOST): a boolean only, self-host only, False on a failed read.
+            "copy_has_an_account": await self_host_copy_has_an_account(),
             "offered_connectors": list(
                 integration_status_service.offered_connectors()
             ),  # #2238: this host's set

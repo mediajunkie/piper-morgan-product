@@ -50,14 +50,16 @@ class TestRender:
         html = _render(True)
         assert len(re.findall(r'class="step(?: active)?" data-step="\d"', html)) == 5
 
-    def test_self_host_is_unchanged(self):
+    def test_self_host_keeps_the_system_step(self):
+        """Issue 2879 changed the last two lines: a self-hosted copy that asks for a
+        code now asks on a screen before step 1, and step 3 carries it hidden."""
         html = _render(False)
         assert 'data-hosted="false"' in html
         assert "1. System" in html
         assert "System Requirements" in html
         assert 'id="check-system-btn"' in html
-        assert 'id="invite-token-first"' not in html
-        assert 'for="invite-token"' in html  # step 3 still asks
+        assert 'id="invite-token-first"' in html
+        assert 'for="invite-token"' not in html  # asked once, on the first screen
 
     @pytest.mark.asyncio
     async def test_setup_page_passes_hosted_from_the_server(self):
