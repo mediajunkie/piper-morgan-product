@@ -23,12 +23,11 @@ def _shell_less():
     return sorted(p.name for p in TEMPLATES.glob("*.html") if "app_shell" not in p.read_text())
 
 
-def test_the_shell_less_set_is_the_six_cxo_named():
+def test_the_shell_less_set_is_the_three_served_ones():
+    """Six when CXO named them (10-24). Issue 2889 deleted 404.html, 500.html and
+    network-error.html, which no code rendered; the three left are served."""
     assert _shell_less() == [
-        "404.html",
-        "500.html",
         "login.html",
-        "network-error.html",
         "reset_password.html",
         "setup.html",
     ]
