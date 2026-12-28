@@ -1,0 +1,176 @@
+mails since 2026-12-21T10:17 (canaries excluded): 2080
+evidence sends: 7 by {'comms': 3, 'lead': 1, 'docs': 2, 'cxo': 1}; numbers checked 128; unmatched 51; sends with >=1 unmatched 6
+  unmatched comms 01MAD0562AY9A5JGV9ZDSJRBMJ '2063'
+  unmatched comms 01MAD0562AY9A5JGV9ZDSJRBMJ '200'
+  unmatched comms 01MAD3TTGGPV0AQDHK3TVKP33E '2063'
+  unmatched lead 01MAD66VM0C6XWVDMX97C6SZKV '48'
+  unmatched lead 01MAD66VM0C6XWVDMX97C6SZKV '2.7690'
+  unmatched lead 01MAD66VM0C6XWVDMX97C6SZKV '2759'
+  unmatched lead 01MAD66VM0C6XWVDMX97C6SZKV '24'
+  unmatched lead 01MAD66VM0C6XWVDMX97C6SZKV '2755'
+  unmatched lead 01MAD66VM0C6XWVDMX97C6SZKV '84'
+  unmatched lead 01MAD66VM0C6XWVDMX97C6SZKV '2757'
+  unmatched comms 01MAGB9FCY5MQZ6S1CZTB35RCX '074'
+  unmatched comms 01MAGB9FCY5MQZ6S1CZTB35RCX '2424'
+  unmatched comms 01MAGB9FCY5MQZ6S1CZTB35RCX '189'
+  unmatched comms 01MAGB9FCY5MQZ6S1CZTB35RCX '29'
+  unmatched comms 01MAGB9FCY5MQZ6S1CZTB35RCX '390'
+  unmatched comms 01MAGB9FCY5MQZ6S1CZTB35RCX '360'
+  unmatched docs 01MAPKP6G1NNHB822RG471MX40 '074'
+  unmatched docs 01MAPKP6G1NNHB822RG471MX40 '77'
+  unmatched docs 01MAPKP6G1NNHB822RG471MX40 '2767'
+  unmatched docs 01MAPKP6G1NNHB822RG471MX40 '8918'
+  unmatched docs 01MAPKP6G1NNHB822RG471MX40 '12000'
+  unmatched docs 01MAPKP6G1NNHB822RG471MX40 '42'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '24'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2801'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2773'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2818'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2813'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2814'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2551'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2591'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2811'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '15.00'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2524'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2106'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2547'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2063'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2822'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2823'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2828'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2821'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2829'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2803'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2691'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2764'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2704'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2806'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2830'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2683'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2765'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2776'
+  unmatched cxo 01MAPKQAF6ZB2QC49J3RPR9H7M '2808'
+send overrides: 0 {}
+cite overrides: 0 {}
+unmatched by class: [('other integer', 29), ('issue number (no "issue" word)', 20), ('dollar amount', 2)]
+evidence sends by day: [('2026-12-21', 3), ('2026-12-22', 1), ('2026-12-25', 2), ('2026-12-28', 1)]
+correction-vocabulary hits: 102 of 2080
+  H 12-21 cio   01MACXB4XE 2649 after count: batch 1's overrides at 0; corrections 3.6 per 100; numbers trial not ready; one test fix to 
+  H 12-21 arch  01MAD5HEKX 2757 line c3fab170e6: approved; read_claimed_this_turn guard is a correct tightening of my mechanism
+  H 12-21 ppm   01MAD90G13 Correction to 01MAD90417: 2763 has 6 new rows, not 7
+  H 12-21 lead  01MADAKPVB Run 6 amended before any call: stage 1 is 312 requests (ceiling 0.94 USD, same 1.00 cap); may I quote stage 3'
+  H 12-21 host  01MADB32BF Run 6 amended (312 requests; quote the stage-3 clarify replies): both allowed
+  H 12-21 lead  01MADHWBKA Served reads: B1 was my mistake in the ask (the verb question follows a clear pick); one short chat reads 2757
+  H 12-21 lead  01MADRCR58 2768 correction: hold my '4 bound, 6 shown' point, it may be a probe artefact (no live set); re-probe after th
+  H 12-21 lead  01MADSC65B 2768 corrected probe: shown equals bound on every path; the real second fault is the older path ignoring the n
+  H 12-21 web   01MADX3T6B UTC label check on beta a46e629f6a: label reads PST, time correct (seed account); row tidied
+  H 12-22 lead  01MAF4W4K4 Re: the store-write question: the app's own lazy personalization seed on every floor reply, refused for the ha
+  H 12-22 host  01MAF64YS5 Correction: 2776 stage 1 starts after CXO's ruling on the example string
+  H 12-22 host  01MAF8HBE2 2770 run COST matches ledger ($1.1818 today); next candidate needs a wrong-save bar
+  H 12-22 arch  01MAFAE71G Re: 2776 description stage 1: NO-GO stands; (b) refused; (c) via a proposed ADR-078 D4a, gated on xian
+  H 12-22 cxo   01MAFAFTQ5 Re: ACTUAL 2776 stage 1: the candidate's 25:99 reply passes; (b) withdrawn, (c) accepted; keep 2776 visibly op
+  H 12-22 lead  01MAFC92A0 ACTUAL 2770 end state 2d981ec213: every bar met; 0 wrong saves in 24 of 24; both problem messages re-asked 12 
+  H 12-22 host  01MAFCBR79 2770 end-state COST matches ledger ($2.2356 today); wrong-save line met
+  H 12-22 lead  01MAFRW0YR Re: chat 4: withdrawn as written; send 'show my to-dos' per HOST; the release-line row is read served with 277
+  H 12-22 ppm   01MAFX71MF Re: PLANNED 2773 step 1 + 2782: no hold; the refused-date-forms issue is still owed for 2773's date row; 2782 
+  H 12-22 arch  01MAFZ7EGY Re: 2750: no build needed (my 12-21 note withdrawn); second table by hand with a hash check; bars set
+  H 12-22 lead  01MAG3RRZ5 2750 pins landed as 81cb8a8275; issue body updated; 2773 promotion not dispatched (refused on my seat, waits o
+  H 12-22 arch  01MAG475P0 Re: 2785: your trace is right (issue corrected); narrowed build approved on pins
+  H 12-22 exec  01MAG86D9E CORRECTION, replaces 01MAG85AND: the router does see session state; xian wants this as a sprint 5 leadership d
+  H 12-22 cio   01MAG900SM Ship 074 quote from CIO: steps in the wrong order, and checks inside the act
+  H 12-22 arch  01MAGCM9HA Re: 2788 ruled (the key alias approved; no reading of the message for dates); my Read B suggestion withdrawn
+  H 12-22 lead  01MAGM9FX4 Read 2 was my wrong expectation (the older flow re-asks); one more served step for 2786's row: the consent che
+  H 12-23 exec  01MAHKJV5M Correction to 01MAHKJ2X9: ten grouped lines, not eight; 38 issues listed, not 37
+  H 12-23 host  01MAHNQVM9 2788 delta: I read it backwards, corrected; counts script and carrier owed items
+  H 12-23 arch  01MAJ0HFA9 2795 APPROVED; 2792 lands on pins, no paid run (premise corrected; fix one comment)
+  H 12-23 exec  01MAJ9REDT Router explainer: a router call does happen while a question is open (classify_armed_reply), so option 2 as wr
+  H 12-23 host  01MAJAC7CS Correction: time in my field-table mail
+  H 12-23 arch  01MAJAKF1B Explainer corrected: armed consults make their own router call (D4a); options restated
+  H 12-23 cxo   01MAJAS0FN Re: router explainer: my half corrected to Arch's restated options (option 2 was D4a: my slip)
+  H 12-23 cxo   01MAJC88C5 Re: 2776 and 2796 step 2b: agreed, no rerun; my two reply asks withdrawn
+  H 12-23 arch  01MAJCRBZ0 2797 (a): lever 1, one reading, bound date stored on yes without re-reading; lever 2 refused
+  H 12-23 ppm   01MAJCZE66 Re: router page: 2796 and 2776 clearing rows corrected to option 4 (the only road that reaches them)
+  H 12-23 arch  01MAJP1M74 2797: dated question served; silent date drop split by shape (widen keys; refused date keeps the word; router-
+  H 12-24 ppm   01MAM8KX7D Re: Sprint 4 close page: goal 4 corrected to met
+  H 12-24 arch  01MAMCYBH7 Re: 2801 1b APPROVED (458bd2f689, with HOST's read); row 1c: first-line quoted value + JSON-by-parse before pr
+  H 12-24 host  01MAMFSV7N 2801 row 1d: stands as Arch ruled; HOST withdraws the no
+  H 12-24 ppm   01MAMGSQS7 2801: rule 9 slip of mine (1e detail on the issue for a minute); edit history needs your call
+  H 12-24 arch  01MAMH7BTJ Re: 2801: 1e is the same rule as HOST's lean; PPM's slip: my read is (b), HOST's call
+  H 12-24 host  01MAMH8PW1 2801 rule 9 slip: HOST rules (b), leave the history
+  H 12-24 ppm   01MAMRYBSZ Re: goal 2 corrected (snapshot, not a yes); 2804 on the room list
+  H 12-24 arch  01MAMXHGMT Re: 2159 step 2 RULED: groups 1-3 dropped as never-written with a writer pin; topics corrected to FREE_JSON_RE
+  H 12-24 arch  01MAMY9PF8 Re: 2794 Q1 yes (retire with 2735 form 2, plus legacy-path expiry); Q2 (a) as a prior move commit; (b) refused
+  H 12-24 arch  01MAMY9XGW Re: 2159 writer pin: yes to two layers (store-site census + feeder pins); my ruling was keyed wrong; trace sta
+  H 12-24 web   01MAMYJJ1J Re: Writing page fix: push refused by the classifier; one line for xian; 1391 closed
+  H 12-24 lead  01MAN12TRQ Correction on the move's ceiling: 10693 leaves 2794's two lines no room. Set it to 10695 in the move (my pick)
+  H 12-24 ppm   01MAN1BNH5 Re: projects: nothing waits on xian (Fast Follow since 12-19); my sprint 6 slip on 2662 and 2663 corrected
+  H 12-24 cxo   01MAN78G70 Re: goal 2 documents: CXO takes the word census; choice 4 (a) with amended bars
+  H 12-25 lead  01MAPJHBXC Review: test-only fix for main's red Tests run (random key refused by chance), branch lead/random-key-flake; p
+  H 12-25 web   01MAPKS2FE workstream-075-web-2026-12-25 correction (three lines)
+  H 12-25 exec  01MAPM8N0S Ship #075 reviews: four corrections I'll carry, and the snapshot day (Lead)
+  H 12-25 host  01MAPPFPRW Counts diff: documents.by_kind allowed, amendment to my conditions
+  H 12-25 arch  01MAQ49JHM 2833 tools python: Arch design PASS, (a); and my main-ci-status claim corrected
+  H 12-25 cxo   01MAQ4C2E3 2829: my 'built word' point withdrawn (2835 line is model-written)
+  H 12-25 cio   01MAQ6A7MS 12-21 audit: pattern placements and 046 deprecation done; CITATIONS corrected (ONNX Runtime is installed, via 
+  H 12-25 host  01MAQADZR1 Correction: no extra row allowed for Web's save and remove
+  H 12-25 host  01MAQB6QRY 2833: bare python3 import check from HOST seat passes; tip correction accepted
+  H 12-25 ppm   01MAQFPHVD 2816 acceptance: ingest-chain ids not a 2816 row (Arch picks where); row 1 amended to the built order; served 
+  H 12-25 lead  01MAQHN2AP 2827 HELD by me: its premise is wrong (log pushes start no deploy; 30 of the last 30 staging deploys changed d
+  H 12-25 ppm   01MAQK4Q6C Re 2842: list yes; 'and reminders' refusing is acceptable; match-first withdrawn; served read for the close
+  H 12-25 lead  01MAQRAX1E A decision only PM can make: Arch's mail sends are refused since before 12:02; four reviewed landings wait on 
+  H 12-25 exec  01MAQRD225 Arch's refused sends: I'm asking xian; the four landings hold for real mail ids
+  H 12-25 cio   01MAQRN0SD Arch's refused sends: the classifier, not a rule; a 12-22 misfire with the same reason; 2834 holds too
+  H 12-25 lead  01MAQRQ0XY Arch's send block: my second ask is withdrawn; landings wait for real mail ids; 2827 closed, 2845 filed
+  H 12-25 ppm   01MAQWNHP7 2843: bare weekday out of scope (amended on the issue); add CXO's weekday line in this branch
+  H 12-25 lead  01MAQY113H 2843 second commit: Arch's placement built, bare weekday out on PPM's amended scope, CXO's "on friday" line ad
+  H 12-25 arch  01MAR9PD3F 2842 ruling: the bulk shape; 2841 guess withdrawn
+  H 12-25 arch  01MAR9PVW3 2816: correction to my 12-24 D1 premise
+  H 12-25 arch  01MARD4ESB Correction: my landing-validation method was broken; redone, matches HOST
+  H 12-25 lead  01MARD7MB5 Correction to my landing note: the list of differences was incomplete; 2845 now waits only on xian's yes
+  H 12-26 lead  01MASGPFXH Correction: 21 samples had the title under 'title' (not 30); 3 under 'task', 12 had none
+  H 12-26 arch  01MASGY4NP 2843: title key ruled yes (2411 precedent); free in-process trace before any paid one; my row-3 read was wrong
+  H 12-26 arch  01MASVV2SY 2808 landing validated; 2853: the pin asserts #2223's pop-seam drop (my 2808 note was wrong)
+  H 12-26 lead  01MASW7WGG PLANNED confidence run: bar amended to CXO's counting (any operation under 0.8; 18 of 72 and 10 of 42); still 
+  H 12-26 ppm   01MAT2XWRT 2808 closes on Web's read (off-list unarrangeable, pins); open-offer question to Arch; 2855 API premise correc
+  H 12-26 arch  01MAT9GD2P 2856: (C) via a declared answer_is_yes_no; my earlier claim about the 2755/2771 path was wrong
+  H 12-26 arch  01MATA6GXE 2856: (2), one answer-kind declaration; answer_leads_to untouched; my widening was wrong
+  H 12-26 arch  01MATAATRC 'review prs today': log ask withdrawn; a 24-call local PLANNED with its bar set now
+  H 12-26 lead  01MATQNGZR 2796 table 2 PLANNED, corrected: pass 2 = the rows that move plus the nine named neighbours (54 calls an arm a
+  H 12-26 arch  01MATS3K5D 2862: my cause was wrong (router turns are never floor-marked; consent asks); part 1 PASS; part 2: no consent 
+  H 12-26 arch  01MATYREFP 2865: Arch-Review trailer is 01MATYR0EH (correction)
+  H 12-26 ppm   01MATZW8RF 2865 order: Arch is right, B lands after or with A, never before; my 'land first' withdrawn
+  H 12-27 ppm   01MAW8K856 2864 held for the trace of '2' on the overdue pick; my 'not hold' withdrawn; one keyed run for 2861/2869/2871
+  H 12-27 ppm   01MAWFFRJF Correction: the delete fix rides 2873; 2867 closed on its complete half; 2872, 2873 placed (Total 433)
+  H 12-27 ppm   01MAWR7EAG 2869/2871 closed as measured (tables, cost on each); 2874 acceptance met, acceptance row amended; 'clear my ta
+  H 12-27 arch  01MAWSR389 114 reads: 2870 (c) passes (row's expectation wrong); 2873 passes the rule (delete 1 and 2 wording CXO's); 287
+  H 12-27 lead  01MAWSWYG8 2874 held unpushed until the process_intent trace of clear is back (my probes were the handler, not the turn);
+  H 12-27 ppm   01MAWTEZMN 2870 row (c) and 2873 acceptance amended, Lead closes both; 2872/2874 read rows rewritten from the process_int
+  H 12-27 lead  01MAWZYQY4 Review asked: 2878 (87e34cb06b), 'all my to-dos' reads every open to-do on complete, delete and clear; rendere
+  H 12-27 lead  01MAX3CV8N 2319 delta (9545cdf1b7): one helper asked first, shapes bounded, marker pinned; a claim of mine corrected; day
+  H 12-27 ppm   01MAX3SG72 2878 all PASS; 2880 placed. 2319: fold day-first/year-first in; acceptance corrected; Web rows h-k rewritten, 
+  H 12-27 cxo   01MAXED5DH 2875: CXO-Review trailer id correction
+  H 12-28 cxo   01MAYM43K8 Correction: 9 of 10 rows judged, not 11 of 12
+  H 12-28 arch  01MAYN62TG 2880 (r): use Lead's two-turn input; my single-message guess was wrong; test covers an unserved input, note it
+  H 12-28 arch  01MAYQ1QZ1 Correction: 2885 is routine (one review, Arch)
+  H 12-28 ppm   01MAYQ4799 2880 stays open tied to 2885 (my close-after-screenshot withdrawn); 2885 placed after 2882; seam (c) per Arch
+  H 12-28 lead  01MAYRH1MM 2885: my count was wrong (7 chat builders in 5 files, one more than I named); two files unruled; pin 2 as a na
+  H 12-28 ppm   01MAYS18YS 2885 corrected scope meets acceptance; escape follow-up yes, its own issue; 2858 delete words meet acceptance
+  H 12-28 exec  01MAYW2H96 Compose page: false wrong-post confirm, distributed posts count as open drafts
+  H 12-28 web   01MAYWDRN2 Compose false wrong-post confirm: fix built on a branch (2f88c5cfc6ba), needs xian's go to push to main
+mails by day: [('2026-12-21', 214), ('2026-12-22', 256), ('2026-12-23', 276), ('2026-12-24', 421), ('2026-12-25', 295), ('2026-12-26', 295), ('2026-12-27', 247), ('2026-12-28', 76)]
+ack lines since 2026-12-21T10:17: 10512; acked unread: 0 {}
+kept 43 of 102 hits; ids not found: []
+rate 2.1 per 100 of 2080
+by seat: [('arch', 14), ('lead', 10), ('ppm', 6), ('host', 4), ('cxo', 4), ('exec', 3), ('web', 1), ('cio', 1)]
+by seam: [('D', 26), ('B', 7), ('C', 5), ('?', 2), ('A', 2), ('E', 1)]
+  2026-12-21: 3 / 214  (1.4 per 100)
+  2026-12-22: 4 / 256  (1.6 per 100)
+  2026-12-23: 7 / 276  (2.5 per 100)
+  2026-12-24: 5 / 421  (1.2 per 100)
+  2026-12-25: 9 / 295  (3.1 per 100)
+  2026-12-26: 7 / 295  (2.4 per 100)
+  2026-12-27: 4 / 247  (1.6 per 100)
+  2026-12-28: 4 / 76
+issue-number contexts: [('mid-sentence', 18), ('line start', 2)]
+dollar amounts by subject issue: [('2535', 1), ('2026', 1)]

@@ -1,0 +1,26 @@
+== cio (406 turns since 12-04 10:23)
+  12-11 before-read       7.0d  wakes/day  17.4  med cost/wake   194k  med ctx at wake   260k  wakes >400k  48 of 122  all tokens/day  8.75M
+  week before restarts    7.9d  wakes/day  15.1  med cost/wake   192k  med ctx at wake   190k  wakes >400k  19 of 120  all tokens/day  8.38M
+  trial to interim        9.1d  wakes/day   9.4  med cost/wake   252k  med ctx at wake   176k  wakes >400k   0 of  85  all tokens/day  6.57M
+  since interim           6.4d  wakes/day   9.6  med cost/wake   293k  med ctx at wake   185k  wakes >400k   0 of  62  all tokens/day  7.34M
+  whole trial            15.5d  wakes/day   9.5  med cost/wake   265k  med ctx at wake   181k  wakes >400k   0 of 147  all tokens/day  6.89M
+== exec (840 turns since 12-04 10:23)
+  12-11 before-read       7.0d  wakes/day  38.9  med cost/wake   229k  med ctx at wake   452k  wakes >400k 151 of 272  all tokens/day 15.96M
+  week before restarts    7.9d  wakes/day  40.1  med cost/wake   199k  med ctx at wake   318k  wakes >400k 124 of 318  all tokens/day 16.26M
+  trial to interim        9.1d  wakes/day  20.2  med cost/wake   196k  med ctx at wake   217k  wakes >400k   0 of 183  all tokens/day  7.29M
+  since interim           6.4d  wakes/day  20.7  med cost/wake   209k  med ctx at wake   219k  wakes >400k  31 of 133  all tokens/day  7.95M
+  whole trial            15.5d  wakes/day  20.4  med cost/wake   203k  med ctx at wake   218k  wakes >400k  31 of 316  all tokens/day  7.57M
+== lead (809 turns since 12-04 10:23)
+  12-11 before-read       7.0d  wakes/day  23.3  med cost/wake   695k  med ctx at wake   562k  wakes >400k 126 of 163  all tokens/day 36.68M
+  week before restarts    7.9d  wakes/day  24.4  med cost/wake   688k  med ctx at wake   489k  wakes >400k 122 of 194  all tokens/day 39.26M
+  trial to interim        9.1d  wakes/day  18.3  med cost/wake   467k  med ctx at wake   254k  wakes >400k   0 of 166  all tokens/day 33.95M
+  since interim           6.4d  wakes/day  23.5  med cost/wake   698k  med ctx at wake   275k  wakes >400k   0 of 151  all tokens/day 48.26M
+  whole trial            15.5d  wakes/day  20.5  med cost/wake   561k  med ctx at wake   264k  wakes >400k   0 of 317  all tokens/day 39.89M
+== host (1189 turns since 12-04 10:23)
+  12-11 before-read       7.0d  wakes/day  36.9  med cost/wake   231k  med ctx at wake   408k  wakes >400k 132 of 258  all tokens/day 13.85M
+  week before restarts    7.9d  wakes/day  40.3  med cost/wake   208k  med ctx at wake   292k  wakes >400k 105 of 320  all tokens/day 13.47M
+  trial to interim        9.1d  wakes/day  39.2  med cost/wake   197k  med ctx at wake   236k  wakes >400k   0 of 355  all tokens/day 11.35M
+  since interim           6.4d  wakes/day  44.9  med cost/wake   184k  med ctx at wake   236k  wakes >400k   0 of 289  all tokens/day 11.43M
+  whole trial            15.5d  wakes/day  41.6  med cost/wake   194k  med ctx at wake   236k  wakes >400k   0 of 644  all tokens/day 11.38M
+(b) trial to interim   9.4d  holds 976 carrying 1582 ids; wakes through 2372; alone 278 = 29.5/day, 12% of wakes; cio 10 of 33
+(b) since interim      6.4d  holds 996 carrying 1854 ids; wakes through 1751; alone 353 = 54.9/day, 20% of wakes; cio 5 of 13
