@@ -107,6 +107,59 @@ def test_the_self_host_help_moved_to_the_code_screen():
     assert html.count(SELF_HOST_HELP) == 1
 
 
+# --- one invite screen for both paths (Arch) -------------------------------------
+
+
+def _flat(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<!--.*?-->", "", text, flags=re.S)).strip()
+
+
+def test_the_invite_fields_are_written_once_in_the_template():
+    """Arch (mail 01MAXAXT5MX7BJMCW3VCFZHBZV): one block rendered in both places, so
+    the fields and the check cannot drift apart."""
+    source = (REPO_ROOT / "templates/setup.html").read_text()
+
+    assert source.count('id="invite-token-first"') == 1
+    assert source.count("{% call invite_screen(") == 2
+
+
+def test_hosted_step_1_is_as_before_plus_the_one_line():
+    panel = _flat(_panel(_render(hosted=True), 1))
+
+    assert panel == (
+        '<div id="step-1" class="setup-step active"> <h2>Your invite code</h2> '
+        f'<p id="before-you-start">{BOTH}</p> '
+        '<div class="form-group"> <label for="invite-token-first">Invite code</label> '
+        '<input type="text" id="invite-token-first" name="invite_token_first" required '
+        'autocomplete="off" placeholder="From your invitation" /> '
+        "<small>Piper is invite-only while it's in private beta. Paste the code you "
+        "received.</small> </div> "
+        '<button id="next-1" class="auth-button">Continue</button> </div>'
+    )
+
+
+def test_the_two_screens_differ_only_in_ids_placeholder_and_help():
+    hosted = _flat(_panel(_render(hosted=True), 1))
+    self_host = _flat(_panel(_render(hosted=False, owner_first_open=False), 0))
+
+    same = (
+        self_host.replace('id="step-0"', 'id="step-1"')
+        .replace('id="next-0"', 'id="next-1"')
+        .replace('placeholder="Your invite code"', 'placeholder="From your invitation"')
+        .replace(SELF_HOST_HELP, "Paste the code you received.")
+    )
+    assert same == hosted
+
+
+def test_the_text_is_not_escaped_under_the_apps_escaping():
+    """The served page escapes values; the help text is template text, not a value."""
+    env = Environment(loader=FileSystemLoader(str(REPO_ROOT / "templates")), autoescape=True)
+    html = env.get_template("setup.html").render(asset_v="t", hosted=False)
+
+    assert "Piper is invite-only while it's in private beta. On your own copy" in html
+    assert "&#39;" not in _panel(html, 0)
+
+
 # --- what to have in hand, on the first screen of each path ----------------------
 
 
