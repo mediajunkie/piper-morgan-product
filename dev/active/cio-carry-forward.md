@@ -21,7 +21,6 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
   - numbers week three: 7 sends, the week extends, Arch asked 01MAYY8AQT;
   - 2608 after-read to Exec 01MAYY7NCE, issue comment 8160017739.
 - **Waiting:**
-  - Arch's numbers choice (a), (b) or (c);
   - xian's decision on 2608 (a);
   - xian's fly-rules paste;
   - 2600 cutover.
