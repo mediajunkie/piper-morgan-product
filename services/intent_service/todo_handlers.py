@@ -1068,13 +1068,6 @@ def _delete_decline_message(targets: List[str]) -> str:
     return f"Okay — I won't delete those {n}. Nothing has been changed."
 
 
-def _quote_list(texts: List[str]) -> str:
-    q = [f'"{t}"' for t in texts]
-    if len(q) <= 1:
-        return q[0] if q else ""
-    return ", ".join(q[:-1]) + " and " + q[-1]
-
-
 def _in_quoted_span(text: str, pos: int) -> bool:
     """Is ``pos`` inside one of ``text``'s quoted spans?"""
     return any(m.start() <= pos < m.end() for m in _QUOTE_SPAN_RE.finditer(text))
