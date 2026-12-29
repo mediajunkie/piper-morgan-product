@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-28 09:30
+last_updated: 2026-12-28 18:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -45,12 +45,9 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **A handler-level probe isn't evidence that a turn a person can say reaches the handler** (2872 and 2874).
 - **Log a send only from its output, in the same command** after the `sent` line. Twice today, a send held by unread mail was logged as sent.
 
-## 12-28 threads (as of 09:30)
-- **2852:** PASS 01MAYN6DZ9 at b2e146bb85. Lead lands it, then I validate.
-- **2850:** PASS 01MAYN6RZ4 at ca6139fdd1; HOST Custody-Read 01MAYNERED. Lead lands it, then I validate.
-- **2858:** PASS 01MAYRH8G1 on the mechanism. The re-tip must change only the delete line (CXO's words in 01MAYRK6ZT); I check that one hunk. Not re-tipped on origin as of 09:28.
-- **2885:** seam (c) 01MAYQ11MX; pin 2 as a named table and the two files ruled out of scope 01MAYRPFTW. Review comes once Lead's Python pins run. 2880 stays open until 2885 is served.
-- **2882:** rows in served_fault_run.py, plus a write-context row (01MAYKA6SW, 01MAYN7541). Lead builds it.
-- **2884:** dead error code, now with my two candidates (transformations.py, get_format_help). Rule 0 proposal pending from Lead.
-- **2886:** title escape filed (Lead). PPM places it.
+## 12-28 threads (as of 18:30)
+- **Landed and validated today:** 2849, 2850, 2852, 2858, 2885, 2882 (and pin fix 0c1a0c45ef), 2884 batch 1, 2889, 2887, 2888, 2886, 2884 item 4. Beta serves 42a768b4ad (promotion 119). The next promotion carries 2888, 2886 and 2884 item 4.
+- **2892 (timing test):** PASS at ratio 8 on one docstring fix (01MAZSD9PF). I check only the re-tip diff. Lead's two whole-tree runs must be green first.
+- **2886:** served rows after promotion (Web, then CXO's read). The census ceiling `unescaped_quoted_values` is 165. 2894 widens the walk to single quotes first (excluding logger arguments), then lowers the count. 2893 follows.
+- **2891:** buildable (the trigger fired 12-28). Lead builds; the beta row count goes to xian through Exec at build; I read the migration.
 - **Lesson 12-28:** I gave Web a served input guessed from the code, and it was wrong. Give an input that a test or code path proves, or say I don't know.
