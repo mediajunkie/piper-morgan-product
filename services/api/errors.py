@@ -172,33 +172,3 @@ class ServiceUnavailableError(APIError):
         details = details or {}
         details["service"] = service
         super().__init__(503, "SERVICE_UNAVAILABLE", details)
-
-
-# --- Enhanced User-Friendly Error Messages ---
-
-ERROR_MESSAGES = {
-    # Intent errors with contextual help
-    # Issue 2850: no message here names an address. The guide files these three pointed
-    # at are repo paths, and the app serves nothing at them.
-    "INTENT_CLASSIFICATION_FAILED": "I couldn't understand that request. Try using natural language like 'Show me that issue' or 'Update my tasks'.",
-    # ask-census: reaches no reply (the error has no raiser; issue 2884); nothing waits for an answer
-    "LOW_CONFIDENCE_INTENT": "I'm not sure what you're asking for. Did you mean to '{suggestions}'?",
-    # Workflow errors with recovery guidance
-    "WORKFLOW_TIMEOUT": "This task is taking longer than expected. I'll continue working on it in the background and notify you when complete. You can check status or try a simpler request in the meantime.",
-    "TASK_FAILED": "I encountered an issue while {task_description}. {recovery_suggestion}. If this persists, try breaking your request into smaller steps.",
-    # Integration errors with troubleshooting
-    "GITHUB_RATE_LIMIT": "GitHub is temporarily limiting our requests. Please wait {retry_after} minutes before trying again. This helps ensure stable service for all users.",
-    # ask-census: question answered by its own directive on the same line; nothing waits for a reply; CXO 2026-10-14
-    "GITHUB_AUTH_FAILED": "I couldn't connect to GitHub. Please verify your access token in settings or check if it has the required permissions. Need help? See our GitHub integration guide.",
-    "SLACK_AUTH_FAILED": "I couldn't connect to Slack. Please check your bot token and app permissions. Ensure the Slack app is properly installed in your workspace.",
-    # Knowledge base errors with guidance
-    "NO_RELEVANT_KNOWLEDGE": "I don't have enough context about that topic. Try providing more details or uploading relevant documents. You can also reference specific files or projects for better context.",
-    "DOCUMENT_PROCESSING_FAILED": "I couldn't process that document. Please check the file format (supported: PDF, TXT, MD, DOCX) and try again. Large files may take a moment to process.",
-    # New user-friendly error categories
-    "CONFIGURATION_ERROR": "There's an issue with the system configuration. Please check your settings or contact your administrator for assistance.",
-    "VALIDATION_ERROR": "Please check the information you provided. {field} is required and must be in the correct format.",
-    "AUTHENTICATION_REQUIRED": "You need to sign in to access this feature. Please check your authentication status and try again.",
-    "PERMISSION_DENIED": "You don't have permission to access this resource right now. Please check with your administrator if you need help with permissions.",
-    "SERVICE_UNAVAILABLE": "This service is temporarily unavailable. Please try again in a few minutes. If the problem persists, check our status page.",
-    "RATE_LIMIT_EXCEEDED": "You've made too many requests recently. Please wait a moment before trying again. This helps maintain stable performance for everyone.",
-}

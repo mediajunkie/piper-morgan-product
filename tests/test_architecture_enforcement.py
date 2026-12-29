@@ -4927,7 +4927,11 @@ class TestUnarmedAskSiteRatchet:
     #   Issue 2850 (MEASURED 2026-12-28): ERROR_MESSAGES' INTENT_CLASSIFICATION_FAILED
     #      lost its "Need help? Check our …" sentence with the address it named, so
     #      that literal asks nothing and its marker is removed. 9 -> 8.
-    MAX_MARKER_EXEMPTIONS = 8
+    #   Issue 2884 item 4 (MEASURED 2026-12-28; Arch, mail 01MAZ3M5A71BDCPS35VXBRC23W):
+    #      the ERROR_MESSAGES table is deleted whole, since no reply used its text. Its
+    #      two remaining marked literals go with it: LOW_CONFIDENCE_INTENT ("Did you
+    #      mean to '…'?") and GITHUB_AUTH_FAILED ("Need help? See our …"). 8 -> 6.
+    MAX_MARKER_EXEMPTIONS = 6
 
     # THE RATCHET TABLE — census MEASURED 2026-09-12 (predicate above, run
     # over the scope above). SHRINK-ONLY: arm the site through the one-slot

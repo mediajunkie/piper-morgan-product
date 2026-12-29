@@ -36,6 +36,11 @@ Core concept:
 
 ### Centralized Error Handler
 
+> **As built (2026-12-28, issue 2884):** the sketch below is the pattern, not the code.
+> The app has no `ERROR_MESSAGES` table and no `user_message` field: the table in
+> `services/api/errors.py` reached no reply and was deleted, and the words of an error
+> reply come from `services/ui_messages/user_friendly_errors.py`.
+
 ```python
 from fastapi import JSONResponse
 from typing import Dict, Type
