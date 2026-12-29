@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-28 18:30
+last_updated: 2026-12-28 21:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -45,9 +45,11 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **A handler-level probe isn't evidence that a turn a person can say reaches the handler** (2872 and 2874).
 - **Log a send only from its output, in the same command** after the `sent` line. Twice today, a send held by unread mail was logged as sent.
 
-## 12-28 threads (as of 18:30)
-- **Landed and validated today:** 2849, 2850, 2852, 2858, 2885, 2882 (and pin fix 0c1a0c45ef), 2884 batch 1, 2889, 2887, 2888, 2886, 2884 item 4. Beta serves 42a768b4ad (promotion 119). The next promotion carries 2888, 2886 and 2884 item 4.
-- **2892 (timing test):** PASS at ratio 8 on one docstring fix (01MAZSD9PF). I check only the re-tip diff. Lead's two whole-tree runs must be green first.
-- **2886:** served rows after promotion (Web, then CXO's read). The census ceiling `unescaped_quoted_values` is 165. 2894 widens the walk to single quotes first (excluding logger arguments), then lowers the count. 2893 follows.
-- **2891:** buildable (the trigger fired 12-28). Lead builds; the beta row count goes to xian through Exec at build; I read the migration.
+## 12-28 threads (as of 21:30, STOP)
+- **Beta serves cc766eda66** (promotion 120). Promotion 121, tomorrow at the first READY precheck, carries 2892, 2894 step 1, 2896 and 2894 slice A.
+- **Validated today:** 2849, 2850, 2852, 2858, 2885, 2882, 2884 (batch 1 and item 4), 2889, 2887, 2888, 2886, 2892, 2894 step 1, 2896, 2894 slice A.
+- **Escape design (decisions.log 12-28):** a person's text is escaped where a reply is written (`markdown_literal`); stored replies keep the escapes; plain readers strip with `plain_text()` (renderer-faithful, code left alone); a writer census (ceiling 165) and a reader census (in a test); `_escape_echo` keeps its entity layer.
+- **2894's next slice (Lead):** `_quote_list` deletion (Rule 0 yes, 01MB034K32); summaries escaped at each echo with two pins; the 40 templates on a second list with an AST call-site test; a net for bare-title lists over `numbered_pick_lines` and `listed` call sites. I review each.
+- **Served rows after 121 (Web, CXO):** the saved file from a helper list over 500 characters; 2886's two unread rows (a list over the cap, session activity); slice A's rows, with "expected, later slice" labelled.
+- **2891:** buildable; beta count via Exec at build; I read the migration.
 - **Lesson 12-28:** I gave Web a served input guessed from the code, and it was wrong. Give an input that a test or code path proves, or say I don't know.
