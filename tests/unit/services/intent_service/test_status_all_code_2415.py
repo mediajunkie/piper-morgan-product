@@ -421,7 +421,11 @@ class TestNoSeamForm:
         assert sac.NO_REPO_LINE.format(project="Harbor") == (
             "Harbor has no GitHub repo linked. To add one, say: link [owner/repo] to Harbor."
         )
-        assert 'f"link [owner/repo] to {stored_name}."' in inspect.getsource(canonical_handlers)
+        # Issue 2894: the stored name is written escaped; the sentence is unchanged.
+        # The pin was ``f"link [owner/repo] to {stored_name}."``.
+        assert 'f"link [owner/repo] to {markdown_literal(stored_name)}."' in inspect.getsource(
+            canonical_handlers
+        )
 
 
 @pytest.mark.asyncio

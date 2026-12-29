@@ -160,6 +160,8 @@ def _build_calendar_narrative(
     your calendar." with no observation behind it.
     """
     # Meeting load assessment
+    from services.intent_service.reminder_copy import markdown_literal
+
     stats = summary.get("stats", {})
     total_meetings = stats.get("total_meetings_today", 0)
     read_established = bool(summary.get("events_read_established"))
@@ -184,15 +186,15 @@ def _build_calendar_narrative(
     if summary.get("current_meeting"):
         meeting = summary["current_meeting"]
         name = meeting.get("summary", "a meeting")
-        observations.append(f"I see you're currently in {name}")
+        observations.append(f"I see you're currently in {markdown_literal(name)}")
     elif summary.get("next_meeting"):
         meeting = summary["next_meeting"]
         name = meeting.get("summary", "a meeting")
         start_time = _format_time(meeting.get("start_time", ""))
         if start_time:
-            observations.append(f"Your next one is {name} at {start_time}")
+            observations.append(f"Your next one is {markdown_literal(name)} at {start_time}")
         else:
-            observations.append(f"Your next one is {name}")
+            observations.append(f"Your next one is {markdown_literal(name)}")
 
     # Free blocks — server-clock derived, so zone-labeled or not at all.
     free_block_phrase = _format_free_block(summary.get("free_blocks"), user_timezone)

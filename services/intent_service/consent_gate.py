@@ -588,7 +588,7 @@ def build_outward_disclosure(intent) -> str:
     repository = None
     if intent.context:
         repository = intent.context.get("repository") or intent.context.get("repo")
-    where = f" in {repository}" if repository else ""
+    where = f" in {markdown_literal(repository)}" if repository else ""
     return (
         f"Heads up — I'm about to {markdown_literal(summary)}{where}. "
         "That's visible to other people, not just us."

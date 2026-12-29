@@ -52,6 +52,8 @@ def format_search_results_conscious(
     Returns:
         Conscious narrative string with identity, attribution, and invitation
     """
+    from services.intent_service.reminder_copy import markdown_literal
+
     count = len(results)
 
     if count == 0:
@@ -86,9 +88,9 @@ def format_search_results_conscious(
             title = result.get("title", "Untitled")
             url = result.get("url", "")
             if url:
-                sections.append(f"{i}. **{title}**\n   {url}")
+                sections.append(f"{i}. **{markdown_literal(title)}**\n   {url}")
             else:
-                sections.append(f"{i}. **{title}**")
+                sections.append(f"{i}. **{markdown_literal(title)}**")
 
         # Note if there are more results
         if count > 10:

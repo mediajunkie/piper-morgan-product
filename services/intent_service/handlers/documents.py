@@ -398,7 +398,7 @@ async def handle_analyze_document_notion(
         # "this document" resolved to.
         message = f"""I read '{markdown_literal(title)}' in Notion.
 
-**Document Analysis: {title}**
+**Document Analysis: {markdown_literal(title)}**
 
 **Overview:**
 - Word count: {word_count:,}

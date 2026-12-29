@@ -835,7 +835,7 @@ class CanonicalHandlers:
                         title = display_title(issue.get("title"), f"(untitled issue #{number})")[
                             :60
                         ]
-                        lines.append(f"  - #{number}: {title}")
+                        lines.append(f"  - #{number}: {markdown_literal(title)}")
 
             repo = metadata.get("repository", "")
             if repo:
@@ -1045,7 +1045,7 @@ class CanonicalHandlers:
                             title = display_title(
                                 issue.get("title"), f"(untitled issue #{number})"
                             )[:50]
-                            details.append(f"    - #{number}: {title}")
+                            details.append(f"    - #{number}: {markdown_literal(title)}")
                 if repo:
                     details.append(f"  - Repository: {repo}")
             else:
@@ -1218,7 +1218,7 @@ class CanonicalHandlers:
                         title = display_title(issue.get("title"), f"(untitled issue #{number})")[
                             :50
                         ]
-                        lines.append(f"     - #{number}: {title}")
+                        lines.append(f"     - #{number}: {markdown_literal(title)}")
 
             # Last activity
             last_activity = metadata.get("last_activity")
@@ -1435,7 +1435,7 @@ class CanonicalHandlers:
                 # #1628: degenerate GitHub titles never render verbatim
                 title = display_title(issue.get("title"), f"(untitled issue #{number})")
                 labels = ", ".join(issue.get("labels", []))
-                details.append(f"  - #{number}: {title}")
+                details.append(f"  - #{number}: {markdown_literal(title)}")
                 if labels:
                     details.append(f"    Labels: {labels}")
         elif priority_metadata.get("source_failed"):
@@ -1531,7 +1531,7 @@ class CanonicalHandlers:
                 number = issue.get("number", "?")
                 # #1628: degenerate GitHub titles never render verbatim
                 title = display_title(issue.get("title"), f"(untitled issue #{number})")
-                message.append(f"- #{number}: {title}")
+                message.append(f"- #{number}: {markdown_literal(title)}")
         elif priority_metadata.get("source_failed"):
             message.append(f"\n\n*{self._PRIORITY_SOURCE_FAILED_NOTE}*")
 
@@ -2204,7 +2204,7 @@ class CanonicalHandlers:
                 number = issue.get("number", "?")
                 # #1628: degenerate GitHub titles never render verbatim
                 title = display_title(issue.get("title"), f"(untitled issue #{number})")
-                details.append(f"  - #{number}: {title}")
+                details.append(f"  - #{number}: {markdown_literal(title)}")
             details.append("")
 
         details.append(f"**Today's Key Focus**:")
@@ -4026,7 +4026,7 @@ What would you like to set up first?"""
     def _format_last_activity_embedded(self, project_name: str, activity: Optional[Dict]) -> str:
         """Issue #504: Brief format for embedded contexts."""
         if not activity:
-            return f"{project_name}: no recent activity"
+            return f"{markdown_literal(project_name)}: no recent activity"
 
         from datetime import datetime
 
@@ -4036,19 +4036,19 @@ What would you like to set up first?"""
                 dt = datetime.fromisoformat(activity_date.replace("Z", "+00:00"))
                 days_ago = (datetime.now(dt.tzinfo) - dt).days
                 if days_ago == 0:
-                    return f"{project_name}: today"
+                    return f"{markdown_literal(project_name)}: today"
                 elif days_ago == 1:
-                    return f"{project_name}: yesterday"
+                    return f"{markdown_literal(project_name)}: yesterday"
                 else:
-                    return f"{project_name}: {days_ago} days ago"
+                    return f"{markdown_literal(project_name)}: {days_ago} days ago"
             except Exception:
                 pass
-        return f"{project_name}: recently"
+        return f"{markdown_literal(project_name)}: recently"
 
     def _format_last_activity_standard(self, project_name: str, activity: Optional[Dict]) -> str:
         """Issue #504: Standard format with context."""
         if not activity:
-            return f"I don't have recent activity data for {project_name}. The GitHub integration may need to be configured."
+            return f"I don't have recent activity data for {markdown_literal(project_name)}. The GitHub integration may need to be configured."
 
         from datetime import datetime
 
@@ -4064,16 +4064,16 @@ What would you like to set up first?"""
             except Exception:
                 pass
 
-        return f'Last activity on **{project_name}**: {activity_type} on {date_str}\n\n"{markdown_literal(title)}"'
+        return f'Last activity on **{markdown_literal(project_name)}**: {activity_type} on {date_str}\n\n"{markdown_literal(title)}"'
 
     def _format_last_activity_granular(self, project_name: str, activity: Optional[Dict]) -> str:
         """Issue #504: Detailed format with full activity breakdown."""
         if not activity:
-            return f"No recent activity found for **{project_name}**.\n\nThis could mean:\n- No commits, issues, or PRs in the last 30 days\n- GitHub integration not configured for this project"
+            return f"No recent activity found for **{markdown_literal(project_name)}**.\n\nThis could mean:\n- No commits, issues, or PRs in the last 30 days\n- GitHub integration not configured for this project"
 
         from datetime import datetime
 
-        result = f"**Last Activity on {project_name}**\n\n"
+        result = f"**Last Activity on {markdown_literal(project_name)}**\n\n"
 
         activity_type = activity.get("type", "activity")
         title = activity.get("title", "")
@@ -4090,7 +4090,7 @@ What would you like to set up first?"""
 
         result += f"**Type**: {activity_type}\n"
         if title:
-            result += f"**Description**: {title}\n"
+            result += f"**Description**: {markdown_literal(title)}\n"
 
         return result
 
@@ -4464,24 +4464,24 @@ What would you like to set up first?"""
     def _format_duration_embedded(self, project_name: str, duration: Optional[Dict]) -> str:
         """Brief format for embedded contexts."""
         if not duration:
-            return f"{project_name}: unknown duration"
+            return f"{markdown_literal(project_name)}: unknown duration"
 
         months = duration.get("months", 0)
         if months > 0:
-            return f"{project_name}: {months} month{'s' if months != 1 else ''}"
+            return f"{markdown_literal(project_name)}: {months} month{'s' if months != 1 else ''}"
 
         total_days = duration.get("total_days", 0)
         if total_days > 0:
-            return f"{project_name}: {total_days} day{'s' if total_days != 1 else ''}"
+            return f"{markdown_literal(project_name)}: {total_days} day{'s' if total_days != 1 else ''}"
 
-        return f"{project_name}: just started"
+        return f"{markdown_literal(project_name)}: just started"
 
     def _format_duration_standard(
         self, project_name: str, duration: Optional[Dict], created_at: str
     ) -> str:
         """Standard format with context."""
         if not duration:
-            return f"I don't have start date information for **{project_name}**. Check if the project is configured in your settings."
+            return f"I don't have start date information for **{markdown_literal(project_name)}**. Check if the project is configured in your settings."
 
         # Build human-readable duration
         parts = []
@@ -4504,16 +4504,16 @@ What would you like to set up first?"""
         if start_date:
             date_str = f" (started {start_date.strftime('%B %d, %Y')})"
 
-        return f"You've been working on **{project_name}** for {duration_str}{date_str}."
+        return f"You've been working on **{markdown_literal(project_name)}** for {duration_str}{date_str}."
 
     def _format_duration_granular(
         self, project_name: str, duration: Optional[Dict], created_at: str
     ) -> str:
         """Detailed format with full timeline."""
         if not duration:
-            return f"**{project_name}** duration unknown.\n\nThe project may not be configured with a start date. Check Settings → Projects to add project details."
+            return f"**{markdown_literal(project_name)}** duration unknown.\n\nThe project may not be configured with a start date. Check Settings → Projects to add project details."
 
-        result = f"**Project Duration: {project_name}**\n\n"
+        result = f"**Project Duration: {markdown_literal(project_name)}**\n\n"
 
         start_date = duration.get("start_date")
         if start_date:
@@ -5769,7 +5769,7 @@ What would you like to set up first?"""
             if existing is not None:
                 return {
                     "message": (
-                        f"You already have a project called {existing.name}, so I "
+                        f"You already have a project called {markdown_literal(existing.name)}, so I "
                         f"have not created a second one. Say 'show my projects' to "
                         f"see the list."
                     ),
@@ -5801,7 +5801,7 @@ What would you like to set up first?"""
             else:
                 desc_note = ""
             no_desc_line = (
-                f"Added {stored_name}. {self._ADD_PROJECT_NO_DESCRIPTION} "
+                f"Added {markdown_literal(stored_name)}. {self._ADD_PROJECT_NO_DESCRIPTION} "
                 if description_asked and not stored_desc
                 else ""
             )
@@ -5820,33 +5820,33 @@ What would you like to set up first?"""
             if no_desc_line:
                 # CXO's interim wording, verbatim, then the repo outcome.
                 if repo_linked:
-                    message = f"{no_desc_line}I linked {repo_name} to it.{repo_note}"
+                    message = f"{no_desc_line}I linked {markdown_literal(str(repo_name))} to it.{repo_note}"
                 elif repo_name:
                     message = (
-                        f"{no_desc_line}I could not link {repo_name} just now"
-                        f"{repo_note} — say 'link {repo_name} to {stored_name}' to retry."
+                        f"{no_desc_line}I could not link {markdown_literal(repo_name)} just now"
+                        f"{repo_note} — say 'link {markdown_literal(repo_name)} to {markdown_literal(stored_name)}' to retry."
                     )
                 else:
                     message = (
                         f"{no_desc_line}If you want a GitHub repo on it, say: "
-                        f"link [owner/repo] to {stored_name}."
+                        f"link [owner/repo] to {markdown_literal(stored_name)}."
                     )
             elif repo_linked:
                 message = (
-                    f"Added {stored_name} to your portfolio{desc_note} and linked "
-                    f"{repo_name} to it.{repo_note}"
+                    f"Added {markdown_literal(stored_name)} to your portfolio{desc_note} and linked "
+                    f"{markdown_literal(str(repo_name))} to it.{repo_note}"
                 )
             elif repo_name:
                 message = (
-                    f"Added {stored_name} to your portfolio{desc_note}. I could not link "
-                    f"{repo_name} just now{repo_note} — say "
-                    f"'link {repo_name} to {stored_name}' to retry."
+                    f"Added {markdown_literal(stored_name)} to your portfolio{desc_note}. I could not link "
+                    f"{markdown_literal(repo_name)} just now{repo_note} — say "
+                    f"'link {markdown_literal(repo_name)} to {markdown_literal(stored_name)}' to retry."
                 )
             else:
                 # Ask ONLY for what is missing, and make it optional.
                 message = (
-                    f"Added {stored_name} to your portfolio{desc_note}. If you want a "
-                    f"GitHub repo on it, say: link [owner/repo] to {stored_name}."
+                    f"Added {markdown_literal(stored_name)} to your portfolio{desc_note}. If you want a "
+                    f"GitHub repo on it, say: link [owner/repo] to {markdown_literal(stored_name)}."
                 )
 
             logger.info(
@@ -6252,7 +6252,7 @@ What would you like to set up first?"""
                         )
                         repo_lines.append(f"- {icon} {r.full_name} ({r.provider})")
                     response = (
-                        f"**{project.name}** has {len(repos)} linked "
+                        f"**{markdown_literal(project.name)}** has {len(repos)} linked "
                         f"{'repository' if len(repos) == 1 else 'repositories'}:\n\n"
                         + "\n".join(repo_lines)
                     )
@@ -6260,7 +6260,7 @@ What would you like to set up first?"""
                     # #2272 (CXO 11-06 15:58): no chat phrase while #2271's link loop
                     # exists; a sibling phrasing declined served on 7ffd460640.
                     response = (
-                        f"{project.name} has no repository linked yet. "
+                        f"{markdown_literal(project.name)} has no repository linked yet. "
                         "You can link one on its project page."
                     )
 
@@ -6549,7 +6549,7 @@ What would you like to set up first?"""
                 if link.project_id == project.id:
                     return {
                         "message": (
-                            f"{repo_name} is already linked to {project.name}. "
+                            f"{markdown_literal(repo_name)} is already linked to {markdown_literal(project.name)}. "
                             "No changes needed."
                         ),
                         "intent": {
@@ -6577,7 +6577,7 @@ What would you like to set up first?"""
             # names what was linked. A link records that the repo belongs to the
             # project; it does not change which repository Piper reads (#2272), so no
             # "I can now help you track …" tail.
-            linked_message = f"Linked {repo_name} to {project.name}.{validation_note}"
+            linked_message = f"Linked {markdown_literal(repo_name)} to {markdown_literal(project.name)}.{validation_note}"
             return {
                 "message": linked_message,
                 "intent": {
@@ -6777,7 +6777,9 @@ What would you like to set up first?"""
             return {
                 "ok": False,
                 "result": {
-                    "message": (f"{repo_name} wasn't linked to {project_name}. Nothing to remove."),
+                    "message": (
+                        f"{markdown_literal(repo_name)} wasn't linked to {markdown_literal(project_name)}. Nothing to remove."
+                    ),
                     "intent": {
                         "category": IntentCategoryEnum.PORTFOLIO.value,
                         "action": "unlink_repo",
@@ -6846,7 +6848,9 @@ What would you like to set up first?"""
 
         if not removed:
             return {
-                "message": (f"{repo_name} wasn't linked to {project.name}. Nothing to remove."),
+                "message": (
+                    f"{markdown_literal(repo_name)} wasn't linked to {markdown_literal(project.name)}. Nothing to remove."
+                ),
                 "intent": {
                     "category": IntentCategoryEnum.PORTFOLIO.value,
                     "action": "unlink_repo",
@@ -6857,7 +6861,9 @@ What would you like to set up first?"""
             }
 
         return {
-            "message": (f"Done! I've unlinked {repo_name} from {project.name}."),
+            "message": (
+                f"Done! I've unlinked {markdown_literal(repo_name)} from {markdown_literal(project.name)}."
+            ),
             "intent": {
                 "category": IntentCategoryEnum.PORTFOLIO.value,
                 "action": "unlink_repo",

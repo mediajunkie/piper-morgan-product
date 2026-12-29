@@ -306,7 +306,9 @@ def test_the_project_form_is_not_dated_in_this_change():
     builder runs only after the project branch has returned."""
     source = inspect.getsource(write_confirm_words.create_todo_write_ask)
     assert source.index("router_project_name") < source.index("_dated_create_todo_ask")
-    assert "to {project.name}? (yes/no)" in source
+    # Issue 2894: the project name is written escaped; the words are unchanged. The
+    # pin was ``"to {project.name}? (yes/no)" in source``.
+    assert "to {markdown_literal(project.name)}? (yes/no)" in source
 
 
 # --- the whole turn, through the real process_intent, the router's reply pinned ---------
