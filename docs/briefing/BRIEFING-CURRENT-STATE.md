@@ -51,15 +51,14 @@ log, never here. Bump `last_updated` to the newest line's date, or CI fails. Ski
 
 ```
 1. ✅ The Great Refactor   2. ✅ CORE   3. ✅ ALPHA testing (v0.8.0 → v0.8.4)
-4. 🎯 Complete build of MVP
-   4.1–4.3 ✅ B1 Beta Enablers · A20 Alpha round 2 · MUX (Jan 2026)
-   4.4 🎯 MVP (M0–M6) ← CURRENT
-       ✅ M0 Conversational Glue (Mar 4) · ✅ M1 Foundation (Apr 11) · ✅ M2 Conscious Floor (Jun 3)
-       ✅ M3 Artifact Persistence (Jun 14) · ✅ D1 Beta Design Quality (Jun 19) · ✅ RECONNECT WS-1 (Jun 22)
-       🎯 the MVP milestone = the beta gate (14 open; design partners 10-23, hard stop 10-30) · ⬜ M4 Trust + Learning · ⬜ M5 Distribution
-5. Beta testing on 0.9    6. Launch 1.0
+4. ✅ Complete build of MVP (MVP milestone closed 10-30; v0.9.0.0 tagged 10-31)
+5. 🎯 Beta testing on 0.9 ← CURRENT
+   ✅ private beta open (hold lifted 12-05) · ✅ v0.9.0.1 self-host channel (12-25)
+   🎯 Production milestone = 1.0 (431 open 12-28) · sprint 5 runs 12-25 to 01-07
+   ⬜ 0.9.1 public beta (PDR-009 gate)
+6. Launch 1.0 (cut when the Production milestone closes)
 ```
-*(Milestone detail as of the 09-28 snapshot; Lead or PPM to correct any line that has moved.)*
+*(PPM, 2026-12-28 `19:26` PST, from the roadmap v19.5 Current Position, `gh` and beta `/health`; replaces the 09-28 snapshot, issue 2897.)*
 
 ## Where to look
 

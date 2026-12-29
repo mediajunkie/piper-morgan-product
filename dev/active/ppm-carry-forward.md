@@ -23,7 +23,12 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-28 `12:36`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 431 = heading sum = gh 431. Map v590 `1798514045-39fb` is the next base_version.
+- **Plan:** Total 431 = heading sum = gh 431. Map v591 `1798514917-1824` is the next base_version. Total 432.
+- **19:30:**
+  - Roadmap v19.5: Current Position refreshed 12-28. The next refresh is due within 14 days.
+  - 2897 placed. Item 3 done (briefing block). Item 1 is Docs', item 2 is CXO's.
+  - 2892 landed (4bca036404) and closes on green CI.
+  - 2894 step 1: Arch PASS. HOST's Custody-Read is owed, then it lands alone.
 - **19:07 onward:**
   - 2884 closed 19:07.
   - 2896 placed (PROD-CONVO, after 2894). Arch ruled shape (2): `plain_text()` and a reader census. 2894's slices and 2893 wait on it.

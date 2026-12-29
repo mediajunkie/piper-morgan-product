@@ -1,11 +1,20 @@
-# Piper Morgan Roadmap v19.4
+# Piper Morgan Roadmap v19.5
 
-**Date**: December 6, 2026 (v19.4: Current Position re-folded to the 1.0 spine xian ratified 12-05 (the epics, sprint 4 with V1 first, the self-hosted beta) and the lifted invite hold; v19.3 of November 26 is in git history. v19.3: Current Position re-folded for the Production sprints, the invite hold under PDR-008 and the public-beta gate PDR-009; v19.2 of November 6 is in git history at `9e393a1bd5`. v19.2: Current Position re-folded after the gate passed, the beta letters and the invite hold; v19.1 of October 26 is in git history at `2791603254`. v19.1: the Current Position re-fold after the Production map rulings, ESSENCE v1.1 and the ratified promise register; v19.0 of October 10 is archived whole at `../historical/roadmap-v19.0-2026-10-26.md`)
+**Date**: December 28, 2026 (v19.5: Current Position refreshed for sprint 4's close, sprint 5 as approved and scaled, v0.9.0.1 and the conversation work; Docs' weekly audit 2895 found this file 19 days untouched (issue 2897). v19.4 of December 6 is in git history. v19.4: Current Position re-folded to the 1.0 spine xian ratified 12-05 (the epics, sprint 4 with V1 first, the self-hosted beta) and the lifted invite hold; v19.3 of November 26 is in git history. v19.3: Current Position re-folded for the Production sprints, the invite hold under PDR-008 and the public-beta gate PDR-009; v19.2 of November 6 is in git history at `9e393a1bd5`. v19.2: Current Position re-folded after the gate passed, the beta letters and the invite hold; v19.1 of October 26 is in git history at `2791603254`. v19.1: the Current Position re-fold after the Production map rulings, ESSENCE v1.1 and the ratified promise register; v19.0 of October 10 is archived whole at `../historical/roadmap-v19.0-2026-10-26.md`)
 **Author**: PPM. Section owners as in v18: PA (BYOC / skunkworks), CIO (Methodology), CXO (Differentiator stack), Architect (architectural commitments), Lead Dev (build), Comms (external language).
 **Status**: Active. Canonical `roadmap.md`. **The v18.10 document is archived whole** at `../historical/roadmap-v18.10-2026-10-10.md` (v18.1 through v18.10 changelogs, the Beta Blockers / 22-issue narrative, the 07-16 Current Position). Nothing was deleted; sections below that predate this fold are kept in place under an explicit "historical" banner so a reader cannot mistake May or July state for current state.
 **Supersedes**: v19.0 (October 10, 2026); the v18 line (v18.0 through v18.10); v17.0 (May 30, 2026); v16.0 (May 10, 2026).
 
 **How to read this document.** The **gate, the dates and the audience model** are current as of 2026-10-26 and live in *Current Position*, *Sprint Summary* and *Timeline* below. They are **pointers to canonical sources**, not copies: the gate rules are `../beta-gate-standard.md`, the audience model is `../release-model.md`, live counts are `scripts/sprint-truth.py`, orientation is `docs/briefing/BRIEFING-CURRENT-STATE.md`. Where this document and one of those disagree, **that source wins**. Sections marked `[HISTORICAL]` are frozen at the date in their banner (May 30 or July 16) and are retained for provenance only.
+
+**v19.5 changelog** (December 28, 2026, PPM). Only *Current Position* is rewritten. The spine is unchanged. Sources: `../sprint-4-close-read-2026-12-24.md`; the sprint 5 page's approved first section; decisions.log 12-19 (version meanings), 12-24 12:56 (sprint 5 approved) and 12-25 (export after documents); the briefing's Version line; the plan's Total line. Nothing re-litigated, and no date proposed.
+
+**Verified how (v19.5).** Ran 12-28 `19:26` PT:
+- `curl https://beta.pipermorgan.ai/health` (healthy, `cc766eda66`, 0.9.0.1, `c2813docrec`);
+- `gh issue view` on 2794, 2835, 2773, 2553, 2554, 2159, 2813 to 2816, 2818, 2809 to 2811, 2611, 2591 and 2547;
+- the plan's Total (431) against the section sum (431) and `gh` (431).
+
+Layer: tracker, decision record and served health. Not re-audited: every section other than *Current Position*. The Sprint Summary and Timeline still read as of 10-10 and 10-26.
 
 **v19.4 changelog** (December 6, 2026, PPM). Only *Current Position* is rewritten, to the spine in `../production-epics-proposal-2026-12-05.md` ("PPM rewrites the roadmap page to this spine once xian ratifies"). Sources: decisions.log 12-05 (the hold lifted 07:52; xian's document answers; the epics and V1 first, 16:48); the value-proposition v2; Arch's 12-06 ruling on 2547 and 2548 (mail 01M95W583A). No dates are proposed, and nothing is re-litigated.
 
@@ -78,59 +87,38 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
 - **Per-surface sufficient-signals as coordination primitive** — Phase 2.2 unblocked via two separate "Surface 2 unblocked" + "Surface 4 unblocked" PPM-to-Lead-Dev memos (May 18); composite signal declined; per-surface signals match Lead Dev's sub-phase model
 
 ---
-## Current Position (December 6, 2026)
+## Current Position (December 28, 2026)
 
-**The private beta runs on one host, and invitations may go.**
-- **Beta** (`beta.pipermorgan.ai`) serves `3708a7b334` (promotion 14, 12-05; `/health` read 12-06 06:33). Beta holds no model key: every account's chat runs on its own key (16 secrets, none a model key; Exec, 12-05). The tag is still v0.9.0.0; self-host releases are #2532.
-- **The invite hold LIFTED 12-05** (xian, 07:52; decisions.log). Every PDR-008 condition was met, the last being #2457's second-account check. The cohort note (`../comms/cohort-note-send-ready-2026-12-05.md`) carries xian's own "What Piper is for", and sending it is his. **The whole waitlist** is invited when ready, in batches (`../waitlist-invitation-plan-2026-12-05.md`; xian mints the codes).
+**The private beta runs, and its own testers' faults go first.**
+- **Beta** (`beta.pipermorgan.ai`) serves `cc766eda66`, version string 0.9.0.1, alembic `c2813docrec` (promotion 120, 12-28; `/health` read 12-28 `19:26`). Beta still holds no model key; every account's chat runs on its own key.
+- **Release:** v0.9.0.1 (12-25), the first on the self-host channel (#2532): a self-hosted copy moves forward by numbered tag, never by pulling `main`. Beta serves newer commits on purpose; the tag stays where it was cut. Meanings (xian 12-19): 0.9.0.x private beta, 0.9.1 public beta, 1.0 the first production release.
+- **The cohort:** the hold lifted 12-05. 14 testers and all 5 waitlist invitees are in (sprint 4 close read, 12-24).
 
-**The spine of 1.0** (xian ratified the epic set 12-05 at 16:48; `../production-epics-proposal-2026-12-05.md`):
-1. **The cohort supported.** Served defects are placed within a working day, plus the OpenAI parity work (2149, 2507 to 2510, 2562).
-2. **The self-hosted beta** (S1, #2561). An owner runs a copy, and others reach it over the owner's private network with HTTPS (#2533, Tailscale Serve, run pending on xian's hand). Releases follow (#2532). Not hosted-for-teams: that's Enterprise (xian, 12-05).
-3. **Piper as an assistant** (`docs/internal/product/value-proposition-v2-2026-12-05.md`):
-   - V1, trust as visible grants (#2549; ADR-086);
-   - V2, learning from correction, with a correction log (#2550);
-   - V3, a standup that saves a check (#2551);
-   - V4, one cadence (#2552).
-   The proposed readiness bar for inviting the whole waitlist is V1 and V3 served.
-4. **Documents done right** (xian's answers, `docs/internal/product/document-model-decisions-xian-2026-12-05.md`):
-   - D1, one document record (#2553);
-   - D2, erase follows the document (#2554);
-   - D3, uploads indexed by default on the server, said so (#2555, the long pole);
-   - D4, associations, not buckets, conferring no permission (#2556);
-   - D5, search covers every document Piper holds (#2557);
-   - D6, what Piper kept is visible and removable (#2558);
-   - D7, long files read in pieces (#2559);
-   - D8, the viewer, later (#2560).
-5. **Projects:** P1 to P3, filed after xian narrates his projects sketch.
-6. **Mobile and tablet** (M1, #2591; added 12-09 `17:26` on xian's word, "We do need that as a production goal"): the app usable on a phone and a tablet. CXO sets the bar (widths, surfaces, what "usable" means); a surface inventory files the defects; a render test at a phone width holds it. Gathers #2590, #1907, #1564, #2278. **PPM's oversight:** until 12-09 no goal or sprint carried mobile, although xian's iPad was named as early as 10-07.
+**The spine of 1.0** is unchanged from v19.4 (xian, 12-05; `../production-epics-proposal-2026-12-05.md`): the cohort supported; the self-hosted beta (S1); Piper as an assistant (V1 to V4); documents done right (D1 to D8); projects; mobile and tablet (M1, #2591).
 
-**Sprints** (two weeks, Friday to Thursday; "sprints don't stretch", 11-20).
-- **Sprint 3, 11-27 to 12-10:** goal 1 (lift the hold) DONE 12-05.
-- **Sprint 4, 12-11 to 12-24:** a DRAFT for xian (`../production-sprint-4-draft-2026-12-04.md`). His 12-05 ruling sets its shape: the self-hosted beta to served, and **V1 first** (its branch is built and waits on xian's word for the migration's promotion). D2's erase fix goes in if there's room, and D4 goes to a coding agent alongside. The documents pass (D1, D2 schema, D3a) moves to sprint 5.
-- **Proposed after that** (PPM's sequence, not ratified as dates):
-  - sprint 5: D3, D4 and V3's build;
-  - sprint 6: D5, D7, D6, V2 and V4.
-- **Also placed 12-05:** a per-account spend cap (#2547) and model choice per task (#2548). Arch ruled the mechanism for both on 12-06. xian set the cap's default at $10 a day (12-06), and its build follows V1. #2548 closed on 12-06: Anthropic's light tier runs on Claude Haiku 5.5 on beta, with CXO's pass. Its follow-ons are #2568 (the default tier on Sonnet 5.5) and #2569 (a person's cheaper setting, Dot Releases).
+**Sprints** (two weeks, Friday to Thursday; they don't stretch).
+- **Sprint 4 (12-11 to 12-24) closed:** 28 of 38 on the board. The outside review's fixes went first (11 of 15). The cohort's goal was met, including the spending limit (#2547, closed 12-21). Export (#2159) slid by xian's word. The score and what carried: `../sprint-4-close-read-2026-12-24.md`.
+- **Sprint 5 (12-25 to 01-07), approved by xian 12-24 12:40, scaled to partial attention** (`../production-sprint-5-draft-2026-12-07.md`, first section):
+  1. Beta faults first. 2798, 2794 and 2835 are closed. 2773 now rides #2810.
+  2. Documents D1 and D2 (#2553, #2554). D1's five children (2813 to 2816, 2818) are closed, and its migration is served on beta. Both epics are still open.
+  3. Work that isn't Lead's days: #2611 (seat permissions) and #2591 (CXO's phone and tablet inventory). Both are open.
+- **The router question** (xian 12-24): #2809 (the reminder question) and #2810 (to-dos first) are being built and tested. #2811 measures first. Five faults wait behind them.
+- **Sprint 6** holds D3a, 2532, 2533 and 2158. Export enters a sprint only after the documents work (xian 12-25).
 
-**Size:** 371 open in Production on 12-06 18:34 (`gh`). Every issue is in a section of `../production-sprint-proposal-2026-10-23.md`, with 0 unmilestoned and 0 without an owner label. The map is `../production-map.html` (v327). The map's headline still reads 0 of 5 1.0 promises with a closed issue.
+**The conversation work beside the sprint.** Most of the room since 12-11 went to faults the cohort and the seats found in conversation (epic PROD-CONVO): 148 Production issues filed 12-11 to 12-24, 88 closed by 12-24. It continues. On 12-28 alone the seats placed and closed over a dozen, among them 2885 and 2886, which escape a person's Markdown in titles quoted back. 2896 is the readers' half of that escape (Arch's shape (2), 12-28).
 
-**Unchanged:** PDR-009 gates the public beta (rows G1 to G7). PDR-102 binds new document work (C1 to C8), and the D epics are placed under it.
+**Size:** 431 open in Production on 12-28 (`gh`, equal to the plan's section sum). Every issue is in a section of `../production-sprint-proposal-2026-10-23.md`. The map is `../production-map.html` (artifact v590).
 
-**Outside the spine, and not to be missed** (added 12-06 `06:52` on PZ's question, 01M95WPTD6):
-- **The hosted connector** (Claude, through MCP) runs for an allowlist of xian's account only (2242; opening it is xian's call, via Exec).
-- Its completion is PDR-009's G6: increments 2 to 7, each served and judged against CXO's rubric (2168). With the plugin and listings (R7), it gates the **public** beta.
-- It isn't one of the 1.0 epics. That was PPM's omission in the proposal, not xian's choice.
-- The 11-12 gate map estimated G6 increments in sprints 3 to 6 for the same builder as V1. PZ's 12-06 readiness read (`../g6-mcp-increments-readiness-2026-12-06.md`) found none of the increments ready to build. They follow V1, V3 and the D epics as thin reads, and the writes wait on Arch's ruling. xian ruled the order on 12-06: in sprint 5 the documents pass goes ahead of the connector writes. He ratified CXO's rubric (2168) the same evening.
+**Unchanged:** PDR-009 gates the public beta (G1 to G7), and the hosted connector's completion (G6) is part of it. PDR-102 binds new document work.
 
-**What this section no longer claims** (true on 11-26, superseded since):
-- "No one new is invited yet" (lifted 12-05).
-- "Open: #2261, #2342, #2282" (all closed and served).
-- Sprint 2 "closes today" and sprint 3's open goals (sprint 3 goal 1 is done).
-- "329 open" (369).
-- Beta `cd26a9b2e4` (`3708a7b334`).
+**What this section no longer claims** (true on 12-06, superseded since):
+- Beta on `3708a7b334` (it is on `cc766eda66`).
+- "The tag is still v0.9.0.0" (v0.9.0.1, 12-25).
+- Sprint 4 as a draft (it ran and closed).
+- The sprint 5 and 6 contents as PPM's proposal (sprint 5 is approved and scaled; D3a moved to sprint 6).
+- "371 open" (431).
 
-Differentiator stack: unchanged from v19.2. Pillars 1 and 2 operate at the floor, pillar 3 shipped in M3, pillar 4 is not built (see the stack section).
+Differentiator stack: unchanged from v19.2.
 
 ---
 
