@@ -356,7 +356,7 @@ async def handle_analyze_document_notion(
         if not page_data:
             return IntentProcessingResult(
                 success=False,
-                message=f"Unable to retrieve document '{document_title or document_id}'",
+                message=f"Unable to retrieve document '{markdown_literal(str(document_title or document_id))}'",
                 intent_data={
                     "category": intent.category.value,
                     "action": intent.action,
@@ -396,7 +396,7 @@ async def handle_analyze_document_notion(
 
         # #2132: name the page that was read, so the user can see what
         # "this document" resolved to.
-        message = f"""I read '{title}' in Notion.
+        message = f"""I read '{markdown_literal(title)}' in Notion.
 
 **Document Analysis: {title}**
 
@@ -512,7 +512,7 @@ async def _analyze_bound_held_file(
         return IntentProcessingResult(
             success=False,
             message=(
-                f"I found '{held['filename'] or 'that document'}' in your documents but couldn't "
+                f"I found '{markdown_literal(held['filename'] or '') or 'that document'}' in your documents but couldn't "
                 "read its content. It may have been removed. Try uploading it again."
             ),
             intent_data={**intent_data, "file_id": held["file_id"]},
@@ -535,7 +535,7 @@ async def _analyze_bound_held_file(
 
     from services.intent_service.document_handlers import findings_not_already_in
 
-    parts = [f"I read '{analysis['filename']}' from your documents."]
+    parts = [f"I read '{markdown_literal(analysis['filename'])}' from your documents."]
     if analysis.get("coverage"):
         parts.append(analysis["coverage"])  # issue 2444: said before the summary
     if analysis.get("summary"):
@@ -614,7 +614,7 @@ async def _answer_question_about_held_file(
         result = await handle_question_document(held["file_id"], message, user_id)
     except FileNotFoundError:
         return _said(
-            f"I found '{held['filename'] or 'that document'}' in your documents but couldn't "
+            f"I found '{markdown_literal(held['filename'] or '') or 'that document'}' in your documents but couldn't "
             "read its content. It may have been removed. Try uploading it again.",
             success=False,
             file_id=held["file_id"],
@@ -766,7 +766,7 @@ async def handle_update_document_notion(
             return IntentProcessingResult(
                 success=True,
                 message=(
-                    f"No document found matching '{doc_name}'. Please try a different name or "
+                    f"No document found matching '{markdown_literal(doc_name)}'. Please try a different name or "
                     f"use 'search for X in documents' to find the right document."
                 ),
                 intent_data={
@@ -812,7 +812,7 @@ async def handle_update_document_notion(
             return IntentProcessingResult(
                 success=True,
                 message=(
-                    f"Found {len(matches)} documents matching '{doc_name}':\n\n{match_list}"
+                    f"Found {len(matches)} documents matching '{markdown_literal(doc_name)}':\n\n{match_list}"
                     f"{_tail}\n\n"
                     f"Please specify which one you want to update."
                 ),

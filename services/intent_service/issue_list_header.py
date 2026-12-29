@@ -26,6 +26,8 @@ from __future__ import annotations
 from typing import Any, Iterable, Optional
 from urllib.parse import urlsplit
 
+from services.intent_service.reminder_copy import markdown_literal
+
 ACROSS_ALL_REPOS = " across all your repositories"
 
 
@@ -94,9 +96,9 @@ def compose_scope(
     else:
         scope = ""
     if milestone:
-        scope += f' in milestone "{milestone}"'
+        scope += f' in milestone "{markdown_literal(milestone)}"'
     if label:
-        scope += f' labelled "{label}"'
+        scope += f' labelled "{markdown_literal(label)}"'
     return scope
 
 
@@ -115,8 +117,8 @@ def compose_empty_line(
     milestone_repo: Optional[str] = None,
 ) -> str:
     """The no-results line under the same scope rule."""
-    filters = (f' in milestone "{milestone}"' if milestone else "") + (
-        f' labelled "{label}"' if label else ""
+    filters = (f' in milestone "{markdown_literal(milestone)}"' if milestone else "") + (
+        f' labelled "{markdown_literal(label)}"' if label else ""
     )
     if named_repo:
         return f"No {state_word} issues in {named_repo}{filters} right now."

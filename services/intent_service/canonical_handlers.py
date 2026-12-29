@@ -123,6 +123,17 @@ def nothing_connected_line() -> str:
     )
 
 
+def next_meeting_note(meeting_title: str, time_available: Optional[int]) -> str:
+    """The focus reply's line about the next meeting. The title comes from the
+    calendar, so it is written escaped and the page shows it as typed (issue 2893)."""
+    if time_available is not None:
+        return (
+            f'**Note**: You have "{markdown_literal(meeting_title)}" '
+            f"in {time_available} minutes.\n"
+        )
+    return f'**Note**: You have "{markdown_literal(meeting_title)}" coming up.\n'
+
+
 class CanonicalHandlers:
     """Handlers for canonical standup queries using PIPER.md context"""
 
@@ -2322,12 +2333,7 @@ class CanonicalHandlers:
             next_meeting = calendar_context["next_meeting"]
             meeting_title = next_meeting.get("title", "Upcoming meeting")
             time_available = focus_recommendation.get("time_available")
-            if time_available is not None:
-                message.append(
-                    f'**Note**: You have "{meeting_title}" in {time_available} minutes.\n'
-                )
-            else:
-                message.append(f'**Note**: You have "{meeting_title}" coming up.\n')
+            message.append(next_meeting_note(meeting_title, time_available))
 
         # Issue #497: Show urgent items if available
         urgent_count = focus_recommendation.get("urgent_items", 0)
@@ -4058,7 +4064,7 @@ What would you like to set up first?"""
             except Exception:
                 pass
 
-        return f'Last activity on **{project_name}**: {activity_type} on {date_str}\n\n"{title}"'
+        return f'Last activity on **{project_name}**: {activity_type} on {date_str}\n\n"{markdown_literal(title)}"'
 
     def _format_last_activity_granular(self, project_name: str, activity: Optional[Dict]) -> str:
         """Issue #504: Detailed format with full activity breakdown."""
@@ -5087,7 +5093,7 @@ What would you like to set up first?"""
                             # archive it again (CXO's ruling, explicit).
                             return {
                                 "message": (
-                                    f"'{project.name}' is already archived — it's off "
+                                    f"'{markdown_literal(project.name)}' is already archived — it's off "
                                     "your active list. I still can't delete it from "
                                     f"chat. Say 'restore {project.name}' if you'd like "
                                     "it back as active."
@@ -5109,7 +5115,7 @@ What would you like to set up first?"""
                         return {
                             "message": (
                                 f"I can't delete projects from chat yet. I can "
-                                f"archive '{project.name}' instead: it leaves your "
+                                f"archive '{markdown_literal(project.name)}' instead: it leaves your "
                                 "active list and you can say "
                                 f"'restore {project.name}' to bring it back. Say "
                                 f"'archive {project.name}' if you'd like that."
@@ -5131,7 +5137,7 @@ What would you like to set up first?"""
                         # ruling: "Not found keeps today's copy").
                         return {
                             "message": (
-                                f"I couldn't find a project called '{project_name}'. "
+                                f"I couldn't find a project called '{markdown_literal(project_name)}'. "
                                 "Would you like me to list your projects?"
                             ),
                             "intent": {
@@ -5436,7 +5442,7 @@ What would you like to set up first?"""
                 # #2024: and, like it, no offer_hint (a directive binds no "yes").
                 return {
                     "message": (
-                        f"I couldn't find an archived project called '{project_name}'. "
+                        f"I couldn't find an archived project called '{markdown_literal(project_name)}'. "
                         "Say 'list my archived projects' to see what you have."
                     ),
                     "intent": {
@@ -5524,14 +5530,14 @@ What would you like to set up first?"""
                 # model's data once (GatherOutcome §5b).
                 project_names = [p.name for p in results]
                 response = (
-                    f"Found {len(results)} projects matching '{search_terms}':\n\n"
+                    f"Found {len(results)} projects matching '{markdown_literal(search_terms)}':\n\n"
                     + "\n".join(f"- {name}" for name in project_names)
                 )
             else:
                 # #1766: imperative, non-interrogative copy — see this
                 # method's own docstring for why (TestUnarmedAskSiteRatchet).
                 response = (
-                    f"I couldn't find any projects matching '{search_terms}'. "
+                    f"I couldn't find any projects matching '{markdown_literal(search_terms)}'. "
                     "Say 'list my projects' to see what you have."
                 )
             result_dict = {
@@ -5791,7 +5797,7 @@ What would you like to set up first?"""
             stored_name = row_name if isinstance(row_name, str) and row_name else name
             stored_desc = row_desc.strip() if isinstance(row_desc, str) else ""
             if stored_desc:
-                desc_note = f' with the description "{stored_desc}"'
+                desc_note = f' with the description "{markdown_literal(stored_desc)}"'
             else:
                 desc_note = ""
             no_desc_line = (
@@ -6214,7 +6220,7 @@ What would you like to set up first?"""
                                 f"Here are all {len(all_repos)} of your registered repositories:"
                             )
                         response = (
-                            f"I couldn't find a project called '{project_name_display}'. "
+                            f"I couldn't find a project called '{markdown_literal(str(project_name_display))}'. "
                             f"{preface}\n\n"
                             + "\n".join(repo_lines)
                             + "\n\nTo see which project a repo is linked to, "
@@ -6222,7 +6228,7 @@ What would you like to set up first?"""
                         )
                     else:
                         response = (
-                            f"I couldn't find a project called '{project_name_display}', "
+                            f"I couldn't find a project called '{markdown_literal(str(project_name_display))}', "
                             "and you don't have any registered repositories yet. "
                             "You can register one by saying 'link owner/repo to [project]'."
                         )
@@ -6690,7 +6696,7 @@ What would you like to set up first?"""
                 return {
                     "ok": False,
                     "result": {
-                        "message": f"I couldn't find a project called '{project_name}'.",
+                        "message": f"I couldn't find a project called '{markdown_literal(project_name)}'.",
                         "intent": {
                             "category": IntentCategoryEnum.PORTFOLIO.value,
                             "action": "unlink_repo",
@@ -6708,7 +6714,7 @@ What would you like to set up first?"""
                 return {
                     "ok": False,
                     "result": {
-                        "message": f"I couldn't find a repository called '{repo_name}'.",
+                        "message": f"I couldn't find a repository called '{markdown_literal(repo_name)}'.",
                         "intent": {
                             "category": IntentCategoryEnum.PORTFOLIO.value,
                             "action": "unlink_repo",

@@ -138,7 +138,7 @@ def test_each_stored_summary_entry_is_a_summary_builder():
     """A site allowed as a stored summary sits in an expression that becomes a
     summary. A reply line with the same expression in the same file would not."""
     keys = _stored_keys()
-    assert len(keys) == 7
+    assert len(keys) == 8
     for key in keys:
         rel, expression = key.split("::")
         tree = ast.parse((REPO_ROOT / rel).read_text(encoding="utf-8"))
