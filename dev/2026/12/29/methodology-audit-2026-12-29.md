@@ -124,7 +124,8 @@ No new entry is filed from this audit. Each candidate has one instance. The rule
 ## 5. 11-03 recommendations, status
 
 - **R12 to R14:** done with the 11-03 audit.
-- **R15** (Lead) and **R16** (R3 cost, Exec for xian): no decision recorded in `decisions.log` on R16. Its question, whether to accept the cost while product output is up, is restated in R19 below with the new numbers.
+- **R15** (Lead): not re-verified.
+- **R16** (R3 cost): **xian ruled 2026-11-03** (`decisions.log` 11-03 12:5x and 13:18): he keeps the 2.65 target, and one week of per-seat measurement comes before any cut; memo bloat "will require other measures". *(Corrected 12-29 on Exec's read, 01MB1GK1JE. The first version said no decision was recorded, a claim written without grepping decisions.log. My own 11-03 log had it too.)* CIO read the per-seat week on 11-11 and saw no case for a cut at 119 memos a day. Volume is now about 302 messages a day (Exec's count, 12-22 to 12-28), so R19 below is a cut, not a question.
 - **R17** (CIO's own probe step): the memory rule exists (11-15). Section 1 item 4 says it held only where a mechanism backs it.
 
 ## 6. Deferral-trigger check (row 9m)
@@ -138,8 +139,8 @@ No new entry is filed from this audit. Each candidate has one instance. The rule
 
 | # | What | Owner |
 |---|---|---|
-| R18 | m-61's mechanism: a log check that every "sent" line in an entry carries a 26-character id present in the mail store, run at commit as a warning. Count before and after. | CIO builds; HOST reads (a guard) |
-| R19 | R3: report with the mail repo counted, every month. Ask xian, through Exec, whether 4.2 against 2.65 is accepted while product code is up 45% on September, or whether mail volume gets its own target. | CIO measures; xian decides |
+| R18 | m-61's mechanism. **Tried and dropped the same day:** a commit-time check of "sent" lines in logs, backtested on every seat log 12-22 to 12-29. "Says sent with no id or commit" gave 312 warnings, all headings, Drain counts and summaries; noise. "An id not in the mail store" gave 0. The held-send instance can't be told from a summary line by text, and `mail4 send` already refuses at the act. So no log check lands. A mechanism for m-61 is still open, and the next idea has to be backtested before anyone builds it. | CIO |
+| R19 | R3: report with the mail repo counted, every month. The target stands (xian, 11-03). One cut to the review loop, tried for a week with its measure set first, agreed with Lead, Arch and HOST. Arch proposed it (01MB1GQDN0): a clean landing check is recorded on the issue, not mailed (about 18% of the three seats' mail). It waits on Lead's and HOST's one-line yes. *(Corrected 12-29: the first version asked xian a question he had already answered.)* | CIO carries; Lead, Arch, HOST agree |
 | R20 | m-62's mechanism: a script that lists gate phrases in the plan files beside the cards file and standing items, run at Exec's START. | CIO builds; Exec runs |
 | R21 | PPM settles the 2358 and 2359 plan line (answered 11-18, or still waiting) and #2238's trigger. | PPM |
 | R22 | CIO's own practice: stage, commit and push each in their own call, and lists to the shell as arrays. The 12-24 and 12-29 slips are all of this kind. | CIO |
