@@ -56,7 +56,7 @@ Checked this turn against `.claude/hooks/` and `scripts/push-main.sh`: none of t
 | Pre-commit: a staged session log may not lose lines against HEAD | `log_edits_append_only_never_whole_file_replace` | no check | CIO |
 | Refuse `git stash -u` or `--include-untracked` without `-m <tag>` in any worktree | `stash_u_captures_untracked_files_and_removes_from_disk` | refused only in PM's checkout (`guard_pm_checkout.py`) | CIO |
 | Heartbeat skips its push when HEAD carries a `HOLD` subject | `heartbeat_pushes_head_hold_commits_on_a_side_branch` | no check | CIO (heartbeat script) |
-| `push-main.sh` refuses a code push while a `fly-deploy.yml` promotion runs, unless it is the red-main fix | `no_code_push_while_promotion_runs` | no mention in `push-main.sh` | **HOST or Lead to confirm**: asked in the cover mail |
+| `push-main.sh` refuses a code push while a `fly-deploy.yml` promotion runs, unless it is the red-main fix | `no_code_push_while_promotion_runs` | no mention in `push-main.sh` | **Lead writes it, HOST and Arch read it** (Lead 01MB1G3S8C, 12-29: refuse while a promote dispatch is queued or running, code paths only; if GitHub can't be read, refuse with "could not measure") |
 
 ## 4. For Janus (every project; xian decides)
 
@@ -77,7 +77,7 @@ Checked this turn against `.claude/hooks/` and `scripts/push-main.sh`: none of t
 
 **Moved: 18 memory files**, plus xian's recent-past rule:
 - 13 into four `CLAUDE.md` sentences (A: 8, B: 2, C: 2, D: 1);
-- 5 into checks (4 CIO's, 1 waiting on HOST or Lead);
+- 5 into checks (4 CIO's, 1 Lead's);
 
 **Left in memory: about 275 of 293 feedback files.** That figure is by subtraction from descriptions, not a full read.
 
