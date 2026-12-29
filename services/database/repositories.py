@@ -2015,8 +2015,11 @@ class ConversationRepository(BaseRepository):
         if not message:
             return "New conversation"
 
-        # Strip markdown formatting
-        cleaned = re.sub(r"\*\*|__|\*|_|`|##+\s*", "", message)
+        # Issue 2898 (CXO, mail 01MB1D6BDYHV91AY3PSE2MSB47): the title is the person's
+        # own first words, shown as typed. The sidebar sets it as text (nav.js uses
+        # textContent), so "*", "_" and backticks are kept: stripping them turned
+        # "a_b_c" into "abc". Heading marks ("##") are still taken off, as before.
+        cleaned = re.sub(r"##+\s*", "", message)
         # Strip URLs
         cleaned = re.sub(r"https?://\S+", "", cleaned)
         # Strip excessive whitespace
@@ -2024,7 +2027,8 @@ class ConversationRepository(BaseRepository):
         # Trim leading/trailing whitespace
         cleaned = cleaned.strip()
 
-        if not cleaned:
+        # A title with no letter or digit in it ("***") says nothing: the default.
+        if not any(ch.isalnum() for ch in cleaned):
             return "New conversation"
 
         # Truncate with ellipsis if too long
