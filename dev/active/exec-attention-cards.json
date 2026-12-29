@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 10:21 PST",
+ "as_of": "2026-12-29 10:34 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -35,6 +35,36 @@
    "rank": 1
   },
   {
+   "id": "pm-claude-md-four-rules",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "CIO",
+   "type": "pick",
+   "essence": "Add four short rules to Piper's CLAUDE.md?",
+   "hover": "They live only in agents' memory now, which Claude Code no longer treats as strict.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "From the memory review you asked for; no rush"
+   },
+   "briefing": "A recent Claude Code update made agents' shared memory background reading rather than strict instructions. CIO, Docs and PPM looked for rules that exist only there and matter most: missing one could lose work, expose something private, or tell you something false. Four came out:\n- Say 'landed', 'served' or 'approved' only with evidence for that word, and check before claiming.\n- Silence is not a yes.\n- Never print a whole config file, since addresses in it can carry passwords.\n- To say what happened recently, read the session logs first, then the transcripts, and say which. This one is your own rule.\n\nTo make room, launch commands and ports move to a linked file. Every rule in that section stays, including the ones that protect your keychain; Exec and HOST checked. The file ends up smaller than today.\n\nJanus has a longer card with rules for all your projects, and parts of these four are in it. You can say yes to both: Piper would keep its own copy for sessions that don't run on Amber. Exec recommends 'Add them'.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/memory-only-rules-review-2026-12-29-cio.md",
+   "ctxlabel": "The exact text, in sections 1 and 2 (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Add them",
+      "rec": true
+     },
+     {
+      "label": "Not now"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 2
+  },
+  {
    "id": "pm-fly-rules-record",
    "project": "Piper",
    "poc": "Exec",
@@ -45,7 +75,7 @@
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "No rush, nothing breaks meanwhile; CIO asked again Tue 12-29"
+    "text": "No rush; one of Pard's checks stays red until it's done"
    },
    "briefing": "Pard updated flyctl to 0.5.42 early on 12-28. The record of which flyctl version our Fly rules came from now needs a refresh. Seats aren't allowed to run fly, so CIO can't do it. The script only reads flyctl's version and help text, and sends nothing to Fly. The rules themselves stay in force either way. Paste this whole line in CIO's session: ! python3 scripts/gen-fly-permissions.py --check; python3 scripts/gen-fly-permissions.py; python3 scripts/gen-fly-permissions.py --check",
    "brief": "Pard updated flyctl to 0.5.42. The record of which version our Fly rules came from needs a refresh, and seats aren't allowed to run fly. The script reads only flyctl's version and help text.",
@@ -64,7 +94,7 @@
     "done": "Pasted in CIO's session"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2608-nightly-restart",
@@ -97,7 +127,7 @@
     ]
    },
    "effort": "click",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-audit-notes-boxes",
@@ -127,7 +157,7 @@
     ]
    },
    "effort": "click",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2572-usage-look",
@@ -150,7 +180,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2683-chat-turn",
@@ -173,7 +203,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-session-secret-check",
@@ -210,7 +240,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -245,7 +275,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-2473-looks-2",
@@ -268,7 +298,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2577-rollback-token",
@@ -305,7 +335,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-vision-talk",
@@ -327,7 +357,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-invitation-sent",
@@ -349,7 +379,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-2439-write",
@@ -371,7 +401,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-openai-sitting",
@@ -393,7 +423,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 15
   },
   {
    "id": "pm-2468-sitting",
@@ -415,7 +445,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 15
+   "rank": 16
   },
   {
    "id": "pm-2703-hand-counts",
@@ -444,7 +474,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 16
+   "rank": 17
   },
   {
    "id": "pm-posture-paper",
@@ -466,7 +496,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 17
+   "rank": 18
   },
   {
    "id": "pm-seat-test-key",
@@ -507,7 +537,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 18
+   "rank": 19
   }
  ]
 }
