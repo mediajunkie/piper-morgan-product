@@ -212,6 +212,7 @@ This tracker tracks **CIO-action items** — pending PM decisions, external wait
     - 2 rules to check;
     - 1 rule for Janus.
     Docs read all 293 descriptions but only 4 files in full; how much more to read is my call.
+  - **DONE 12-29 10:10:** page `docs/internal/operations/memory-only-rules-review-2026-12-29-cio.md` (`fe3c6c303d`). Sent to Exec, HOST and Lead, cc Docs and PPM: 01MB1FZX7T0PRS7X99C4W9784F. Janus told (designinproduct `0ce8d0ab4b`). **Waiting on:** xian's yes (clears: xian; asked: 01MB1FZX7T); HOST or Lead on the promotion push check's owner (asked: same). The four CIO hooks are built after xian's yes, so they don't pre-empt his decision on the proposal they belong to; each then goes to HOST for review.
   - **Second input (Exec 01MAZMT4BB):** PPM's pass, `docs/internal/operations/memory-only-rules-review-2026-12-28.md` (6 lines, 5 checks). Merge it with Docs' pass.
     - Both passes name three things to enforce: no code push during a promotion; no empty body on `gh issue edit`; append-only log edits.
     - Only PPM has: silence is not a yes; partner copy; `git stash -u`; HOLD commits on a cycle branch.
