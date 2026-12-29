@@ -42,3 +42,4 @@ max_age_days: 1
 - 12-29: 2894 next slice landed 986ac46252, landing check clean (01MB1AF5GW). Rides next promotion: row 122.
 - 12-29: row 122 written (beta 986ac46252). Open: Web's served rows for the list reply.
 - 12-29: open: Web reads the seat's grant (was archive unasked with the capability off? then a gate failure, mine). 2893 and a third key bare_person_named_values coming for my Custody-Read.
+- 12-29: 2891 builder is Lead (Exec's read, my agreement 01MB1FP1Q9); my part: delete-path read plus the count line, which must return a count only.
