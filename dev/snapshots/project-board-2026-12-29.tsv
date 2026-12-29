@@ -2665,4 +2665,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2894	OPEN	Production	PROD-CONVO - Conversation Reliability	Escape Markdown in the person's own text quoted back in replies: to-do and reminder titles, project names, quoted messages (drains 2886's census ratchet)	owner:lead		
 2896	CLOSED	Production	PROD-CONVO - Conversation Reliability	Readers that do not render Markdown get the title escape as text: saved replies show backslashes; model prompts read them	owner:lead		COMPLETED
 2897	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Docs: beta guides pinned to 0.9.0.0, README capability list, briefing position block	documentation,owner:ppm		
-2898	OPEN	Production	PROD-CONVO - Conversation Reliability	A conversation's sidebar title drops underscores and stars inside words (a_b_c becomes abc)	owner:lead		
+2898	CLOSED	Production	PROD-CONVO - Conversation Reliability	A conversation's sidebar title drops underscores and stars inside words (a_b_c becomes abc)	owner:lead		COMPLETED

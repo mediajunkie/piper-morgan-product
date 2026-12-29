@@ -42,7 +42,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - A served read row names an input that reaches the code on the served road.
   - A product condition can ride a reviewer's gap: say so in the acceptance.
   - Re-run the snapshot if the map comes back unchanged.
-- **Marks owed when each closes:** 2898, 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+- **Marks owed when each closes:** 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
