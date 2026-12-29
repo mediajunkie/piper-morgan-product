@@ -40,6 +40,8 @@ A plan's author writes the gate as a fact about the future ("this waits for X").
 
 ## Graduation
 
+- **Mechanism, 2026-12-29:** `scripts/xian_gate_markers.py` reads PPM's fixed marker in the plan files (`🔒 xian: <the ask>, asked <mail id>`, PPM 01MB1HAR8B) and reports a marker with no `asked` id, or an id not in the mail store, as a finding. Exec runs it at START. It reads the marker, not prose: a phrase-matching script was backtested at the 12-29 audit and flagged 6 lines, none of them an open gate (plan rows carry their history). First run: 0 markers, matching PPM's reading that no asked gate is open.
+
 - **Count first:** at the 2026-12-29 methodology audit, search the live plan files (`docs/internal/planning/production-sprint-*.md`, the operations plans in `docs/internal/operations/`) for gate phrasing ("for xian's yes", "on … word", "waits on", "nothing here is ratified"). For each gate, check that a row or card carries its ask with a date.
 - **Proven when:** a mechanism finds gates with no carried ask before their date. Example: a script that lists gate phrases in plan files beside the cards file and the seats' standing items, run at Exec's START. A third instance found by that mechanism, not by luck, counts as proof.
 - **Removed if:** the audit's count finds every gate carried, and no new instance appears by the next audit.
