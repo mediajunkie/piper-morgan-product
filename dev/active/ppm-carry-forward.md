@@ -32,7 +32,8 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - **2893** follows 2894.
 - **2897** (audit 2895): items 1 (beta guides, Docs) and 2 (homepage capability list, CXO) are open; item 3 is done. Asked in 01MAZXD4KT.
 - **Roadmap v19.5** written 12-28. Refresh it by 01-11 (the 14-day line).
-- **2891** (personality_profiles table drop): buildable; builder being settled (Exec 01MB1FG9XJ proposes Lead, with Arch reviewing the migration and HOST reading the delete path; Lead or Arch answers). xian has not been asked for the beta row count. When it's built, the builder mails Exec the read-only line, HOST reads it, and Exec asks xian. Builder, then row count: not PPM's to clear.
+- **2238 (Notion on hosted), key: 2238-xian-staging-read, Filed 2026-12-29:** at sprint 6 start, mail Exec to put the staging served read to xian (seats can't hold a Notion key). CIO R21 asked.
+- **2891** (personality_profiles table drop): buildable; builder Lead (settled 12-29: Lead 01MB1G2NZ3, label owner:lead; Arch reviews the migration, HOST the delete path). xian has not been asked for the beta row count. When it's built, the builder mails Exec the read-only line, HOST reads it, and Exec asks xian. Builder, then row count: not PPM's to clear.
 - **Memory-only rules review:** CIO's (Exec 01MAZMT4BB). Do nothing more on it.
 - **Closed and marked 12-28 (15):** 2875, 2879, 2881, 2849, 2852, 2850, 2858, 2885, 2880, 2882, 2889, 2887, 2888, 2884, 2892. Placed 12-28: 2882 to 2889, 2891 to 2894, 2896, 2897.
 - **Lessons 12-28:**
