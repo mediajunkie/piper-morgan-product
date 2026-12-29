@@ -10,7 +10,7 @@ Current version: **v0.9.0.1 private beta** · [pipermorgan.ai](https://pipermorg
 
 ## What Piper Morgan does
 
-Piper Morgan is a conversational PM assistant that connects to the tools a product manager already uses — GitHub, Notion, Slack, Google Calendar — and helps make sense of them together. Ask it what's blocking the sprint, surface what needs attention today, or get a morning standup that says what's actually happening rather than what the last person to update a ticket said was happening.
+Piper Morgan is a conversational PM assistant that connects to the tools a product manager already uses and helps make sense of them together. In the beta it reads your GitHub and your Google Calendar (the calendar is read-only); Slack is not a beta feature. Ask it what's blocking the sprint, surface what needs attention today, or get a morning standup that says what's actually happening rather than what the last person to update a ticket said was happening.
 
 It's built by a team of AI agents working alongside a human PM. That's both the product and the point.
 
@@ -37,7 +37,7 @@ Not in the beta yet? You can follow along at [pipermorgan.ai](https://pipermorga
 - **Conversational interface** — natural language for PM tasks; Piper tracks context across a conversation so you don't repeat yourself
 - **GitHub integration** — issue triage, status, prioritization, cross-feature patterns
 - **Morning standup** — honest assembly from live sources, with explicit provenance (no hallucinated progress)
-- **Integrations** — GitHub, Notion, Slack, Google Calendar; connector architecture (RECONNECT) actively extending
+- **Integrations** — GitHub and Google Calendar (read-only) work in the beta; Slack is not a beta feature; connector architecture (RECONNECT) actively extending
 - **Radar** — structured display layer for the objects Piper tracks (WorkItems, Documents, People, Conversations)
 - **Trust-gating** — proactive skills surface when invited; consequential actions require explicit confirmation
 - **Per-user key routing and field encryption** — credentials isolated per user, secrets encrypted at rest (AES-256-GCM)
