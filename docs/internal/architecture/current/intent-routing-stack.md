@@ -7259,6 +7259,20 @@ The chat page renders a reply as Markdown, so a title such as `*urgent* call` or
   idempotent.
 - `markdown_literal` joins runs of whitespace into one space, as the page would show
   them. The stored title is untouched.
+- **Readers (2026-12-28, issue 2896; Arch, mail 01MAZWGE7AMCDXYRYT0ZBT3P1S).** The
+  escape is in the reply's text, and the reply is stored that way because the chat page
+  renders the stored turn. Every reader that does not render Markdown takes the escapes
+  off first with `reminder_copy.plain_text`: the shared history builder
+  (`conversation_context.build_recent_history`, so the floor's and the slot extractor's
+  prompts), the router's view of a pending question (`snapshot_assembly.py`), the
+  dropped-confirm title recovery (`dropped_confirm.note_from_ask`), a saved reply
+  (`web/api/routes/artifacts.py`) and the document prompts. Slack's slash commands go
+  through the converter like every other Slack path. `plain_text` resolves backslash
+  escapes as a Markdown renderer does, outside code spans and fenced blocks; it is not
+  a Markdown-to-text converter. A census in
+  `tests/unit/services/intent_service/test_plain_readers_2896.py` lists every read of
+  a stored reply or stored question under `services/` and `web/`; a new read fails
+  there until it says which form it wants.
 
 ## Pointers
 

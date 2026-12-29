@@ -728,6 +728,8 @@ def build_recent_history(
     got a response) is therefore also excluded; acceptable, since its
     response-less record can't ground an antecedent the user saw.
     """
+    from services.intent_service.reminder_copy import plain_text
+
     if not session_id:
         return []
     history: list[dict[str, str]] = []
@@ -740,7 +742,9 @@ def build_recent_history(
             if turn.message:
                 history.append({"role": "user", "content": turn.message})
             if turn.response:
-                history.append({"role": "assistant", "content": turn.response})
+                # Issue 2896: the stored reply holds the page's Markdown escapes; a
+                # prompt gets each title as the person typed it.
+                history.append({"role": "assistant", "content": plain_text(turn.response)})
     except Exception as e:  # silent-ok: degrades to no-history, but LOGGED — silently empty history is the floor-amnesia shape (#1596); the LLM loses the whole conversation with no trace (#1423 3b)
         logger.warning("conversation_history_assembly_failed", error=str(e))
         return []

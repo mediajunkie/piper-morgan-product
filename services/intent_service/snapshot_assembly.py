@@ -55,6 +55,7 @@ from typing import Any, Optional, Set, Tuple
 
 import structlog
 
+from services.intent_service.reminder_copy import plain_text
 from services.intent_service.session_snapshot import SessionSnapshot
 
 logger = structlog.get_logger(__name__)
@@ -106,7 +107,9 @@ async def assemble_session_snapshot(
             pending_offer_kind = pending_action.get("kind") or None
             # The rendered ask the arm site stored (#1665; see module docstring).
             question = offer.get("question") or pending_action.get("question")
-            pending_offer_question = question if isinstance(question, str) else None
+            # Issue 2896: the stored ask is as the page shows it, escapes included.
+            # The router reads it as text, so it gets each title as typed.
+            pending_offer_question = plain_text(question) if isinstance(question, str) else None
             # #1664: confirm-ness derives from the offer KIND (the #1650
             # confirm-kind table, one home in destructive_confirm) — never
             # from the carrier workflow_type, which the open repo question

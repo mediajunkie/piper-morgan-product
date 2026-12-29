@@ -23,6 +23,7 @@ from services.auth.jwt_service import JWTClaims
 from services.database.repositories import ArtifactRepository
 from services.database.session_factory import AsyncSessionFactory
 from services.domain.models import Artifact, ArtifactSourceType
+from services.intent_service.reminder_copy import plain_text
 from services.mux.lifecycle import LifecycleState
 
 logger = structlog.get_logger()
@@ -59,7 +60,9 @@ async def save_artifact(
     Returns the saved artifact's id + metadata. The user-deliberate save marks it
     RATIFIED in the lifecycle (a kept artifact, not an emergent draft).
     """
-    content = (body.content or "").strip()
+    # Issue 2896: the page posts the reply's text, which holds the Markdown escapes the
+    # chat page needs. A saved file is read as text, so each title is saved as typed.
+    content = plain_text((body.content or "").strip())
     if len(content) < _MIN_SAVE_LEN:
         raise UserFacingHTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail=NOTHING_TO_SAVE_LINE

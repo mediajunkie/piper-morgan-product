@@ -29,6 +29,7 @@ from services.database.connection import db
 from services.database.models import UploadedFileDB
 from services.database.session_factory import AsyncSessionFactory
 from services.file_context.storage import read_file_from_storage  # #1306: the single byte-read seam
+from services.intent_service.reminder_copy import plain_text
 from services.knowledge_graph.document_service import get_document_service
 from services.llm.clients import llm_client
 from services.utils.markdown_formatter import has_markdown_formatting
@@ -114,8 +115,10 @@ async def handle_analyze_document(file_id: str, user_id: str) -> Dict:
             if artifact is not None:
                 from services.file_context.artifact_view import artifact_filename
 
+                # Issue 2896: a reply saved before the save path stripped the page's
+                # Markdown escapes may still hold them; the analyzer reads plain text.
                 analysis_result = await _doc_analyzer.analyze_text(
-                    artifact.content or "", source_id=artifact.id, user_id=user_id
+                    plain_text(artifact.content or ""), source_id=artifact.id, user_id=user_id
                 )
                 return {
                     "file_id": artifact.id,
@@ -719,7 +722,12 @@ async def handle_reference_in_conversation(
     if conversation_history:
         recent_messages = conversation_history[-5:]  # Last 5 messages
         conversation_context = "\n".join(
-            [f"{msg.get('role', 'user')}: {msg.get('content', '')}" for msg in recent_messages]
+            # Issue 2896: history supplied by the page can hold a reply's Markdown
+            # escapes; the prompt gets each title as typed.
+            [
+                f"{msg.get('role', 'user')}: {plain_text(msg.get('content', ''))}"
+                for msg in recent_messages
+            ]
         )
 
     # 4. Build synthesis prompt
