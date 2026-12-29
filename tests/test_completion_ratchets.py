@@ -98,6 +98,55 @@ def test_silent_death_ratchet():
 
 
 @pytest.mark.smoke
+def test_unescaped_quoted_values_ratchet():
+    """Issue 2886 (Arch, mail 01MAZGTDYX7YMB72QS41YFHHEB): values written between
+    quotation marks in ``services/`` and ``web/`` without ``markdown_literal``, counted
+    from the syntax tree, may only decrease. A builder that starts calling the function
+    lowers the ceiling in the same commit (issues 2894 and 2893 each do)."""
+    _assert_ratchet(
+        "unescaped_quoted_values",
+        _script_count("check_unescaped_quoted_values.py"),
+        "write the value through reminder_copy.markdown_literal, or, if it is not a "
+        "person's text in a Markdown reply, add it to NOT_A_PERSONS_TEXT in "
+        "scripts/check_unescaped_quoted_values.py with the reason on its line",
+    )
+
+
+def test_unescaped_quoted_values_allow_list_is_live_and_reasoned():
+    """Issue 2886: every allow-list entry matches live sites, exactly as many as it
+    says, and carries a reason. A stale entry would hide a new site under an old name."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        import check_unescaped_quoted_values as census
+    finally:
+        sys.path.pop(0)
+    _counted, live = census.split(census.census())
+    declared = {key: n for key, (n, _why) in census.NOT_A_PERSONS_TEXT.items()}
+    assert dict(live) == declared, "allow-list entries and live sites differ"
+    assert all(len(why) > 20 for _n, why in census.NOT_A_PERSONS_TEXT.values())
+
+
+def test_the_quoted_value_census_sees_a_planted_site_and_skips_an_escaped_one():
+    """Issue 2886: the census is tested on source it has not seen, so an empty or
+    blind walk cannot pass for a clean tree."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        import check_unescaped_quoted_values as census
+    finally:
+        sys.path.pop(0)
+    source = (
+        "def a(title):\n"
+        "    return f'Delete \"{title}\"?'\n"
+        "def b(title):\n"
+        "    return f'Delete \"{markdown_literal(title)}\"?'\n"
+        "T = 'Keep \"{name}\"?'\n"
+        "def c(n):\n"
+        "    return f'{n} items'\n"
+    )
+    assert census.sites_in(source) == [(2, "title"), (5, "{name}")]
+
+
+@pytest.mark.smoke
 def test_session_scope_fresh_calls_ratchet():
     """Issue 2582 step 3 (Arch, mail 01MAAF66KM8SAZ2TJTPA73W2M8): uses of the per-call
     engine scope in services/ and web/, counted from the syntax tree, may only decrease.

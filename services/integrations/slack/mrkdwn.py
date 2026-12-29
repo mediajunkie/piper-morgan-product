@@ -21,9 +21,21 @@ aside before the other steps and written back at the end without its backslash
 as typed on Slack too.
 
 Without this adapter, Slack shows literal ``**`` / ``#`` clutter (PM confirmed
-on a live mobile test, #1227). The converter is **idempotent** and safe on
-plain text (no formatting → unchanged), and code spans/blocks are protected
-from every transform.
+on a live mobile test, #1227). The converter is safe on plain text (no formatting
+→ unchanged), and code spans/blocks are protected from every transform.
+
+It is **not idempotent, and is run once per message** (issue 2886, measured): it is
+called in the Slack client's two send paths and nowhere else. A second pass over
+its own output would change it in two ways. Its own bold (``**x**`` → ``*x*``) and
+header lines would be read as italic (``*x*`` → ``_x_``); this was so before issue
+2886, though this docstring said "idempotent". And an escaped character, written
+back bare by the first pass, would be read as formatting (``\\*urgent\\*`` →
+``*urgent*`` → ``_urgent_``). Never run it over its own output.
+
+**Known limit (issue 2886; Arch, CXO, PPM and HOST, 2026-12-28):** Slack has no
+escape of its own, so a title wrapped in paired ``*``, ``_``, ``~`` or backticks
+arrives as typed and Slack then formats it (bold, italic, strike, code). The other
+way is an invisible character inside the person's own text, which was refused.
 """
 
 from __future__ import annotations
@@ -46,7 +58,8 @@ _SLACK_ENTITY = {"&": "&amp;", "<": "&lt;", ">": "&gt;"}
 
 
 def markdown_to_mrkdwn(text: str) -> str:
-    """Convert GitHub-flavored markdown to Slack mrkdwn. Idempotent."""
+    """Convert GitHub-flavored markdown to Slack mrkdwn. Run it once per message:
+    it is not idempotent (see the module docstring)."""
     if not text:
         return text
 

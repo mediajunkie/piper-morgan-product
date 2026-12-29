@@ -113,3 +113,32 @@ def test_the_converter_knows_every_character_the_escape_writes():
 def test_text_with_no_escape_is_unchanged_by_the_step():
     for text in ["plain", "50% off & more", "path\\to\\file", "x \\n y"]:
         assert markdown_to_mrkdwn(text) == text
+
+
+def test_a_second_pass_reads_an_escaped_character_as_formatting():
+    """The docstring's claim, tested (Arch, mail 01MAZGTDYX7YMB72QS41YFHHEB). Nothing
+    runs the converter twice today; this pin is here for whoever adds a caller."""
+    once = markdown_to_mrkdwn(markdown_literal("*urgent*"))
+    assert once == "*urgent*"
+    assert markdown_to_mrkdwn(once) == "_urgent_"
+
+
+@pytest.mark.parametrize(
+    "text, once, twice",
+    [
+        ("**bold**", "*bold*", "_bold_"),
+        ("# Head", "*Head*", "_Head_"),
+    ],
+)
+def test_a_second_pass_reads_the_converters_own_bold_as_italic(text, once, twice):
+    """Measured while writing the pin above, and true on main before issue 2886: the
+    module said "idempotent" and was not, for bold and for header lines. Pinned as it
+    is, so the docstring's "run it once" is a tested statement."""
+    assert markdown_to_mrkdwn(text) == once
+    assert markdown_to_mrkdwn(once) == twice
+
+
+@pytest.mark.parametrize("text", ["*it*", "- item", "[a](https://x.test)", "plain", "`code`"])
+def test_what_a_second_pass_leaves_alone(text):
+    once = markdown_to_mrkdwn(text)
+    assert markdown_to_mrkdwn(once) == once
