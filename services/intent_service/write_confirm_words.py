@@ -32,6 +32,8 @@ from typing import Any, Awaitable, Callable, Dict, Optional
 import structlog
 from sqlalchemy.exc import SQLAlchemyError
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = structlog.get_logger(__name__)
 
 # CXO 11-06 (verbatim). A statement: nothing is armed (the #1730 ratchet).
@@ -233,7 +235,7 @@ async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
         )
         return WriteAsk(
             words=ConfirmWords(
-                question=f'Add "{named}" to {project.name}? (yes/no)',
+                question=f'Add "{markdown_literal(named)}" to {project.name}? (yes/no)',
                 summary=f'add "{named}" to {project.name}',
             )
         )
@@ -243,7 +245,7 @@ async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
     bind_write_values(intent, "create_todo", text=named)
     return WriteAsk(
         words=ConfirmWords(
-            question=f'Add "{named}" to your to-dos? (yes/no)',
+            question=f'Add "{markdown_literal(named)}" to your to-dos? (yes/no)',
             summary=f'add "{named}" to your to-dos',
         )
     )
@@ -286,7 +288,7 @@ async def _dated_create_todo_ask(
     return WriteAsk(
         words=ConfirmWords(
             question=(
-                f'Add "{title}" to your to-dos, '
+                f'Add "{markdown_literal(title)}" to your to-dos, '
                 f"{due_words(due, this_year, await handlers._person_today(todo_user, due))}? (yes/no)"
             ),
             summary=f'add "{title}" to your to-dos',
@@ -347,7 +349,7 @@ def reminder_confirm_words(text: str, when: str, decline: Optional[str] = None) 
     """The reminder's one yes/no question, for both places that ask it: here, when
     the message carried the time, and after the time answer on issue 2802's road."""
     return ConfirmWords(
-        question=f'Set a reminder "{text}" for {when}? (yes/no)',
+        question=f'Set a reminder "{markdown_literal(text)}" for {when}? (yes/no)',
         summary=f'set a reminder "{text}" for {when}',
         decline=decline,
     )
@@ -437,7 +439,7 @@ async def add_project_write_ask(request: WriteAskRequest) -> WriteAsk:
         bind_write_values(intent, "add_project", name=name)
         return WriteAsk(
             words=ConfirmWords(
-                question=f'Add a project called "{name}"? (yes/no)',
+                question=f'Add a project called "{markdown_literal(name)}"? (yes/no)',
                 summary=f'add a project called "{name}"',
             )
         )
@@ -550,7 +552,7 @@ async def create_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
     return WriteAsk(
         words=ConfirmWords(
             question=(
-                f'Create an issue titled "{title}" in {repository}? (yes/no) '
+                f'Create an issue titled "{markdown_literal(title)}" in {repository}? (yes/no) '
                 f"{ISSUE_ASK_TODO_HINT}"
             ),
             summary=f'create an issue titled "{title}" in {repository}',

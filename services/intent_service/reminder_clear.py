@@ -78,6 +78,7 @@ from uuid import UUID
 import structlog
 
 from services.intent_service.released_question import note_read_claimed, note_released
+from services.intent_service.reminder_copy import markdown_literal
 from services.shared_types import EffectClass
 
 logger = structlog.get_logger(__name__)
@@ -1421,7 +1422,7 @@ async def maybe_handle_clear_family(
                 # ones the assistant believed did not exist (#1738's
                 # mechanism). The target set is the user's own active
                 # reminders/todos — bounded and theirs; GatherOutcome §5b.
-                names = ", ".join(f"'{t.text}'" for t in targets)
+                names = ", ".join(f"'{markdown_literal(t.text)}'" for t in targets)
                 logger.info(
                     "reminder_clear_named_target_unmatched",
                     wanted=ask.named_target,
@@ -1434,7 +1435,7 @@ async def maybe_handle_clear_family(
                     # mind" is a decline only at the acceptance seam, which
                     # exists only when something is armed; both were untrue here.
                     statement = (
-                        f"I couldn't confidently match '{ask.named_target}' to exactly one "
+                        f"I couldn't confidently match '{markdown_literal(ask.named_target)}' to exactly one "
                         f"{ask.noun} — you don't have any right now."
                     )
                     offer_service = getattr(intent_service, "workflow_offer_service", None)
@@ -1456,7 +1457,7 @@ async def maybe_handle_clear_family(
                         },
                     )
                 question = (
-                    f"I couldn't confidently match '{ask.named_target}' to exactly one "
+                    f"I couldn't confidently match '{markdown_literal(ask.named_target)}' to exactly one "
                     f"{ask.noun} — you have: {names}."
                     # #1920 exit (CXO's copy, 2026-10-02): the user learns they
                     # can bail BEFORE failing once; "never mind" is the one
@@ -1770,7 +1771,7 @@ async def _act_on_resolved_targets(
     # however the set was reached (a named position, a name, or the whole list).
     line_texts = list(dict.fromkeys(texts))
     if len(line_texts) == 1:
-        lead = f'"{line_texts[0]}"' + (f" (×{len(ids)})" if len(ids) > 1 else "")
+        lead = f'"{markdown_literal(line_texts[0])}"' + (f" (×{len(ids)})" if len(ids) > 1 else "")
         question = variant_one_question(verb, noun, lead=lead)
     else:
         question = (
@@ -2292,7 +2293,7 @@ def overdue_subset_question(texts: List[str]) -> str:
     over only the overdue candidates after "the overdue one" named several. The ONE
     place this sentence lives; same shape as the 2723 "None of these is overdue" line,
     and it does not offer "the overdue one" as an answer form."""
-    names = ", ".join(f"'{t}'" for t in texts)
+    names = ", ".join(f"'{markdown_literal(t)}'" for t in texts)
     return (
         "More than one of these is overdue"
         + (f" — you have: {names}. " if names else ". ")
@@ -2613,7 +2614,7 @@ async def _handle_pick_target_turn(
         note_released()  # issue 2746
         return None  # second unresolved turn in a row — release, no loop
 
-    names = ", ".join(f"'{t}'" for t in texts)
+    names = ", ".join(f"'{markdown_literal(t)}'" for t in texts)
     if none_overdue(text, due_iso, noun, user_today, user_zone):
         # Issue 2723 (CXO): the phrase was understood; the answer is that nothing is.
         question = (
@@ -3445,7 +3446,7 @@ async def run_reminder_clear_pick_target_workflow(
         return None
     texts = payload.get("clear_target_texts") or []
     # #1665: the re-armed record's open question is this turn's re-ask copy.
-    names = ", ".join(f"'{t}'" for t in texts)
+    names = ", ".join(f"'{markdown_literal(t)}'" for t in texts)
     question = (
         f"Just so I get it right — you have: {names}. " if names else ""
     ) + "Which one do you mean?"

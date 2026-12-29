@@ -82,6 +82,7 @@ from services.intent_service.reminder_copy import (
     copy_noun,
     delete_confirm_question,
     delete_summary_phrase,
+    markdown_literal,
     said_noun,
 )
 
@@ -420,7 +421,7 @@ class TodoDeleteGate:
 def named_line_no_match(named: str) -> str:
     """CXO 11-06 18:32: a name that matches no line of the list just shown."""
     return (
-        f'I couldn\'t find a to-do called "{named}", so nothing was changed. '
+        f'I couldn\'t find a to-do called "{markdown_literal(named)}", so nothing was changed. '
         'Say "show my to-dos" to see them.'
     )
 
@@ -1104,7 +1105,7 @@ async def build_todo_delete_confirmation(
             # didn't-find in todo/reminder vocabulary, nothing armed.
             return TodoDeleteGate(
                 clarification=(
-                    f'I can\'t find "{referent.text}" anymore — it may already have been '
+                    f'I can\'t find "{markdown_literal(referent.text)}" anymore — it may already have been '
                     "removed. Say 'show my to-dos' to see the list — nothing has been deleted."
                 )
             )

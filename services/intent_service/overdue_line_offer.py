@@ -39,6 +39,8 @@ from uuid import UUID
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = structlog.get_logger(__name__)
 
 OVERDUE_LINE_OFFER_KIND = "todo_overdue_line_offer"
@@ -59,7 +61,7 @@ def none_overdue_sentence(text: str, count: int, tag: str) -> str:
     """2794's sentence, kept first: it tells the person why their answer did not do
     what they said. ``Neither of the 2 "review prs" (no due date) is overdue.``"""
     lead = "Neither" if count == 2 else "None"
-    return f'{lead} of the {count} "{text}" ({tag}) is overdue.'
+    return f'{lead} of the {count} "{markdown_literal(text)}" ({tag}) is overdue.'
 
 
 def offer_question(line_number: Optional[int], copies: int, was_due: str) -> str:
@@ -103,7 +105,7 @@ def declined_line(text: str, count: int, line_number: Optional[int], tag: str) -
     every = "both" if count == 2 else f"all {count}"
     where = f"on line {line_number}" if line_number is not None else f"({tag})"
     return (
-        f'Okay — nothing has been changed. Of the {count} "{text}" {where}, '
+        f'Okay — nothing has been changed. Of the {count} "{markdown_literal(text)}" {where}, '
         f"complete one, or {every}?"
     )
 
@@ -280,7 +282,7 @@ async def _accept(
     if not rows:
         return {
             "message": (
-                f'I can\'t find "{title}" on your list anymore. '
+                f'I can\'t find "{markdown_literal(title)}" on your list anymore. '
                 "Say 'show my to-dos' to see the list — nothing has been changed."
             ),
             "intent_data": _data(line_target_gone=True),

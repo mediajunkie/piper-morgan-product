@@ -14,6 +14,8 @@ from typing import Any, List, Optional
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = structlog.get_logger(__name__)
 
 MAX_NAMED = 3
@@ -35,8 +37,8 @@ def render_due_reminder_line(rows: List[Any], tz_name: str) -> str:
     items = [(str(r.text), _when(r.reminder_date, tz_name)) for r in rows]
     if len(items) == 1:
         text, when = items[0]
-        return f'Reminder: "{text}" came due {when}.'
-    named = ", ".join(f'"{t}" ({w})' for t, w in items[:MAX_NAMED])
+        return f'Reminder: "{markdown_literal(text)}" came due {when}.'
+    named = ", ".join(f'"{markdown_literal(t)}" ({w})' for t, w in items[:MAX_NAMED])
     more = len(items) - MAX_NAMED
     tail = f", and {more} more." if more > 0 else "."
     return f"Reminders that came due: {named}{tail}"

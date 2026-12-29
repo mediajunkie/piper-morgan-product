@@ -146,17 +146,21 @@ def test_the_shared_history_hands_a_prompt_the_title_as_typed():
         conversation_context.clear_context(session, user_id=user)
 
 
-@pytest.mark.parametrize("escaped_builder", [False, True])
-def test_a_dropped_confirm_recovers_the_title_as_typed_and_escapes_it_once(escaped_builder):
-    """The title is sliced out of the stored question. Whether or not the question's
-    builder escapes it (it does not today; issue 2894 will), the note holds the title
-    as typed and its line escapes it once."""
+def test_a_dropped_confirm_recovers_the_title_as_typed_and_escapes_it_once():
+    """The title is sliced out of the stored question. Whether the question's builder
+    escapes it (the complete confirm does, since issue 2894) or not (the delete confirm,
+    a template, does not yet), the note holds the title as typed and its line escapes it
+    once.
+
+    Issue 2894 changed this test: it was parametrised over handing each builder a raw
+    or an already-escaped title, to stand in for a builder that escapes. The complete
+    builder now escapes for itself, so the stand-in would escape twice; the test hands
+    both builders the raw title and reads what each really stores."""
     title = "*urgent* call"
-    shown = markdown_literal(title) if escaped_builder else title
-    for ask, verb in (
-        (complete_confirm_question(shown), "marked"),
-        (delete_confirm_question(shown, "todo"), "deleted"),
-    ):
+    complete_ask = complete_confirm_question(title)
+    delete_ask = delete_confirm_question(title, "todo")
+    assert markdown_literal(title) in complete_ask
+    for ask, verb in ((complete_ask, "marked"), (delete_ask, "deleted")):
         note = dropped_confirm.note_from_ask(ask)
         assert note is not None and note.titles == (title,)
         assert f'"{markdown_literal(title)}"' in str(note) and verb in str(note)

@@ -106,6 +106,7 @@ import structlog
 from services.intent_service.released_question import note_read_claimed, note_released
 from services.intent_service.reminder_copy import (
     kind_words,
+    markdown_literal,
     nothing_left_sentence,
     overflow_line,
     paragraph_line,
@@ -274,7 +275,7 @@ def _clear_set_lead(
             suffixes=[f" ({count} items)" if count > 1 else "" for _, count in collapsed],
         )
     if n == 1:
-        lead = f'You want to clear the {noun_word(noun)} "{picked_texts[0]}".'
+        lead = f'You want to clear the {noun_word(noun)} "{markdown_literal(picked_texts[0])}".'
     else:
         lead = f"You want to clear {n} {noun_plural(noun)}: {_title_phrase(picked_texts)}."
     if leaving:
@@ -423,7 +424,7 @@ def _render_unresolved_reply(
     else:
         name = first[5:].strip() if first.lower().startswith("name:") else first
         # Issue 2823: complete's ruled head (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ).
-        head = f'I couldn\'t find a to-do called "{name}". You have:'
+        head = f'I couldn\'t find a to-do called "{markdown_literal(name)}". You have:'
     lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
     if len(listing_pool) > 10:
         lines.append(overflow_line(len(listing_pool) - 10))
