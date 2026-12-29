@@ -51,6 +51,7 @@ from services.intent_service.reminder_clear import (
     run_reminder_clear_correction_workflow,
     run_reminder_clear_pick_target_workflow,
 )
+from services.intent_service.reminder_copy import markdown_literal
 from services.intent_service.standup_todo_offer import (
     run_standup_complete_todo_workflow,
 )
@@ -875,13 +876,17 @@ async def run_create_todo_workflow(
                     due,
                     due_year,
                 )
-                unarmed = _attach.NOT_FOUND_UNARMED_LINE.format(name=resolution.name)
+                unarmed = _attach.NOT_FOUND_UNARMED_LINE.format(
+                    name=markdown_literal(resolution.name)
+                )
                 data["project_not_found"] = True
             else:
                 record = _attach.build_no_projects_offer(
                     principal, resolution.name, titles, priority, original, due, due_year
                 )
-                unarmed = _attach.NO_PROJECTS_UNARMED_LINE.format(name=resolution.name)
+                unarmed = _attach.NO_PROJECTS_UNARMED_LINE.format(
+                    name=markdown_literal(resolution.name)
+                )
                 data["project_not_found"] = True
             if not _attach.arm_pick(intent_service, record, session_id, user_id):
                 # No store to hold the question: say so rather than ask a question

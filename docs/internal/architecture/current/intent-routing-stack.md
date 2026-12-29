@@ -7252,6 +7252,22 @@ The chat page renders a reply as Markdown, so a title such as `*urgent* call` or
   Markdown reply (a model prompt, a metric line, a header, HTML, code's own example
   phrasings) are in the script's allow-list, each with its reason. Issues 2894 (the
   person's own text) and 2893 (GitHub and calendar titles) lower the count.
+- **Templates and stored summaries (2026-12-29, issue 2894; Arch, mail
+  01MAZVHE2BKC88P8RG1CVPN78T).** Two kinds of site are escaped somewhere the walk
+  cannot see, and the script checks each itself before leaving it off the count:
+  - a worded constant (`'Delete the {noun} "{title}"?'`) is escaped where it is
+    filled. `ESCAPED_AT_FORMAT` names each such constant and the files that fill it; it
+    leaves the count only while every `.format` call on it, in any file, passes each
+    quoted field as `markdown_literal(...)` and nothing else reads the constant
+    (`tests/unit/services/intent_service/test_template_format_calls_2894.py`). A
+    template handed to another function and filled there is in `ESCAPED_BY_PARAMETER`.
+  - a confirm's summary ("delete the to-do "x"") is stored raw, because the router
+    reads it as plain text, and is escaped whole at each line that echoes it into a
+    reply: the decline sentence, the close and reopen question, the "Heads up" line.
+    The builders are allow-listed as `STORED_SUMMARY`;
+    `tests/unit/services/intent_service/test_summary_echo_2894.py` pins that every echo
+    goes through `markdown_literal` and that code's own words in a summary hold no
+    `_`, `*`, `[` or backtick, so the escape changes only the person's text.
 - **Slack:** `services/integrations/slack/mrkdwn.py` is the one seam for Slack text. It
   writes each escaped character back as typed, since Slack has no backslash escape.
   Known limit, ruled by Arch, CXO, PPM and HOST: a title wrapped in paired `*`, `_`, `~`

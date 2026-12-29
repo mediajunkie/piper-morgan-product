@@ -28,6 +28,7 @@ from services.integrations.integration_status_service import (
     offered_connector_names,
     offered_connectors,
 )
+from services.intent_service.reminder_copy import markdown_literal
 from services.plugins import get_plugin_registry
 from services.shared_types import IntentCategory as IntentCategoryEnum
 from services.user_context_service import user_context_service
@@ -6420,7 +6421,7 @@ What would you like to set up first?"""
             project = await _lra.find_link_project(project_name, str(user_id))
             if project is None:
                 return _reply(
-                    PROJECT_NOT_FOUND_LINE.format(name=project_name),
+                    PROJECT_NOT_FOUND_LINE.format(name=markdown_literal(project_name)),
                     {"project_name": project_name, "error": "project_not_found"},
                     False,
                 )
@@ -6493,7 +6494,7 @@ What would you like to set up first?"""
             project = await project_repo.find_by_name(name=project_name, owner_id=user_id)
             if not project:
                 return {
-                    "message": PROJECT_NOT_FOUND_LINE.format(name=project_name),
+                    "message": PROJECT_NOT_FOUND_LINE.format(name=markdown_literal(project_name)),
                     "intent": {
                         "category": IntentCategoryEnum.PORTFOLIO.value,
                         "action": "link_repo",

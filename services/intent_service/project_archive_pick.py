@@ -36,6 +36,8 @@ from typing import Any, Dict, List, Optional
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = structlog.get_logger(__name__)
 
 PROJECT_ARCHIVE_PICK_KIND = "project_archive_pick_question"
@@ -170,7 +172,9 @@ def build_pick_offer(principal: Optional[str], projects: List[Any], original_mes
             "original_message": original_message,
             "summary": "pick which project to archive",
         },
-        "decline_message": PICK_DECLINE_LINE.format(name=names[0] if names else ""),
+        "decline_message": PICK_DECLINE_LINE.format(
+            name=markdown_literal(names[0] if names else "")
+        ),
     }
 
 
@@ -182,7 +186,9 @@ def build_confirm_offer(
     name = str(project.name)
     return {
         "workflow_type": PROJECT_ARCHIVE_CONFIRM_WORKFLOW,
-        "question": NEAR_MATCH_QUESTION.format(typed=typed, name=name),
+        "question": NEAR_MATCH_QUESTION.format(
+            typed=markdown_literal(typed), name=markdown_literal(name)
+        ),
         "pending_action": {
             "kind": PROJECT_ARCHIVE_CONFIRM_KIND,
             "action": PROJECT_ARCHIVE_CONFIRM_WORKFLOW,
@@ -192,7 +198,7 @@ def build_confirm_offer(
             "original_message": original_message,
             "summary": f'archive the project "{name}"',
         },
-        "decline_message": PICK_DECLINE_LINE.format(name=name),
+        "decline_message": PICK_DECLINE_LINE.format(name=markdown_literal(name)),
     }
 
 
@@ -232,7 +238,7 @@ async def archive_by_name(
     if archived:
         name = str(archived[0].name)
         return {
-            "message": ALREADY_ARCHIVED_LINE.format(name=name),
+            "message": ALREADY_ARCHIVED_LINE.format(name=markdown_literal(name)),
             "intent": {
                 "category": category,
                 "action": "archive_project",
@@ -262,7 +268,7 @@ async def archive_by_name(
         }
     searched = display_name(capture)
     return {
-        "message": NOT_FOUND_LINE.format(name=searched),
+        "message": NOT_FOUND_LINE.format(name=markdown_literal(searched)),
         "intent": {
             "category": category,
             "action": "project_not_found",
@@ -280,7 +286,9 @@ async def _archive_one(portfolio_service: Any, project: Any, user_id: str) -> Di
     result = await portfolio_service.archive_project(project_id=str(project.id), user_id=user_id)
     done = result.status == PortfolioActionResult.SUCCESS
     return {
-        "message": ARCHIVED_LINE.format(name=project.name) if done else result.message,
+        "message": ARCHIVED_LINE.format(name=markdown_literal(project.name))
+        if done
+        else result.message,
         "intent": {
             "category": IntentCategory.PORTFOLIO.value,
             "action": "archive_project",
@@ -404,7 +412,9 @@ async def run_clarify_project_archive_pick_workflow(
         "workflow_type": PROJECT_ARCHIVE_PICK_WORKFLOW,
         "question": question,
         "pending_action": dict(payload),
-        "decline_message": PICK_DECLINE_LINE.format(name=names[0] if names else ""),
+        "decline_message": PICK_DECLINE_LINE.format(
+            name=markdown_literal(names[0] if names else "")
+        ),
     }
     intent_service.workflow_offer_service.set_pending_offer(session_id, record, user_id=user_id)
     return {

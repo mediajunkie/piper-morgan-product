@@ -696,9 +696,6 @@ ANALYZE_REPOSITORY_DEFAULT_LEAD = "Looking at {repository}, your default reposit
 #: #2270 (CXO 11-08): an answer that was a project name binds that project's repo, and
 #: the reply says so first (code-rendered; the same exact-match strip applies).
 ANALYZE_REPOSITORY_PROJECT_LEAD = "Looking at {repository}, the repository linked to {project}."
-#: #2270 (CXO 20:5x): a word/word that failed to read and isn't on the account opens
-#: the armed repo question with this sentence.
-ANALYZE_REPOSITORY_NOT_FOUND_LEAD = 'I couldn\'t find "{pair}" among your repositories.'
 #: How many open issues the curated read carries to the floor.
 ANALYZE_REPOSITORY_ISSUE_CAP = 20
 
@@ -6643,6 +6640,7 @@ class IntentService:
             )
 
         from services.intent_service.repo_clarification import (
+            analyze_not_found_lead,
             extract_natural_repo_name,
             resolve_repo_name,
         )
@@ -6659,7 +6657,7 @@ class IntentService:
                     intent,
                     workflow_id,
                     session_id,
-                    lead=ANALYZE_REPOSITORY_NOT_FOUND_LEAD.format(pair=named),
+                    lead=analyze_not_found_lead(named),
                 )
             ask = await self._ask_for_repository(
                 intent,
@@ -7148,7 +7146,10 @@ class IntentService:
         # Arch 20:50: did the person name the repo this turn (the resolver's own first
         # three sources: context, owner/name slot-fill, a natural name)? If not, code
         # chose it (the #1411 default) and a fixed first line says which.
-        from services.intent_service.repo_clarification import extract_natural_repo_name
+        from services.intent_service.repo_clarification import (
+            analyze_not_found_lead,
+            extract_natural_repo_name,
+        )
 
         _message = intent.original_message or intent.context.get("original_message") or ""
         named_in_turn = bool(
@@ -7191,7 +7192,7 @@ class IntentService:
                     intent,
                     workflow_id,
                     session_id,
-                    lead=ANALYZE_REPOSITORY_NOT_FOUND_LEAD.format(pair=repository),
+                    lead=analyze_not_found_lead(repository),
                 )
             return IntentProcessingResult(
                 success=True,

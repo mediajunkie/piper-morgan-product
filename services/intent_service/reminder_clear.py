@@ -1207,7 +1207,9 @@ def no_targets_marker_turn(pending_offer: Dict[str, Any], message: str) -> Optio
     noun = str(payload.get("clear_noun") or "reminder")
     logger.info("no_targets_marker_answered", noun=noun)
     return {
-        "message": NO_TARGETS_NUMBER_LINE.format(said=said, plural=_plural(noun, 2)),
+        "message": NO_TARGETS_NUMBER_LINE.format(
+            said=markdown_literal(said), plural=_plural(noun, 2)
+        ),
         "intent_data": {
             "category": "execution",
             "action": NO_TARGETS_MARKER_KIND,

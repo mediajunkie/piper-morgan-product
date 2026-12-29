@@ -37,6 +37,7 @@ from services.intent_service.not_performed import (
     NotPerformed,
     mark_not_performed,
 )
+from services.intent_service.reminder_copy import markdown_literal
 from services.shared_types import IntentCategory
 
 if TYPE_CHECKING:
@@ -382,7 +383,7 @@ def _unapplied_sentences(unhonoured: List[str], repo_unresolved: Optional[str]) 
         # Something was asked that neither a word nor a value can name honestly.
         parts.append(LIST_UNAPPLIED_PART_LINE)
     if repo_unresolved:
-        parts.append(LIST_REPO_UNRESOLVED_LINE.format(name=repo_unresolved))
+        parts.append(LIST_REPO_UNRESOLVED_LINE.format(name=markdown_literal(repo_unresolved)))
     return " ".join(parts)
 
 

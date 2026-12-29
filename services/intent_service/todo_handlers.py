@@ -735,7 +735,7 @@ def _confirm_question(
     noun = noun_word(noun_kind) if n == 1 else noun_plural(noun_kind)
     leaving = _leaving_line(left)
     if n == 1 and one_item_template is not None:
-        q = one_item_template.format(title=targets[0])
+        q = one_item_template.format(title=markdown_literal(targets[0]))
         if leaving:
             q += f" {leaving}"
         return q + " (yes/no)"

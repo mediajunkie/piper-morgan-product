@@ -14,6 +14,8 @@ to-do 6 of 6. The armed question waits on ADR-078's proposed D4a.
 
 from typing import Any
 
+from services.intent_service.reminder_copy import markdown_literal
+
 # CXO's words (mail 01MAFYSPCVPAH7V3C60S18WXP0). Statements: nothing is armed, so
 # neither ends as a question and neither offers a way out. The reply never says a date
 # was kept (it was not). The example is pinned to store its title and date.
@@ -98,7 +100,7 @@ def no_title_line(date_words: str = "") -> str:
     if weekday:
         return _WEEKDAY_LINE.format(weekday=weekday)
     if _nothing_reads(date_words):
-        return _UNREAD_DATE_LINE.format(date_words=date_words)
+        return _UNREAD_DATE_LINE.format(date_words=markdown_literal(date_words))
     return f"{_LEAD}, and say the date ({date_words}) again{_EXAMPLE}"
 
 

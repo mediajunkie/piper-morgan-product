@@ -107,3 +107,31 @@ def test_the_re_ask_pick_list_writes_bare_titles_escaped():
         assert "renew passport" in question
     conflict = _reading_conflict_question([0, 1], None, titles, 3)
     assert markdown_literal("*urgent* call") in conflict and "*urgent* call" not in conflict
+
+
+def test_every_numbered_pick_list_is_handed_escaped_lines():
+    """The net for titles written bare, with no quotation marks, which the census
+    cannot see (Arch, mail 01MAZYJP6RHRDMGWW540V067S6). ``numbered_pick_lines`` joins
+    the lines it is given, so each caller escapes them: every call under services and
+    web passes lines built with ``markdown_literal``. The other list helper,
+    ``reminder_copy.listed``, escapes its items itself (issue 2885's pins)."""
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[4]
+    calls = []
+    for top in ("services", "web"):
+        for path in sorted((root / top).rglob("*.py")):
+            if "__pycache__" in path.parts:
+                continue
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id == "numbered_pick_lines"
+                ):
+                    lines = ast.unparse(node.args[1]) if len(node.args) > 1 else ""
+                    calls.append((path.relative_to(root).as_posix(), node.lineno, lines))
+    assert len(calls) == 3, calls
+    raw = [call for call in calls if "markdown_literal(" not in call[2]]
+    assert raw == [], raw
