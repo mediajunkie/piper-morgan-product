@@ -192,6 +192,8 @@ def format_todo_list_grouped(
     ``header`` (#2301): another first line over the same numbered lines.
     Issue 2794: a dated line says its date after the title (:func:`due_tag`), in the
     person's own day, given ``user_today`` and ``user_zone``."""
+    from services.intent_service.reminder_copy import markdown_literal
+
     groups = group_todo_lines(todos, user_zone)
     open_count = sum(1 for t in todos if not _todo_is_done(t))
     done_count = len(todos) - open_count
@@ -205,7 +207,9 @@ def format_todo_list_grouped(
     lines = [header if header is not None else count_header]
     for number, group in enumerate(groups, 1):
         first = group[0]
-        line = f"{number}. {first.text}{due_tag(first, user_today, user_zone)}"
+        # Issue 2894 (Web's served finding, 2026-12-29): the title is the person's
+        # text, written with no quotation marks, so it is escaped here.
+        line = f"{number}. {markdown_literal(first.text)}{due_tag(first, user_today, user_zone)}"
         if len(group) > 1:
             line += f" (×{len(group)})"
         if first.priority == "urgent":

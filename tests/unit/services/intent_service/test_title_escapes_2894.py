@@ -135,3 +135,25 @@ def test_every_numbered_pick_list_is_handed_escaped_lines():
     assert len(calls) == 3, calls
     raw = [call for call in calls if "markdown_literal(" not in call[2]]
     assert raw == [], raw
+
+
+def test_the_to_do_list_reply_writes_each_title_escaped():
+    """Web's served finding (2026-12-29): "show my to-dos" showed `*urgent* call` as
+    "urgent call" in italics and a link title as link text. The list line has no
+    quotation marks, so it is escaped where it is written, and the page shows the
+    title as typed."""
+    from services.consciousness.todo_consciousness import format_todo_list_conscious
+    from services.domain.models import Todo
+    from services.intent_service.reminder_copy import plain_text
+
+    rows = [
+        Todo(id="t-1", text=TITLE, priority="medium", status="pending", completed=False),
+        Todo(id="t-2", text="a_b_c file", priority="medium", status="pending", completed=False),
+        Todo(id="t-3", text="buy milk", priority="medium", status="pending", completed=False),
+    ]
+    lines = format_todo_list_conscious(rows).split("\n")
+    assert f"1. {SHOWN}" in lines
+    assert "2. a\\_b\\_c file" in lines
+    assert "3. buy milk" in lines
+    assert not any(TITLE in line for line in lines)
+    assert f"1. {TITLE}" in plain_text("\n".join(lines)).split("\n")

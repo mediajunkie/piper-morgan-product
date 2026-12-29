@@ -1786,7 +1786,9 @@ class TodoIntentHandlers:
                 # Issue 2822 (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ): the miss names what
                 # the person asked for, never a pool they did not say.
                 head = f'I couldn\'t find a to-do called "{markdown_literal(name)}". You have:'
-            lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
+            lines = [head] + [
+                f"{i + 1}. {markdown_literal(t.text)}" for i, t in enumerate(listing_pool[:10])
+            ]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
             if picked:
@@ -2377,7 +2379,9 @@ class TodoIntentHandlers:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
                 # Issue 2823: complete's ruled head (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ).
                 head = f'I couldn\'t find a to-do called "{markdown_literal(name)}". You have:'
-            lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
+            lines = [head] + [
+                f"{i + 1}. {markdown_literal(t.text)}" for i, t in enumerate(listing_pool[:10])
+            ]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
             if picked:

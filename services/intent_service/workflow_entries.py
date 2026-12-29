@@ -1361,7 +1361,7 @@ def _render_document_naming_reply(documents: list) -> str:
     shown = (
         documents if total <= REMAINDER_OFFER_THRESHOLD else documents[:_DOCUMENT_NAMING_RENDER_CAP]
     )
-    lines = "\n".join(f"- {d.filename}" for d in shown)
+    lines = "\n".join(f"- {markdown_literal(d.filename)}" for d in shown)
     header = (
         "Nothing matches that time frame, but here's what's in your account " "(most recent first):"
     )
@@ -1522,7 +1522,7 @@ async def run_summarize_document_workflow(
                 if not file_id and FileResolver.is_temporal_reference(message):
                     account_documents = await resolver.list_owner_documents(user_id)
         except AmbiguousFileReferenceError as e:
-            candidates = "\n".join(f"- {f.filename}" for f in e.files)
+            candidates = "\n".join(f"- {markdown_literal(f.filename)}" for f in e.files)
             return _result(
                 "You've uploaded a few documents and I'm not sure which one you "
                 f"mean — which should I summarize?\n{candidates}",

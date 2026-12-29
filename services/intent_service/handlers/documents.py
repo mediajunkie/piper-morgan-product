@@ -27,6 +27,7 @@ from services.intent_service.chat_helpers import (
     _principal_from_intent,
 )
 from services.intent_service.conversation_context import build_recent_history
+from services.intent_service.reminder_copy import markdown_literal
 
 if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
@@ -475,7 +476,7 @@ async def _analyze_bound_held_file(
         "confidence": intent.confidence,
     }
     if len(bound) > 1:
-        listing = "\n".join(f"- {f['filename']}" for f in bound)
+        listing = "\n".join(f"- {markdown_literal(f['filename'])}" for f in bound)
         return IntentProcessingResult(
             success=True,
             # Stated, not asked (the #1730 rule: an ask arms the #846

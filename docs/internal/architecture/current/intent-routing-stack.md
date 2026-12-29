@@ -7268,6 +7268,17 @@ The chat page renders a reply as Markdown, so a title such as `*urgent* call` or
     `tests/unit/services/intent_service/test_summary_echo_2894.py` pins that every echo
     goes through `markdown_literal` and that code's own words in a summary hold no
     `_`, `*`, `[` or backtick, so the escape changes only the person's text.
+- **List items (2026-12-29, issue 2894; Arch, mail 01MB16D5Z5V8AJM1KJP9PEKC95).** A
+  title written as a list item has no quotation marks (`f"{n}. {title}"`,
+  `f"- {name}"`), so the count above cannot see it; Web found the to-do list reply
+  doing so on beta. The same script walks that shape too (`--count-list-items`:
+  numbered and bulleted lines, behind spacing and Markdown markers) under its own
+  key, `unescaped_list_item_values`, which may only fall. Its allow-list
+  (`NOT_A_PERSONS_LIST_ITEM`) starts empty. Escaped so far: the to-do list reply,
+  the three not-found lists and three filename lists. A stored list is read back by
+  row ids (`floor_shown_list.build_shown_list_view`), never by parsing the reply, so
+  no reader needed `plain_text` for this. Not seen by either count: a bare value at
+  the head of a sentence (`"Added {name}."`), a row on issue 2894.
 - **Slack:** `services/integrations/slack/mrkdwn.py` is the one seam for Slack text. It
   writes each escaped character back as typed, since Slack has no backslash escape.
   Known limit, ruled by Arch, CXO, PPM and HOST: a title wrapped in paired `*`, `_`, `~`

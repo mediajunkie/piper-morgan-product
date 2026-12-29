@@ -39,6 +39,15 @@ Usage:
     python3 scripts/check_unescaped_quoted_values.py --count    # the counted number
     python3 scripts/check_unescaped_quoted_values.py --list     # every counted site
     python3 scripts/check_unescaped_quoted_values.py --all      # allow-listed sites too
+    python3 scripts/check_unescaped_quoted_values.py --count-list-items   # the second count
+    python3 scripts/check_unescaped_quoted_values.py --list-items         # each of its sites
+
+The second count (issue 2894; Arch, mail 01MB16D5Z5V8AJM1KJP9PEKC95) is for a value
+written as a list item with no quotation marks: ``f"{n}. {title}"`` or ``f"- {name}"``.
+Web found the to-do list reply writing titles that way on beta, where the first count
+cannot see them. It has its own key (``unescaped_list_item_values``), so neither number
+hides the other, and its allow-list starts empty: code's own words in such a line stay
+inside the ceiling until a later, reviewed commit names them.
 """
 
 from __future__ import annotations
@@ -524,13 +533,65 @@ def escaped_elsewhere(repo_root: Path = REPO_ROOT) -> set:
     return sites
 
 
+_LIST_LEAD = re.compile(r"[\s*#]*")
+_BULLET_LEAD = re.compile(r"[\s*#]*[-•*] ")
+_NUMBER_JOIN = re.compile(r"[.)] ")
+
+#: ``path::expression`` -> (sites, why) for a list-item value that is code's own words.
+#: Empty at the start (Arch, mail 01MB16G1B9THKCZJ9E63YJCPJA): an entry is added only by
+#: a commit that shows the value is not a person's text, one reason each, and HOST
+#: reads that commit as a guard change.
+NOT_A_PERSONS_LIST_ITEM: Dict[str, Tuple[int, str]] = {}
+
+
+def list_item_sites_in(source: str) -> List[Tuple[int, str]]:
+    """(line, expression) for each value an f-string writes as a list item without the
+    escape. The f-string opens with nothing but spacing and Markdown markers, then
+    either a bullet (``- ``, ``• ``, ``* ``) and the value, or a value, ``. `` or
+    ``) ``, and the value (a numbered line). A string inside a logger call is left out."""
+    tree = ast.parse(source)
+    logged = set()
+    for node in ast.walk(tree):
+        if _is_logger_call(node):
+            logged.update(id(inner) for inner in ast.walk(node))
+    found = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.JoinedStr) or id(node) in logged:
+            continue
+        parts = list(node.values)
+        lead = ""
+        if parts and isinstance(parts[0], ast.Constant):
+            lead = str(parts[0].value)
+            parts = parts[1:]
+        item = None
+        if _BULLET_LEAD.fullmatch(lead):
+            item = parts[0] if parts else None
+        elif (
+            _LIST_LEAD.fullmatch(lead)
+            and len(parts) >= 3
+            and isinstance(parts[0], ast.FormattedValue)
+            and isinstance(parts[1], ast.Constant)
+            and _NUMBER_JOIN.fullmatch(str(parts[1].value))
+        ):
+            item = parts[2]
+        if not isinstance(item, ast.FormattedValue):
+            continue
+        expression = ast.unparse(item.value)
+        if not expression.startswith(ESCAPE):
+            found.add((node.lineno, expression))
+    return sorted(found)
+
+
 class UnparsedFiles(Exception):
     """One or more files under the roots did not parse, so the count is not known."""
 
 
-def census(repo_root: Path = REPO_ROOT) -> List[Tuple[str, int, str]]:
+def census(repo_root: Path = REPO_ROOT, finder=None) -> List[Tuple[str, int, str]]:
     """Every site under the roots: (path, line, expression). Raises ``UnparsedFiles``,
-    naming each path, if any file does not parse: nothing is skipped."""
+    naming each path, if any file does not parse: nothing is skipped. ``finder`` is
+    ``sites_in`` (the quoted values) unless given; ``list_item_sites_in`` gives the
+    second count."""
+    finder = finder or sites_in
     rows: List[Tuple[str, int, str]] = []
     unparsed: List[str] = []
     for root in ROOTS:
@@ -539,7 +600,7 @@ def census(repo_root: Path = REPO_ROOT) -> List[Tuple[str, int, str]]:
                 continue
             rel = path.relative_to(repo_root).as_posix()
             try:
-                found = sites_in(path.read_text(encoding="utf-8"))
+                found = finder(path.read_text(encoding="utf-8"))
             except SyntaxError as exc:
                 unparsed.append(f"{rel} (line {exc.lineno})")
                 continue
@@ -570,7 +631,29 @@ def split(
     return counted, allowed
 
 
+def split_list_items(
+    rows: List[Tuple[str, int, str]],
+) -> Tuple[List[Tuple[str, int, str]], Counter]:
+    """(counted list-item sites, live sites per ``NOT_A_PERSONS_LIST_ITEM`` key)."""
+    counted = []
+    allowed: Counter = Counter()
+    for rel, line, expression in rows:
+        key = f"{rel}::{expression}"
+        if key in NOT_A_PERSONS_LIST_ITEM:
+            allowed[key] += 1
+        else:
+            counted.append((rel, line, expression))
+    return counted, allowed
+
+
 def main(argv: List[str]) -> int:
+    if "--count-list-items" in argv or "--list-items" in argv:
+        items, _allowed = split_list_items(census(finder=list_item_sites_in))
+        if "--list-items" in argv:
+            for rel, line, expression in items:
+                print(f"{rel}:{line}: {expression}")
+        print(len(items))
+        return 0
     rows = census()
     counted, allowed = split(rows)
     if "--count" in argv:
