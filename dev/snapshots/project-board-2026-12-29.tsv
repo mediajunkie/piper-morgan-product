@@ -2661,7 +2661,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2889	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Server error page toast says the team has been notified (nothing notifies anyone)	UX,owner:lead		COMPLETED
 2891	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	personality_profiles table: unread and unwritten after 2887; decide and drop with a migration	owner:lead		
 2892	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Flaky wall-clock test: test_concurrent_conversation_performance fails under load in a whole-tree run (150 ms bound)	owner:lead		COMPLETED
-2893	OPEN	Production	PROD-CONVO - Conversation Reliability	Escape Markdown in GitHub and calendar titles quoted in replies (issue-draft, meeting, floor and focus lines), after 2886	owner:lead		
+2893	CLOSED	Production	PROD-CONVO - Conversation Reliability	Escape Markdown in GitHub and calendar titles quoted in replies (issue-draft, meeting, floor and focus lines), after 2886	owner:lead		COMPLETED
 2894	OPEN	Production	PROD-CONVO - Conversation Reliability	Escape Markdown in the person's own text quoted back in replies: to-do and reminder titles, project names, quoted messages (drains 2886's census ratchet)	owner:lead		
 2896	CLOSED	Production	PROD-CONVO - Conversation Reliability	Readers that do not render Markdown get the title escape as text: saved replies show backslashes; model prompts read them	owner:lead		COMPLETED
 2897	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Docs: beta guides pinned to 0.9.0.0, README capability list, briefing position block	documentation,owner:ppm		
