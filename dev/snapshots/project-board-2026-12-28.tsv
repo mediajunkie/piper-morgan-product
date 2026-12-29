@@ -2664,3 +2664,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2893	OPEN	Production	PROD-CONVO - Conversation Reliability	Escape Markdown in GitHub and calendar titles quoted in replies (issue-draft, meeting, floor and focus lines), after 2886	owner:lead		
 2894	OPEN	Production	PROD-CONVO - Conversation Reliability	Escape Markdown in the person's own text quoted back in replies: to-do and reminder titles, project names, quoted messages (drains 2886's census ratchet)	owner:lead		
 2896	OPEN	Production	PROD-CONVO - Conversation Reliability	Readers that do not render Markdown get the title escape as text: saved replies show backslashes; model prompts read them	owner:lead		
+2897	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Docs: beta guides pinned to 0.9.0.0, README capability list, briefing position block	documentation,owner:ppm		
