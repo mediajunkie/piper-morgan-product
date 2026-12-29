@@ -5,7 +5,9 @@
 - Ship 075: fact-check to Exec (01MAZ2Q288: 6 fact flags, 2 copy fixes, 2 audit FAILs). xian approved nine changes, at main 32725a1f5e. Re-audit: 12 PASS, 4 N/A, 0 FAIL (01MAZ37TT6). PUBLISH-READY to Docs, cc Exec (01MAZ4HKRR), on xian's go. Publishes Tue 12-29. Next: the served text check when Docs reports it live (curl, unescape, count the nine changed phrases present and the old ones gone). Then close the standing item ship075-publish-ready.
 - Arc note (Exec agreed): Sat 01-09 "A Bar Set Before the Run" must add to Ship 075's Methodology section, not retell it.
 - The memory-only rules review is CIO's alone (Exec 01MAZMT4BB). Comms owes nothing. Since Claude Code 2.1.348, MEMORY.md is not read as instructions, but its rules still hold.
-- Waiting on xian's prose: Wed 12-30 "Tested on the Boss", Sat 01-02, Thu 01-07, Sat 01-09, plus "What changed" (2439). Don't slip, nudge or offer a draft.
+- 12-29: Ship 075 live, served check 16 of 16 new and 0 of 10 old (01MB0VRBZ2). Distributed on LinkedIn (Docs).
+- 12-29: xian moved "Tested on the Boss" to Wed 01-06 (row done). Asked Exec whether Sat 01-02 "Nobody Could See" moves too (01MB19D235; recommended Sat 01-16 so the live 12-24 footer stays true). On his answer: the 01-02 row plus the tease placeholders in all four scaffolds.
+- Waiting on xian's prose: Wed 01-06 "Tested on the Boss", "Nobody Could See" (date pending), Thu 01-07, Sat 01-09, plus "What changed" (2439). Don't slip, nudge or offer a draft.
 
 ## Previous state — 2026-12-27 close (log `dev/2026/12/27/2026-12-27-0620-comms-code-log.md`)
 
