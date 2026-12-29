@@ -1,6 +1,13 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-27 close (log `dev/2026/12/27/2026-12-27-0620-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-28 close (log `dev/2026/12/28/2026-12-28-0620-comms-code-log.md`)
+
+- Ship 075: fact-check to Exec (01MAZ2Q288: 6 fact flags, 2 copy fixes, 2 audit FAILs). xian approved nine changes, at main 32725a1f5e. Re-audit: 12 PASS, 4 N/A, 0 FAIL (01MAZ37TT6). PUBLISH-READY to Docs, cc Exec (01MAZ4HKRR), on xian's go. Publishes Tue 12-29. Next: the served text check when Docs reports it live (curl, unescape, count the nine changed phrases present and the old ones gone). Then close the standing item ship075-publish-ready.
+- Arc note (Exec agreed): Sat 01-09 "A Bar Set Before the Run" must add to Ship 075's Methodology section, not retell it.
+- The memory-only rules review is CIO's alone (Exec 01MAZMT4BB). Comms owes nothing. Since Claude Code 2.1.348, MEMORY.md is not read as instructions, but its rules still hold.
+- Waiting on xian's prose: Wed 12-30 "Tested on the Boss", Sat 01-02, Thu 01-07, Sat 01-09, plus "What changed" (2439). Don't slip, nudge or offer a draft.
+
+## Previous state — 2026-12-27 close (log `dev/2026/12/27/2026-12-27-0620-comms-code-log.md`)
 
 - 12-27: quiet. Six fires, mail 0 each, CI green, no draft commits, PM checkout clean. Carry-forward pruned at START (12-17/12-18 blocks out, standing notes kept). Two Pard restart handoffs (daa3f29d3a, 24e063a081). xian's screenshot of a self-hosted first chat was meant for Docs: nothing for Comms, no scaffold change.
 - Ship 075 publishes Tue 12-29, so Mon 12-28 is likely its writing day. Fact-check his prose when it lands. Don't slip, nudge or offer a draft.
