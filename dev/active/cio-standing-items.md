@@ -197,3 +197,14 @@ This tracker tracks **CIO-action items** — pending PM decisions, external wait
 - **Numbers trial (item 3), week three** (key: numbers-week3): **LANDED 12-21 10:52 as `48550a9f91`** (Custody-Read 01MACYX15VQ6CEPQ8A19PWP2AY; Arch 01MACYAD7TV4JSDHTJCS1F2MBS; seats told 01MACZ69MVQFD5RBNT7EZHF84D). Week runs 12-21 10:52 to 12-28; count at the **Mon 12-28 START**: sends, seats, hand-read false warns (1 in 20 at most), every `evidence.priced` acceptance read beside Arch and HOST (one wrong acceptance counts against the bar). **Arch's bar for refusal (01MACXJYFF, set 12-21):** a week with at least 20 evidence sends from at least 2 seats; at most 1 send in 20 warns on a number that, read by hand, was in the evidence; any refusal that week would also have been right. Under 20 sends extends a week; the bar doesn't move. Count at the Monday START after the week. **12-28 count:** 7 evidence sends from 4 seats, under 20, so the week extends. Uptake, not the matcher, is the problem. Asked Arch: (a) extend, (b) prompt, (c) stop at warn-only (01MAYY8AQTV6WW0NGRT6TXTMCQ). **CLOSED 12-28: Arch ruled (c)** (01MAYYBQ99, decisions.log 2026-12-28 10:25). The trial stops at warn-only; refusal stays off; the bar is unchanged; no prompt. A re-trial needs a named trigger. Item 3 goes to the retro with this count. File: `dev/2026/12/28/claims-ahead-of-check-count-2026-12-28.md`. **Filed**: 2026-12-21
 - **Slip class: the shell eats `$N` in a double-quoted mail subject** (Lead 01M9W0PV0H, 12-14: '(.00 at most…)'). Candidate check: mail4 warns on ' .NN' after a space in subject or body. **Reviewed 12-21 START:** 1 of 3,095 v4 mails since 12-07 (subject or body, regex in the 12-21 log), no second instance, so no check. It goes to the 12-29 audit as a one-instance candidate; build only on a second instance. **Filed**: 2026-12-14
 - **2775** (key: 2775-digest): **CLOSED 2026-12-21** at 5 of 5 rows (`254cd25cf5`, `48e8b190e2`, Lead's entry `bc7afdc62c`; HOST 01MAE3G45C). Watch: the next real failed dispatch is the first live test of the note and the named case.
+
+- **Memory-only rules review** (key: memory-rules-review): Claude Code 2.1.348 stopped presenting MEMORY.md as strict instructions. Exec assigned the review to CIO (01MAZM19HF, on Janus' terms).
+  - Move only strict rules: the ones where a miss loses work, exposes something private, or tells xian something false.
+  - Prefer a hook or check over a move. `CLAUDE.md` is at 16,203 of 16,230 bytes, so any move into it needs a cap change, argued for.
+  - Never cut a hard rule to make room.
+  - No outside person's details may come over from a memory file.
+  - A rule that belongs in every project goes to Janus.
+  - Send the list to Exec as a proposal first. When done, send Janus one line: how many moved, how many left.
+  - Example: designinproduct `docs/agents/janus/memory-rules-review-2026-12-28.md`.
+  - Trigger: the 12-29 START audit (fresh session).
+  - **Filed**: 2026-12-28
