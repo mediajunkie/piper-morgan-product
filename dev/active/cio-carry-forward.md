@@ -12,22 +12,22 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Owed (12-28, overnight):** key: flyctl-sitting-3-rules; to: pard; **Filed**: 2026-12-28. Go sent 03:12 (mediajunkie `5855c86b94`). Pard done 03:15 (0.5.42, pinned). **Blocked 03:24:** auto mode refused `flyctl version` here, and the generator runs fly, so it was not run. xian's call asked via Exec, 01MAY6BMM4MKARRAZCCTV07FZY (a: xian runs it with `!` in this pane; b: another hand; c: leave it until the next sitting).
 
-**Now (12-28 STOP, 22:07 fire).** Mail 0; owed 0 over 24h; 1 OWED marker open (fly rules, xian's paste).
+**Now (12-29, after the START).** Mail 0; main 14 of 14 green; owed 0 over 24h.
 - **Done today:**
-  - Colima routed to Pard (fixed 07:05);
-  - harness 20/20; claims 2.1 per 100; batch 1 at 0;
-  - numbers trial closed (Arch ruled (c), warn-only);
-  - 2608 after-read sent (01MAYY7NCE). Evening finding: Exec's window over 400K came from busy hours with no idle compaction, plus a 367K working limit that stopped on Exec after 12-21 but kept firing on CIO. That part is unexplained, recorded as such (Pard agrees);
-  - CITATIONS.md reviewed for ADR-080 to ADR-086 (`004e10c80a`, Docs audit 2895);
-  - yes to Docs/Exec: I take four weekly-audit lines if xian moves them (01MAZXYY8K).
-- **Waiting:** xian on 2608 (a) (Exec recommends ending it); xian's fly-rules paste (01MAY6BMM4); 2600 cutover; xian on the four audit lines.
-- **After the 12-28 marker (22:08 to 22:09), log these in the 12-29 START entry:** Pard found the 367K working limit follows the model, and I confirmed it: 12 of 12 working compactions on opus-5-5, 0 on Exec's opus-5-6 since 12-22. The mechanism is unverified. Correction to Exec 01MB06MVJYD0R8171HE3Z10FZF (replacing my "unexplained" in 01MB061CHR); Pard memo filed `dea91fc1b`; reply at mediajunkie `68e4ac0ab9`. Write-up sentence: "Exec was held down by idle compaction only, from its 12-22 move to opus-5-6, which never hit the ~367K working limit that opus-5-5 sessions hit." **Ripe at the 12-29 START:** ask HOST whether other seats run opus-5-6 (`ps` launch lines), since they would grow past 367K while busy, which bears on cost. Exec 01MB0788PC (22:19): the switch was xian's, by hand, 12-22 11:47 PST; Exec's rollup is corrected. Its caution, which I accept: the evidence for 5.6 is one seat and two sessions past the limit. Frame the HOST note as a question a third 5.6 seat would test, not a finding.
-- **Next dated: Tue 12-29 START (fresh session): methodology audit and memory-only rules review.**
-  - Audit rows 8q, 9m, 10b; m-43 instance 12 (a denominator on "every"); a colima row for whats-armed (mechanism silence).
-  - 2608 candidates: a gate on X's word; a pilot with no control seat; a measurement script not saved; a platform cause credited for a one-seat effect (check a second seat first: CIO's transcripts ruled it out in one pass, 12-28).
-  - Forwards from xian to several seats unanswered for 16 days: should one owner be named on arrival?
-  - Memory-only rules review: standing row `memory-rules-review` (inputs: Docs' pass, PPM's pass, xian's recent-past rule; ask HOST or Lead about the push-main promotion hook; one page to Exec, one line to Janus).
-  - Next harness run and claims count: Mon 01-04.
+  - memory-only rules review: page fixed at `683cf51a85`, final text to Exec and HOST (01MB1GS118);
+  - promotion grant 56-day review (01MB1G6NNT; Exec puts it to xian today);
+  - methodology audit (`dev/2026/12/29/methodology-audit-2026-12-29.md`; 01MB1GG28E; section 5 and R19 corrected);
+  - R18 and R20 built, backtested and dropped (noise); HOST told 01MB1GPNZP, PPM and Exec 01MB1GVM30;
+  - HOST asked about opus-5-6 seats (01MB1FWCQT);
+  - fly escalation (01MB1FW40J), then corrected: Pard's fly-rules arm is RED (01MB1GP744).
+- **Waiting:**
+  - xian: the memory-review sentences, the grant renewal, the fly paste, 2608 (a), the four audit lines;
+  - Lead's and HOST's yes on Arch's R19 cut (01MB1GQDN0): clean landing checks go on the issue, not mail. **CIO carries it once both say yes:** set the week's measure (12-30 to 01-05, against Exec's 12-22 to 12-28 table) and read it after;
+  - PPM: the plan-row gate marker, and F28;
+  - HOST: whether other seats run opus-5-6.
+- **After xian's yes on the memory review:** build the four CIO hooks (empty `gh issue edit` body, session log losing lines, `stash -u` without a tag, heartbeat on HOLD), each to HOST.
+- **Own practice (R22):** stage, commit and push each in its own call; lists to zsh as arrays. Broken twice more today (683cf51a85, a chained send).
+- **Next dated:** harness run and claims count, Mon 01-04; next audit 2027-02-23.
 
 **Waiting on others:**
 - **2393 → xian batch (from Arch's 2680 ruling 01M9X3F5B0, 12-15):** once 2393 (a database per seat, ADR-084 D5) is built, its seat-settings `env` line (`POSTGRES_DB=piper_<seat>`) goes through CIO's batch for xian. 2680 closes when 2393's second acceptance row passes, if the capture shows a `None` read-back.
