@@ -24,6 +24,8 @@ Rows (``--rows``, comma-separated; default: all; none needs a real LLM key):
                06:55): its answers are copied from a served trace of the same phrasing,
                the row proves the stub was the model (no key, stub hits, nothing sent
                to the real provider), and the row says "routing scripted from <trace>".
+               One answer is scripted and not copied: the boundary detector's (issue
+               2888), which the trace predates; the row's evidence says so.
   2337         GET github/repositories on an account with a GitHub connection, while the
                app's role is refused SELECT on connector_configs -> 503 with "your saved
                repository choices". The connection is seeded through
@@ -1032,6 +1034,9 @@ def row_955(db_url: str, log_dir: Path) -> Dict[str, Any]:
     fake_key = "fault-run-not-a-key-" + secrets.token_hex(8)
     stub = LLMStub(
         [
+            # Issue 2888: every turn asks the boundary detector first. Its answer is
+            # scripted as an ordinary request (the rule the 2882 rows share).
+            BOUNDARY_2882,
             # The classifier's prompt lists the alias by name; the router's cannot.
             ("classifier", (PHRASE_955, "forget_clear_preference"), CLASSIFIER_955),
             ("router", (PHRASE_955, '"operation"'), ROUTER_955),
@@ -1117,6 +1122,12 @@ def row_955(db_url: str, log_dir: Path) -> Dict[str, Any]:
                 "scripted_classifier_answer": json.loads(CLASSIFIER_955),
                 "scripted_router_answer": json.loads(ROUTER_955),
                 "copied_from_trace": ["category: query", "action: forget_clear_preference"],
+                "scripted_and_not_copied_from_trace": [
+                    "the boundary detector's answer (no violation, category none): the "
+                    "trace is from 2026-11-08, before the detector ran on every turn, so "
+                    "it holds no detector answer to copy (issue 2888)"
+                ],
+                "scripted_boundary_answer": json.loads(BOUNDARY_2882[2]),
                 "inferred_from_source_and_the_stamped_route": [
                     "the live router's answer NONE (the entry is router-hidden, so the "
                     "router cannot name it, and the #2112 guard lets a hidden landing stand "
@@ -1137,7 +1148,8 @@ def row_955(db_url: str, log_dir: Path) -> Dict[str, Any]:
                 "request_key": "a throwaway string in X-User-Api-Key (not a provider key)",
                 "stub_hits": len(stub.hits),
                 "stub_hits_by_rule": {
-                    r: sum(1 for h in stub.hits if h["rule"] == r) for r in ("router", "classifier")
+                    r: sum(1 for h in stub.hits if h["rule"] == r)
+                    for r in sorted({str(h["rule"]) for h in stub.hits})
                 },
                 "stub_hits_on_fault_turn": fault_hits,
                 "classifier_on_fault_turn": (
