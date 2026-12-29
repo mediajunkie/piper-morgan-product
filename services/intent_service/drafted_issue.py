@@ -485,7 +485,7 @@ def build_drafted_issue_offer(
 # repo (CXO's words). Emitted only through the armed drafted-issue carrier.
 def duplicate_issue_question(title: str, repository: str, number: int) -> str:
     return (
-        f'There\'s already an issue called "{markdown_literal(title)}" in {repository} (#{number}). '
+        f'There\'s already an issue called "{markdown_literal(title)}" in {markdown_literal(repository)} (#{number}). '
         "Do you want a second one? (yes/no)"
     )
 
@@ -700,7 +700,7 @@ def _bind_body_prose(
     return {
         "message": (
             f"{lead}"
-            f"**Title**: {title}\n\n"
+            f"**Title**: {markdown_literal(title)}\n\n"
             # (v64 rework) an explicitly-dictated title on a bodyless draft
             # leaves the body legitimately empty — say so, don't render blank.
             f"**Body**:\n{body or '(no body yet)'}\n\n"

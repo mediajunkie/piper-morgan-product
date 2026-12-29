@@ -7285,8 +7285,18 @@ The chat page renders a reply as Markdown, so a title such as `*urgent* call` or
   (`NOT_A_PERSONS_LIST_ITEM`) starts empty. Escaped so far: the to-do list reply,
   the three not-found lists and three filename lists. A stored list is read back by
   row ids (`floor_shown_list.build_shown_list_view`), never by parsing the reply, so
-  no reader needed `plain_text` for this. Not seen by either count: a bare value at
-  the head of a sentence (`"Added {name}."`), a row on issue 2894.
+  no reader needed `plain_text` for this.
+- **A name bare inside a sentence (2026-12-29, issue 2894; Arch, mail
+  01MB1D58Z0EVW292XH96129YKE).** `f"Welcome back, {project.name}!"` has no quotation
+  marks and no list marker, and no shape separates a person's text from code's values
+  there. The script's third walk (`--count-bare-names`) keys on the value's name: a
+  bare name or attribute called `title`, `name`, `project_name` and the rest of
+  `PERSON_NAMED`, not already counted by the other two walks. Its key is
+  `bare_person_named_values`; its allow-list (`NOT_A_PERSONS_BARE_NAME`) starts
+  empty. It is a proxy: it misses a person's text held under another name, and it
+  counts code's values that share one (a repository in a URL, a search query). The
+  reply builders inside it are found by reading, escaped, and pinned by behaviour
+  (`tests/unit/services/intent_service/test_bare_names_2894.py`).
 - **Slack:** `services/integrations/slack/mrkdwn.py` is the one seam for Slack text. It
   writes each escaped character back as typed, since Slack has no backslash escape.
   Known limit, ruled by Arch, CXO, PPM and HOST: a title wrapped in paired `*`, `_`, `~`
