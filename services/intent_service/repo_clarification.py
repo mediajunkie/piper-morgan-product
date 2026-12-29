@@ -79,7 +79,7 @@ import structlog
 from services.intent_service.destructive_confirm import (
     CONFIRM_PENDING_ACTION_WORKFLOW,
 )
-from services.intent_service.reminder_copy import markdown_literal
+from services.intent_service.reminder_copy import markdown_literal, markdown_literal_lines
 
 logger = structlog.get_logger(__name__)
 
@@ -963,7 +963,9 @@ async def _arm_comment_question(
     )
     words = _words.ConfirmWords(
         question=COMMENT_AFTER_REPOSITORY_QUESTION.format(
-            number=number, repository=repository, text=shown_comment_text(text)
+            number=number,
+            repository=repository,
+            text=markdown_literal_lines(shown_comment_text(text)),
         ),
         summary=f"post that comment on issue #{number} in {repository}",
         decline=COMMENT_AFTER_REPOSITORY_DECLINE,

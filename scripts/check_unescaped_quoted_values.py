@@ -301,6 +301,9 @@ ESCAPED_AT_FORMAT: Dict[str, Dict[str, int]] = {
     "services/intent_service/repo_clarification.py::ANALYZE_REPOSITORY_NOT_FOUND_LEAD": {
         "services/intent_service/repo_clarification.py": 1
     },
+    "services/intent_service/repo_clarification.py::COMMENT_AFTER_REPOSITORY_QUESTION": {
+        "services/intent_service/repo_clarification.py": 1
+    },
     "services/intent_service/repo_clarification.py::ANALYSIS_REASK_LEAD": {
         "services/intent_service/repo_clarification.py": 1
     },
@@ -409,8 +412,12 @@ def _bindings(tree: ast.AST, rel: str, module: str, name: str) -> Tuple[set, set
     return names, aliases
 
 
+#: The line-by-line form of the escape (a comment shown with its line breaks kept).
+ESCAPE_LINES = "markdown_literal_lines("
+
+
 def _is_escaped(value: ast.AST) -> bool:
-    return ast.unparse(value).startswith(ESCAPE)
+    return ast.unparse(value).startswith((ESCAPE, ESCAPE_LINES))
 
 
 def _missing_fields(call: ast.Call, fields: set) -> List[str]:
