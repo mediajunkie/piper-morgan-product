@@ -217,6 +217,11 @@ This tracker tracks **CIO-action items** — pending PM decisions, external wait
     - Only PPM has: silence is not a yes; partner copy; `git stash -u`; HOLD commits on a cycle branch.
     - Only Docs has: relay masked credential forms to HOST the same hour.
     - Exec's pick for room is PPM's option (a): move the Quick reference block (about 2,278 B) to a linked file. If so, check that each rule inside it survives: Postgres 5433, no `docker compose up` from a worktree, stripping the Anthropic variables, the keychain asked through Exec.
+  - **Third input:** xian's rule on reviewing the recent past (Calliope, Klatch, 12-28 17:18, now in Klatch's CLAUDE.md `5ad44c55`).
+    - Check your own session logs first, then your own transcripts when the logs are thin.
+    - Say which source the answer came from.
+    - The freshest session is the seat.
+    - Piper holds only a weaker memory note (`feedback_search_transcripts_for_undocumented_decisions`: "approval-gated", via the CCD tool). On Amber, a seat's own JSONL transcripts are readable directly, which I did on 12-28. It is a candidate for the proposal, close to CLAUDE.md's "Session log" paragraph. Whether it becomes a fleet rule is xian's and Janus' call.
   - **Room:** a cap raise goes by mail to HOST and Arch; trimming the Review bullet needs Arch, HOST and xian.
   - **Deliverable:** one short page for Exec giving the exact sentences, where each goes, and what makes room. One proposal goes to xian, from Exec.
   - Trigger: the 12-29 START audit (fresh session).
