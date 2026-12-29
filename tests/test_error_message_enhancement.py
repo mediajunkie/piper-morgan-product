@@ -12,7 +12,6 @@ Test Categories:
 """
 
 import json
-import re
 from typing import Any, Dict
 from unittest.mock import AsyncMock, patch
 
@@ -20,7 +19,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from services.api.errors import (
-    ERROR_MESSAGES,
     APIError,
     AuthenticationRequiredError,
     IntentClassificationFailedError,
@@ -29,6 +27,12 @@ from services.api.errors import (
     SlackAuthFailedError,
 )
 
+# Issue 2884, item 4 (Arch, mail 01MAZ3M5A71BDCPS35VXBRC23W): the ``ERROR_MESSAGES`` table
+# is deleted. No reply used its text; the error service's message is what a person is
+# sent. Eight tests that read only the table went with it: the consistency check, issue
+# 2850's address pin and its pattern test, the context-validation entry check, the
+# clarity, length and tone checks, and the documentation check.
+#
 # Issue 2884: the classes these tests once sampled (low confidence, workflow timeout,
 # task failed, GitHub auth) had no raise site and are gone. The samples are now the
 # five classes the app does raise.
@@ -67,126 +71,20 @@ class TestErrorMessageRegression:
                 error.status_code == expected_status
             ), f"Status code mismatch for {type(error).__name__}"
 
-    def test_centralized_error_messages_consistency(self):
-        """Verify ERROR_MESSAGES dictionary maintains consistency"""
 
-        # Test that all error codes have corresponding messages
-        for error_class in RAISED_CLASSES:
-            error = error_class()
-            assert error.error_code in ERROR_MESSAGES, f"Missing message for {error.error_code}"
+def test_the_second_message_table_and_its_log_field_are_gone():
+    """Issue 2884, item 4: one source of error words. The API error reply's text comes
+    from the error service; the middleware reads no second table and logs no
+    ``user_message`` field built from one."""
+    import inspect
 
+    import services.api.errors as errors
+    from web.middleware import enhanced_error_middleware
 
-class TestUserFriendlyErrors:
-    """Validate improved error messages provide value"""
-
-    @pytest.fixture
-    def test_client(self):
-        """Test client for API testing"""
-        return TestClient(app)
-
-    def test_no_message_names_an_address(self):
-        """Issue 2850: no ERROR_MESSAGES entry names a path, a file or a link.
-
-        Three entries pointed at guide files under /docs/, which are repo paths: the
-        app serves nothing there. Issue 1204's version of this test checked that each
-        such file existed on disk and required at least one link; a file on disk is not
-        an address a person can open, so the pin is now that there is none (Arch, mail
-        01MAYJCACV4DCMT2EPB4JCEGFA)."""
-        from services.api.errors import ERROR_MESSAGES
-
-        address_re = re.compile(
-            r"(?<![\w.])/[A-Za-z][\w./-]*"  # a path: /docs/..., /settings
-            r"|\b[\w./-]+\.(?:md|html?|pdf|txt)\b"  # a file name
-            r"|https?://|www\."  # a link
-        )
-        assert len(ERROR_MESSAGES) >= 15, len(ERROR_MESSAGES)
-        named = {
-            key: address_re.findall(message)
-            for key, message in ERROR_MESSAGES.items()
-            if address_re.search(message)
-        }
-        assert named == {}, f"ERROR_MESSAGES entries that name an address: {named}"
-
-    @pytest.mark.parametrize(
-        "text",
-        [
-            "See /docs/public/user-guides/guide.md",
-            "Open /settings to fix it",
-            "Read getting-started.md",
-            "Go to https://example.com/help",
-            "Visit www.example.com",
-        ],
-    )
-    def test_the_address_pattern_sees_each_kind(self, text):
-        address_re = re.compile(
-            r"(?<![\w.])/[A-Za-z][\w./-]*|\b[\w./-]+\.(?:md|html?|pdf|txt)\b|https?://|www\."
-        )
-        assert address_re.search(text)
-
-    def test_the_context_validation_entry_is_gone(self):
-        """Issue 2850: the entry had no error class and no raiser."""
-        from services.api.errors import ERROR_MESSAGES
-
-        assert "CONTEXT_VALIDATION_FAILED" not in ERROR_MESSAGES
-
-    def test_error_message_clarity(self):
-        """Ensure messages are non-technical and clear"""
-
-        # Test that error messages don't contain technical jargon
-        technical_terms = [
-            "exception",
-            "stack trace",
-            "null pointer",
-            "undefined",
-            "segmentation fault",
-            "internal server error",
-        ]
-
-        for error_code, message in ERROR_MESSAGES.items():
-            for term in technical_terms:
-                assert (
-                    term.lower() not in message.lower()
-                ), f"Technical term '{term}' found in {error_code} message"
-
-    def test_error_message_length_appropriate(self):
-        """Verify error messages are neither too short nor too long"""
-
-        for error_code, message in ERROR_MESSAGES.items():
-            # Messages should be informative but not overwhelming
-            assert len(message) >= 20, f"Error message too short for {error_code}: {message}"
-            assert len(message) <= 500, f"Error message too long for {error_code}: {message}"
-
-    def test_error_message_tone_appropriate(self):
-        """Ensure error messages have appropriate, helpful tone"""
-
-        positive_indicators = [
-            "please",
-            "try",
-            "check",
-            "help",
-            "guide",
-            "suggestion",
-        ]
-
-        negative_indicators = [
-            "error",
-            "failed",
-            "broken",
-            "wrong",
-            "invalid",
-            "bad",
-        ]
-
-        for error_code, message in ERROR_MESSAGES.items():
-            # Should contain helpful language
-            has_positive = any(indicator in message.lower() for indicator in positive_indicators)
-            # Should minimize negative language
-            negative_count = sum(
-                1 for indicator in negative_indicators if indicator in message.lower()
-            )
-
-            assert has_positive, f"Error message lacks helpful tone: {message}"
-            assert negative_count <= 2, f"Error message too negative: {message}"
+    assert not hasattr(errors, "ERROR_MESSAGES")
+    source = inspect.getsource(enhanced_error_middleware)
+    assert "user_message=" not in source
+    assert "enhanced_message=" in source
 
 
 class TestIntegrationErrorScenarios:
@@ -338,22 +236,6 @@ class TestErrorCategorization:
 
 class TestErrorDocumentation:
     """Test error documentation and user guide integration"""
-
-    def test_error_documentation_consistency(self):
-        """Test that error codes have consistent documentation"""
-
-        # Verify all error codes are documented
-        documented_errors = set(ERROR_MESSAGES.keys())
-
-        # Get all actual error codes from error classes
-        actual_error_codes = set()
-        for error_class in RAISED_CLASSES:
-            error = error_class()
-            actual_error_codes.add(error.error_code)
-
-        # All actual error codes should be documented
-        missing_docs = actual_error_codes - documented_errors
-        assert not missing_docs, f"Missing documentation for error codes: {missing_docs}"
 
     def test_user_guide_error_references(self):
         """Test that user guides reference appropriate error handling"""

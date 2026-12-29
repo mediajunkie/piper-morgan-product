@@ -839,6 +839,10 @@ ERROR_MESSAGES = {
 
 ```
 
+> **As built (2026-12-28, issue 2884):** the app has no `ERROR_MESSAGES` table. The one
+> in `services/api/errors.py` was read only to fill a log field and was deleted. The words
+> of an error reply come from `services/ui_messages/user_friendly_errors.py`.
+
 ## 6. Security Considerations
 
 ### 6.1 API Key Management
