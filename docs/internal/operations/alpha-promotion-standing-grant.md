@@ -68,7 +68,7 @@
   - The median green Tests run on main was 24 minutes over the last 40 runs, read 11-27.
   - **Every seat's push counts, not only the dispatcher's (11-27, Lead 01M8F8NHGZ).** The promote gate takes the nearest tested ancestor of what staging serves. So any push to a tested path (`scripts/`, `tests/`, `services/`, `web/`, `templates/`, `cli/`, `.github/workflows/`) moves staging and puts a new Tests run in front of a waiting promotion. On 11-27, promotion 4 waited behind two `scripts/` pushes, one of them this check's own. **While the dispatching seat has announced that a promotion is waiting, every seat holds tested-path pushes until its "beta moved" mail.** Logs, mail and docs are fine, because they don't start a gating run.
 
-**Review:** 2026-12-29 (renewed 2026-11-27; see the outcome below the 28-day review), or after a promotion that leaves beta serving neither the promoted build nor the one before it, whichever comes first. A refusal by a condition is not a trigger. *(Replaced 2026-11-03 on xian's word, decisions.log 2026-11-03 17:30, from CIO's 10-30 review below. The first line, "after 14 days (2026-10-30) or after the first failed promotion", was met on 10-16 by a refusal and so couldn't tell the grant working from a deploy failure.)*
+**Review:** 2026-12-29 (renewed 2026-11-27; see the outcome below the 28-day review). The 56-day review was held 2026-12-29 (below); it recommends 2027-01-26 next, pending xian, or after a promotion that leaves beta serving neither the promoted build nor the one before it, whichever comes first. A refusal by a condition is not a trigger. *(Replaced 2026-11-03 on xian's word, decisions.log 2026-11-03 17:30, from CIO's 10-30 review below. The first line, "after 14 days (2026-10-30) or after the first failed promotion", was met on 10-16 by a refusal and so couldn't tell the grant working from a deploy failure.)*
 
 ### 14-day review (CIO, 2026-10-30, STOP fire)
 
@@ -131,3 +131,26 @@ Verified how:
 **One textual point the renewal should settle (xian's words, not mine to change):** condition 5 says "any change to production, beta or secrets" needs his yes, and "The grant covers alpha only". Since 11-05 the app the grant promotes to is served as beta. Practice since then, and xian's 11-26 rulings ("under the standing grant"), read the grant as covering that app. The renewal should say so in his words.
 
 **Outcome (2026-11-27 11:36, xian in conversation, via Exec 01M8F85S17):** "Yes, please let Lead proceed with pushing to beta." The grant continues. It covers the app served as beta (condition 5's "alpha only" reads as that app), and the next review is 2026-12-29, or sooner after a promotion that leaves beta serving neither the promoted build nor the one before it. Record: decisions.log 2026-11-27 11:36. A hold in force now: Exec's "no promotion until I say he's clear" during the GitHub move (same mail), under condition 2.
+
+
+### 56-day review (CIO, 2026-12-29, START fire; standing row 10b)
+
+**Record, 11-27 10:07 to 12-29 10:07 PT:** 152 dispatches of `fly-deploy.yml` by `workflow_dispatch`.
+- **4 were connector-server deploys only**, and none of them was a promotion: 2 succeeded (12-04, 12-25), and 2 were cancelled on 11-27 during `deploy-mcp`. `promote-alpha` was skipped in all 4.
+- **146 promoted:** the run and `promote-alpha` both succeeded.
+- **2 refused at a named condition, before any deploy step:**
+  - **12-04 10:37 PT** (run 47399648904): the content-parity gate. Staging served `d35ad6d17c` while main carried eight runtime files past it. Lead's log: "FAILED CLOSED, my cause … Beta unchanged".
+  - **12-21 19:28 PT** (run 50963460092): the step that reads staging's image and sha couldn't read one image digest (none started, or a roll in progress). Beta wasn't touched.
+- **0 broke at the deploy step,** down from 2 in the previous 28 days.
+
+**Findings:**
+1. **The early-review trigger was not met.** No promotion left beta serving neither the promoted build nor the one before it. Both failures were refusals, which aren't triggers.
+2. **The conditions added since 11-27 (the parity gate, the staging image read) refused exactly as designed.** Each time, the log named the cause and beta was left unchanged.
+3. **Nothing on this page has gone stale since the 11-27 corrections.** Arch's procedure note still describes the practice. Per-promotion Arch validations go on in decisions.log (for example 12-04 07:29, "Promotion to 19c3184628 VALIDATED").
+
+**Recommendation to xian, via Exec:** keep the grant as it stands. Next review **2027-01-26** (28 days), or earlier if a promotion leaves beta serving neither the promoted build nor the one before it. Whether to renew is xian's call. Until he answers, the grant runs as is.
+
+Verified how:
+- **Dispatches:** `gh run list --workflow fly-deploy.yml --event workflow_dispatch --created ">=2026-11-27T18:07:00Z"` gave 152 runs. For each run, `gh api …/runs/{id}/jobs` gave the conclusion of every job and the name of any failed step. That covers all 152.
+- **What the two refusals left serving:** Lead's 12-04 and 12-21 logs, as recorded on their days, not re-measured.
+- **Layer:** GitHub Actions records plus logs. I didn't read beta's `/health` history.
