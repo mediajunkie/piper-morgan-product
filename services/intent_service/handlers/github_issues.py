@@ -53,7 +53,7 @@ from services.intent_service.issue_write_gate import (
 )
 from services.intent_service.list_remainder import compose_capped_list
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed, mark_said_instead
-from services.intent_service.reminder_copy import markdown_literal
+from services.intent_service.reminder_copy import markdown_literal, plain_text
 from services.intent_service.shown_issue import (
     LEDGER_UNREADABLE,
     REFERENT_READ_FAILED_LINE,
@@ -2096,7 +2096,10 @@ async def handle_list_issues_query(
         if _filters_applied:
             _ctx["filters"] = dict(_qualifiers)
         if _unhonoured:
-            _ctx["unhonoured_qualifiers"] = list(_unhonoured)
+            # Issue 2893 (Arch, mail 01MB1GHF8YZHVHKN5ZECY1RCXT): the list holds each
+            # qualifier as the reply writes it, escaped. What is stored is the words as
+            # typed (2896: a stored value carries no backslash).
+            _ctx["unhonoured_qualifiers"] = [plain_text(q) for q in _unhonoured]
         if _repo_unresolved:
             _ctx["unresolved_repo"] = _repo_unresolved
         if _repo_open is not None:
