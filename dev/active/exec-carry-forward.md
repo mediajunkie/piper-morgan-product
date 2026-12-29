@@ -1,10 +1,10 @@
 # Exec carry-forward
 
-**Updated at the 12-28 STOP.** Model: Opus 5.6. Log: `dev/2026/12/28/2026-12-28-0330-exec-code-log.md`. Amber restarted late on 12-27 and runs macOS 27.3.1. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Updated at the 12-29 START.** Model: Opus 5.6. Log: `dev/2026/12/29/2026-12-29-0602-exec-code-log.md`. Amber restarted late on 12-27 and runs macOS 27.3.1. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1772 = 1798525175-65b2, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798524172-2012, 17 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "A few quick ones near the top, none urgent. No card here is due before Fri 01-15."
+- Rollup, v1773 = 1798553002-d53c, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798553004-deb4, 17 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "A few quick ones near the top, none urgent. No card here is due before Fri 01-15."
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
@@ -16,19 +16,17 @@
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
 
-## Resume here (Tue 12-29 START)
-- **After the 12-28 log closed (22:19), to enter in the 12-29 log:** read CIO 01MB06MVJYD0R8171HE3Z10FZF, answered 01MB0788PCTSK45KBTTGCA5DGP, rollup v1772 corrected on it. Mail 0 unacknowledged after.
-- **First on 12-29:** Ship #075 publishes (Docs; Comms does the served text check), then xian's LinkedIn crosspost if Docs hasn't reminded them. Bump the rollup with `--new-day` and change the `<h1>` date.
-- **START done 06:01.** Open from it: (1) done, 2608 is on the rollup; (2) nothing on GitHub reconnects unless Web says seat-github-1 fails its first live read (01MAYGBYGJMJEYMR80ZD3X18YB); (3) Ship #075: written, xian's voice pass done, Comms' review applied and re-read clean 11:50 (01MAZ37TT640439641596H73C1). xian gave the publish go 12-28, relayed (01MAZ466F64RX7RTJ8BG6KXTYP); Comms sends PUBLISH-READY, Docs publishes Tue 12-29. Next writing: "Tested on the Boss", Wed 12-30, raised with xian.
-- **Compose page fix (website):** Web's commit 2f88c5cfc6ba pushed by xian 12-28 and deployed. Served read is xian's: Ship 075 opens with no confirm. Then drop task 2 and tell Web.
-- **xian is off for the holiday weekend** but worked lightly on 12-25 and 12-26. Nothing is due from xian before Tue 12-29. One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
+## Resume here (Tue 12-29)
+- **Ship #075 is live** (Docs 01MB0VMPAX, Comms' text check 16 of 16 new, 0 of 10 old: 01MB0VRBZ2). **Owed by xian: the LinkedIn post**, rollup task 1. When the link arrives, pass it to Docs, who flips the row to `distributed`; then drop the task.
+- **Next writing:** "Tested on the Boss", Wed 12-30, rollup task 2.
+- **Compose page fix (website):** Web's commit 2f88c5cfc6ba pushed by xian 12-28 and deployed. Served read is xian's: Ship 075 opens with no confirm. Then drop task 3 and tell Web.
+- One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
 - **Served:** beta cc766eda66 (promotion 120, 12-28 about 19:10 by uptime; 2886 rows 1, 2, 3, 5 PASS, two rows unread, so open; 2884 closed). Landed and waiting for the next promotion (12-29 at the earliest): 2896 (e868c34d21) and 2894 slice A (a268a0d2f3); Web owes the served reads. Before it: 42a768b4ad (promotion 119, 16:01; 2882, 2887, 2889 closed). Before it: 3720c1f93f (promotion 118, 12:17; 2885 and 2880 closed on Web's served read). Before it: fcc6f0a7c5 (promotion 117, 07:06; 2875, 2879, 2881, 2849 closed), f082af13f4 (promotion 116: 2878, 2319), read live 19:53 on 12-27. Web read all six of 12-27's promotions. Closed 12-27: 2846, 2861, 2862, 2864 to 2871, 2873, 2874 (2869 and 2871 measured, not fixed). Also closed: 2877, 2878, 2319. Open: 2872 (no served turn reaches its wording), 2876, 2884, 2891. 2796's router wording is a NO-GO (12-26); it rides 2810 (choice 4; serving needs xian's own yes, through me). Four admin pages stay unread since 2845.
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Web read dbaf230b2e (12-26 07:23).** 2842 closed, but only partly what xian was told: a titled clear now asks "which one?" over the list and never offers the whole list; using the name is 2847. 2843 stays open ("for friday" becomes a title). 2835, 2844, 2839, 2840, 2818, 2812 pass. xian told in chat 12-26.
 - **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
 
 ### Asked, waiting on xian (no rush)
-- **Ship #075** (Tue 12-29): theme "Set the Bar First", pattern "A test can pass and still miss". Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, checked by Docs and Comms. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
 - **"What changed" (2439) copy:** xian's, no date.
 
 ### To ask xian next, one at a time
