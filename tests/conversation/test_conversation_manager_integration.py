@@ -189,7 +189,12 @@ class TestConversationManagerIntegration:
         planted in each flow adds only a tenth of itself. The delay planted here is
         fifteen times the target, which puts a floor of one and a half times the target
         under the average, on a quiet machine and a loaded one alike. The target is
-        worked out from the probe taken before the flows."""
+        worked out from the probe taken before the flows.
+
+        What this shows and does not: the measure is a throughput figure, and this plant
+        proves the test is not blind to a gross slowdown. It does not show that a modest
+        slowdown is caught. The flat 150 ms test had the same measure, so nothing is
+        lost."""
         before = await self._probe_ms()
         bound = conversation_bound_ms(before)
         real_save = conversation_manager.save_conversation_turn
@@ -204,9 +209,10 @@ class TestConversationManagerIntegration:
 
 
 def test_the_conversation_target_is_150_ms_until_the_machine_is_slow():
-    """Issue 2892: the numbers of the target, pinned. A quiet round trip here is about
-    20 ms, so the target stays 150 ms; it only grows once a round trip costs more than
-    ``QUIET_TARGET_MS / LOAD_RATIO``."""
+    """Issue 2892: the numbers of the target, pinned. The target is 150 ms while a
+    database round trip costs under ``QUIET_TARGET_MS / LOAD_RATIO`` (18.75 ms) and grows
+    from there. On Amber a quiet round trip measured about 19 to 20 ms, so the target
+    here is usually a little over 150 ms (about 155 to 160), even when quiet."""
     assert QUIET_TARGET_MS == 150
     assert conversation_bound_ms(5) == 150
     assert conversation_bound_ms(QUIET_TARGET_MS / LOAD_RATIO) == 150
