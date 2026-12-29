@@ -46,3 +46,4 @@ max_age_days: 1
 - 12-29: 2893 Custody-Read PASS 01MB1GVDKC (66/125); landing check owed vs final tip incl. Arch's store-raw commit, to go on the issue as a comment (my reply 01MB1GX0VB, a week's trial). Pin condition: test_the_floors_context_block_gets_titles_as_typed. Row 123 carries 2893.
 - 12-29: 2893 landed 0c4590a4e8, landing check clean as an issue comment (trial). Row 123 carries 2893.
 - 12-29: row 123 written (beta 4b15832944: 2893). Open: Web's rows 1-6.
+- 12-29: 2894-c Custody-Read PASS 01MB1P6338 (66/125/122, key bare_person_named_values 122). Issue 2 in piper-test: Web closes by chat (my word 01MB1P478Q). Landing check owed as an issue comment; row 124 carries 2898 and 2894-c.
