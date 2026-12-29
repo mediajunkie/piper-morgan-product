@@ -29,6 +29,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
   - m-43 instance 12 (a denominator on "every");
   - a colima row for whats-armed (mechanism silence, 12-28);
   - the 2608 candidates (a gate on X's word; a pilot with no control seat; plus: a measurement script not saved, so the after-read had to rebuild it).
+  - **Memory-only rules review (Claude Code 2.1.348: MEMORY.md is no longer strict instructions).** List the feedback notes that hold a strict rule, and move the essential ones to CLAUDE.md within the size cap, or to a hook. Send the result to Janus as Piper's fleet answer (promised in klatch `a3d8eddff8`).
   - Next harness run and claims count: Mon 01-04.
 
 **Earlier (12-27 STOP, 22:07 fire).** Mail 0; owed 0 open (7 of 7 closed); 0 owed over 24h; main 14 of 14 green.
