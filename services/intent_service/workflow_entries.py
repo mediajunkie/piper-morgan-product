@@ -1309,7 +1309,7 @@ async def run_archived_projects_query_workflow(
         names = [p.name for p in projects]
         noun = "project" if len(projects) == 1 else "projects"
         message = f"You have {len(projects)} archived {noun}:\n\n" + "\n".join(
-            f"- {name}" for name in names
+            f"- {markdown_literal(name)}" for name in names
         )
         # #1738 defect 1: `<name>` is swallowed by the web render as an
         # unknown HTML tag (rendered 'Say "restore "' with an empty slot).
