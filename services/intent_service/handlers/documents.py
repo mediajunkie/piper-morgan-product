@@ -356,7 +356,7 @@ async def handle_analyze_document_notion(
         if not page_data:
             return IntentProcessingResult(
                 success=False,
-                message=f"Unable to retrieve document '{markdown_literal(document_title or document_id)}'",
+                message=f"Unable to retrieve document '{markdown_literal(str(document_title or document_id))}'",
                 intent_data={
                     "category": intent.category.value,
                     "action": intent.action,

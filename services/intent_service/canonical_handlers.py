@@ -6220,7 +6220,7 @@ What would you like to set up first?"""
                                 f"Here are all {len(all_repos)} of your registered repositories:"
                             )
                         response = (
-                            f"I couldn't find a project called '{markdown_literal(project_name_display)}'. "
+                            f"I couldn't find a project called '{markdown_literal(str(project_name_display))}'. "
                             f"{preface}\n\n"
                             + "\n".join(repo_lines)
                             + "\n\nTo see which project a repo is linked to, "
@@ -6228,7 +6228,7 @@ What would you like to set up first?"""
                         )
                     else:
                         response = (
-                            f"I couldn't find a project called '{markdown_literal(project_name_display)}', "
+                            f"I couldn't find a project called '{markdown_literal(str(project_name_display))}', "
                             "and you don't have any registered repositories yet. "
                             "You can register one by saying 'link owner/repo to [project]'."
                         )
