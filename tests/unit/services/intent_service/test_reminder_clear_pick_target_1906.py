@@ -432,7 +432,6 @@ class TestNoTargetsMarkerTurn:
     @pytest.mark.parametrize("said", ["2", "the second", "the second one", "#2", "last"])
     def test_a_bare_position_is_echoed_as_typed(self, said):
         from services.intent_service import reminder_clear as rc
-
         from services.intent_service.reminder_copy import markdown_literal, plain_text
 
         turn = rc.no_targets_marker_turn(self._marker(), said)
