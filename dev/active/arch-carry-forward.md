@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-29 09:30
+last_updated: 2026-12-29 12:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -43,3 +43,9 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **Waiting on Lead:** 2893's review mail (38 values, quoted count 116 to 66; the floor's prompt lines allow-listed as prompt text, which needs a pin that they're read by the model, not shown). Then the third-shape slice.
 - **Unasked archive:** the gate proceeds on an imperative WRITE in both modes (01MB1DCN6W, agreeing with PPM). Making it ask = DESTRUCTIVE, its own issue if CXO wants it.
 - 2898 (sidebar titles) placed by PPM; CXO ruled as typed. Not mine.
+
+## 12-29 threads (as of 12:30 WORK)
+- **Landed and validated:** 2893 0c4590a4e8 (issue comment 8196151267, my condition commit 707d1ed3c6 in); 2898 5bc5e83d27 (issue comment 8198883789). Beta serves 4b15832944 (carries 2893).
+- **2894-c** (0f5961c822): Arch-Review PASS 01MB1P4657, on Lead's whole-tree rc 0 on the tip before landing (rule 7). HOST Custody-Read 01MB1P6338. When it lands: validate, comment on 2894. Then 2894 keeps: intent_service.py's 17 sites (trigger: their builders move out of the module) and `_shown_value`'s split.
+- **Landing-checks trial (R19 cut, 01MB1GQDN0):** live from 2893. Clean landing checks go on the issue; mail only for findings, unserved security fixes, live-store counts, custody changes. CIO reports after 01-05.
+- **2891:** Lead builds (owner:lead); I review the migration; the count line goes to Exec via HOST.
