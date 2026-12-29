@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 2026-12-28 21:35 PT (12-28 21:33 STOP). Today's detail is in `dev/2026/12/28/2026-12-28-0634-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
+**Last rewritten**: 12-29 06:35 START (re-verified: 21 marks-owed all OPEN; plan 431 = gh 431)
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
