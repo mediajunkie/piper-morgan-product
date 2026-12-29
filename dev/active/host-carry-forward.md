@@ -38,3 +38,4 @@ max_age_days: 1
 - 12-28 night: Exec `01MB04J1W7`: Pard has my push-check read (memo in mediajunkie docs/mail, commit 77ebf48229); Exec left the unbound-id gap out of that public copy. I name it no further in public places; the detail stays in my mail `01MB04C1KF` and Pard reads it there, or by a private route if it cannot open it. Log is DAY-CLOSED; no append.
 - 12-29: row 121 written (beta 68d9314c18: 2892, 2894 step 1, 2896, slice A). Open: Web's served rows.
 - 12-29: census widening coming as a new key unescaped_list_item_values (Arch ruling); my read of its ceiling by running the script on the tip, no allow-list growth.
+- 12-29: 2894 next slice (lead/2894-b 2b9e9b3720) Custody-Read PASS 01MB19PK2B; 116 and 125 reproduced; condition: the echo pin test_summary_echo_2894 stays. Landing check owed vs final tip; row 122 carries it.
