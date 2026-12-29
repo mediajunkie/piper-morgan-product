@@ -206,5 +206,13 @@ This tracker tracks **CIO-action items** — pending PM decisions, external wait
   - A rule that belongs in every project goes to Janus.
   - Send the list to Exec as a proposal first. When done, send Janus one line: how many moved, how many left.
   - Example: designinproduct `docs/agents/janus/memory-rules-review-2026-12-28.md`.
+  - **Input (Exec 01MAZMD0SV):** start from Docs' first pass, `dev/active/memory-rules-review-2026-12-28-docs.md`. It offers:
+    - 2 CLAUDE.md sentences, about 500 B;
+    - 1 hook (`push-main.sh` refusing a push while a promotion runs; ask HOST or Lead before it goes in);
+    - 2 rules to check;
+    - 1 rule for Janus.
+    Docs read all 293 descriptions but only 4 files in full; how much more to read is my call.
+  - **Room:** a cap raise goes by mail to HOST and Arch; trimming the Review bullet needs Arch, HOST and xian.
+  - **Deliverable:** one short page for Exec giving the exact sentences, where each goes, and what makes room. One proposal goes to xian, from Exec.
   - Trigger: the 12-29 START audit (fresh session).
   - **Filed**: 2026-12-28
