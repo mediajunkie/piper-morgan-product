@@ -1,6 +1,6 @@
 # Piper Morgan Beta Testing Guide
 
-**Version**: 0.9.0.1 (the test walks below were written for 0.9.0.0 and still hold for 0.9.0.x)
+**Version**: 0.9.0.1 (the test walks below were written for 0.9.0.0; what changed since is in the 0.9.0.1 release notes)
 **Last Updated**: October 31, 2026
 **For**: Private Beta Testers
 
