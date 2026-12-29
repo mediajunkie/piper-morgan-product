@@ -182,6 +182,66 @@ def test_the_list_item_census_sees_planted_numbered_and_bulleted_lines():
     ]
 
 
+@pytest.mark.smoke
+def test_bare_person_named_values_ratchet():
+    """Issue 2894, the third shape (Arch, mail 01MB1D58Z0EVW292XH96129YKE): an f-string
+    value that is a bare name or attribute named like a person's text (``title``,
+    ``name``, ``project_name`` and the rest of ``PERSON_NAMED``), written without
+    ``markdown_literal`` and not already counted by the two other walks, may only
+    decrease. It is a proxy keyed on the value's name: it misses a person's text held
+    under another name and counts code's values that share one.
+
+    A NEW measurement, added 2026-12-29 after Web read the restore reply on beta
+    dropping the stars of a project name: 232 sites on the tree that day, 110 escaped
+    in the commit that adds the key, so the ceiling starts at 122. The allow-list
+    starts empty; code's values sit inside the ceiling until a reviewed commit names
+    them."""
+    _assert_ratchet(
+        "bare_person_named_values",
+        _script_count("check_unescaped_quoted_values.py", "--count-bare-names"),
+        "write the value through reminder_copy.markdown_literal where the reply is written",
+    )
+
+
+def test_the_bare_name_allow_list_is_live_and_holds_no_unreasoned_entry():
+    """Issue 2894: every ``NOT_A_PERSONS_BARE_NAME`` entry matches live sites, exactly
+    as many as it says, and carries a reason. It is empty when the key is added."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        import check_unescaped_quoted_values as census
+    finally:
+        sys.path.pop(0)
+    rows = census.census(finder=census.bare_named_sites_in)
+    _counted, live = census.split_bare_names(rows)
+    declared = {key: n for key, (n, _why) in census.NOT_A_PERSONS_BARE_NAME.items()}
+    assert dict(live) == declared, "bare-name allow-list entries and live sites differ"
+    assert all(len(why) > 20 for _n, why in census.NOT_A_PERSONS_BARE_NAME.values())
+
+
+def test_the_bare_name_census_sees_a_planted_site_and_counts_no_site_twice():
+    """Issue 2894: the third walk on source it has not seen. It finds a bare name and
+    a bare attribute; it skips an escaped value, a name outside the vocabulary, a
+    logger call, and a site the quoted or list-item walk already counts."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        import check_unescaped_quoted_values as census
+    finally:
+        sys.path.pop(0)
+    source = (
+        "def a(project, title, count, logger, markdown_literal, n):\n"
+        "    one = f'Welcome back, {project.name}!'\n"
+        "    two = f'Closed: {title}'\n"
+        "    ok1 = f'Welcome back, {markdown_literal(project.name)}!'\n"
+        "    ok2 = f'You have {count} left'\n"
+        "    logger.info(f'restored {project.name}')\n"
+        "    quoted = f'Delete \"{title}\"?'\n"
+        "    item = f'- {title}'\n"
+    )
+    assert census.bare_named_sites_in(source) == [(2, "project.name"), (3, "title")]
+    assert census.sites_in(source) == [(7, "title")]
+    assert census.list_item_sites_in(source) == [(8, "title")]
+
+
 def test_unescaped_quoted_values_allow_list_is_live_and_reasoned():
     """Issue 2886: every allow-list entry matches live sites, exactly as many as it
     says, and carries a reason. A stale entry would hide a new site under an old name."""

@@ -245,6 +245,8 @@ class PortfolioService:
         Returns:
             PortfolioResult with status and message
         """
+        from services.intent_service.reminder_copy import markdown_literal
+
         project = await self.project_repository.get_by_id(project_id)
 
         if not project:
@@ -263,7 +265,7 @@ class PortfolioService:
             return PortfolioResult(
                 status=PortfolioActionResult.ALREADY_ARCHIVED,
                 project=project,
-                message=f"{project.name} is already archived.",
+                message=f"{markdown_literal(project.name)} is already archived.",
             )
 
         # Perform archive
@@ -286,7 +288,7 @@ class PortfolioService:
         return PortfolioResult(
             status=PortfolioActionResult.SUCCESS,
             project=updated_project,
-            message=f"I've archived {project.name}. You can restore it anytime.",
+            message=f"I've archived {markdown_literal(project.name)}. You can restore it anytime.",
         )
 
     async def restore_project(
@@ -304,6 +306,8 @@ class PortfolioService:
         Returns:
             PortfolioResult with status and message
         """
+        from services.intent_service.reminder_copy import markdown_literal
+
         project = await self.project_repository.get_by_id(project_id)
 
         if not project:
@@ -322,7 +326,7 @@ class PortfolioService:
             return PortfolioResult(
                 status=PortfolioActionResult.NOT_ARCHIVED,
                 project=project,
-                message=f"{project.name} isn't archived.",
+                message=f"{markdown_literal(project.name)} isn't archived.",
             )
 
         # Perform restore
@@ -345,7 +349,7 @@ class PortfolioService:
         return PortfolioResult(
             status=PortfolioActionResult.SUCCESS,
             project=updated_project,
-            message=f"Welcome back, {project.name}! I've restored it to your portfolio.",
+            message=f"Welcome back, {markdown_literal(project.name)}! I've restored it to your portfolio.",
         )
 
     # =========================================================================
@@ -372,6 +376,8 @@ class PortfolioService:
         Returns:
             PortfolioResult with status and message
         """
+        from services.intent_service.reminder_copy import markdown_literal
+
         project = await self.project_repository.get_by_id(project_id)
 
         if not project:
@@ -392,7 +398,7 @@ class PortfolioService:
                 status=PortfolioActionResult.CONFIRMATION_REQUIRED,
                 project=project,
                 message=(
-                    f"Are you sure you want to permanently delete {project.name}? "
+                    f"Are you sure you want to permanently delete {markdown_literal(project.name)}? "
                     f"This cannot be undone. Say 'yes, delete it' to confirm, "
                     f"or 'archive instead' to keep it recoverable."
                 ),
@@ -413,7 +419,7 @@ class PortfolioService:
 
         return PortfolioResult(
             status=PortfolioActionResult.SUCCESS,
-            message=f"I've permanently deleted {project_name}.",
+            message=f"I've permanently deleted {markdown_literal(project_name)}.",
         )
 
     # NOTE (#1431): the former _get_all_user_projects helper lived here. It

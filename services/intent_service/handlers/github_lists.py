@@ -27,6 +27,7 @@ from services.intent_service.handlers.github_common import (
 )
 from services.intent_service.list_remainder import compose_capped_list, page_floor
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed
+from services.intent_service.reminder_copy import markdown_literal
 from services.mcp.consumer.github_adapter import github_degrade_reply
 from services.utils.text_sanitation import display_title
 
@@ -153,7 +154,7 @@ async def handle_list_prs_query(
                 # #1628: degenerate GitHub titles never render verbatim
                 title = display_title(pr.get("title"), f"(untitled PR #{number})")
                 url = pr.get("html_url", "")
-                _line = f"\n- **#{number}**: {title}"
+                _line = f"\n- **#{number}**: {markdown_literal(title)}"
                 if url:
                     _line += f"\n  {url}"
                 _lines.append(_line)
@@ -308,7 +309,7 @@ async def handle_list_milestones_query(
                     )
                     open_count = m.get("open_issues", 0)
                     suffix = f" ({open_count} open issue" f"{'s' if open_count != 1 else ''})"
-                    _lines.append(f"\n- **{title}** — {due}{suffix}")
+                    _lines.append(f"\n- **{markdown_literal(title)}** — {due}{suffix}")
                 _capped = compose_capped_list(
                     lines=_lines,
                     cap=5,
@@ -473,7 +474,7 @@ async def handle_list_releases_query(
             if latest_stable:
                 tag = latest_stable.get("tag_name", "")
                 name = latest_stable.get("name") or tag
-                message = f"Current version: **{tag}** ({name})."
+                message = f"Current version: **{tag}** ({markdown_literal(name)})."
             else:
                 message = (
                     f"You have **{count_display} release{'s' if count != 1 else ''}**, "
@@ -489,7 +490,7 @@ async def handle_list_releases_query(
                 pub_raw = r.get("published_at")
                 pub = pub_raw.split("T")[0] if pub_raw else "unpublished"
                 flag = " (pre-release)" if r.get("prerelease") else ""
-                _lines.append(f"\n- **{tag}**{flag} — {name} ({pub})")
+                _lines.append(f"\n- **{tag}**{flag} — {markdown_literal(name)} ({pub})")
             _capped = compose_capped_list(
                 lines=_lines,
                 cap=5,
@@ -590,7 +591,7 @@ async def handle_list_labels_query(
                 name = lbl.get("name", "")
                 desc = lbl.get("description") or ""
                 desc_suffix = f" — {desc}" if desc else ""
-                _lines.append(f"\n- **{name}**{desc_suffix}")
+                _lines.append(f"\n- **{markdown_literal(name)}**{desc_suffix}")
             _capped = compose_capped_list(
                 lines=_lines,
                 cap=20,
@@ -727,7 +728,7 @@ async def handle_list_branches_query(
                 if b.get("protected"):
                     flags.append("protected")
                 flag_suffix = f" ({', '.join(flags)})" if flags else ""
-                _lines.append(f"\n- **{name}**{flag_suffix}")
+                _lines.append(f"\n- **{markdown_literal(name)}**{flag_suffix}")
             _capped = compose_capped_list(
                 lines=_lines,
                 cap=20,
@@ -906,7 +907,7 @@ async def handle_shipped_this_week(
                 # #1628: degenerate GitHub titles (the literal "{" class) never render verbatim
                 title = display_title(item.get("title"), f"(untitled {item_type} #{number})")
                 url = item.get("html_url", "")
-                lines.append(f"- {item_type} #{number}: {title}")
+                lines.append(f"- {item_type} #{number}: {markdown_literal(title)}")
                 if url:
                     lines.append(f"  {url}")
 
@@ -1077,7 +1078,7 @@ async def handle_stale_prs(
                 title = display_title(pr.get("title"), f"(untitled PR #{number})")
                 url = pr.get("html_url", "")
                 age_days = pr.get("age_days", 0)
-                lines.append(f"- PR #{number} ({age_days} days old): {title}")
+                lines.append(f"- PR #{number} ({age_days} days old): {markdown_literal(title)}")
                 if url:
                     lines.append(f"  {url}")
 

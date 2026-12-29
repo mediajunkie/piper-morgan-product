@@ -20,6 +20,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Dict, Optional
 
+from services.intent_service.reminder_copy import markdown_literal
 from services.utils.text_sanitation import display_title
 
 UNTITLED_MILESTONE = "(untitled milestone)"
@@ -80,12 +81,12 @@ def render_one_milestone(m: Dict[str, Any], today: Optional[date] = None) -> str
     closed = _count(m, "closed_issues")
     total = opened + closed
     if m.get("state") == "closed":
-        return f"**{title}** is closed: {closed} of {total} issues done."
+        return f"**{markdown_literal(title)}** is closed: {closed} of {total} issues done."
     due = due_date_part(m.get("due_on"))
     due_clause = f"Due {due}{overdue_note(m, today)}." if due else "No due date is set."
     if total == 0:
-        return f"**{title}** has no issues yet. {due_clause}"
-    return f"**{title}**: {closed} of {total} issues closed, {opened} still open. {due_clause}"
+        return f"**{markdown_literal(title)}** has no issues yet. {due_clause}"
+    return f"**{markdown_literal(title)}**: {closed} of {total} issues closed, {opened} still open. {due_clause}"
 
 
 def prefix_lines(line: str, lead_in: str) -> str:

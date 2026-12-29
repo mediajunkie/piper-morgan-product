@@ -53,6 +53,8 @@ import re
 from enum import Enum
 from typing import Any, Optional
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = logging.getLogger(__name__)
 
 WORKING_MODE_PREF_KEY = "working_mode"
@@ -596,7 +598,7 @@ def build_collaboration_response(
     shape) ready to file, no question asked. With only the body given, ask
     only for the missing title.
     """
-    where = f" in **{repository}**" if repository else ""
+    where = f" in **{markdown_literal(repository)}**" if repository else ""
     # #1665: the open ask embeds via draft_open_question — the SAME function
     # the arm site stores on the pending-offer record, so the stored copy is
     # a verbatim substring of this message by construction.

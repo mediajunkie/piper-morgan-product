@@ -15,6 +15,7 @@ from services.intent.intent_service import (
     IntentProcessingResult,
 )
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed
+from services.intent_service.reminder_copy import markdown_literal
 
 if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
@@ -430,7 +431,7 @@ async def handle_week_calendar_query(
                         start_time = datetime.fromisoformat(event["start_time"])
                         time_str = start_time.strftime("%I:%M %p")
                         duration = event.get("duration_minutes", 0)
-                        message += f"  - {time_str}: {summary} ({duration} min)\n"
+                        message += f"  - {time_str}: {markdown_literal(summary)} ({duration} min)\n"
 
                 message += "\n"
 

@@ -199,6 +199,8 @@ class OnboardingNarrativeBridge:
         Returns:
             Acknowledgment with project name
         """
+        from services.intent_service.reminder_copy import markdown_literal
+
         formality = ctx.get_formality()
 
         # First project vs additional
@@ -213,9 +215,9 @@ class OnboardingNarrativeBridge:
 
         # Include project name in warm responses
         if formality == "warm":
-            return f"{project_name} - {ack[0].lower()}{ack[1:]}"
+            return f"{markdown_literal(project_name)} - {ack[0].lower()}{ack[1:]}"
         else:
-            return f"{project_name}. {ack}"
+            return f"{markdown_literal(project_name)}. {ack}"
 
     def get_more_projects_prompt(self, ctx: OnboardingGrammarContext) -> str:
         """Get prompt asking about additional projects.
