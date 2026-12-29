@@ -5820,9 +5820,7 @@ What would you like to set up first?"""
             if no_desc_line:
                 # CXO's interim wording, verbatim, then the repo outcome.
                 if repo_linked:
-                    message = (
-                        f"{no_desc_line}I linked {markdown_literal(repo_name)} to it.{repo_note}"
-                    )
+                    message = f"{no_desc_line}I linked {markdown_literal(str(repo_name))} to it.{repo_note}"
                 elif repo_name:
                     message = (
                         f"{no_desc_line}I could not link {markdown_literal(repo_name)} just now"
@@ -5836,7 +5834,7 @@ What would you like to set up first?"""
             elif repo_linked:
                 message = (
                     f"Added {markdown_literal(stored_name)} to your portfolio{desc_note} and linked "
-                    f"{markdown_literal(repo_name)} to it.{repo_note}"
+                    f"{markdown_literal(str(repo_name))} to it.{repo_note}"
                 )
             elif repo_name:
                 message = (
