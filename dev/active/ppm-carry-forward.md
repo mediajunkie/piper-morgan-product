@@ -23,7 +23,11 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-28 `12:36`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 431 = heading sum = gh 431. Map v589 `1798511705-2dbf` is the next base_version.
+- **Plan:** Total 431 = heading sum = gh 431. Map v590 `1798514045-39fb` is the next base_version.
+- **19:07 onward:**
+  - 2884 closed 19:07.
+  - 2896 placed (PROD-CONVO, after 2894). Arch ruled shape (2): `plain_text()` and a reader census. 2894's slices and 2893 wait on it.
+  - 2886 stays on beta (promotion 52438542721).
 - **18:33:**
   - 2888 closed 16:50.
   - 2886 landed (bff99143a3); served rows after the next promotion (Web). The census starts at 165, noted on 2894 and 2893.
