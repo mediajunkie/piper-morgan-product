@@ -47,3 +47,4 @@ max_age_days: 1
 - 15:26: three deletions landed (0601076bc0, 83d0de6f4d, 9f35dae2c2), landing check clean. Row 119 will carry 2882 plus these three.
 - 2886 at 49fe922573: Custody-Read PASS sent 01MAZNS63G; landing check owed vs final tip; next promotion (row 120) carries 2888 and 2886.
 - 12-28 evening: 2886 PASS 01MAZNS63G (final tip f86fc43865); 2884 item 4 PASS 01MAZR56EC (74978a1c22). Landing checks owed for both; row 120 carries 2888 + 2886 (+ item 4).
+- 12-28 evening: row 120 written (beta cc766eda66); 2892 landed 4bca036404 clean. Open: 2896 reader strip (my read only if guard or saved-document path), 2894 step 1 ceiling 165 to 252 (my conditions 01MAZW0QW8), 2891 drop.
