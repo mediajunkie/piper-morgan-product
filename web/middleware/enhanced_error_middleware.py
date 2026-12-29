@@ -15,7 +15,7 @@ from fastapi import Request, Response
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
-from services.api.errors import ERROR_MESSAGES, APIError
+from services.api.errors import APIError
 from services.infrastructure.logging.config import get_logger
 from services.ui_messages.user_friendly_errors import ErrorSeverity, UserFriendlyErrorService
 
@@ -55,17 +55,10 @@ class EnhancedErrorMiddleware(BaseHTTPMiddleware):
         request_id = correlation_data.get("request_id")
         session_id = correlation_data.get("session_id")
 
-        # Get user-friendly message
-        user_message = ERROR_MESSAGES.get(exc.error_code, "An unexpected error occurred.")
-
-        # Format the message with details from the exception
-        try:
-            formatted_message = user_message.format(**exc.details)
-        except (KeyError, TypeError):
-            # Fallback if formatting fails
-            formatted_message = user_message
-
-        # Enhance with user-friendly error service for better recovery suggestions
+        # The reply's words come from the error service. Issue 2884: a second table of
+        # messages (``ERROR_MESSAGES``) was read here only to fill one log field,
+        # ``user_message``, which no reply and no reader used; the table and the field
+        # are gone. ``enhanced_message`` below is the text the person is sent.
         context = self._extract_context_from_request(request)
         user_action = self._extract_user_action_from_request(request)
 
@@ -78,7 +71,6 @@ class EnhancedErrorMiddleware(BaseHTTPMiddleware):
             "api_error_handled",
             event_type="api_error",
             error_code=exc.error_code,
-            user_message=formatted_message,
             enhanced_message=enhanced_error["message"],
             recovery_suggestion=enhanced_error["recovery"],
             severity=enhanced_error["severity"],
