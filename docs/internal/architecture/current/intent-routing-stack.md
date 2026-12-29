@@ -7231,6 +7231,33 @@ Regression: `tests/unit/services/consciousness/test_todo_list_due_dates_2794.py`
 `test_overdue_copy_*_2735.py` and `test_named_complete_overdue_2743.py` files,
 `tests/unit/web/api/routes/test_project_todos_route_2455.py`.
 
+## A person's own text is escaped where a reply is written (2026-12-28, issues 2885 and 2886)
+
+The chat page renders a reply as Markdown, so a title such as `*urgent* call` or
+`see [notes](https://x.test)` would show as emphasis or a link. Arch's rule (decisions.log,
+2026-12-28): the text is escaped **at the line that writes the reply**, with
+`reminder_copy.markdown_literal`, and never where it is stored, compared or matched.
+
+- **Covered:** the list helper `reminder_copy.listed` (2885); the sentence form
+  (`todo_handlers._title_phrase`, so the complete and clear confirms and the leaving
+  line); the numbered lists (`reminder_copy.no_list_reply`, which also builds the clear
+  path's pick list; `delete_cap.capped_delete_reply`; two lists in `reminder_clear`).
+- **Not yet covered:** every other reply that puts a value between quotation marks. They
+  are counted by `scripts/check_unescaped_quoted_values.py`, a syntax-tree census over
+  `services/` and `web/`, and frozen as `unescaped_quoted_values` in
+  `scripts/ratchet_ceilings.json`. The count may only fall; a new unescaped quoted value
+  fails `tests/test_completion_ratchets.py`. Values that are not a person's text in a
+  Markdown reply (a model prompt, a metric line, a header, HTML, code's own example
+  phrasings) are in the script's allow-list, each with its reason. Issues 2894 (the
+  person's own text) and 2893 (GitHub and calendar titles) lower the count.
+- **Slack:** `services/integrations/slack/mrkdwn.py` is the one seam for Slack text. It
+  writes each escaped character back as typed, since Slack has no backslash escape.
+  Known limit, ruled by Arch, CXO, PPM and HOST: a title wrapped in paired `*`, `_`, `~`
+  or backticks is formatted by Slack. The converter is run once per message; it is not
+  idempotent.
+- `markdown_literal` joins runs of whitespace into one space, as the page would show
+  them. The stored title is untouched.
+
 ## Pointers
 
 - Probe report + recalibration trace: `dev/2026/07/08/routing-probe-1283-run1.md`

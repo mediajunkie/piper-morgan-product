@@ -2,7 +2,8 @@
 """Issue 2886: count the values a string writes between quotation marks without the
 Markdown escape.
 
-Concept: a title a person typed reads as typed on every surface a reply reaches.
+Concept: docs/internal/architecture/current/intent-routing-stack.md (section "A person's
+own text is escaped where a reply is written")
 
 A reply that names a person's own text ("Delete the to-do "{title}"?") puts that text
 under the chat page's Markdown renderer. ``reminder_copy.markdown_literal`` is the one
