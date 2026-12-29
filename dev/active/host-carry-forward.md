@@ -45,3 +45,4 @@ max_age_days: 1
 - 2882 landed 97cefe0d84, landing check clean; row 119 owed when the next promotion serves.
 - 2884 batch1/2889/2887 at 04025e18d6: Custody-Read PASS sent 01MAZ9656C; landing checks owed per squash.
 - 15:26: three deletions landed (0601076bc0, 83d0de6f4d, 9f35dae2c2), landing check clean. Row 119 will carry 2882 plus these three.
+- 2886 at 49fe922573: Custody-Read PASS sent 01MAZNS63G; landing check owed vs final tip; next promotion (row 120) carries 2888 and 2886.
