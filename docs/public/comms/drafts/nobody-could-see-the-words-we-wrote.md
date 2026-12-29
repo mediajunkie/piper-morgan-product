@@ -55,7 +55,7 @@ caption: ''
 
 ---
 
-*Next on Building Piper Morgan: [TEASE: "Naming the Version" (Thu 01-07, a working title). Swap in the final title once you set it.]*
+*Next on Building Piper Morgan: [TEASE: next non-Ship post. Nothing is on the calendar after this one yet (checked 12-29). Fill in, or cut the line, once the next slot is set.]*
 
 *[Reader question, yours to write. A start: "When did you last see your error messages on a real screen?"]*
 
@@ -65,8 +65,8 @@ caption: ''
 
 ## About this outline
 
-- Slot: Sat 01-02, insight. Working title (from the 12-04 mining pass, candidate 3). Not locked. Built 12-25.
-- The previous post, Wed 12-30 "Tested on the Boss", teases this one by its working title. If you retitle, that footer changes too.
+- Slot: Sat 01-16, insight (moved from Sat 01-02 on 12-29, since the holiday skips that weekend; Exec 01MB19K7ZA). Working title (from the 12-04 mining pass, candidate 3). Not locked. Built 12-25.
+- The previous post, Sat 01-09 "A Bar Set Before the Run Keeps a NO-GO Clean", teases this one by its working title. If you retitle, that footer changes too.
 - Dateline is the work period, Nov 24 to 27.
 - An insight doesn't need chronology. Beats 2 to 5 run in date order because each layer was found by the one before.
 

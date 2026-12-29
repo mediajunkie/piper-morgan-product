@@ -351,7 +351,9 @@ def build_confirmation_offer(intent: Intent, words: Any = None) -> Optional[Conf
         repository = (intent.context or {}).get(CONFIRM_REPOSITORY_CONTEXT_KEY)
         if repository:
             summary += f" in {repository}"
-        question = f"{summary[0].upper()}{summary[1:]}? (yes/no)"
+        # Issue 2894: the question is a reply, so the stored summary is escaped here,
+        # where it is written, as the decline below escapes it.
+        question = f"{markdown_literal(summary[0].upper() + summary[1:])}? (yes/no)"
     elif words is not None:
         # #2304: the entry's own words (CXO's per-op line, the thing named).
         summary = words.summary
@@ -376,7 +378,8 @@ def build_confirmation_offer(intent: Intent, words: Any = None) -> Optional[Conf
                 "intent": intent,
                 "summary": summary,
             },
-            "decline_message": decline or f"Okay — I won't {summary}. Nothing has been changed.",
+            "decline_message": decline
+            or f"Okay — I won't {markdown_literal(summary)}. Nothing has been changed.",
         },
     )
 
@@ -775,7 +778,7 @@ def _armed_todo_delete(
                 # Issue 2761: a grouped confirm passes its own decline (the group and
                 # its count); every other confirm keeps the summary's line.
                 "decline_message": decline
-                or f"Okay — I won't {summary}. Nothing has been changed.",
+                or f"Okay — I won't {markdown_literal(summary)}. Nothing has been changed.",
             },
         )
     )

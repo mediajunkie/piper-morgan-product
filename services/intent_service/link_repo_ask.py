@@ -32,6 +32,8 @@ from typing import Any, Dict, Optional
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = structlog.get_logger(__name__)
 
 LINK_REPO_REPOSITORY_KIND = "link_repo_repository_question"
@@ -490,7 +492,9 @@ async def handle_link_repo_project_turn(
         except (TypeError, ValueError):
             misses = MAX_PROJECT_REASKS + 1
         if misses <= MAX_PROJECT_REASKS:
-            line = PROJECT_NOT_FOUND_THEN_QUESTION.format(name=shown, repo=repo_name)
+            line = PROJECT_NOT_FOUND_THEN_QUESTION.format(
+                name=markdown_literal(shown), repo=repo_name
+            )
             record = _project_record(
                 str(user_id),
                 repo_name,
@@ -513,7 +517,7 @@ async def handle_link_repo_project_turn(
                 "requires_clarification": True,
             }
         return {
-            "message": PROJECT_NOT_FOUND_LINE.format(name=shown),
+            "message": PROJECT_NOT_FOUND_LINE.format(name=markdown_literal(shown)),
             "intent_data": {
                 "category": "portfolio",
                 "action": "link_repo",

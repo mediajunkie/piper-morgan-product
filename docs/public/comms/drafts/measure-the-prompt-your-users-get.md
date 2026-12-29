@@ -53,7 +53,7 @@ caption: ''
 
 ---
 
-*Next on Building Piper Morgan: [TEASE: next non-Ship post. On the calendar today that is Sat 01-02 "Nobody Could See the Words We Wrote" (working title).]*
+*Next on Building Piper Morgan: [TEASE: "Naming the Version" (Thu 01-07, a working title). Swap in the final title once you set it.]*
 
 *[Reader question, yours to write. A start: "When did you last find out a number described your own setup and not your users'?"]*
 
@@ -63,7 +63,7 @@ caption: ''
 
 ## About this outline (Comms, 2026-12-21)
 
-- Slot: Wed 2026-12-30, insight. It moved off Sat 12-26 for the holidays (your 12-13 "skip or move around the holidays").
+- Slot: Wed 2027-01-06, insight. It moved off Sat 12-26 for the holidays (your 12-13 "skip or move around the holidays"), then from Wed 12-30 to Wed 01-06 (your 12-29 push-back). The live footer of "Second Opinions" (12-24) already teases this post as the next one.
 - Built 12-21 on Exec's ask (01MACTGF9C), because your admin calendar showed no draft. Source: mining pass `docs/internal/planning/comms/mining-pass-2026-11-17-to-12-03.md`, candidate 2.
 - **Title: "Tested on the Boss"**, your pick 12-21 (via Janus and Exec 01MACV6F1D). The working title was "Measure the Prompt Your Users Get", and the file name keeps it. The other option was "It Works on My Prompt".
 - An insight, so the beats follow the argument. Beats 2 to 6 are the episode, and you can cut it to 2, 3 and 7 for a short post.

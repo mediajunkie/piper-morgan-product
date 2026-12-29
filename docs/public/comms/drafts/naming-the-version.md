@@ -72,7 +72,7 @@ caption: ''
 - Slot: Thu 01-07, building. Working title from the 12-18 to 12-24 mining pass. Not locked. Dates approved by xian 12-25 (Exec 01MAQC9WJS). Built 12-25.
 - Dateline is the work period: Dec 19 (the meanings) to Dec 25 (tag and update test). The mining pass found nothing on this thread Dec 20 to 23.
 - The building front: "Second Opinions" (12-24) covered Dec 4 to 17. This picks up Dec 19.
-- The previous post, Sat 01-02 "Nobody Could See the Words We Wrote", teases this one by its working title. If you retitle, that footer changes too.
+- The previous post, Wed 01-06 "Tested on the Boss", teases this one by its working title. If you retitle, that footer changes too.
 
 ## Sources by beat
 

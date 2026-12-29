@@ -79,6 +79,7 @@ import structlog
 from services.intent_service.destructive_confirm import (
     CONFIRM_PENDING_ACTION_WORKFLOW,
 )
+from services.intent_service.reminder_copy import markdown_literal
 
 logger = structlog.get_logger(__name__)
 
@@ -1075,14 +1076,13 @@ async def _arm_create_question(
         (intent.context or {}).get(DESCRIPTION_FROM_PERSON_KEY),
         slot_body,
     )
-    template = (
-        CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY
-        if from_person
-        else CREATE_AFTER_REPOSITORY_QUESTION
-    )
     words = replace(
         ask.words,
-        question=template.format(title=bound["title"], repository=bound["repository"]),
+        question=(
+            CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY
+            if from_person
+            else CREATE_AFTER_REPOSITORY_QUESTION
+        ).format(title=markdown_literal(bound["title"]), repository=bound["repository"]),
         decline=CREATE_AFTER_REPOSITORY_DECLINE,
     )
     confirmation = build_consent_check_offer(intent, words, teach=False)
@@ -1249,6 +1249,17 @@ ANALYSIS_ASK_DROP_LINE = (
 )
 
 
+#: #2270 (CXO 20:5x): a word/word that failed to read and isn't on the account opens
+#: the armed repo question with this sentence. Moved here from intent_service.py with
+#: its two fills (issue 2894), so the escape sits beside the words.
+ANALYZE_REPOSITORY_NOT_FOUND_LEAD = 'I couldn\'t find "{pair}" among your repositories.'
+
+
+def analyze_not_found_lead(pair: Any) -> str:
+    """The lead for a repository the account does not hold, the name as typed."""
+    return ANALYZE_REPOSITORY_NOT_FOUND_LEAD.format(pair=markdown_literal(pair))
+
+
 def note_unbound_analysis_answer(
     intent_service: Any,
     session_id: Optional[str],
@@ -1301,7 +1312,7 @@ def analysis_reask_at_floor(
     if payload.get("reasked"):
         logger.info("analysis_repo_ask_dropped_second_miss", session_id=session_id)
         return {
-            "message": ANALYSIS_ASK_DROP_LINE.format(words=words),
+            "message": ANALYSIS_ASK_DROP_LINE.format(words=markdown_literal(words)),
             "intent_data": dict(_ANALYSIS_INTENT_DATA),
             "requires_clarification": False,
         }
@@ -1313,7 +1324,7 @@ def analysis_reask_at_floor(
         if prefix in question and not question.startswith(prefix):
             question = question[question.index(prefix) :]
             break
-    copy = ANALYSIS_REASK_LEAD.format(words=words) + " " + question
+    copy = ANALYSIS_REASK_LEAD.format(words=markdown_literal(words)) + " " + question
     logger.info("analysis_repo_ask_reasked", session_id=session_id)
     out = _reask(
         offer,

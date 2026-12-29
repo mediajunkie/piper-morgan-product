@@ -432,11 +432,16 @@ class TestNoTargetsMarkerTurn:
     @pytest.mark.parametrize("said", ["2", "the second", "the second one", "#2", "last"])
     def test_a_bare_position_is_echoed_as_typed(self, said):
         from services.intent_service import reminder_clear as rc
+        from services.intent_service.reminder_copy import markdown_literal, plain_text
 
         turn = rc.no_targets_marker_turn(self._marker(), said)
-        assert turn["message"] == (
+        # Issue 2894: the reply holds the person's words escaped for the chat page
+        # ("#2" is written with a backslash before the "#"), so "as typed" is read the
+        # way a page or a plain reader shows it.
+        assert plain_text(turn["message"]) == (
             f"I'm not sure what \"{said}\" refers to. You don't have any reminders right now."
         )
+        assert f'"{markdown_literal(said)}"' in turn["message"]
         assert turn["intent_data"]["nothing_written"] is True
 
     @pytest.mark.parametrize(

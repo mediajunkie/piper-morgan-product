@@ -39,6 +39,15 @@ Usage:
     python3 scripts/check_unescaped_quoted_values.py --count    # the counted number
     python3 scripts/check_unescaped_quoted_values.py --list     # every counted site
     python3 scripts/check_unescaped_quoted_values.py --all      # allow-listed sites too
+    python3 scripts/check_unescaped_quoted_values.py --count-list-items   # the second count
+    python3 scripts/check_unescaped_quoted_values.py --list-items         # each of its sites
+
+The second count (issue 2894; Arch, mail 01MB16D5Z5V8AJM1KJP9PEKC95) is for a value
+written as a list item with no quotation marks: ``f"{n}. {title}"`` or ``f"- {name}"``.
+Web found the to-do list reply writing titles that way on beta, where the first count
+cannot see them. It has its own key (``unescaped_list_item_values``), so neither number
+hides the other, and its allow-list starts empty: code's own words in such a line stay
+inside the ceiling until a later, reviewed commit names them.
 """
 
 from __future__ import annotations
@@ -64,6 +73,12 @@ _SQL = "SQL text, sent to the database and never rendered"
 _PRINT = "a line printed to the console by a skill script, not a reply"
 _DEV = "a developer error naming code's own identifier (a service, slot, plugin or provider)"
 _ROUTE = "the router model's route word in an error handed back to the retry loop, not a reply"
+#: Issue 2894 (Arch, mail 01MAZVHE2BKC88P8RG1CVPN78T): a confirm's summary is stored raw,
+#: because the router reads it as plain text, and is escaped whole at each line that
+#: echoes it into a reply. tests/unit/services/intent_service/test_summary_echo_2894.py
+#: pins both halves: every site under this reason builds a summary, and every echo of
+#: a summary goes through ``markdown_literal``.
+STORED_SUMMARY = "a confirm summary: stored raw, escaped whole where it is echoed (the echo pin)"
 
 #: ``path::expression`` -> (sites, why the value needs no Markdown escape). An entry
 #: that no longer matches a live site fails the test, so the list cannot go stale.
@@ -133,6 +148,18 @@ NOT_A_PERSONS_TEXT: Dict[str, Tuple[int, str]] = {
     "services/intent_service/workflow_dispatcher.py::workflow_type": (3, _DEV),
     "services/intent_service/inversion_router.py::operation": (1, _ROUTE),
     "services/llm/request_key.py::provider": (1, _DEV),
+    "services/intent_service/todo_handlers.py::{title}": (
+        1,
+        "a docstring quoting CXO's words for the line; the function under it escapes the title",
+    ),
+    # Stored confirm summaries (issue 2894).
+    "services/intent_service/destructive_confirm.py::title": (1, STORED_SUMMARY),
+    "services/intent_service/floor_write_ask.py::row.text": (1, STORED_SUMMARY),
+    "services/intent_service/reminder_copy.py::title": (1, STORED_SUMMARY),
+    "services/intent_service/write_confirm_words.py::named": (2, STORED_SUMMARY),
+    "services/intent_service/write_confirm_words.py::title": (2, STORED_SUMMARY),
+    "services/intent_service/write_confirm_words.py::text": (1, STORED_SUMMARY),
+    "services/intent_service/write_confirm_words.py::name": (1, STORED_SUMMARY),
 }
 
 
@@ -196,13 +223,375 @@ def sites_in(source: str) -> List[Tuple[int, str]]:
     return sorted(found)
 
 
+#: Issue 2894 (Arch, mail 01MAZVHE2BKC88P8RG1CVPN78T, Q1 a): a template constant
+#: ('Delete the {noun} "{title}"?') is escaped where it is filled, at its ``.format``
+#: call, which the walk above cannot see. ``path::CONSTANT`` -> {file: calls in it}.
+#: A listed constant leaves the count only while ``format_uses`` finds that every
+#: ``.format`` call on it, in every file, passes each quoted field as
+#: ``markdown_literal(...)``, and that nothing else reads the constant. The moment a
+#: call stops doing so the template is counted again and the ratchet fails. The
+#: per-file call counts are pinned by
+#: tests/unit/services/intent_service/test_template_format_calls_2894.py, so a new
+#: call has to be named here.
+ESCAPED_AT_FORMAT: Dict[str, Dict[str, int]] = {
+    "services/intent/intent_service.py::LIST_REPO_UNRESOLVED_LINE": {
+        "services/intent_service/handlers/github_common.py": 1
+    },
+    "services/intent_service/adopted_category_reads_only.py::ADOPTED_WRITE_CONFIRM_QUESTIONS": {
+        "services/intent_service/adopted_category_reads_only.py": 1
+    },
+    "services/intent_service/adopted_category_reads_only.py::ADOPTED_WRITE_DECLINE_LINE": {
+        "services/intent_service/adopted_category_reads_only.py": 1
+    },
+    "services/intent_service/drafted_issue.py::TITLE_QUESTION_WITH_TITLE": {
+        "services/intent_service/drafted_issue.py": 1
+    },
+    "services/intent_service/drafted_issue.py::TITLE_CHANGED_LINE": {
+        "services/intent_service/drafted_issue.py": 1
+    },
+    "services/intent_service/drafted_issue.py::TITLE_KEPT_LINE": {
+        "services/intent_service/drafted_issue.py": 1
+    },
+    "services/intent_service/link_repo_ask.py::PROJECT_NOT_FOUND_THEN_QUESTION": {
+        "services/intent_service/link_repo_ask.py": 1
+    },
+    "services/intent_service/link_repo_ask.py::PROJECT_NOT_FOUND_LINE": {
+        "services/intent_service/canonical_handlers.py": 2,
+        "services/intent_service/link_repo_ask.py": 1,
+        "services/intent_service/write_confirm_words.py": 1,
+    },
+    "services/intent_service/project_archive_pick.py::ARCHIVED_LINE": {
+        "services/intent_service/project_archive_pick.py": 1
+    },
+    "services/intent_service/project_archive_pick.py::NOT_FOUND_LINE": {
+        "services/intent_service/project_archive_pick.py": 1
+    },
+    "services/intent_service/project_archive_pick.py::NEAR_MATCH_QUESTION": {
+        "services/intent_service/project_archive_pick.py": 1
+    },
+    "services/intent_service/project_archive_pick.py::ALREADY_ARCHIVED_LINE": {
+        "services/intent_service/project_archive_pick.py": 1
+    },
+    "services/intent_service/project_archive_pick.py::PICK_DECLINE_LINE": {
+        "services/intent_service/project_archive_pick.py": 3
+    },
+    "services/intent_service/reminder_clear.py::NO_TARGETS_NUMBER_LINE": {
+        "services/intent_service/reminder_clear.py": 1
+    },
+    "services/intent_service/reminder_copy.py::DELETE_CONFIRM_QUESTION": {
+        "services/intent_service/reminder_copy.py": 1
+    },
+    "services/intent_service/reminder_copy.py::UNREAD_DATE_STATEMENT": {
+        "services/intent_service/reminder_copy.py": 1
+    },
+    "services/intent_service/reminder_copy.py::UNREAD_TIME_STATEMENT": {
+        "services/intent_service/reminder_copy.py": 1
+    },
+    "services/intent_service/repo_clarification.py::ANALYZE_REPOSITORY_NOT_FOUND_LEAD": {
+        "services/intent_service/repo_clarification.py": 1
+    },
+    "services/intent_service/repo_clarification.py::ANALYSIS_REASK_LEAD": {
+        "services/intent_service/repo_clarification.py": 1
+    },
+    "services/intent_service/repo_clarification.py::ANALYSIS_ASK_DROP_LINE": {
+        "services/intent_service/repo_clarification.py": 1
+    },
+    "services/intent_service/todo_no_title.py::_UNREAD_DATE_LINE": {
+        "services/intent_service/todo_no_title.py": 1
+    },
+    "services/intent_service/todo_project_attach.py::ATTACHED_LINE": {
+        "services/intent_service/todo_project_attach.py": 1
+    },
+    "services/intent_service/todo_project_attach.py::NOT_FOUND_QUESTION": {
+        "services/intent_service/todo_project_attach.py": 1
+    },
+    "services/intent_service/todo_project_attach.py::NOT_FOUND_MANY_LINE": {
+        "services/intent_service/todo_project_attach.py": 1
+    },
+    "services/intent_service/todo_project_attach.py::NO_PROJECTS_QUESTION": {
+        "services/intent_service/todo_project_attach.py": 1
+    },
+    "services/intent_service/todo_project_attach.py::NOT_FOUND_UNARMED_LINE": {
+        "services/intent_service/workflow_entries.py": 1
+    },
+    "services/intent_service/todo_project_attach.py::NO_PROJECTS_UNARMED_LINE": {
+        "services/intent_service/workflow_entries.py": 1
+    },
+    "services/intent_service/todo_project_attach.py::ADDED_WITHOUT_PROJECT_LINE": {
+        "services/intent_service/todo_project_attach.py": 1
+    },
+    "services/intent_service/todo_project_attach.py::ATTACHED_PRIORITY_LINE": {
+        "services/intent_service/todo_project_attach.py": 1
+    },
+    "services/intent_service/write_confirm_words.py::REMINDER_TIME_BEFORE_CONSENT_QUESTION": {
+        "services/intent_service/write_confirm_words.py": 1
+    },
+    "services/intent_service/repo_clarification.py::CREATE_AFTER_REPOSITORY_QUESTION": {
+        "services/intent_service/repo_clarification.py": 1
+    },
+    "services/intent_service/repo_clarification.py::CREATE_AFTER_REPOSITORY_QUESTION_WITH_BODY": {
+        "services/intent_service/repo_clarification.py": 1
+    },
+}
+
+#: A template handed to another function as an argument and filled there.
+#: ``path::{field}`` (the census site) -> (file of the filling call, the parameter's
+#: name, the field). The site leaves the count only while every ``.format`` call on
+#: that parameter name in that file passes the field as ``markdown_literal(...)``.
+ESCAPED_BY_PARAMETER: Dict[str, Tuple[str, str, str]] = {
+    # clear's one-item delete question, filled in todo_handlers._confirm_question.
+    "services/intent_service/clear_todos.py::{title}": (
+        "services/intent_service/todo_handlers.py",
+        "one_item_template",
+        "title",
+    ),
+    # The archive and restore project asks: each line holds the question template,
+    # filled escaped in _project_write_ask, and the summary template beside it, which
+    # is a stored summary (STORED_SUMMARY above: raw, escaped where echoed).
+    "services/intent_service/write_confirm_words.py::{name}": (
+        "services/intent_service/write_confirm_words.py",
+        "question",
+        "name",
+    ),
+}
+
+
+def _module_name(rel: str) -> str:
+    return rel[: -len(".py")].replace("/", ".")
+
+
+def _module_constants(tree: ast.AST) -> Dict[str, Tuple[int, int]]:
+    """Module-level ``NAME = ...`` assignments: name -> (first line, last line)."""
+    out: Dict[str, Tuple[int, int]] = {}
+    for node in getattr(tree, "body", []):
+        target = None
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            target = node.target
+        if isinstance(target, ast.Name):
+            out[target.id] = (node.lineno, node.end_lineno or node.lineno)
+    return out
+
+
+def _bindings(tree: ast.AST, rel: str, module: str, name: str) -> Tuple[set, set]:
+    """(names bound to the constant, names bound to its module) in one file."""
+    names, aliases = set(), set()
+    if _module_name(rel) == module:
+        names.add(name)
+    package = _module_name(rel).split(".")[:-1]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            if node.level:
+                parent = package[: len(package) - (node.level - 1)]
+                base = ".".join(parent + ([node.module] if node.module else []))
+            for alias in node.names:
+                if base == module and alias.name == name:
+                    names.add(alias.asname or alias.name)
+                if f"{base}.{alias.name}" == module:
+                    aliases.add(alias.asname or alias.name)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == module and alias.asname:
+                    aliases.add(alias.asname)
+    return names, aliases
+
+
+def _is_escaped(value: ast.AST) -> bool:
+    return ast.unparse(value).startswith(ESCAPE)
+
+
+def _missing_fields(call: ast.Call, fields: set) -> List[str]:
+    """The quoted fields this ``.format`` call does not pass as ``markdown_literal(...)``."""
+    passed = {kw.arg: kw.value for kw in call.keywords if kw.arg}
+    return sorted(f for f in fields if f not in passed or not _is_escaped(passed[f]))
+
+
+def _quoted_fields(source: str, span: Tuple[int, int]) -> set:
+    return {
+        expression.strip("{}")
+        for line, expression in sites_in(source)
+        if span[0] <= line <= span[1] and expression.startswith("{")
+    }
+
+
+def format_uses(repo_root: Path = REPO_ROOT) -> Dict[str, Dict[str, list]]:
+    """For each ``ESCAPED_AT_FORMAT`` key: ``calls`` [(file, line, missing fields)],
+    ``stray`` [(file, line)] for each read of the constant that is not the receiver of
+    a ``.format`` call, and ``fields`` (its quoted fields). A key whose constant is
+    not found has ``fields`` None."""
+    out: Dict[str, Dict[str, list]] = {}
+    sources: Dict[str, str] = {}
+    for root in ROOTS:
+        for path in sorted((repo_root / root).rglob("*.py")):
+            if "__pycache__" not in path.parts:
+                sources[path.relative_to(repo_root).as_posix()] = path.read_text(encoding="utf-8")
+    trees: Dict[str, ast.AST] = {}
+    for key in ESCAPED_AT_FORMAT:
+        def_rel, name = key.split("::")
+        entry: Dict[str, list] = {"calls": [], "stray": [], "fields": None}
+        out[key] = entry
+        if def_rel not in sources:
+            continue
+        def_tree = trees.setdefault(def_rel, ast.parse(sources[def_rel]))
+        span = _module_constants(def_tree).get(name)
+        if span is None:
+            continue
+        fields = _quoted_fields(sources[def_rel], span)
+        entry["fields"] = sorted(fields)
+        module = _module_name(def_rel)
+        for rel, source in sources.items():
+            if name not in source:
+                continue
+            tree = trees.setdefault(rel, ast.parse(source))
+            names, aliases = _bindings(tree, rel, module, name)
+            if not names and not aliases:
+                continue
+
+            def refers(node: ast.AST) -> bool:
+                if isinstance(node, ast.Name):
+                    return node.id in names and isinstance(node.ctx, ast.Load)
+                return (
+                    isinstance(node, ast.Attribute)
+                    and node.attr == name
+                    and isinstance(node.value, ast.Name)
+                    and node.value.id in aliases
+                )
+
+            used = set()
+            for node in ast.walk(tree):
+                if not (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "format"
+                ):
+                    continue
+                receiver = node.func.value
+                inner = [receiver]
+                if isinstance(receiver, ast.Subscript):
+                    inner = [receiver.value]
+                elif isinstance(receiver, ast.IfExp):
+                    inner = [receiver.body, receiver.orelse]
+                hits = [n for n in inner if refers(n)]
+                if not hits:
+                    continue
+                used.update(id(n) for n in hits)
+                entry["calls"].append((rel, node.lineno, _missing_fields(node, fields)))
+            for node in ast.walk(tree):
+                if refers(node) and id(node) not in used:
+                    entry["stray"].append((rel, node.lineno))
+    return out
+
+
+def parameter_uses(repo_root: Path = REPO_ROOT) -> Dict[str, List[Tuple[int, List[str]]]]:
+    """For each ``ESCAPED_BY_PARAMETER`` key: [(line, missing fields)] for each
+    ``.format`` call on the parameter's name in the named file."""
+    out: Dict[str, List[Tuple[int, List[str]]]] = {}
+    for key, (rel, parameter, field) in ESCAPED_BY_PARAMETER.items():
+        calls: List[Tuple[int, List[str]]] = []
+        path = repo_root / rel
+        if path.exists():
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "format"
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id == parameter
+                ):
+                    calls.append((node.lineno, _missing_fields(node, {field})))
+        out[key] = calls
+    return out
+
+
+def escaped_elsewhere(repo_root: Path = REPO_ROOT) -> set:
+    """The (path, line, expression) sites that are escaped where they are filled:
+    the quoted fields of each passing ``ESCAPED_AT_FORMAT`` constant, and each passing
+    ``ESCAPED_BY_PARAMETER`` site."""
+    sites = set()
+    for key, use in format_uses(repo_root).items():
+        if not use["fields"] or not use["calls"] or use["stray"]:
+            continue
+        if any(missing for _rel, _line, missing in use["calls"]):
+            continue
+        def_rel, name = key.split("::")
+        source = (repo_root / def_rel).read_text(encoding="utf-8")
+        span = _module_constants(ast.parse(source))[name]
+        for line, expression in sites_in(source):
+            if span[0] <= line <= span[1] and expression.startswith("{"):
+                sites.add((def_rel, line, expression))
+    by_parameter = parameter_uses(repo_root)
+    for key, calls in by_parameter.items():
+        if not calls or any(missing for _line, missing in calls):
+            continue
+        rel, expression = key.split("::")
+        source = (repo_root / rel).read_text(encoding="utf-8")
+        for line, found in sites_in(source):
+            if found == expression:
+                sites.add((rel, line, expression))
+    return sites
+
+
+_LIST_LEAD = re.compile(r"[\s*#]*")
+_BULLET_LEAD = re.compile(r"[\s*#]*[-•*] ")
+_NUMBER_JOIN = re.compile(r"[.)] ")
+
+#: ``path::expression`` -> (sites, why) for a list-item value that is code's own words.
+#: Empty at the start (Arch, mail 01MB16G1B9THKCZJ9E63YJCPJA): an entry is added only by
+#: a commit that shows the value is not a person's text, one reason each, and HOST
+#: reads that commit as a guard change.
+NOT_A_PERSONS_LIST_ITEM: Dict[str, Tuple[int, str]] = {}
+
+
+def list_item_sites_in(source: str) -> List[Tuple[int, str]]:
+    """(line, expression) for each value an f-string writes as a list item without the
+    escape. The f-string opens with nothing but spacing and Markdown markers, then
+    either a bullet (``- ``, ``• ``, ``* ``) and the value, or a value, ``. `` or
+    ``) ``, and the value (a numbered line). A string inside a logger call is left out."""
+    tree = ast.parse(source)
+    logged = set()
+    for node in ast.walk(tree):
+        if _is_logger_call(node):
+            logged.update(id(inner) for inner in ast.walk(node))
+    found = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.JoinedStr) or id(node) in logged:
+            continue
+        parts = list(node.values)
+        lead = ""
+        if parts and isinstance(parts[0], ast.Constant):
+            lead = str(parts[0].value)
+            parts = parts[1:]
+        item = None
+        if _BULLET_LEAD.fullmatch(lead):
+            item = parts[0] if parts else None
+        elif (
+            _LIST_LEAD.fullmatch(lead)
+            and len(parts) >= 3
+            and isinstance(parts[0], ast.FormattedValue)
+            and isinstance(parts[1], ast.Constant)
+            and _NUMBER_JOIN.fullmatch(str(parts[1].value))
+        ):
+            item = parts[2]
+        if not isinstance(item, ast.FormattedValue):
+            continue
+        expression = ast.unparse(item.value)
+        if not expression.startswith(ESCAPE):
+            found.add((node.lineno, expression))
+    return sorted(found)
+
+
 class UnparsedFiles(Exception):
     """One or more files under the roots did not parse, so the count is not known."""
 
 
-def census(repo_root: Path = REPO_ROOT) -> List[Tuple[str, int, str]]:
+def census(repo_root: Path = REPO_ROOT, finder=None) -> List[Tuple[str, int, str]]:
     """Every site under the roots: (path, line, expression). Raises ``UnparsedFiles``,
-    naming each path, if any file does not parse: nothing is skipped."""
+    naming each path, if any file does not parse: nothing is skipped. ``finder`` is
+    ``sites_in`` (the quoted values) unless given; ``list_item_sites_in`` gives the
+    second count."""
+    finder = finder or sites_in
     rows: List[Tuple[str, int, str]] = []
     unparsed: List[str] = []
     for root in ROOTS:
@@ -211,7 +600,7 @@ def census(repo_root: Path = REPO_ROOT) -> List[Tuple[str, int, str]]:
                 continue
             rel = path.relative_to(repo_root).as_posix()
             try:
-                found = sites_in(path.read_text(encoding="utf-8"))
+                found = finder(path.read_text(encoding="utf-8"))
             except SyntaxError as exc:
                 unparsed.append(f"{rel} (line {exc.lineno})")
                 continue
@@ -223,11 +612,17 @@ def census(repo_root: Path = REPO_ROOT) -> List[Tuple[str, int, str]]:
     return rows
 
 
-def split(rows: List[Tuple[str, int, str]]) -> Tuple[List[Tuple[str, int, str]], Counter]:
-    """(counted sites, live sites per allow-list key)."""
+def split(
+    rows: List[Tuple[str, int, str]], repo_root: Path = REPO_ROOT
+) -> Tuple[List[Tuple[str, int, str]], Counter]:
+    """(counted sites, live sites per allow-list key). A site that is escaped where
+    it is filled (``escaped_elsewhere``) is in neither."""
     counted = []
     allowed: Counter = Counter()
+    elsewhere = escaped_elsewhere(repo_root)
     for rel, line, expression in rows:
+        if (rel, line, expression) in elsewhere:
+            continue
         key = f"{rel}::{expression}"
         if key in NOT_A_PERSONS_TEXT:
             allowed[key] += 1
@@ -236,7 +631,29 @@ def split(rows: List[Tuple[str, int, str]]) -> Tuple[List[Tuple[str, int, str]],
     return counted, allowed
 
 
+def split_list_items(
+    rows: List[Tuple[str, int, str]],
+) -> Tuple[List[Tuple[str, int, str]], Counter]:
+    """(counted list-item sites, live sites per ``NOT_A_PERSONS_LIST_ITEM`` key)."""
+    counted = []
+    allowed: Counter = Counter()
+    for rel, line, expression in rows:
+        key = f"{rel}::{expression}"
+        if key in NOT_A_PERSONS_LIST_ITEM:
+            allowed[key] += 1
+        else:
+            counted.append((rel, line, expression))
+    return counted, allowed
+
+
 def main(argv: List[str]) -> int:
+    if "--count-list-items" in argv or "--list-items" in argv:
+        items, _allowed = split_list_items(census(finder=list_item_sites_in))
+        if "--list-items" in argv:
+            for rel, line, expression in items:
+                print(f"{rel}:{line}: {expression}")
+        print(len(items))
+        return 0
     rows = census()
     counted, allowed = split(rows)
     if "--count" in argv:

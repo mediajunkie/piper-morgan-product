@@ -51,6 +51,7 @@ from services.intent_service.reminder_clear import (
     run_reminder_clear_correction_workflow,
     run_reminder_clear_pick_target_workflow,
 )
+from services.intent_service.reminder_copy import markdown_literal
 from services.intent_service.standup_todo_offer import (
     run_standup_complete_todo_workflow,
 )
@@ -875,13 +876,17 @@ async def run_create_todo_workflow(
                     due,
                     due_year,
                 )
-                unarmed = _attach.NOT_FOUND_UNARMED_LINE.format(name=resolution.name)
+                unarmed = _attach.NOT_FOUND_UNARMED_LINE.format(
+                    name=markdown_literal(resolution.name)
+                )
                 data["project_not_found"] = True
             else:
                 record = _attach.build_no_projects_offer(
                     principal, resolution.name, titles, priority, original, due, due_year
                 )
-                unarmed = _attach.NO_PROJECTS_UNARMED_LINE.format(name=resolution.name)
+                unarmed = _attach.NO_PROJECTS_UNARMED_LINE.format(
+                    name=markdown_literal(resolution.name)
+                )
                 data["project_not_found"] = True
             if not _attach.arm_pick(intent_service, record, session_id, user_id):
                 # No store to hold the question: say so rather than ask a question
@@ -1356,7 +1361,7 @@ def _render_document_naming_reply(documents: list) -> str:
     shown = (
         documents if total <= REMAINDER_OFFER_THRESHOLD else documents[:_DOCUMENT_NAMING_RENDER_CAP]
     )
-    lines = "\n".join(f"- {d.filename}" for d in shown)
+    lines = "\n".join(f"- {markdown_literal(d.filename)}" for d in shown)
     header = (
         "Nothing matches that time frame, but here's what's in your account " "(most recent first):"
     )
@@ -1517,7 +1522,7 @@ async def run_summarize_document_workflow(
                 if not file_id and FileResolver.is_temporal_reference(message):
                     account_documents = await resolver.list_owner_documents(user_id)
         except AmbiguousFileReferenceError as e:
-            candidates = "\n".join(f"- {f.filename}" for f in e.files)
+            candidates = "\n".join(f"- {markdown_literal(f.filename)}" for f in e.files)
             return _result(
                 "You've uploaded a few documents and I'm not sure which one you "
                 f"mean — which should I summarize?\n{candidates}",

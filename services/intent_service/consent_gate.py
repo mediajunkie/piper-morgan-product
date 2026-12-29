@@ -92,6 +92,7 @@ from typing import TYPE_CHECKING, Any, Dict, Optional
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
 from services.shared_types import EffectClass, Outwardness
 
 if TYPE_CHECKING:
@@ -557,7 +558,7 @@ def build_consent_check_offer(intent, words, *, teach: bool = True) -> ConsentCh
             },
             # #2308: an op's own decline line (CXO's words) when its words carry one.
             "decline_message": getattr(words, "decline", None)
-            or f"Okay — I won't {summary}. Nothing has been changed.",
+            or f"Okay — I won't {markdown_literal(summary)}. Nothing has been changed.",
         },
     )
 
@@ -589,7 +590,8 @@ def build_outward_disclosure(intent) -> str:
         repository = intent.context.get("repository") or intent.context.get("repo")
     where = f" in {repository}" if repository else ""
     return (
-        f"Heads up — I'm about to {summary}{where}. " "That's visible to other people, not just us."
+        f"Heads up — I'm about to {markdown_literal(summary)}{where}. "
+        "That's visible to other people, not just us."
     )
 
 

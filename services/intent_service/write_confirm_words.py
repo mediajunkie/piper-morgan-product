@@ -367,7 +367,7 @@ def _ask_reminder_time_before_consent(request: WriteAskRequest, text: str) -> Wr
     offers = getattr(request.intent_service, "workflow_offer_service", None)
     if offers is None or not request.session_id:
         return WriteAsk()
-    question = REMINDER_TIME_BEFORE_CONSENT_QUESTION.format(text=text)
+    question = REMINDER_TIME_BEFORE_CONSENT_QUESTION.format(text=markdown_literal(text))
     try:
         offers.set_pending_offer(
             request.session_id,
@@ -409,7 +409,8 @@ def _project_write_ask(operation: str, question: str, summary: str) -> WriteAskB
         bind_write_values(request.intent, f"{operation}_project", name=name)
         return WriteAsk(
             words=ConfirmWords(
-                question=question.format(name=name), summary=summary.format(name=name)
+                question=question.format(name=markdown_literal(name)),
+                summary=summary.format(name=name),
             )
         )
 
@@ -791,7 +792,9 @@ async def link_repo_write_ask(request: WriteAskRequest) -> WriteAsk:
         return WriteAsk(reply=NOT_SURE_STATEMENT)
     project = await _lra.find_link_project(project_name, str(owner))
     if project is None:
-        return WriteAsk(reply=_lra.PROJECT_NOT_FOUND_LINE.format(name=project_name))
+        return WriteAsk(
+            reply=_lra.PROJECT_NOT_FOUND_LINE.format(name=markdown_literal(project_name))
+        )
     name = str(project.name)
     if repo_name:
         bind_write_values(

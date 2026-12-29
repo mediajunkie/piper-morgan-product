@@ -119,6 +119,69 @@ def test_unescaped_quoted_values_ratchet():
     )
 
 
+@pytest.mark.smoke
+def test_unescaped_list_item_values_ratchet():
+    """Issue 2894 (Arch, mails 01MB16D5Z5V8AJM1KJP9PEKC95 and 01MB16G1B9THKCZJ9E63YJCPJA):
+    a value written as a list item with no quotation marks (``f"{n}. {title}"``,
+    ``f"- {name}"``) without ``markdown_literal``, counted from the syntax tree, may
+    only decrease. Its own key, so neither count hides the other.
+
+    A NEW measurement, added 2026-12-29 after Web read the to-do list reply on beta
+    writing titles bare: 132 sites on the tree that day, seven escaped in the commit
+    that adds the key (the to-do list reply, three not-found lists, three filename
+    lists), so the ceiling starts at 125. The allow-list starts empty: code's own
+    words in such lines sit inside the ceiling until a reviewed commit names them."""
+    _assert_ratchet(
+        "unescaped_list_item_values",
+        _script_count("check_unescaped_quoted_values.py", "--count-list-items"),
+        "write the item through reminder_copy.markdown_literal",
+    )
+
+
+def test_the_list_item_allow_list_is_live_and_holds_no_unreasoned_entry():
+    """Issue 2894: every ``NOT_A_PERSONS_LIST_ITEM`` entry matches live sites, exactly
+    as many as it says, and carries a reason. It is empty when the key is added."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        import check_unescaped_quoted_values as census
+    finally:
+        sys.path.pop(0)
+    rows = census.census(finder=census.list_item_sites_in)
+    _counted, live = census.split_list_items(rows)
+    declared = {key: n for key, (n, _why) in census.NOT_A_PERSONS_LIST_ITEM.items()}
+    assert dict(live) == declared, "list-item allow-list entries and live sites differ"
+    assert all(len(why) > 20 for _n, why in census.NOT_A_PERSONS_LIST_ITEM.values())
+
+
+def test_the_list_item_census_sees_planted_numbered_and_bulleted_lines():
+    """Issue 2894: the second walk is tested on source it has not seen. It finds a
+    numbered line and a bulleted line with a bare item, behind spacing and Markdown
+    markers too; it skips an escaped item, a value in mid-sentence and a logger call."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        import check_unescaped_quoted_values as census
+    finally:
+        sys.path.pop(0)
+    source = (
+        "def a(rows, t, logger, markdown_literal):\n"
+        "    one = [f'{i}. {r.text}' for i, r in enumerate(rows)]\n"
+        "    two = f'- {t.name}'\n"
+        "    three = f'\\n  • {t.title} (done)'\n"
+        "    four = f'**{i}) {t.label}'\n"
+        "    ok1 = f'{i}. {markdown_literal(r.text)}'\n"
+        "    ok2 = f'- {markdown_literal(t.name)}'\n"
+        "    ok3 = f'You have {n} open. {t.name} is first.'\n"
+        "    ok4 = f'Added - {t.name}'\n"
+        "    logger.info(f'- {t.name}')\n"
+    )
+    assert census.list_item_sites_in(source) == [
+        (2, "r.text"),
+        (3, "t.name"),
+        (4, "t.title"),
+        (5, "t.label"),
+    ]
+
+
 def test_unescaped_quoted_values_allow_list_is_live_and_reasoned():
     """Issue 2886: every allow-list entry matches live sites, exactly as many as it
     says, and carries a reason. A stale entry would hide a new site under an old name."""

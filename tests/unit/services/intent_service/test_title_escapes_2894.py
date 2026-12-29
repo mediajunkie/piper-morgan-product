@@ -107,3 +107,53 @@ def test_the_re_ask_pick_list_writes_bare_titles_escaped():
         assert "renew passport" in question
     conflict = _reading_conflict_question([0, 1], None, titles, 3)
     assert markdown_literal("*urgent* call") in conflict and "*urgent* call" not in conflict
+
+
+def test_every_numbered_pick_list_is_handed_escaped_lines():
+    """The net for titles written bare, with no quotation marks, which the census
+    cannot see (Arch, mail 01MAZYJP6RHRDMGWW540V067S6). ``numbered_pick_lines`` joins
+    the lines it is given, so each caller escapes them: every call under services and
+    web passes lines built with ``markdown_literal``. The other list helper,
+    ``reminder_copy.listed``, escapes its items itself (issue 2885's pins)."""
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[4]
+    calls = []
+    for top in ("services", "web"):
+        for path in sorted((root / top).rglob("*.py")):
+            if "__pycache__" in path.parts:
+                continue
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id == "numbered_pick_lines"
+                ):
+                    lines = ast.unparse(node.args[1]) if len(node.args) > 1 else ""
+                    calls.append((path.relative_to(root).as_posix(), node.lineno, lines))
+    assert len(calls) == 3, calls
+    raw = [call for call in calls if "markdown_literal(" not in call[2]]
+    assert raw == [], raw
+
+
+def test_the_to_do_list_reply_writes_each_title_escaped():
+    """Web's served finding (2026-12-29): "show my to-dos" showed `*urgent* call` as
+    "urgent call" in italics and a link title as link text. The list line has no
+    quotation marks, so it is escaped where it is written, and the page shows the
+    title as typed."""
+    from services.consciousness.todo_consciousness import format_todo_list_conscious
+    from services.domain.models import Todo
+    from services.intent_service.reminder_copy import plain_text
+
+    rows = [
+        Todo(id="t-1", text=TITLE, priority="medium", status="pending", completed=False),
+        Todo(id="t-2", text="a_b_c file", priority="medium", status="pending", completed=False),
+        Todo(id="t-3", text="buy milk", priority="medium", status="pending", completed=False),
+    ]
+    lines = format_todo_list_conscious(rows).split("\n")
+    assert f"1. {SHOWN}" in lines
+    assert "2. a\\_b\\_c file" in lines
+    assert "3. buy milk" in lines
+    assert not any(TITLE in line for line in lines)
+    assert f"1. {TITLE}" in plain_text("\n".join(lines)).split("\n")
