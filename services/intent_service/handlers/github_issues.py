@@ -515,10 +515,10 @@ async def handle_review_issue_query(
         ]
 
         if label_names:
-            lines.append(f"**Labels:** {', '.join(label_names)}")
+            lines.append(f"**Labels:** {', '.join(markdown_literal(n) for n in label_names)}")
 
         if assignee_names:
-            lines.append(f"**Assignees:** {', '.join(assignee_names)}")
+            lines.append(f"**Assignees:** {', '.join(markdown_literal(n) for n in assignee_names)}")
 
         lines.append(f"\n**Description:**\n{body_preview}")
 
@@ -2026,7 +2026,9 @@ async def handle_list_issues_query(
                 number = issue.get("number", "?")
                 # #1628: degenerate GitHub titles never render verbatim
                 title = display_title(issue.get("title"), f"(untitled issue #{number})")
-                labels = ", ".join(label.get("name", "") for label in issue.get("labels", []))
+                labels = ", ".join(
+                    markdown_literal(label.get("name", "")) for label in issue.get("labels", [])
+                )
                 label_str = f" ({labels})" if labels else ""
                 _lines.append(f"\n- **#{number}**: {markdown_literal(title)}{label_str}")
             _capped = compose_capped_list(

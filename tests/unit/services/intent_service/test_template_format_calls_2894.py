@@ -37,7 +37,7 @@ TITLE = "*urgent* [x](http://a.example) a_b_c `code`"
 
 def test_every_listed_template_is_escaped_at_every_format_call():
     uses = census.format_uses()
-    assert len(uses) == len(census.ESCAPED_AT_FORMAT) == 32
+    assert len(uses) == len(census.ESCAPED_AT_FORMAT) == 33  # 32 until the comment question
     for key, use in uses.items():
         assert use["fields"], f"{key}: the constant or its quoted field was not found"
         assert use["calls"], f"{key}: no .format call found"
