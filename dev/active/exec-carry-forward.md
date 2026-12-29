@@ -29,6 +29,8 @@
 - **Ship #075** (Tue 12-29): theme "Set the Bar First", pattern "A test can pass and still miss". Outline: `docs/public/comms/drafts/weekly-ship-075-draft-2026-12-25.md`, checked by Docs and Comms. xian writes; Comms fact-checks on xian's go. "Tested on the Boss" is due Wed 12-30.
 - **"What changed" (2439) copy:** xian's, no date.
 
+- **2608 card, one sentence to check:** "summarizes long sessions sooner by default" may be wrong; on my seat 29 of 33 compactions were idle ones (about 55 min quiet). CIO asked about its own seat (01MB05T2G4QAGDR0BVH2RN8TEN); fix the card, the rollup and Janus' page if CIO sees the same.
+
 ### To ask xian next, one at a time
 1. The iPad's pending entry on xian's own Tailscale network.
 (Asked 12-28 evening: the audit-box trim, card `pm-audit-notes-boxes`. On "Trim it": tell Docs, who adds hunk two for HOST's and Arch's reads (CIO said yes to the four lines, 01MAZXYY8K). On "Keep all 11": tell Docs. The name in the audit workflow file needs no question: that person is xian's advisor, covered by the 10-12 exception; HOST told.)
