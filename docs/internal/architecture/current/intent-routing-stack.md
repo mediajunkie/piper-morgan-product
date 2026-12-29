@@ -7268,6 +7268,14 @@ The chat page renders a reply as Markdown, so a title such as `*urgent* call` or
     `tests/unit/services/intent_service/test_summary_echo_2894.py` pins that every echo
     goes through `markdown_literal` and that code's own words in a summary hold no
     `_`, `*`, `[` or backtick, so the escape changes only the person's text.
+- **GitHub and calendar titles (2026-12-29, issue 2893).** A title that comes from
+  GitHub or the calendar is escaped the same way where a reply quotes it (the
+  duplicate-issue question, the created-issue line, the meeting note, the list header's
+  milestone and label, the first-contact list, document and project names in the
+  not-found lines). The same titles also reach the model through the floor's context
+  block (`conversational_floor._format_domain_context`); that is a prompt, so it is
+  not escaped, and its sites are on the census allow-list as prompt text
+  (`tests/unit/services/intent_service/test_outside_titles_2893.py` pins both).
 - **List items (2026-12-29, issue 2894; Arch, mail 01MB16D5Z5V8AJM1KJP9PEKC95).** A
   title written as a list item has no quotation marks (`f"{n}. {title}"`,
   `f"- {name}"`), so the count above cannot see it; Web found the to-do list reply

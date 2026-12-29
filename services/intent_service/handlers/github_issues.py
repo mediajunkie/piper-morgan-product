@@ -53,6 +53,7 @@ from services.intent_service.issue_write_gate import (
 )
 from services.intent_service.list_remainder import compose_capped_list
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed, mark_said_instead
+from services.intent_service.reminder_copy import markdown_literal
 from services.intent_service.shown_issue import (
     LEDGER_UNREADABLE,
     REFERENT_READ_FAILED_LINE,
@@ -123,7 +124,7 @@ def _router_list_issue_args(intent) -> Dict[str, Any]:
         if state.lower() in ("open", "closed"):
             out["state"] = state.lower()
         else:
-            out["unhonoured"].append(f'state "{state}"')
+            out["unhonoured"].append(f'state "{markdown_literal(state)}"')
 
     repo = _said("repo")
     if repo is not None and " " not in repo:
@@ -822,7 +823,7 @@ async def handle_close_issue_query(
                         success=False,
                         message=(
                             f"Cannot close issue #{issue_number}: I "
-                            f"couldn't match '{_named}' to one of "
+                            f"couldn't match '{markdown_literal(_named)}' to one of "
                             "your repositories. Tell me the "
                             "repository (owner/name) and I'll close "
                             "it."
@@ -1221,7 +1222,7 @@ async def handle_reopen_issue_query(
                         success=False,
                         message=(
                             f"Cannot reopen issue #{issue_number}: I "
-                            f"couldn't match '{_named}' to one of "
+                            f"couldn't match '{markdown_literal(_named)}' to one of "
                             "your repositories. Tell me the "
                             "repository (owner/name) and I'll reopen "
                             "it."
@@ -1645,7 +1646,7 @@ async def handle_comment_issue_query(
                             message=(
                                 f"Cannot comment on issue "
                                 f"#{issue_number}: I couldn't match "
-                                f"'{_named}' to one of your "
+                                f"'{markdown_literal(_named)}' to one of your "
                                 "repositories. Tell me the repository "
                                 "(owner/name) and I'll post it."
                             ),
@@ -1935,9 +1936,9 @@ async def handle_list_issues_query(
             )
             # #2186: the native read takes no qualifiers; name each one.
             if "milestone" in _qualifiers:
-                _unhonoured.append(f'milestone "{_qualifiers["milestone"]}"')
+                _unhonoured.append(f'milestone "{markdown_literal(_qualifiers["milestone"])}"')
             if "label" in _qualifiers:
-                _unhonoured.append(f'label "{_qualifiers["label"]}"')
+                _unhonoured.append(f'label "{markdown_literal(_qualifiers["label"])}"')
             if "state" in _qualifiers:
                 _unhonoured.append('state "closed"')
         else:
@@ -2803,7 +2804,7 @@ async def handle_create_issue(
                         return IntentProcessingResult(
                             success=True,
                             message=(
-                                f"I couldn't match '{_named}' to one of "
+                                f"I couldn't match '{markdown_literal(_named)}' to one of "
                                 "your repositories, so I haven't created "
                                 "the issue. Tell me the repository "
                                 "(owner/name) and I'll create it there."
@@ -3013,7 +3014,7 @@ async def handle_create_issue(
         return IntentProcessingResult(
             success=True,
             message=(
-                f'Created issue #{_issue_number}, "{issue.get("title") or title}", '
+                f'Created issue #{_issue_number}, "{markdown_literal(issue.get("title") or title)}", '
                 f"in {repository}."
             ),
             intent_data={
@@ -3294,7 +3295,7 @@ async def handle_update_issue(
                         success=False,
                         message=(
                             f"Cannot update issue: I couldn't match "
-                            f"'{_named}' to one of your repositories. "
+                            f"'{markdown_literal(_named)}' to one of your repositories. "
                             "Tell me the repository (owner/name), or "
                             "say 'set my default repo to owner/name' "
                             "and I'll use that from then on."
