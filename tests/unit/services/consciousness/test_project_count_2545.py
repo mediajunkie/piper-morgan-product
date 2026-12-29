@@ -64,7 +64,9 @@ def test_both_routes_give_the_same_answer_for_the_same_data():
         "f\"You have {len(projects)} active project{'s' if len(projects) != 1 else ''}:\\n\\n\""
         in src
     )
-    assert 'f"- {name}" for name in project_names' in src
+    # Issue 2894: each name is written escaped on both routes; the shape is unchanged.
+    # The pin was ``f"- {name}" for name in project_names``.
+    assert 'f"- {markdown_literal(name)}" for name in project_names' in src
     names = ["Empty", "Harbor", "Launch"]
     other_route = (
         f"You have {len(names)} active project{'s' if len(names) != 1 else ''}:\n\n"
