@@ -54,7 +54,7 @@
 - **2600:** repo seeded; tools moving. CIO tells me when steps 5 and 7 are tested; I name the cutover window (a morning between 06:01 and 10:01, no promotion, no sitting). The stall alert moves to v4, to Exec and CIO. Open: Duet's login, asked through Janus 12-24 (f297e47701); pass it to CIO and HOST.
 - **2764:** needs a test Slack workspace; rides 2247's first live sitting (Lead, 12-28).
 - **2608:** xian read the interim 12-26 11:00 and is ready to discuss; card dropped, opened in chat 12-26. CIO's full read came 12-28 (01MAYY7NCE1BDFR2Q5723V0PPW); on the rollup with the choice. CIO corrected it that evening (01MAZKPZ1JD1Y1S077YMVYS8AK): close to neutral. Exec now recommends ending it. Card `pm-2608-nightly-restart` is on both my page and Janus'; pass an answer on to CIO, Pard and Janus.
-- **Memory-only rules review:** CIO owns it (01MAZM19HFRG8Y8ACBREAG31E4), starts Tue 12-29. Its list comes to me as a proposal, then to xian; CIO sends Janus the count.
+- **Memory-only rules review:** CIO owns it (01MAZM19HFRG8Y8ACBREAG31E4), starts Tue 12-29 from Docs' first pass (01MAZMD0SV4TDZFK8JC67A3VYQ). Its list comes to me as a proposal, then to xian; CIO sends Janus the count.
 - **2611:** closed for xian. HOST wants one line, "30", if xian ever reruns the listing.
 - **Key register:** live in mediajunkie `docs/api-orgs-and-keys.md`. Same-day rows. Pard asks xian for the gaps once.
 - **Writing page:** website issue 60 closes when xian sees a late post work. **Memory index:** CIO brings the lasting choice by 2027-01-25; if not, ask.
