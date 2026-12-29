@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-29 06:35
+last_updated: 2026-12-29 09:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -35,3 +35,11 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **2841** (open): needs a PLANNED with both tables. **2819** (open): measure first.
 - **2810** (open, on standing items): review the seams on build, HOST's custody read first.
 - 2879 CLOSED (re-read 12-29).
+
+## 12-29 threads (as of 09:30 WORK)
+- **Beta serves 986ac46252** (read 09:27): carries 2892, 2894 step 1, slice A, 2896 and 2894-b. CXO accepted the served rows (01MB1D6BDY). 2886 and 2896 CLOSED (PPM, 07:33).
+- **2894-b** validated at 986ac46252 (01MB1ACRYA). HOST's condition: the echo pin `test_summary_echo_2894.py` is not weakened.
+- **Census rulings today (decisions.log):** a list-item key `unescaped_list_item_values` (125, empty allow-list); a third name-keyed proxy key `bare_person_named_values` (scratch walk 315 before overlap; vocabulary in the script; a flooding word is dropped, not allow-listed), with Lead's read as the slice method. Restore and "Added {name}." go first (CXO).
+- **Waiting on Lead:** 2893's review mail (38 values, quoted count 116 to 66; the floor's prompt lines allow-listed as prompt text, which needs a pin that they're read by the model, not shown). Then the third-shape slice.
+- **Unasked archive:** the gate proceeds on an imperative WRITE in both modes (01MB1DCN6W, agreeing with PPM). Making it ask = DESTRUCTIVE, its own issue if CXO wants it.
+- 2898 (sidebar titles) placed by PPM; CXO ruled as typed. Not mine.
