@@ -15,6 +15,10 @@ For each marker it prints the ask and the mail id. It reports a FINDING when:
 Exit 0: every marker is well formed and found (including when there are no markers). Exit 1: a
 FINDING. Exit 3: a plan file or the mail store can't be read, so ids are NOT checked; never clear.
 
+Known limits (Arch, 12-29; left until one happens): only the first marker on a line is read,
+so a row holding two gates reports one; and only a backtick right before 🔒 marks a quoted
+example, so a form quoted as `x 🔒 ...` reads as a gate.
+
 Usage: xian_gate_markers.py [--plans FILE ...] [--store DIR]
 """
 
@@ -51,6 +55,11 @@ def markers(text: str) -> list[tuple[int, str, str | None]]:
 
 
 def store_ids(store: Path) -> set[str] | None:
+    # Fetch first, so an ask sent moments ago isn't a false FINDING (Arch's nit, 01MB1J2851).
+    # A failed fetch falls back to the clone's last-fetched origin/main.
+    subprocess.run(
+        ["git", "-C", str(store), "fetch", "-q", "origin", "main"], capture_output=True, check=False
+    )
     r = subprocess.run(
         ["git", "-C", str(store), "ls-tree", "-r", "--name-only", "origin/main", "messages/"],
         capture_output=True,
