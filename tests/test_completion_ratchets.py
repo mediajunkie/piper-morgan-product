@@ -102,7 +102,14 @@ def test_unescaped_quoted_values_ratchet():
     """Issue 2886 (Arch, mail 01MAZGTDYX7YMB72QS41YFHHEB): values written between
     quotation marks in ``services/`` and ``web/`` without ``markdown_literal``, counted
     from the syntax tree, may only decrease. A builder that starts calling the function
-    lowers the ceiling in the same commit (issues 2894 and 2893 each do)."""
+    lowers the ceiling in the same commit (issues 2894 and 2893 each do).
+
+    165 -> 252 on 2026-12-28 is a MEASUREMENT change, not new debt (issue 2894's first
+    step; Arch, mail 01MAZNAQMFKNGTDVV1MZEFMABQ: "walk '…' too, leave out logger
+    arguments, re-freeze, then lower the count"). The walk now also sees values between
+    single quotation marks outside logger calls: 118 sites that were always there,
+    unscanned; 31 of them are allow-listed with a reason and 87 are counted. No site
+    was added. From here the count only falls."""
     _assert_ratchet(
         "unescaped_quoted_values",
         _script_count("check_unescaped_quoted_values.py"),
@@ -144,6 +151,26 @@ def test_the_quoted_value_census_sees_a_planted_site_and_skips_an_escaped_one():
         "    return f'{n} items'\n"
     )
     assert census.sites_in(source) == [(2, "title"), (5, "{name}")]
+
+
+def test_the_quoted_value_census_sees_single_quotes_but_not_inside_a_logger_call():
+    """Issue 2894's first step: a single-quoted value is a site in a reply and in a
+    template; the same value in an argument to a logger call is not."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        import check_unescaped_quoted_values as census
+    finally:
+        sys.path.pop(0)
+    source = (
+        "def a(self, title, logger):\n"
+        "    logger.info(f\"saved '{title}'\")\n"
+        "    self.logger.warning(\"missing '{name}'\")\n"
+        "    return f\"I've added '{title}' to your to-dos.\"\n"
+        "T = \"I couldn't find a project called '{name}'.\"\n"
+        "def b(title):\n"
+        "    return f\"I've added '{markdown_literal(title)}'.\"\n"
+    )
+    assert census.sites_in(source) == [(4, "title"), (5, "{name}")]
 
 
 def test_the_quoted_value_census_fails_on_a_file_that_does_not_parse(tmp_path):

@@ -7244,7 +7244,9 @@ The chat page renders a reply as Markdown, so a title such as `*urgent* call` or
   path's pick list; `delete_cap.capped_delete_reply`; two lists in `reminder_clear`).
 - **Not yet covered:** every other reply that puts a value between quotation marks. They
   are counted by `scripts/check_unescaped_quoted_values.py`, a syntax-tree census over
-  `services/` and `web/`, and frozen as `unescaped_quoted_values` in
+  `services/` and `web/` (double and single quotation marks; a single-quoted value in
+  an argument to a logger call is left out, issue 2894), and frozen as
+  `unescaped_quoted_values` in
   `scripts/ratchet_ceilings.json`. The count may only fall; a new unescaped quoted value
   fails `tests/test_completion_ratchets.py`. Values that are not a person's text in a
   Markdown reply (a model prompt, a metric line, a header, HTML, code's own example
