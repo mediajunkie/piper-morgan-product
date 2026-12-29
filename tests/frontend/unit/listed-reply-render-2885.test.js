@@ -220,3 +220,56 @@ describe('issue 2886: the sentence form and the numbered list show a title as ty
     expect(el.querySelectorAll('em').length).toBe(1);
   });
 });
+
+/**
+ * Issue 2893: a GitHub or calendar title quoted in a reply. The text rendered is
+ * `tests/frontend/fixtures/title-forms-2893.json`, which
+ * `tests/unit/services/intent_service/test_outside_titles_2893.py` pins as the
+ * builders' own output. The meeting note opens with code's own bold "Note", so
+ * `strong` is allowed exactly once there and nowhere else.
+ */
+const OUTSIDE_CASES = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '../fixtures/title-forms-2893.json'), 'utf8')
+).cases;
+
+describe('issue 2893: a GitHub or calendar title in a reply shows as typed', () => {
+  let renderBotMessage;
+
+  beforeEach(() => {
+    renderBotMessage = loadRenderer(realMarked(), realPurify());
+  });
+
+  test('the fixture covers a GitHub title, a calendar title and a milestone name', () => {
+    expect(new Set(OUTSIDE_CASES.map((c) => c.kind))).toEqual(
+      new Set(['duplicate issue', 'meeting in minutes', 'meeting coming up', 'milestone scope'])
+    );
+  });
+
+  for (const c of OUTSIDE_CASES) {
+    describe(c.name, () => {
+      test('the reply is one paragraph that reads as typed', () => {
+        const el = asElement(renderBotMessage(c.text));
+        const paras = Array.from(el.querySelectorAll('p'));
+        expect(paras.length).toBe(1);
+        expect(paras[0].textContent.trim()).toBe(c.shown);
+        expect(paras[0].textContent).toContain(c.title);
+      });
+
+      test('the title became no emphasis, code, heading or list', () => {
+        const el = asElement(renderBotMessage(c.text));
+        for (const tag of ['h1', 'h2', 'h3', 'em', 'code', 'del', 'blockquote', 'ul', 'ol', 'li']) {
+          expect(el.querySelectorAll(tag).length).toBe(0);
+        }
+        const bold = Array.from(el.querySelectorAll('strong')).map((s) => s.textContent);
+        expect(bold).toEqual(c.kind.startsWith('meeting') ? ['Note'] : []);
+      });
+
+      test('the title became no link by its brackets', () => {
+        const el = asElement(renderBotMessage(c.text));
+        for (const a of Array.from(el.querySelectorAll('a'))) {
+          expect(a.textContent).not.toBe('login');
+        }
+      });
+    });
+  }
+});

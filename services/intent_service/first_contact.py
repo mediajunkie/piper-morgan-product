@@ -50,6 +50,7 @@ from typing import Any, Dict, List, Optional
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
 from services.utils.datetime_utils import ensure_utc, utc_now
 from services.utils.text_sanitation import display_title
 
@@ -289,7 +290,7 @@ def render_first_contact_block(payload: Optional[Dict[str, Any]]) -> str:
         recency_part = f", {recency}" if recency else ""
         # #1628: degenerate GitHub titles (the literal "{" class) never render verbatim
         title = display_title(it.get("title"), f"(untitled {kind} #{it.get('number')})")
-        lines.append(f'- #{it.get("number")} "{title}" ({kind}{recency_part})')
+        lines.append(f'- #{it.get("number")} "{markdown_literal(title)}" ({kind}{recency_part})')
     lines.append("")
     lines.append("You don't need to hold this list — I've got it. Want to dig into any of these?")
     return "\n".join(lines)

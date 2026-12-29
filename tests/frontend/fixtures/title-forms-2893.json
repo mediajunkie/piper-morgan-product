@@ -1,0 +1,33 @@
+{
+ "about": "Issue 2893. Each case's text is what the reply builder writes for its title (pinned by tests/unit/services/intent_service/test_outside_titles_2893.py); the page-side test renders text and expects shown. Do not edit text by hand: change the builder and regenerate.",
+ "cases": [
+  {
+   "name": "a GitHub issue title holding emphasis and a link, in the duplicate question",
+   "kind": "duplicate issue",
+   "title": "Fix *urgent* [login](http://x.test)",
+   "text": "There's already an issue called \"Fix \\*urgent\\* \\[login\\](http://x.test)\" in o/r (#7). Do you want a second one? (yes/no)",
+   "shown": "There's already an issue called \"Fix *urgent* [login](http://x.test)\" in o/r (#7). Do you want a second one? (yes/no)"
+  },
+  {
+   "name": "a calendar title holding underscores, with minutes",
+   "kind": "meeting in minutes",
+   "title": "Q3 _budget_ review",
+   "text": "**Note**: You have \"Q3 \\_budget\\_ review\" in 25 minutes.\n",
+   "shown": "Note: You have \"Q3 _budget_ review\" in 25 minutes."
+  },
+  {
+   "name": "a calendar title holding stars, coming up",
+   "kind": "meeting coming up",
+   "title": "*All hands* sync",
+   "text": "**Note**: You have \"\\*All hands\\* sync\" coming up.\n",
+   "shown": "Note: You have \"*All hands* sync\" coming up."
+  },
+  {
+   "name": "a milestone name holding code marks, in the list header",
+   "kind": "milestone scope",
+   "title": "`v2` *final*",
+   "text": "You have 3 open issues in o/r in milestone \"\\`v2\\` \\*final\\*\"",
+   "shown": "You have 3 open issues in o/r in milestone \"`v2` *final*\""
+  }
+ ]
+}

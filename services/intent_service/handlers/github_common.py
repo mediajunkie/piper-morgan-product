@@ -323,7 +323,7 @@ def _offer_status_close_clarification(
         context=close_context,
     )
     summary = f"close issue #{issue_number}"
-    question = f"By '{value}' do you mean close issue #{issue_number}? (yes/no)"
+    question = f"By '{markdown_literal(value)}' do you mean close issue #{issue_number}? (yes/no)"
     svc.workflow_offer_service.set_pending_offer(
         session_id,
         {
@@ -420,7 +420,7 @@ def _router_unapplied_keys(intent, applied: "frozenset[str]") -> List[str]:
             # CXO 12:34: the user's phrase, quoted; the router's field name is
             # never user-facing. A value the user did not say is not quoted either.
             shown = user_said_every_word(raw, message)
-        named.append(f'"{shown}"' if shown else _UNAPPLIED_UNNAMED)
+        named.append(f'"{markdown_literal(shown)}"' if shown else _UNAPPLIED_UNNAMED)
     return named
 
 

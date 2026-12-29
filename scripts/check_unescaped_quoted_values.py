@@ -160,6 +160,15 @@ NOT_A_PERSONS_TEXT: Dict[str, Tuple[int, str]] = {
     "services/intent_service/write_confirm_words.py::title": (2, STORED_SUMMARY),
     "services/intent_service/write_confirm_words.py::text": (1, STORED_SUMMARY),
     "services/intent_service/write_confirm_words.py::name": (1, STORED_SUMMARY),
+    "services/intent_service/drafted_issue.py::subject": (1, STORED_SUMMARY),
+    # The floor's context block (conversational_floor._format_domain_context) is text
+    # for the model, which must get each title as typed (issue 2893).
+    "services/intent_service/conversational_floor.py::it.get('title')": (1, _PROMPT),
+    "services/intent_service/conversational_floor.py::expr": (3, _PROMPT),
+    "services/intent_service/conversational_floor.py::conn['line']": (1, _PROMPT),
+    "services/intent_service/conversational_floor.py::title": (2, _PROMPT),
+    "services/intent_service/conversational_floor.py::name": (3, _PROMPT),
+    "services/intent_service/conversational_floor.py::_line": (1, _PROMPT),
 }
 
 

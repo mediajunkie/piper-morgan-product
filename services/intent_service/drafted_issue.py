@@ -485,7 +485,7 @@ def build_drafted_issue_offer(
 # repo (CXO's words). Emitted only through the armed drafted-issue carrier.
 def duplicate_issue_question(title: str, repository: str, number: int) -> str:
     return (
-        f'There\'s already an issue called "{title}" in {repository} (#{number}). '
+        f'There\'s already an issue called "{markdown_literal(title)}" in {repository} (#{number}). '
         "Do you want a second one? (yes/no)"
     )
 

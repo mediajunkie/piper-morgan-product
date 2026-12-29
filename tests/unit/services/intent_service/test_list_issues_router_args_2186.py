@@ -228,6 +228,19 @@ async def test_unhonourable_state_appends_the_fixed_line(intent_service):
 
 
 @pytest.mark.asyncio
+async def test_an_unhonoured_value_is_written_escaped_and_stored_as_typed(intent_service):
+    """Issue 2893 (Arch, mail 01MB1GHF8YZHVHKN5ZECY1RCXT): the reply writes the value
+    escaped for the chat page; the copy stored in the turn's context holds no backslash."""
+    _stub, res = await _run(
+        intent_service,
+        _intent("show my *all* issues", {"state": "*all*"}),
+        total=3,
+    )
+    assert 'state "\\*all\\*"' in res.message
+    assert res.intent_data["context"]["unhonoured_qualifiers"] == ['state "*all*"']
+
+
+@pytest.mark.asyncio
 async def test_count_over_the_cap_appends_the_fixed_line(intent_service):
     _stub, res = await _run(intent_service, _intent("show my last 80 issues", {"count": "80"}))
     # CXO 12:34: a cap, not a failed filter — its own sentence, and the first 50 shown.
