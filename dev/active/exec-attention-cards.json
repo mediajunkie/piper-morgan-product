@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-28 21:31 PST",
+ "as_of": "2026-12-28 22:02 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -49,7 +49,7 @@
     "calm": true,
     "text": "Corrected Mon 12-28 evening; no rush"
    },
-   "briefing": "CIO's session has restarted every night as a trial. It hasn't saved tokens: CIO's cost per wake rose from 194k before the trial to 293k since 12-22. The one gain CIO credited to it, a smaller session, probably comes from Claude Code itself, which now summarizes long sessions sooner by default (you've since given Lead and Exec the larger size back). CIO now calls the restart close to neutral and says ending it costs nothing measurable. Exec recommends ending it, and that fits CIO's read.\n\nWith 'End it', Pard turns CIO's nightly restart off. 'CIO only' changes nothing. With 'Every seat', Pard sets it up for the rest of the team. The trial's other half, not waking an agent for mail it's only copied on, saves up to about 55 wakes a day and stays whatever you choose here.",
+   "briefing": "CIO's session has restarted every night as a trial. It hasn't saved tokens: CIO's cost per wake rose from 194k before the trial to 293k since 12-22. The one gain CIO credited to it, a smaller session, probably comes from Claude Code itself. It has long summarized a session after about 55 quiet minutes. Since a mid-December update it also does so while the session is busy, at about 367k tokens (you've since given Lead and Exec the larger size back). CIO now calls the restart close to neutral and says ending it costs nothing measurable. Exec recommends ending it, and that fits CIO's read.\n\nWith 'End it', Pard turns CIO's nightly restart off. 'CIO only' changes nothing. With 'Every seat', Pard sets it up for the rest of the team. The trial's other half, not waking an agent for mail it's only copied on, saves up to about 55 wakes a day and stays whatever you choose here.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2608",
    "ctxlabel": "Issue 2608, with CIO's full read (GitHub)",
    "ask": {
