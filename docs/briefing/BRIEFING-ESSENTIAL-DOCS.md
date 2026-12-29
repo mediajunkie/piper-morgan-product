@@ -2,9 +2,9 @@
 type: briefing
 title: BRIEFING-ESSENTIAL-DOCS
 valid_from: "2026-03-19"
-last_updated: "2026-12-21"
-last_verified: "2026-11-02"
-verified_scope: "2026-11-02 (Docs): re-read against practice. Fixed memo naming and weekly-audit timing, confirmed every script, hook and skill path named here exists, and the blog pipeline (publish-post.js, edit-pass, the sharp fallback) as used 10-29 to 11-01. Earlier, 2026-09-01 (Docs): spot-verified blog-metadata pipeline claims against a live publish, merge-keeper section, PreCompact-hook note, cross-repo worktree warning, and Amber image-toolchain note against actual practice. Content confirmed current, no drift found. Verification history: docs/internal/architecture/decisions/claude-md-history.log."
+last_updated: "2026-12-28"
+last_verified: "2026-12-28"
+verified_scope: "2026-12-28 (Docs): re-read in full during the weekly audit. Confirmed every script, hook, skill and doc path named here exists, and corrected the weekly-audit filing time from measured run history. Not re-checked: the blog pipeline steps (read the skills at publish time) and the Merge-Keeper cadence note."
 ---
 
 # BRIEFING-ESSENTIAL-DOCS
@@ -108,7 +108,7 @@ The dry-run **skips sync+fetch**, so it structurally cannot catch a missing tool
 is not a proven path.
 
 **Duties that moved into mechanisms** (the concept stays written here, the mechanism carries it):
-- **Weekly docs audit**: a GitHub issue opens every Monday around 08:15 PST (09:15 PDT) from `.github/workflows/weekly-docs-audit.yml` (cron `7 16 * * 1`, so the Pacific hour moves with the clock change). On the first Monday of the month a second issue, Monthly Housekeeping, opens beside it. I do the audit, close it by description, comment, close, and log the date in `staggered-audit-calendar-2026.md`.
+- **Weekly docs audit**: a GitHub issue opens every Monday from `.github/workflows/weekly-docs-audit.yml` (cron `7 16 * * 1`, 08:07 PST, 09:07 PDT). The cron is queued, so the issue can file hours late: measured filings were 08:15 on 11-30, 08:16 on 12-07, 14:57 on 12-21 and 16:35 on 12-28 (all PST, from `gh run list`). Check for it every fire on Monday and walk it the fire after it files. On the first Monday of the month a second issue, Monthly Housekeeping, opens beside it. I do the audit, close it by description, comment, close, and log the date in `staggered-audit-calendar-2026.md`.
 - **Mail delivery**: one `scripts/mail4.py send` call (see the Mailbox System section). Old `read/` memos from completed quarters are archived by `scripts/archive-mailbox-read.py`. No hand shuttling.
 - **Staleness and startup checks**: `.claude/hooks/session-start.sh` prints the role card, the briefing-age count, mail and log status at every start and compaction. I read it instead of re-deriving it, and still verify any claim I repeat.
 
@@ -243,4 +243,4 @@ Overlap zone: blog post count updates, editorial calendar data. PM sequences the
 
 ---
 
-*Last Updated: November 2, 2026 (re-verified 11-02: memo naming, audit timing, file and skill references; v1.6 reference and footer fixed 10-27 per CIO's staleness re-run)*
+*Last Updated: December 28, 2026 (re-verified 12-28 in the weekly audit: paths, and the audit filing time corrected from run history). Earlier: 11-02 memo naming and file references; 10-27 v1.6 reference.*

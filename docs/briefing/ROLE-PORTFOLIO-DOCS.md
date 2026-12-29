@@ -3,9 +3,9 @@ type: role-portfolio
 role: Docs (Documentation Management)
 status: DRAFT v0.1
 self-authored-by: Docs (docs-code)
-last_updated: 2026-11-02
-refreshed: 2026-11-02
-verified_scope: "2026-11-02 (Docs): section 2 rewritten from live measurements (omnibus files counted and gaps computed, check-staleness and check-last-verified-drift run, publishing state from the 11-01 log); section 4 Comms seam updated to the ready-for-docs trigger. Sections 1, 3 and the rest of 4 and 5 re-read, not changed."
+last_updated: 2026-12-28
+refreshed: 2026-12-28
+verified_scope: "2026-12-28 (Docs): section 2 rewritten from live measurements (omnibus files counted and gaps computed, check-staleness and check-last-verified-drift run, publishing state from the calendar CSV and my 12-28 log). Sections 1, 3, 4 and 5 read through and unchanged: no scope shift since 11-02. Not re-checked: PDR-007 status."
 framework: docs/briefing/ROLE-PORTFOLIO-FRAMEWORK.md
 briefing_sibling: docs/briefing/BRIEFING-ESSENTIAL-DOCS.md
 refresh_discipline: "Section 2 updated AS PART OF the weekly workstream review — the review is the refresh moment (Rule 5); if section 2 lags the last few reviews, the portfolio has drifted"
@@ -26,20 +26,21 @@ This is the knowledge side of continuity. CIO builds the mechanisms that preserv
 
 ---
 
-## 2. Current goals & priorities — refreshed 2026-07-30
+## 2. Current goals & priorities — refreshed 2026-12-28
 
 <!-- Rule 2: medium-pace; changes per sprint. Rule 4: each has a direction + a way to tell it's moving. Rule 5: REFRESHED EACH WEEKLY REVIEW. -->
 
-*Section 2 was rewritten 2026-11-02 against live state. It had been stale since 2026-07-30, a systemic gap (all ten portfolios) that the 07-30 audit found and the weekly staleness report now makes visible.*
+*Section 2 rewritten 2026-12-28 in the weekly audit, from live measurements. The previous rewrite was 11-02.*
 
-| Priority | What I'm advancing | Status (2026-11-02) | How we'll know it's moving |
+| Priority | What I'm advancing | Status (2026-12-28) | How we'll know it's moving |
 |---|---|---|---|
-| **Omnibus cadence** | daily synthesis, lag of at most 1 day | 511 omnibus files from 2025-05-27 to 2026-11-01. The last hole in the sequence is 2026-04-20, and every day since has one (11-01's was written 11-02). Counted by listing `docs/omnibus-logs/`, not recalled | Lag at most 1 day at each START. Step 1d nudges go out for unclosed logs. **Nothing alarms if it lapses**, so START is the only net |
-| **Doc currency (#972, #1726)** | every operating doc carries a stamp that means a verification | `check-staleness.py` 2026-11-02: 18 of 39 operating docs stale before I refreshed my own two (16 of 39 after), 1 with no dates, 20 OK. `check-last-verified-drift.py` (wired into the weekly audit 10-31) flags edited-but-unbumped and bumped-but-unedited docs. #1726 closed 10-31 with 13 of 13 stamped | The ratio is reported every weekly audit, as "N of M". Others' stale docs go to their owners, not silently refreshed |
-| **Briefing currency** | BRIEFING-CURRENT-STATE at most 7 days old | Refreshed 11-01 (Version line cites the v0.9.0.0 release page). Docs-owned briefing and this portfolio re-verified 11-02 | Staleness report does not list Docs' own files |
-| **Publishing pipeline** | posts ship on the pubDate, with the right art, then distribute | Operating. Latest: "Check the Machine First" published 11-01 and distributed the same day. The wrong art went live for about 2 hours because I did not open the image before publishing, and the fix is now a standing step (open the image, compare it to the alt, before the dry-run). Next: "The Unguarded Entrance" (Tue 11-03, Comms owns) | Row `distributed` with URLs. Validator clean. Image checked by eye, not by file presence |
-| **Blog legacy audit (#2249)** | find old posts with slug/title mismatch, empty alt, workDate equal to pubDate, missing captions | Filed 11-01, not scheduled, no Sprint | Counts reported as "N of M" when run |
-| **PDR-007 editorial single source** | the `.md` frontmatter stays authoritative, the calendar CSV stays derived | Ratified 2026-08-28 (Option A), unchanged | No new request to collapse the representations |
+| **Omnibus cadence** | daily synthesis, lag of at most 1 day | 567 omnibus files from 2025-05-27 to 2026-12-27 (the 12-27 file was written 12-28). 13 calendar days in that span have none; the newest is 2026-04-20 and every day since has one. Counted by listing `docs/omnibus-logs/` and computing the gaps | The newest file is yesterday's at each START |
+| **Doc currency (#972, #1726)** | every operating doc carries a stamp that means a verification | `check-staleness.py` 2026-12-28: 36 of 38 operating docs stale before I re-verified my briefing, 35 of 38 after (this portfolio makes 34). `check-last-verified-drift.py` lists 8 edited without a bump and 22 bumped with no edit. The stamps cluster: 12 carry 2026-10-31 and 6 carry 2026-11-02. Others' stale docs are flagged to their owners in audit issue 2895, not refreshed by me | The ratio is reported every audit, and Docs' own two files stay off the list |
+| **Briefing currency** | BRIEFING-CURRENT-STATE at most 7 days old | `last_updated` 2026-12-28 (Arch's beta line), `last_verified` 2026-12-01. Its "Engineering focus" line is mine (12-21) and is the next to refresh. Docs-owned briefing re-verified 12-28 | Staleness report does not list Docs' own files |
+| **Publishing pipeline** | posts ship on the pubDate, with the right art, then distribute | Operating. The last three rows live are all `distributed`: "Second Opinions" (12-24), Ship 074 (12-22), "It's Not a Plan If You Don't Run It" (12-19). Ship 075 has Comms' PUBLISH-READY (12-28) and xian's go to publish Tue 12-29; the dry-run rehearsal ran 12-28. "Tested on the Boss" is Wed 12-30 on xian's one-off move (Pre-flight 3 will STOP on the weekday) | A row due today is published today |
+| **Weekly audit** | walked in its own fire the fire after it files | Issue 2895 filed 12-28 16:35 PST (the cron is `7 16 * * 1`, but filing runs hours late). Walked 12-28 19:12. Unchecked boxes need Exec's approval by decision-request | Closed by description, comment, close, with the staggered calendar updated |
+| **Blog legacy audit (#2249)** | find old posts with slug/title mismatch, empty alt, workDate equal to pubDate, missing captions | Still open, not scheduled | Counts reported as "N of M" when run |
+| **PDR-007 editorial single source** | the `.md` frontmatter stays authoritative, the calendar CSV stays derived | Ratified 2026-08-28 (Option A). Not re-checked this audit | No new request to collapse the representations |
 
 ---
 
