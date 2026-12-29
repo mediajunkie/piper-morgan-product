@@ -64,6 +64,12 @@ _SQL = "SQL text, sent to the database and never rendered"
 _PRINT = "a line printed to the console by a skill script, not a reply"
 _DEV = "a developer error naming code's own identifier (a service, slot, plugin or provider)"
 _ROUTE = "the router model's route word in an error handed back to the retry loop, not a reply"
+#: Issue 2894 (Arch, mail 01MAZVHE2BKC88P8RG1CVPN78T): a confirm's summary is stored raw,
+#: because the router reads it as plain text, and is escaped whole at each line that
+#: echoes it into a reply. tests/unit/services/intent_service/test_summary_echo_2894.py
+#: pins both halves: every site under this reason builds a summary, and every echo of
+#: a summary goes through ``markdown_literal``.
+STORED_SUMMARY = "a confirm summary: stored raw, escaped whole where it is echoed (the echo pin)"
 
 #: ``path::expression`` -> (sites, why the value needs no Markdown escape). An entry
 #: that no longer matches a live site fails the test, so the list cannot go stale.
@@ -133,6 +139,14 @@ NOT_A_PERSONS_TEXT: Dict[str, Tuple[int, str]] = {
     "services/intent_service/workflow_dispatcher.py::workflow_type": (3, _DEV),
     "services/intent_service/inversion_router.py::operation": (1, _ROUTE),
     "services/llm/request_key.py::provider": (1, _DEV),
+    # Stored confirm summaries (issue 2894).
+    "services/intent_service/destructive_confirm.py::title": (1, STORED_SUMMARY),
+    "services/intent_service/floor_write_ask.py::row.text": (1, STORED_SUMMARY),
+    "services/intent_service/reminder_copy.py::title": (1, STORED_SUMMARY),
+    "services/intent_service/write_confirm_words.py::named": (2, STORED_SUMMARY),
+    "services/intent_service/write_confirm_words.py::title": (2, STORED_SUMMARY),
+    "services/intent_service/write_confirm_words.py::text": (1, STORED_SUMMARY),
+    "services/intent_service/write_confirm_words.py::name": (1, STORED_SUMMARY),
 }
 
 
