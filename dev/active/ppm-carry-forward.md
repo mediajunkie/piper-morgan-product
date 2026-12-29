@@ -23,7 +23,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-28 `12:36`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 434 = heading sum = gh 434. Map v587 `1798501214-883f` is the next base_version.
+- **Plan:** Total 432 = heading sum = gh 432. Map v588 `1798502767-9006` is the next base_version. 2889 and 2887 closed 16:00. Promotion 52412927336 carries 2882 and the three deletions. 2888 lands after it. 2886's rulings are all in (Arch, CXO, HOST).
 - **2886 re-cut (15:40):** the three forms, the Slack step (with its named limit; product view (a)) and the census ratchet. 2894 (the person's own text, about 115 sites) and 2893 (GitHub and calendar titles) drain the ratchet. Sequence: 2886, then 2894, then 2893.
 - **15:33 update:**
   - 2882 closed 14:37. The three deletions landed (2884 batch 1, 2889, 2887); 2889 and 2887 close on green CI, and 2884 stays open for item 4 (unblocked).
