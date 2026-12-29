@@ -21,6 +21,8 @@ from typing import Any, Dict, List, Optional
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = structlog.get_logger(__name__)
 
 CLEAR_AS_COMPLETE = "complete"
@@ -74,7 +76,7 @@ def counted_clear_verb_question(title: str, overdue: int, noun: str, due: str = 
     from services.intent_service.reminder_copy import noun_plural
 
     lead = (
-        f'You want to clear one of your {overdue} overdue "{title}" '
+        f'You want to clear one of your {overdue} overdue "{markdown_literal(title)}" '
         f"{noun_plural(noun)}{_due_words(due)}."
     )
     # Issue 2830 (CXO 01MANTYZHW0HA85AWDFG1VM36T): the sentence says the lead's noun.
@@ -89,7 +91,7 @@ def dated_clear_verb_question(title: str, noun: str, due: str) -> str:
     from services.intent_service.reminder_clear import variant_one_question
     from services.intent_service.reminder_copy import noun_word
 
-    lead = f'You want to clear the {noun_word(noun)} "{title}"{_due_words(due)}.'
+    lead = f'You want to clear the {noun_word(noun)} "{markdown_literal(title)}"{_due_words(due)}.'
     # Issue 2830 (CXO 01MANTYZHW0HA85AWDFG1VM36T): the sentence says the lead's noun.
     return f"{lead} {variant_one_question(_CLEAR_VERB_LITERAL, noun)}"
 

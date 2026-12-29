@@ -149,7 +149,7 @@ def one_item_deleted_line(title: str, noun: str = "todo") -> str:
     title of the confirm the person just answered (``Delete the todo "X"? (yes/no)``),
     as ``Marked "X" as done.`` does for a completion. Issue 2521. The grouped-copy
     line, the failed form and a carve-out's "Left ... as is" line are unchanged."""
-    return f'Deleted the {noun_word(noun)} "{title}".'
+    return f'Deleted the {noun_word(noun)} "{markdown_literal(title)}".'
 
 
 def due_short(day: Any, this_year: Optional[int] = None) -> str:
@@ -222,7 +222,7 @@ def nothing_left_sentence(exclude: List[str]) -> str:
     for tok in exclude:
         raw = tok.strip()
         name = raw[5:].strip() if raw.lower().startswith("name:") else raw
-        names.append(f'"{name.strip(_QUOTE_CHARS).strip()}"')
+        names.append(f'"{markdown_literal(name.strip(_QUOTE_CHARS).strip())}"')
     return f"Nothing matched after leaving out {' and '.join(names)}. Nothing has been changed."
 
 

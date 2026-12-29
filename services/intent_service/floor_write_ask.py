@@ -41,6 +41,7 @@ from typing import Any
 import structlog
 
 from services.domain.models import Intent
+from services.intent_service.reminder_copy import markdown_literal
 
 logger = structlog.get_logger(__name__)
 
@@ -96,34 +97,34 @@ def leads_with_pronoun(name: str) -> bool:
 def complete_not_found_statement(name: str) -> str:
     """CXO's words (11-06 11:28), verbatim: a named complete that matches nothing."""
     return (
-        f'I couldn\'t find a to-do called "{name}", so nothing was changed. '
+        f'I couldn\'t find a to-do called "{markdown_literal(name)}", so nothing was changed. '
         'Say "show my to-dos" to see them.'
     )
 
 
 def complete_confirm_question(text: str) -> str:
     """CXO's words (11-06), verbatim."""
-    return f'Mark "{text}" as done? (yes/no)'
+    return f'Mark "{markdown_literal(text)}" as done? (yes/no)'
 
 
 def one_item_completed_line(text: str) -> str:
     """CXO's words (2026-12-04, mail 01M90V6N7J), verbatim: the line after a ``yes`` to
     the one-item confirm above. The person confirmed one todo by name, so the reply
     says that and nothing else: no count, no list of the todos they did not touch."""
-    return f'Marked "{text}" as done.'
+    return f'Marked "{markdown_literal(text)}" as done.'
 
 
 def one_item_declined_line(text: str) -> str:
     """CXO's words (2026-12-04, mail 01M90PF6W4; ruled for every road in mail
     01MAW1V761CZDYVQ0P6RC6E481, issue 2868), verbatim: the line after a ``no`` to
     the one-item confirm. The title as stored."""
-    return f'Okay — I won\'t mark "{text}" done. Nothing has been changed.'
+    return f'Okay — I won\'t mark "{markdown_literal(text)}" done. Nothing has been changed.'
 
 
 def one_item_gone_line(text: str) -> str:
     """CXO's words (2026-12-04, mail 01M90VTD60), verbatim: the todo named in the
     one-item confirm was gone by the time the ``yes`` arrived."""
-    return f"I couldn't mark \"{text}\" done. It's no longer there, so nothing has been changed."
+    return f"I couldn't mark \"{markdown_literal(text)}\" done. It's no longer there, so nothing has been changed."
 
 
 #: Issue 2862: the opening of the list-and-question reply when a complete named no

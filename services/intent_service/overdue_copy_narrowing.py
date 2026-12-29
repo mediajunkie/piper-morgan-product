@@ -37,6 +37,8 @@ from uuid import UUID
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = structlog.get_logger(__name__)
 
 # CXO (issue 2735): on a pick whose titles are identical the name is not offered as an
@@ -49,9 +51,7 @@ def grouped_overdue_delete_confirm_question(title: str, overdue: int, noun: str,
     19)? (yes/no)``."""
     from services.intent_service.reminder_copy import noun_plural
 
-    return (
-        f'Delete one of your {overdue} overdue "{title}" {noun_plural(noun)} (due {due})? (yes/no)'
-    )
+    return f'Delete one of your {overdue} overdue "{markdown_literal(title)}" {noun_plural(noun)} (due {due})? (yes/no)'
 
 
 def grouped_overdue_delete_decline_line(title: str, overdue: int, noun: str) -> str:
@@ -61,7 +61,7 @@ def grouped_overdue_delete_decline_line(title: str, overdue: int, noun: str) -> 
     from services.intent_service.reminder_copy import noun_plural
 
     return (
-        f'Okay — I won\'t delete any of your {overdue} overdue "{title}" {noun_plural(noun)}. '
+        f'Okay — I won\'t delete any of your {overdue} overdue "{markdown_literal(title)}" {noun_plural(noun)}. '
         "Nothing has been changed."
     )
 

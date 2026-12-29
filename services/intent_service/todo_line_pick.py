@@ -41,6 +41,7 @@ from services.intent_service.released_question import (
     note_read_claimed,
     note_released,
 )
+from services.intent_service.reminder_copy import markdown_literal
 
 logger = structlog.get_logger(__name__)
 
@@ -86,7 +87,7 @@ def render_group_line_question(verb: str, text: str, count: int, tag: str = "") 
     what the parenthesis names: ``"review prs" (due Dec 26) is on your list 2 times.
     Complete one, or both?`` / ``"review prs" (no due date) is on your list …``."""
     named = f" ({tag})" if tag else ""
-    return f'"{text}"{named} is on your list {count} times. {_one_or_all_question(count)}'
+    return f'"{markdown_literal(text)}"{named} is on your list {count} times. {_one_or_all_question(count)}'
 
 
 def _decline_message(verb: str, text: str) -> str:
@@ -394,7 +395,7 @@ def none_overdue_line(text: str, noun: str) -> str:
     """Issue 2743: no copy of the line is overdue. Said before the question again."""
     from services.intent_service.reminder_copy import noun_plural
 
-    return f'None of your "{text}" {noun_plural(noun)} is overdue.'
+    return f'None of your "{markdown_literal(text)}" {noun_plural(noun)} is overdue.'
 
 
 def none_overdue_on_named_line(text: str, count: int, tag: str) -> str:
@@ -404,7 +405,7 @@ def none_overdue_on_named_line(text: str, count: int, tag: str) -> str:
     is overdue. Complete one, or both?`` / ``None of the 3 "review prs" (due Dec 26) is
     overdue. Complete one, or all 3?``"""
     lead = "Neither" if count == 2 else "None"
-    return f'{lead} of the {count} "{text}" ({tag}) is overdue. {_one_or_all_question(count)}'
+    return f'{lead} of the {count} "{markdown_literal(text)}" ({tag}) is overdue. {_one_or_all_question(count)}'
 
 
 async def _overdue_answer(
@@ -483,7 +484,7 @@ async def _overdue_answer(
         if not ok:
             return {
                 "message": (
-                    f'I can\'t find "{text}" on your list anymore. '
+                    f'I can\'t find "{markdown_literal(text)}" on your list anymore. '
                     "Say 'show my to-dos' to see the list — nothing has been changed."
                 ),
                 "intent_data": {**data, "line_target_gone": True},
@@ -615,7 +616,7 @@ async def _act(
     if not chosen:
         return {
             "message": (
-                f'I can\'t find "{text}" on your list anymore. '
+                f'I can\'t find "{markdown_literal(text)}" on your list anymore. '
                 "Say 'show my to-dos' to see the list — nothing has been changed."
             ),
             "intent_data": {**data, "line_target_gone": True},

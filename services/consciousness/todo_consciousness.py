@@ -224,10 +224,12 @@ def format_next_todo_line(open_todos: List[Todo]) -> str:
     the list's own order, with its repeats counted.
 
     ``Your next todo is "review prs" (×3). Say "show my todos" for the rest.``"""
+    from services.intent_service.reminder_copy import markdown_literal
+
     first = open_todos[0]
     copies = sum(1 for t in open_todos if t.text == first.text)
     repeat = f" (×{copies})" if copies > 1 else ""
-    return f'Your next to-do is "{first.text}"{repeat}. Say "show my to-dos" for the rest.'
+    return f'Your next to-do is "{markdown_literal(first.text)}"{repeat}. Say "show my to-dos" for the rest.'
 
 
 def format_completed_todos(done_todos: List[Todo]) -> str:
@@ -265,17 +267,19 @@ def format_todo_created_conscious(
     closing offer that nothing armed. A priority the person gave is still said, in the
     same sentence.
     """
+    from services.intent_service.reminder_copy import markdown_literal
+
     priority_note = ""
     if todo.priority != "medium":
         priority_note = f", and I've marked it as {todo.priority} priority"
     if due_date is not None:
         # Issue 2524 (CXO 2026-12-18, 01MA4RGHWY): "to-dos" in this line, the date said
         # as a date so a wrong read shows at once, never a time of day, never "reminder".
-        return f"I've added '{todo.text}' to your to-dos, {due_words(due_date, this_year, today)}{priority_note}."
+        return f"I've added '{markdown_literal(todo.text)}' to your to-dos, {due_words(due_date, this_year, today)}{priority_note}."
     # Issue 2797 (CXO 2026-12-23, mails 01MAJPZSA657YRV50AFKARJ1QB and
     # 01MAJQQ63BZC7BT9REZFZXBYM6): "to your to-dos", the dated line's noun. One thing,
     # one name. It was "to your list" (issue 2427).
-    return f"I've added '{todo.text}' to your to-dos{priority_note}."
+    return f"I've added '{markdown_literal(todo.text)}' to your to-dos{priority_note}."
 
 
 def said_date(due_date: Any, this_year: Optional[int] = None) -> str:
@@ -330,7 +334,9 @@ def format_todo_completed_conscious(todo: Todo) -> str:
     unarmed question (nothing resolved a reply to it) and read oddly after a
     multi-item ask; the warmth stays, the question goes.
     """
-    return f"Nice - I've marked '{todo.text}' as done. Good progress!"
+    from services.intent_service.reminder_copy import markdown_literal
+
+    return f"Nice - I've marked '{markdown_literal(todo.text)}' as done. Good progress!"
 
 
 def format_todo_deleted_conscious(todo_text: str) -> str:
@@ -344,8 +350,10 @@ def format_todo_deleted_conscious(todo_text: str) -> str:
         "I've removed 'Review PR' from your list. If that was a mistake,
          just add it again. Anything else you need?"
     """
+    from services.intent_service.reminder_copy import markdown_literal
+
     return (
-        f"I've removed '{todo_text}' from your list. "
+        f"I've removed '{markdown_literal(todo_text)}' from your list. "
         "If that was a mistake, just add it again. Anything else you need?"
     )
 
@@ -364,6 +372,8 @@ def format_next_todo_conscious(todo: Todo, total_count: int) -> str:
          it's marked urgent and due on January 25th. You have 5 other
          items after this one. Does that priority feel right?"
     """
+    from services.intent_service.reminder_copy import markdown_literal
+
     sections = []
 
     # Opening with source attribution
@@ -380,7 +390,7 @@ def format_next_todo_conscious(todo: Todo, total_count: int) -> str:
     if todo.due_date:
         due_context = f" and due on {todo.due_date.strftime('%B %d')}"
 
-    sections[0] += f" '{todo.text}' next{priority_context}{due_context}."
+    sections[0] += f" '{markdown_literal(todo.text)}' next{priority_context}{due_context}."
 
     # Remaining context
     remaining = total_count - 1
@@ -436,7 +446,9 @@ def format_todos_created_conscious(todos: list) -> str:
     Issue 2427 (CXO 2026-11-23, 01M853ANMP): it ends there, as the one-todo line does.
     The closing "Let me know if you want to adjust anything." offered what nothing armed.
     """
-    names = [f"'{t.text}'" for t in todos]
+    from services.intent_service.reminder_copy import markdown_literal
+
+    names = [f"'{markdown_literal(t.text)}'" for t in todos]
     if len(names) == 1:
         joined = names[0]
     else:

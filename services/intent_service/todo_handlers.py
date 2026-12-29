@@ -545,7 +545,7 @@ HERE_THEY_ARE = "Here they are:"
 def already_done_line(title: str) -> str:
     """CXO's words (2026-12-14, issue 2677), verbatim: marking a to-do done that is
     already done. No praise, and nothing changes."""
-    return f'"{title}" is already done.'
+    return f'"{markdown_literal(title)}" is already done.'
 
 
 def _count_tail(count: Optional[int]) -> str:
@@ -881,7 +881,7 @@ def one_row_delete_decline_line(title: str, noun: str, due: str) -> str:
     from services.intent_service.reminder_copy import noun_word
 
     words = due if due == NO_DUE_DATE_TAG else f"due {due}"
-    return f'Okay — I won\'t delete the {noun_word(noun)} "{title}" ({words}). Nothing has been changed.'
+    return f'Okay — I won\'t delete the {noun_word(noun)} "{markdown_literal(title)}" ({words}). Nothing has been changed.'
 
 
 def delete_no_place_to_ask_line(title: str, noun: str = "todo", tag: str = "") -> str:
@@ -890,7 +890,7 @@ def delete_no_place_to_ask_line(title: str, noun: str = "todo", tag: str = "") -
     been deleted.`` Said when one row is picked for delete and there is nowhere to hold
     the confirm. ``tag`` is the date words the confirm would show ("due Dec 19",
     "no due date"), in brackets after the title; empty when the confirm shows none."""
-    shown = f' "{title}" ({tag})' if tag else f' "{title}"'
+    shown = f' "{markdown_literal(title)}" ({tag})' if tag else f' "{markdown_literal(title)}"'
     return (
         f"I found the {noun_word(noun)}{shown}, but I can't ask you to confirm here, "
         "so I haven't deleted it. Nothing has been deleted."
@@ -905,7 +905,7 @@ def grouped_delete_confirm_question(
     ``due`` (:func:`shared_title_due`) when another line shares the title:
     ``Delete one of your 2 "call mom" to-dos (due Dec 19)? (yes/no)``."""
     dated = f" (due {due})" if due else ""
-    return f'Delete one of your {copies} "{title}" {noun_plural(noun)}{dated}? (yes/no)'
+    return f'Delete one of your {copies} "{markdown_literal(title)}" {noun_plural(noun)}{dated}? (yes/no)'
 
 
 def one_copy_deleted_from_dated_line(title: str, due: str, title_left: int, noun: str) -> str:
@@ -915,10 +915,8 @@ def one_copy_deleted_from_dated_line(title: str, due: str, title_left: int, noun
     from services.intent_service.reminder_copy import noun_word
 
     if title_left == 1:
-        return f'Deleted one "{title}" (due {due}). 1 "{title}" {noun_word(noun)} is left.'
-    return (
-        f'Deleted one "{title}" (due {due}). {title_left} "{title}" {noun_plural(noun)} are left.'
-    )
+        return f'Deleted one "{markdown_literal(title)}" (due {due}). 1 "{markdown_literal(title)}" {noun_word(noun)} is left.'
+    return f'Deleted one "{markdown_literal(title)}" (due {due}). {title_left} "{markdown_literal(title)}" {noun_plural(noun)} are left.'
 
 
 def one_row_deleted_from_shared_title(title: str, due: str, title_left: int, noun: str) -> str:
@@ -932,12 +930,12 @@ def one_row_deleted_from_shared_title(title: str, due: str, title_left: int, nou
     from services.intent_service.reminder_copy import noun_word
 
     left = (
-        f'1 "{title}" {noun_word(noun)} is left.'
+        f'1 "{markdown_literal(title)}" {noun_word(noun)} is left.'
         if title_left == 1
-        else f'{title_left} "{title}" {noun_plural(noun)} are left.'
+        else f'{title_left} "{markdown_literal(title)}" {noun_plural(noun)} are left.'
     )
     words = due if due == NO_DUE_DATE_TAG else f"due {due}"
-    return f'Deleted the {noun_word(noun)} "{title}" ({words}). {left}'
+    return f'Deleted the {noun_word(noun)} "{markdown_literal(title)}" ({words}). {left}'
 
 
 def completed_line_naming_its_line(todo: Any, tag: str) -> str:
@@ -946,7 +944,9 @@ def completed_line_naming_its_line(todo: Any, tag: str) -> str:
     the line's tag (:func:`shared_title_line_tag`) after the title, when another open
     line shares the title. No tag: the line as it was."""
     line = format_todo_completed_conscious(todo)
-    quoted = f"'{todo.text}'"
+    # Both sides are rendered text: the line is written with the title escaped, so the
+    # fragment looked for is escaped the same way. Do not change one side alone.
+    quoted = f"'{markdown_literal(todo.text)}'"
     if not tag or line.count(quoted) != 1:
         return line
     return line.replace(quoted, f"{quoted} ({tag})")
@@ -960,7 +960,7 @@ def grouped_delete_decline_line(title: str, copies: int, noun: str = "todo", due
     title: ``… any of your 2 "call mom" to-dos (due Dec 19). Nothing has been changed.``"""
     dated = f" (due {due})" if due else ""
     return (
-        f'Okay — I won\'t delete any of your {copies} "{title}" {noun_plural(noun)}{dated}. '
+        f'Okay — I won\'t delete any of your {copies} "{markdown_literal(title)}" {noun_plural(noun)}{dated}. '
         "Nothing has been changed."
     )
 
@@ -975,9 +975,9 @@ def one_copy_result(verb: str, title: str, left: int, due: str = "") -> str:
     still open.``"""
     be = "is" if left == 1 else "are"
     if verb == "delete":
-        return f'Deleted one "{title}". {left} {be} left on your list.'
+        return f'Deleted one "{markdown_literal(title)}". {left} {be} left on your list.'
     dated = f" (due {due})" if due else ""
-    return f'Marked one "{title}"{dated} as done. {left} {be} still open.'
+    return f'Marked one "{markdown_literal(title)}"{dated} as done. {left} {be} still open.'
 
 
 def _delete_confirm_question(targets: List[str], left: List[str], noun: str = "todo") -> str:
@@ -1012,7 +1012,10 @@ def _mutation_summary(
     word = noun_word(noun)
     lead = f"{verb_past} {n} {word}{'s' if n != 1 else ''}{header_suffix}:" if n else none_header
     collapsed = _collapse_titles(done)
-    after = [f"Couldn't {fail_verb} \"{text}\"{fail_suffix} — it's {why}." for text, why in failed]
+    after = [
+        f"Couldn't {fail_verb} \"{markdown_literal(text)}\"{fail_suffix} — it's {why}."
+        for text, why in failed
+    ]
     if left:
         after.append(f"Left {_title_phrase(left)} as is.")
     if not collapsed:
@@ -1061,7 +1064,7 @@ def _delete_decline_message(targets: List[str]) -> str:
     names the one title when there's exactly one target, else the count."""
     n = len(targets)
     if n == 1:
-        return f'Okay — I won\'t delete "{targets[0]}". Nothing has been changed.'
+        return f'Okay — I won\'t delete "{markdown_literal(targets[0])}". Nothing has been changed.'
     return f"Okay — I won't delete those {n}. Nothing has been changed."
 
 
@@ -1789,7 +1792,7 @@ class TodoIntentHandlers:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
                 # Issue 2822 (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ): the miss names what
                 # the person asked for, never a pool they did not say.
-                head = f'I couldn\'t find a to-do called "{name}". You have:'
+                head = f'I couldn\'t find a to-do called "{markdown_literal(name)}". You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
@@ -1905,7 +1908,7 @@ class TodoIntentHandlers:
             if single_loose:
                 return (
                     # Issue 2858: CXO's words, the same as the tight match's line below.
-                    f'I found "{picked[0].text}", but I can\'t ask you to confirm here, '
+                    f'I found "{markdown_literal(picked[0].text)}", but I can\'t ask you to confirm here, '
                     "so I haven't marked it done. Nothing has been changed.",
                     False,
                 )
@@ -2007,7 +2010,7 @@ class TodoIntentHandlers:
 
         if offer_service is None or not session_id:
             return (
-                f'I found "{todo.text}", but I can\'t ask you to confirm here, so I '
+                f'I found "{markdown_literal(todo.text)}", but I can\'t ask you to confirm here, so I '
                 "haven't marked it done. Nothing has been changed.",
                 False,
             )
@@ -2380,7 +2383,7 @@ class TodoIntentHandlers:
             else:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
                 # Issue 2823: complete's ruled head (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ).
-                head = f'I couldn\'t find a to-do called "{name}". You have:'
+                head = f'I couldn\'t find a to-do called "{markdown_literal(name)}". You have:'
             lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
@@ -2634,7 +2637,7 @@ class TodoIntentHandlers:
         if question is None:
             # No way to bind the answer — never arm what nothing can pop.
             return (
-                f'"{rows[0].text}" is on your list {len(rows)} times, and I need a '
+                f'"{markdown_literal(rows[0].text)}" is on your list {len(rows)} times, and I need a '
                 "session to ask which you mean. Nothing has been changed.",
                 False,
             )
@@ -3159,7 +3162,7 @@ class TodoIntentHandlers:
             )
             if created:
                 self._park_created_activities(session_id, user_id, created, "todo")
-                names = ", ".join(f"'{t.text}'" for t in created)
+                names = ", ".join(f"'{markdown_literal(t.text)}'" for t in created)
                 return (
                     f"I saved {len(created)} of {len(items)}: {names}. The rest didn't save — "
                     "it may be a temporary issue; say the missing ones again and I'll add them."
@@ -3630,7 +3633,7 @@ class TodoIntentHandlers:
             self._arm_time_question(intent_service, session_id, user_id, text, question=ask)
             return (
                 f"I caught the task — **{text}** — but couldn't work out "
-                f'the time from "{time_label}". {ask}'
+                f'the time from "{markdown_literal(time_label)}". {ask}'
             )
 
         try:
@@ -4310,7 +4313,7 @@ class TodoIntentHandlers:
 
                 if todo is None:
                     return _reply(
-                        f"I couldn't find a to-do matching '{completion_text}'. "
+                        f"I couldn't find a to-do matching '{markdown_literal(completion_text)}'. "
                         "Try 'show my to-dos' to see your list, then "
                         "'complete to-do [number]'."
                     )
@@ -4473,7 +4476,7 @@ class TodoIntentHandlers:
         try:
             idx = int(todo_number) - 1
         except ValueError:
-            return f"'{todo_number}' doesn't look like a number. Try: 'delete to-do 1'"
+            return f"'{markdown_literal(todo_number)}' doesn't look like a number. Try: 'delete to-do 1'"
         if self._recall_numbered_list(session_id, principal or user_id) is None:
             # No list was shown, so the number can only mean a row of the open list.
             # Past its end, the same honest miss as before (read-only, nothing armed).
@@ -5328,7 +5331,7 @@ async def handle_reminder_time_turn(
                     f"Did you mean tomorrow?"
                 )
             else:
-                detail = f'I couldn\'t work out the time from "{label_as_written(time_label)}".'
+                detail = f'I couldn\'t work out the time from "{markdown_literal(label_as_written(time_label))}".'
             logger.info(
                 "reminder_time_question_unbindable_reasked",
                 session_id=session_id,
@@ -5815,7 +5818,7 @@ async def handle_reminder_task_turn(
                 session_id,
                 user_id,
                 task_text,
-                detail=f'I couldn\'t work out the time from "{label_as_written(answer_label)}".',
+                detail=f'I couldn\'t work out the time from "{markdown_literal(label_as_written(answer_label))}".',
             )
         reminder_dt, time_label = answer_dt, answer_label
     elif original_message and _has_time_signal(original_message):
@@ -5826,7 +5829,7 @@ async def handle_reminder_task_turn(
                 session_id,
                 user_id,
                 task_text,
-                detail=f'I couldn\'t work out the time from "{label_as_written(orig_label)}".',
+                detail=f'I couldn\'t work out the time from "{markdown_literal(label_as_written(orig_label))}".',
             )
         reminder_dt, time_label = orig_dt, orig_label
     else:
