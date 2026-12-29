@@ -83,3 +83,23 @@ def test_a_plain_title_is_written_as_before():
 def test_counts_and_notes_are_code_words_and_are_not_escaped():
     assert _title_phrase(["a_b", "a_b"]) == '"a\\_b" (2 items)'
     assert _title_phrase(["a_b"], {"a_b": "1 of 3"}) == '"a\\_b" (1 of 3)'
+
+
+def test_the_clear_pick_list_writes_its_titles_through_the_escape():
+    """CXO's row (mail 01MAZH5P2WGV6AKATV1PJK50BG): the pick list a clear that names
+    nothing opens with ``I'm not sure which to-do you mean to clear. Here they are:``
+    dropped asterisks. It is built by ``no_list_reply`` with that opening
+    (``reminder_clear`` -> ``_no_list_ordinal_pick`` -> ``_no_list_ordinal_reply``), so
+    it takes the same escape as every numbered list."""
+    from services.intent_service.clear_todos import NO_TARGETS_OPENING
+    from services.intent_service.reminder_copy import no_list_reply
+
+    reply = no_list_reply(
+        ["*urgent* call", "see [notes](https://x.test)"],
+        "todo",
+        "Which one?",
+        opening=NO_TARGETS_OPENING,
+    )
+    assert reply.startswith(NO_TARGETS_OPENING)
+    assert '1. "\\*urgent\\* call"' in reply
+    assert '2. "see \\[notes\\](https://x.test)"' in reply
