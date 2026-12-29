@@ -262,6 +262,16 @@ def markdown_literal(text: str) -> str:
     return out
 
 
+def markdown_literal_lines(text: str) -> str:
+    """A person's text of several lines, each line shown as typed and the line breaks
+    kept (issue 2894; CXO, mail 01MB17XEQWH6DY7NCVYEBBP0XE: a comment the person is
+    about to post is not shown flat). ``markdown_literal`` joins a text into one line;
+    this escapes line by line. ``plain_text`` undoes it, as it undoes the one-line form."""
+    return "\n".join(
+        markdown_literal(line) if line.strip() else "" for line in str(text).split("\n")
+    )
+
+
 #: Every character ``markdown_literal`` may put a backslash before. The Slack converter
 #: (``services/integrations/slack/mrkdwn.py``) undoes the same set; a test pins the two.
 MD_ESCAPED_CHARS = _MD_ANYWHERE + _MD_AT_START + ".)"
