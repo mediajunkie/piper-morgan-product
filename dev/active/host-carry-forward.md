@@ -47,3 +47,4 @@ max_age_days: 1
 - 12-29: 2893 landed 0c4590a4e8, landing check clean as an issue comment (trial). Row 123 carries 2893.
 - 12-29: row 123 written (beta 4b15832944: 2893). Open: Web's rows 1-6.
 - 12-29: 2894-c Custody-Read PASS 01MB1P6338 (66/125/122, key bare_person_named_values 122). Issue 2 in piper-test: Web closes by chat (my word 01MB1P478Q). Landing check owed as an issue comment; row 124 carries 2898 and 2894-c.
+- 12-29: 2891 step one (count query) Custody-Read PASS 01MB1SVVG0. When served on beta: mail Exec (their ask) with that id; the number comes only by private mail to me. Step two (migration drops only an empty table) comes for my delete-path read. Link checker Custody-Read PASS 01MB1S9ST3; condition: ceiling 45 only down; first push run's lychee args quoted at landing.

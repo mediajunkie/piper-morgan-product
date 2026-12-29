@@ -3,6 +3,7 @@
   "silent_death_core": 164,
   "unescaped_quoted_values": 66,
   "unescaped_list_item_values": 125,
+  "bare_person_named_values": 122,
   "unscoped_reads": 30,
   "notimplementederror": 7,
   "todo_markers": 35,

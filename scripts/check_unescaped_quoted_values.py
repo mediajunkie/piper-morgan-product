@@ -41,6 +41,8 @@ Usage:
     python3 scripts/check_unescaped_quoted_values.py --all      # allow-listed sites too
     python3 scripts/check_unescaped_quoted_values.py --count-list-items   # the second count
     python3 scripts/check_unescaped_quoted_values.py --list-items         # each of its sites
+    python3 scripts/check_unescaped_quoted_values.py --count-bare-names   # the third count
+    python3 scripts/check_unescaped_quoted_values.py --list-bare-names    # each of its sites
 
 The second count (issue 2894; Arch, mail 01MB16D5Z5V8AJM1KJP9PEKC95) is for a value
 written as a list item with no quotation marks: ``f"{n}. {title}"`` or ``f"- {name}"``.
@@ -591,6 +593,71 @@ def list_item_sites_in(source: str) -> List[Tuple[int, str]]:
     return sorted(found)
 
 
+#: Issue 2894, the third shape (Arch, mail 01MB1D58Z0EVW292XH96129YKE): a person's
+#: text written bare inside a sentence, with no quotation marks and no list marker
+#: (``f"Welcome back, {project.name}!"``). No shape separates it from code's values,
+#: so the walk keys on the value's NAME: an f-string value that is a bare name or
+#: attribute whose last part is one of these words. It is a proxy and says so: it
+#: misses a person's text held under another name, and it counts code's values that
+#: share a name. It still ratchets: a new bare ``{project.name}`` in a reply raises it.
+#: Two words from Arch's first list are left out because every site they found on
+#: the tree was code's own value (date words, a regular expression): ``said``, ``words``.
+PERSON_NAMED = frozenset(
+    {
+        "text",
+        "title",
+        "name",
+        "filename",
+        "project_name",
+        "stored_name",
+        "display_name",
+        "summary",
+        "repo_name",
+        "repository",
+        "typed",
+    }
+)
+
+#: ``path::expression`` -> (sites, why) for a bare named value that is code's own.
+#: Empty at the start, as for the list-item count: an entry is added only by a commit
+#: that shows the value is not a person's text, and HOST reads it as a guard change.
+NOT_A_PERSONS_BARE_NAME: Dict[str, Tuple[int, str]] = {}
+
+
+def bare_named_sites_in(source: str) -> List[Tuple[int, str]]:
+    """(line, expression) for each f-string value that is a bare name or attribute
+    named like a person's text and is not escaped. A value the quoted-value walk or
+    the list-item walk already counts is left out, so no site is counted twice. A
+    string inside a logger call is left out."""
+    tree = ast.parse(source)
+    logged = set()
+    for node in ast.walk(tree):
+        if _is_logger_call(node):
+            logged.update(id(inner) for inner in ast.walk(node))
+    seen = set(sites_in(source)) | set(list_item_sites_in(source))
+    found = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.JoinedStr) or id(node) in logged:
+            continue
+        for part in node.values:
+            if not isinstance(part, ast.FormattedValue):
+                continue
+            value = part.value
+            last = (
+                value.id
+                if isinstance(value, ast.Name)
+                else value.attr
+                if isinstance(value, ast.Attribute)
+                else None
+            )
+            if last not in PERSON_NAMED:
+                continue
+            site = (node.lineno, ast.unparse(value))
+            if site not in seen:
+                found.add(site)
+    return sorted(found)
+
+
 class UnparsedFiles(Exception):
     """One or more files under the roots did not parse, so the count is not known."""
 
@@ -655,7 +722,29 @@ def split_list_items(
     return counted, allowed
 
 
+def split_bare_names(
+    rows: List[Tuple[str, int, str]],
+) -> Tuple[List[Tuple[str, int, str]], Counter]:
+    """(counted bare-name sites, live sites per ``NOT_A_PERSONS_BARE_NAME`` key)."""
+    counted = []
+    allowed: Counter = Counter()
+    for rel, line, expression in rows:
+        key = f"{rel}::{expression}"
+        if key in NOT_A_PERSONS_BARE_NAME:
+            allowed[key] += 1
+        else:
+            counted.append((rel, line, expression))
+    return counted, allowed
+
+
 def main(argv: List[str]) -> int:
+    if "--count-bare-names" in argv or "--list-bare-names" in argv:
+        names, _allowed = split_bare_names(census(finder=bare_named_sites_in))
+        if "--list-bare-names" in argv:
+            for rel, line, expression in names:
+                print(f"{rel}:{line}: {expression}")
+        print(len(names))
+        return 0
     if "--count-list-items" in argv or "--list-items" in argv:
         items, _allowed = split_list_items(census(finder=list_item_sites_in))
         if "--list-items" in argv:

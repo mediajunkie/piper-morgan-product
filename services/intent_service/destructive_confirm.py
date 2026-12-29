@@ -1292,7 +1292,7 @@ async def build_unlink_repo_confirmation(
     is_primary = resolution["is_primary"]
 
     question = (
-        f"Unlink {repo_name} from {project_name}? The repository itself "
+        f"Unlink {markdown_literal(repo_name)} from {markdown_literal(project_name)}? The repository itself "
         "isn't touched, and you can link it again later."
     )
     if is_primary:
@@ -1303,7 +1303,9 @@ async def build_unlink_repo_confirmation(
     question += " Say yes to confirm, or say 'never mind' and I'll leave it linked."
 
     summary = f"unlink {repo_name} from {project_name}"
-    decline_message = f"Okay, I've left {repo_name} linked to {project_name}."
+    decline_message = (
+        f"Okay, I've left {markdown_literal(repo_name)} linked to {markdown_literal(project_name)}."
+    )
 
     return UnlinkRepoGate(
         offer=ConfirmationOffer(
@@ -1790,7 +1792,7 @@ async def build_close_reopen_confirmation(
         if action in _CLOSE_FAMILY and state == "closed":
             return CloseReopenGate(
                 passthrough_result={
-                    "message": f"Issue #{issue_number}: {title} is already closed.",
+                    "message": f"Issue #{issue_number}: {markdown_literal(title)} is already closed.",
                     "requires_clarification": False,
                     "intent_data": {NOT_PERFORMED_KEY: NotPerformed.ALREADY_IN_STATE},
                 }
@@ -1798,7 +1800,7 @@ async def build_close_reopen_confirmation(
         if action in _REOPEN_FAMILY and state == "open":
             return CloseReopenGate(
                 passthrough_result={
-                    "message": f"Issue #{issue_number}: {title} is already open.",
+                    "message": f"Issue #{issue_number}: {markdown_literal(title)} is already open.",
                     "requires_clarification": False,
                     "intent_data": {NOT_PERFORMED_KEY: NotPerformed.ALREADY_IN_STATE},
                 }

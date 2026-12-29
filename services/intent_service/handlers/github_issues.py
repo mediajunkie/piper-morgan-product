@@ -510,7 +510,7 @@ async def handle_review_issue_query(
         url = issue.get("html_url") or issue.get("uri") or ""
 
         lines = [
-            f"**Issue #{issue_number}: {title}**\n",
+            f"**Issue #{issue_number}: {markdown_literal(title)}**\n",
             f"**State:** {state}",
         ]
 
@@ -694,7 +694,7 @@ async def handle_close_issue_query(
                     title = display_title(issue.get("title"), f"(untitled issue #{num})")
                     return IntentProcessingResult(
                         success=False,
-                        message=f"Did you mean issue #{num}: {title}? Say 'close issue #{num}' to confirm.",
+                        message=f"Did you mean issue #{num}: {markdown_literal(title)}? Say 'close issue #{num}' to confirm.",
                         intent_data={
                             "category": intent.category.value,
                             "action": intent.action,
@@ -875,7 +875,7 @@ async def handle_close_issue_query(
                 if state == "closed":
                     return IntentProcessingResult(
                         success=True,
-                        message=f"Issue #{issue_number}: {title} is already closed.",
+                        message=f"Issue #{issue_number}: {markdown_literal(title)} is already closed.",
                         intent_data={
                             "category": intent.category.value,
                             "action": intent.action,
@@ -891,7 +891,7 @@ async def handle_close_issue_query(
                     success=True,
                     message=(
                         f"Are you sure you want to close issue #{issue_number}: "
-                        f"**{title}**?\n\n"
+                        f"**{markdown_literal(title)}**?\n\n"
                         f"Say 'yes, close #{issue_number}' to confirm."
                     ),
                     intent_data={
@@ -975,7 +975,7 @@ async def handle_close_issue_query(
         url = updated_issue.get("html_url", "")
 
         message_lines = [
-            f"Closed issue #{issue_number}: {title}",
+            f"Closed issue #{issue_number}: {markdown_literal(title)}",
         ]
 
         if url:
@@ -1094,7 +1094,7 @@ async def handle_reopen_issue_query(
                     title = display_title(issue.get("title"), f"(untitled issue #{num})")
                     return IntentProcessingResult(
                         success=False,
-                        message=f"Did you mean issue #{num}: {title}? Say 'reopen issue #{num}' to confirm.",
+                        message=f"Did you mean issue #{num}: {markdown_literal(title)}? Say 'reopen issue #{num}' to confirm.",
                         intent_data={
                             "category": intent.category.value,
                             "action": intent.action,
@@ -1270,7 +1270,7 @@ async def handle_reopen_issue_query(
                 if state == "open":
                     return IntentProcessingResult(
                         success=True,
-                        message=f"Issue #{issue_number}: {title} is already open.",
+                        message=f"Issue #{issue_number}: {markdown_literal(title)} is already open.",
                         intent_data={
                             "category": intent.category.value,
                             "action": intent.action,
@@ -1285,7 +1285,7 @@ async def handle_reopen_issue_query(
                 return IntentProcessingResult(
                     success=True,
                     message=(
-                        f"Reopen issue #{issue_number}: **{title}**?\n\n"
+                        f"Reopen issue #{issue_number}: **{markdown_literal(title)}**?\n\n"
                         f"Say 'yes, reopen #{issue_number}' to confirm."
                     ),
                     intent_data={
@@ -1369,7 +1369,7 @@ async def handle_reopen_issue_query(
         url = updated_issue.get("html_url", "")
 
         message_lines = [
-            f"Reopened issue #{issue_number}: {title}",
+            f"Reopened issue #{issue_number}: {markdown_literal(title)}",
         ]
 
         if url:
@@ -2028,7 +2028,7 @@ async def handle_list_issues_query(
                 title = display_title(issue.get("title"), f"(untitled issue #{number})")
                 labels = ", ".join(label.get("name", "") for label in issue.get("labels", []))
                 label_str = f" ({labels})" if labels else ""
-                _lines.append(f"\n- **#{number}**: {title}{label_str}")
+                _lines.append(f"\n- **#{number}**: {markdown_literal(title)}{label_str}")
             _capped = compose_capped_list(
                 lines=_lines,
                 # #2186: an asked-for count shows exactly that many (CXO's
@@ -3018,7 +3018,7 @@ async def handle_create_issue(
             success=True,
             message=(
                 f'Created issue #{_issue_number}, "{markdown_literal(issue.get("title") or title)}", '
-                f"in {repository}."
+                f"in {markdown_literal(repository)}."
             ),
             intent_data={
                 "category": intent.category.value,
@@ -3681,7 +3681,7 @@ def _unverified_write_result(svc: "IntentService", e, intent, workflow_id, repos
         # maps to create_issue_entry takes this branch (Web's direct create
         # on ef907b2cd7 arrived as create_github_issue and got the generic
         # line, 2026-10-20).
-        where = f" in {repository}" if repository else ""
+        where = f" in {markdown_literal(repository)}" if repository else ""
         return IntentProcessingResult(
             success=True,
             message=(

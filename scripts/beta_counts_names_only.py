@@ -50,6 +50,12 @@ Counts:
   person's word. Each known kind prints with its number; a label outside the list is counted
   on one ``<other>`` line and never printed; rows with no kind read ``no_value``. Before the
   migration the column does not exist and the line reads ``column absent``, which is not a 0.
+- ``personality_profiles.rows`` (Exec and HOST, 12-29, issue 2891): how many rows the table
+  holds that nothing has read or written since issue 2887. Migration d2891dropprofiles drops
+  it only if it is empty and stops on any row, so this number, taken first, says whether the
+  drop can run or a decision about rows is owed. The table and a number; no id, owner or
+  trait value is selected. After the drop the line reads ``error`` and a class (the table is
+  gone); the change that lands the migration removes this line.
 - ``account_spend_split.rows`` (HOST, 12-12, issue 2651): how many rows the split of the spend
   count holds. An account keeps the rows of its last day of use only (earlier days go when it
   next spends), one row per provider and model, so this can exceed ``users.rows``. The table
@@ -194,6 +200,8 @@ QUERIES = [
     # HOST, 12-24 (issue 2553, the documents census): the number of index anchor rows, and
     # nothing about any of them. It says whether the pre-12-12 rows' backfill is real work.
     ("documents.rows", "SELECT count(*) FROM documents"),
+    # Exec and HOST, 12-29 (issue 2891): the one number the drop migration is read against.
+    ("personality_profiles.rows", "SELECT count(*) FROM personality_profiles"),
     # Exec, Arch and HOST, 12-25 (issues 2813 and 2814): the three numbers migration
     # c2813docrec's backfill is read against, taken before the snapshot. It adds one record
     # per upload and one per saved output whose owner is a user; the third count is the saved

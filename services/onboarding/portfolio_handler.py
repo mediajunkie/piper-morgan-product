@@ -707,13 +707,15 @@ class PortfolioOnboardingHandler:
 
     def _get_repo_prompt(self, project_name: str, is_first: bool) -> str:
         """Generate the prompt asking about a project's repo."""
+        from services.intent_service.reminder_copy import markdown_literal
+
         if is_first:
             return (
                 f"Great! One more optional step — would you like to link a GitHub "
-                f"repository to **{project_name}**? Enter it as owner/repo-name "
+                f"repository to **{markdown_literal(project_name)}**? Enter it as owner/repo-name "
                 f"(e.g., mediajunkie/healthtrack), or say 'skip'."
             )
         return (
-            f"How about **{project_name}** — any GitHub repo to link? "
+            f"How about **{markdown_literal(project_name)}** — any GitHub repo to link? "
             f"(owner/repo-name, or 'skip')"
         )

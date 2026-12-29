@@ -1323,7 +1323,7 @@ def _reminder_saved_message(text: str, reminder_dt, time_label: str, user_tz=Non
     # #1569: reminders ARE todos in storage (unified model, PM-ratified) —
     # the closing sentence TEACHES that relationship.
     return (
-        f"Reminder saved: **{text}** "
+        f"Reminder saved: **{markdown_literal(text)}** "
         f"(scheduled for {schedule_label}).\n\n"
         f"📅 {time_display}\n\n"
         f"It lives with your to-dos (you'll see it on the To-dos page) "
@@ -3623,13 +3623,13 @@ class TodoIntentHandlers:
                 )
                 self._arm_time_question(intent_service, session_id, user_id, text, question=ask)
                 return (
-                    f"I caught the task — **{text}** — but {passed_time} today "
+                    f"I caught the task — **{markdown_literal(text)}** — but {passed_time} today "
                     f"has already passed on my clock. {ask}"
                 )
             ask = _TIME_ASK  # #1665: one render, shared with the #1654 chain
             self._arm_time_question(intent_service, session_id, user_id, text, question=ask)
             return (
-                f"I caught the task — **{text}** — but couldn't work out "
+                f"I caught the task — **{markdown_literal(text)}** — but couldn't work out "
                 f'the time from "{markdown_literal(time_label)}". {ask}'
             )
 
@@ -3810,9 +3810,7 @@ class TodoIntentHandlers:
             numbers = {todo.id: i + 1 for i, (_when, todo) in enumerate(ordered)}
 
             def _line(when, todo) -> str:
-                return (
-                    f"{numbers[todo.id]}. **{todo.text}** — {_format_reminder_when(when, user_tz)}"
-                )
+                return f"{numbers[todo.id]}. **{markdown_literal(todo.text)}** — {_format_reminder_when(when, user_tz)}"
 
             count = len(reminders)
             parts = [f"You have {count} reminder{'s' if count != 1 else ''} saved:"]

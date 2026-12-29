@@ -235,7 +235,7 @@ async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
         )
         return WriteAsk(
             words=ConfirmWords(
-                question=f'Add "{markdown_literal(named)}" to {project.name}? (yes/no)',
+                question=f'Add "{markdown_literal(named)}" to {markdown_literal(project.name)}? (yes/no)',
                 summary=f'add "{named}" to {project.name}',
             )
         )
@@ -553,7 +553,7 @@ async def create_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
     return WriteAsk(
         words=ConfirmWords(
             question=(
-                f'Create an issue titled "{markdown_literal(title)}" in {repository}? (yes/no) '
+                f'Create an issue titled "{markdown_literal(title)}" in {markdown_literal(repository)}? (yes/no) '
                 f"{ISSUE_ASK_TODO_HINT}"
             ),
             summary=f'create an issue titled "{title}" in {repository}',
@@ -602,7 +602,7 @@ def update_issue_values_question(number: Any, repository: str, values: Dict[str,
     if len(present) == 1:
         key = present[0]
         return (
-            f"Change {said[key]} of issue #{number} in {repository} "
+            f"Change {said[key]} of issue #{number} in {markdown_literal(repository)} "
             f"to {_shown_value(key, values[key])}? (yes/no)"
         )
     parts = []
@@ -611,7 +611,7 @@ def update_issue_values_question(number: Any, repository: str, values: Dict[str,
         if key == "assignees" and isinstance(values[key], (list, tuple)) and len(values[key]) == 1:
             noun = "assignee"
         parts.append(f"{noun} to {_shown_value(key, values[key])}")
-    return f"Change issue #{number} in {repository}: {'; '.join(parts)}? (yes/no)"
+    return f"Change issue #{number} in {markdown_literal(repository)}: {'; '.join(parts)}? (yes/no)"
 
 
 def _update_issue_read(intent: Any) -> tuple:
@@ -730,7 +730,7 @@ async def update_issue_write_ask(request: WriteAskRequest) -> WriteAsk:
         return refused
     bind_write_values(intent, "update_issue", issue_number=number, repository=repository, **values)
     changed = " and ".join(fields)
-    question = f"Change {changed} of issue #{number} in {repository}? (yes/no)"
+    question = f"Change {changed} of issue #{number} in {markdown_literal(repository)}? (yes/no)"
     if router_filled:
         # The bound values are exactly the ones shown (condition 7).
         question = update_issue_values_question(number, repository, values)
@@ -768,9 +768,9 @@ def link_repo_confirm_words(repo_name: str, project_name: str) -> ConfirmWords:
     """CXO 11-06 15:58, final 16:33 (verbatim): ``Link {owner/name} to {project}?
     (yes/no)``, and its decline ``Okay, I won't link … Nothing has been changed.``"""
     return ConfirmWords(
-        question=f"Link {repo_name} to {project_name}? (yes/no)",
+        question=f"Link {markdown_literal(repo_name)} to {markdown_literal(project_name)}? (yes/no)",
         summary=f"link {repo_name} to {project_name}",
-        decline=f"Okay, I won't link {repo_name} to {project_name}. Nothing has been changed.",
+        decline=f"Okay, I won't link {markdown_literal(repo_name)} to {markdown_literal(project_name)}. Nothing has been changed.",
     )
 
 

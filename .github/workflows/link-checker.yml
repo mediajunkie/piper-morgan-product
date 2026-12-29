@@ -25,12 +25,15 @@ on:
       - "*.md"
       - ".github/workflows/link-checker.yml"
   schedule:
-    # Run weekly on Sundays at 2 AM UTC
-    - cron: "0 2 * * 0"
+    # Daily at 02:00 UTC. 2026-12-29 (CIO; xian's yes via Claude Duet): this daily run, and a
+    # manual dispatch, are the only runs that check pipermorgan.ai. Push and PR runs leave the
+    # site out: about 116 runs a day each made over 200 calls to our own site.
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The event is in the group so a push can't cancel the daily run, the one run that checks the site.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -58,6 +61,7 @@ jobs:
             --exclude="twitter.com"
             --exclude="facebook.com"
             --exclude="instagram.com"
+            ${{ (github.event_name == 'push' || github.event_name == 'pull_request') && '--exclude="^https?://(www\.)?pipermorgan\.ai"' || '' }}
             --max-redirects=10
             --timeout=30
             --retry-wait-time=5
@@ -90,7 +94,10 @@ jobs:
       - name: Broken-link ratchet gate (#1593)
         if: always()
         run: |
-          CEILING=50
+          # Two ceilings (2026-12-29): push and PR runs leave pipermorgan.ai out, so their count is
+          # lower. The 12-29 20:35 push run counted 47 with 5 site URLs among them; 45 is
+          # provisional; the first push run under it (52613427357) counted 42, so 42 (only goes down).
+          CEILING=${{ (github.event_name == 'push' || github.event_name == 'pull_request') && '42' || '50' }}
           UNMEASURED=0
           COUNT=$(grep -oE '🚫 Errors\.+[0-9]+' link-checker-results.md | grep -oE '[0-9]+$' || echo "")
           if [ -z "$COUNT" ]; then
