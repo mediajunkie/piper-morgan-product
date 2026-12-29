@@ -58,7 +58,7 @@ caption: ''
 
 ---
 
-*Next on Building Piper Morgan: [TEASE: next non-Ship post. Nothing is on the calendar after this one yet (checked 12-25). Fill in, or cut the line, once the next slot is set.]*
+*Next on Building Piper Morgan: [TEASE: "Nobody Could See the Words We Wrote" (Sat 01-16, a working title). Swap in the final title once it is set.]*
 
 *[Reader question, yours to write. A start: "When did you last decide what success looked like before you saw the numbers?"]*
 
