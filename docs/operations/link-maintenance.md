@@ -21,7 +21,7 @@ Our documentation uses **Lychee**, a fast Rust-based link checker that runs auto
 **Triggers**:
 - Push to `main` or `develop` branches (docs changes)
 - Pull requests targeting `main` (docs changes)
-- Weekly schedule: Sundays at 2 AM UTC
+- Daily schedule: 02:00 UTC (weekly on Sundays until 2026-12-29). Only the daily run and a manual dispatch check `pipermorgan.ai`; push and PR runs leave the site out, to cut calls to our own site (xian's yes, 12-29). A broken site link shows up within a day, not on the push that caused it. Each kind of run has its own `CEILING`: 45 for push and PR, 50 for the daily run.
 - Manual dispatch via GitHub Actions UI
 
 **What It Checks**:
