@@ -27,6 +27,19 @@ from tests.db_url import local_db_url
 # The autouse cleanup fixture removes all rows under this id after each test.
 TEST_USER_ID = "11111111-1111-1111-1111-111111111111"
 
+# Issue 2892: the concurrent-conversation target. 150 ms is PM-034's number and holds
+# whenever the machine is quiet. LOAD_RATIO is how many database round trips' worth of
+# time one flow may take when the machine is busy: measured quiet on Amber, a flow costs
+# 1.6 to 4.7 round trips (six runs, 2026-12-28), so 8 leaves room without hiding a flow
+# that has become twice as slow.
+QUIET_TARGET_MS = 150
+LOAD_RATIO = 8
+
+
+def conversation_bound_ms(round_trip_ms: float) -> float:
+    """The target for one conversation flow, given what a round trip costs right now."""
+    return max(QUIET_TARGET_MS, LOAD_RATIO * round_trip_ms)
+
 
 class TestConversationManagerIntegration:
     """Test ConversationManager against the database (its only store since #2347)"""
@@ -101,12 +114,27 @@ class TestConversationManagerIntegration:
         finally:
             eng.dispose()
 
-    @pytest.mark.performance
-    async def test_concurrent_conversation_performance(self, conversation_manager):
-        """Test performance under concurrent conversation loads"""
+    @staticmethod
+    async def _probe_ms() -> float:
+        """Issue 2892: what this machine charges, right now, for the kind of work the
+        flow does. Ten concurrent ``SELECT 1`` round trips through the same session
+        scope the manager uses (a fresh connection each, as the fixture sets up); the
+        average per round trip, in milliseconds. It runs none of the code under test."""
+        from sqlalchemy import text
+
+        async def one():
+            async with AsyncSessionFactory.session_scope() as session:
+                await session.execute(text("SELECT 1"))
+
+        start = time.perf_counter()
+        await asyncio.gather(*[one() for _ in range(10)])
+        return (time.perf_counter() - start) * 1000 / 10
+
+    @staticmethod
+    async def _flows_avg_ms(conversation_manager, prefix: str):
+        """Ten concurrent save-then-resolve flows; (average ms per flow, results)."""
 
         async def single_conversation_flow(conv_id: str):
-            """Single conversation flow for concurrency testing"""
             await conversation_manager.save_conversation_turn(
                 conversation_id=conv_id,
                 user_message="Create issue",
@@ -114,32 +142,76 @@ class TestConversationManagerIntegration:
                 entities=[f"#{conv_id[-3:]}"],
                 user_id=TEST_USER_ID,
             )
-
-            resolved_message, references = await conversation_manager.resolve_references_in_message(
+            return await conversation_manager.resolve_references_in_message(
                 "Show me that issue", conv_id
             )
 
-            return resolved_message, references
+        start = time.perf_counter()
+        results = await asyncio.gather(
+            *[single_conversation_flow(f"{prefix}_{i:03d}") for i in range(10)]
+        )
+        return (time.perf_counter() - start) * 1000 / 10, results
 
-        # Run 10 concurrent conversations
-        start_time = time.time()
-        tasks = [single_conversation_flow(f"conv_{i:03d}") for i in range(10)]
-        results = await asyncio.gather(*tasks)
-        end_time = time.time()
+    @pytest.mark.performance
+    async def test_concurrent_conversation_performance(self, conversation_manager):
+        """Ten concurrent conversations average under the target.
 
-        total_time_ms = (end_time - start_time) * 1000
-        avg_time_per_conversation = total_time_ms / 10
+        Issue 2892 (Arch's direction, mail 01MAZFSX061GQGSSY2PZFDM5RX): the target was a
+        flat 150 ms of wall clock, which measures the machine when the whole tree runs
+        beside it (it failed once in two whole-tree runs of one commit, at 380 ms, and
+        passed alone). The target is still 150 ms on a quiet machine. On a loaded one it
+        is ``LOAD_RATIO`` times what a database round trip costs at that moment, probed
+        before and after the flows (the slower probe counts). See ``conversation_bound_ms``.
+        """
+        before = await self._probe_ms()
+        avg_time_per_conversation, results = await self._flows_avg_ms(conversation_manager, "conv")
+        after = await self._probe_ms()
 
-        # Performance assertion: average <150ms per conversation under load
-        assert (
-            avg_time_per_conversation < 150
-        ), f"Average time {avg_time_per_conversation:.2f}ms exceeds 150ms target"
+        bound = conversation_bound_ms(max(before, after))
+        assert avg_time_per_conversation < bound, (
+            f"Average time {avg_time_per_conversation:.2f}ms exceeds the {bound:.0f}ms target "
+            f"(round-trip probe {before:.1f}ms before, {after:.1f}ms after)"
+        )
 
         # Verify all conversations completed successfully
         assert len(results) == 10
         for resolved_message, references in results:
             assert "issue #" in resolved_message.lower()
             assert len(references) > 0
+
+    @pytest.mark.performance
+    async def test_a_planted_delay_in_the_flow_breaks_the_target(
+        self, conversation_manager, monkeypatch
+    ):
+        """Issue 2892: the relative target still catches slower code.
+
+        The measure is the wall time of ten concurrent flows divided by ten, so a delay
+        planted in each flow adds only a tenth of itself. The delay planted here is
+        fifteen times the target, which puts a floor of one and a half times the target
+        under the average, on a quiet machine and a loaded one alike. The target is
+        worked out from the probe taken before the flows."""
+        before = await self._probe_ms()
+        bound = conversation_bound_ms(before)
+        real_save = conversation_manager.save_conversation_turn
+
+        async def slow_save(*args, **kwargs):
+            await asyncio.sleep(15 * bound / 1000)
+            return await real_save(*args, **kwargs)
+
+        monkeypatch.setattr(conversation_manager, "save_conversation_turn", slow_save)
+        avg_time_per_conversation, _results = await self._flows_avg_ms(conversation_manager, "slow")
+        assert avg_time_per_conversation > bound
+
+
+def test_the_conversation_target_is_150_ms_until_the_machine_is_slow():
+    """Issue 2892: the numbers of the target, pinned. A quiet round trip here is about
+    20 ms, so the target stays 150 ms; it only grows once a round trip costs more than
+    ``QUIET_TARGET_MS / LOAD_RATIO``."""
+    assert QUIET_TARGET_MS == 150
+    assert conversation_bound_ms(5) == 150
+    assert conversation_bound_ms(QUIET_TARGET_MS / LOAD_RATIO) == 150
+    assert conversation_bound_ms(50) == 50 * LOAD_RATIO
+    assert conversation_bound_ms(50) > 150
 
 
 class TestRecentTurnsWindow:
