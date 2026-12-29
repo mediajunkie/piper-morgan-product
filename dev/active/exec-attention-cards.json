@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-28 19:24 PST",
+ "as_of": "2026-12-28 21:31 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -82,7 +82,7 @@
     "calm": true,
     "text": "Waiting since Fri 12-25; Docs asked again Mon 12-28"
    },
-   "briefing": "The 12-21 weekly docs audit was closed with 17 boxes unticked, and Docs may not drop a check without your word. Docs ticked all 17 on this week's audit (Mon 12-28), so nothing is left over to run. Six of them are real checks of the pmorgan.tech homepage, and they stay in the audit.\n\nThe question is whether the other 11 should be there every week:\n- Six are plain notes, such as 'backlog.md is deprecated'. The sentence stays and the checkbox goes.\n- Four are catalog work that suits CIO better: looking for new patterns, looking for methodology improvements, reviewing the multi-agent templates, and judging which ideas are our own. They move to CIO's list, if CIO agrees. You'd still decide any claim that an idea is ours.\n- One checks a folder of old session-log templates marked obsolete. It goes.\n\nExec recommends 'Trim it'. Docs then makes the change after HOST and Arch review it. With 'Keep all 11', Docs runs every line each week.",
+   "briefing": "The 12-21 weekly docs audit was closed with 17 boxes unticked, and Docs may not drop a check without your word. Docs ticked all 17 on this week's audit (Mon 12-28), so nothing is left over to run. Six of them are real checks of the pmorgan.tech homepage, and they stay in the audit.\n\nThe question is whether the other 11 should be there every week:\n- Six are plain notes, such as 'backlog.md is deprecated'. The sentence stays and the checkbox goes.\n- Four are catalog work that suits CIO better: looking for new patterns, looking for methodology improvements, reviewing the multi-agent templates, and judging which ideas are our own. They move to CIO's list; CIO has said yes. You'd still decide any claim that an idea is ours.\n- One checks a folder of old session-log templates marked obsolete. It goes.\n\nExec recommends 'Trim it'. Docs then makes the change after HOST and Arch review it. With 'Keep all 11', Docs runs every line each week.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2767",
    "ctxlabel": "Issue 2767, the 12-21 audit (GitHub)",
    "ask": {
