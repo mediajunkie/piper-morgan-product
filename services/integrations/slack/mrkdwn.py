@@ -53,7 +53,10 @@ _BOLD = "\x01"
 
 # Issue 2886: a backslash before one of the characters ``markdown_literal`` escapes.
 # Kept in step with it by test (the two character sets are compared).
-_ESCAPED = re.compile(r"\\([\\`*_\[\]<>&~#+\-=.)])")
+# Issue 2896: every ASCII punctuation character, which is what Markdown treats as
+# escapable. ``markdown_literal`` writes a subset; ``unwired_writes._escape_echo``
+# writes nearly all of it. One step undoes both.
+_ESCAPED = re.compile(r"\\([!-/:-@\[-`{-~])")
 _SLACK_ENTITY = {"&": "&amp;", "<": "&lt;", ">": "&gt;"}
 
 

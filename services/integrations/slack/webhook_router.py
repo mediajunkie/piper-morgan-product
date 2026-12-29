@@ -42,6 +42,8 @@ from uuid import UUID
 
 from sqlalchemy import select
 
+from services.integrations.slack.mrkdwn import markdown_to_mrkdwn
+
 logger = logging.getLogger(__name__)
 
 
@@ -184,7 +186,8 @@ class SlackWebhookRouter:
 
             return {
                 "response_type": "ephemeral",
-                "text": message,
+                # Issue 2896: one seam for Slack text, as on the other send paths.
+                "text": markdown_to_mrkdwn(message),
             }
 
         except Exception as e:
@@ -226,7 +229,8 @@ class SlackWebhookRouter:
 
             return {
                 "response_type": "ephemeral",
-                "text": message,
+                # Issue 2896: one seam for Slack text, as on the other send paths.
+                "text": markdown_to_mrkdwn(message),
             }
 
         except Exception as e:
@@ -268,7 +272,8 @@ class SlackWebhookRouter:
 
             return {
                 "response_type": "ephemeral",
-                "text": message,
+                # Issue 2896: one seam for Slack text, as on the other send paths.
+                "text": markdown_to_mrkdwn(message),
             }
 
         except Exception as e:

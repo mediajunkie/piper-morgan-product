@@ -60,7 +60,9 @@ from services.intent_service.floor_write_ask import complete_confirm_question
 from services.intent_service.reminder_copy import (
     conversation_noun,
     delete_confirm_question,
+    markdown_literal,
     noun_plural,
+    plain_text,
 )
 
 _SLOT = "\x00"
@@ -68,12 +70,12 @@ _SLOT = "\x00"
 
 def not_deleted_line(title: str) -> str:
     """CXO's words (2026-12-04), verbatim; the title as stored."""
-    return f'I haven\'t deleted "{title}".'
+    return f'I haven\'t deleted "{markdown_literal(title)}".'
 
 
 def not_marked_done_line(title: str) -> str:
     """CXO's words (2026-12-04), verbatim; the title as stored."""
-    return f'I haven\'t marked "{title}" as done.'
+    return f'I haven\'t marked "{markdown_literal(title)}" as done.'
 
 
 def not_deleted_those_line(n: int) -> str:
@@ -88,7 +90,7 @@ def not_marked_those_done_line(n: int) -> str:
 
 def set_aside_line(title: str) -> str:
     """CXO's words (2026-12-13, issue 2675), verbatim; the title as stored."""
-    return f'I\'ve set aside the earlier question about "{title}".'
+    return f'I\'ve set aside the earlier question about "{markdown_literal(title)}".'
 
 
 def set_aside_batch_line(noun: str = "todo") -> str:
@@ -146,7 +148,9 @@ def _frame(rendered: str) -> Tuple[str, str]:
 
 def _title_between(ask: str, before: str, after: str) -> Optional[str]:
     if ask.startswith(before) and ask.endswith(after) and len(ask) > len(before) + len(after):
-        return ask[len(before) : len(ask) - len(after)]
+        # Issue 2896: the stored ask is as the page shows it. The title sliced out of
+        # it is handed on as the person typed it; the line that names it escapes once.
+        return plain_text(ask[len(before) : len(ask) - len(after)])
     return None
 
 

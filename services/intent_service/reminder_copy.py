@@ -262,6 +262,120 @@ def markdown_literal(text: str) -> str:
     return out
 
 
+#: Every character ``markdown_literal`` may put a backslash before. The Slack converter
+#: (``services/integrations/slack/mrkdwn.py``) undoes the same set; a test pins the two.
+MD_ESCAPED_CHARS = _MD_ANYWHERE + _MD_AT_START + ".)"
+
+#: What a Markdown renderer treats as an escape: a backslash before any ASCII
+#: punctuation character (CommonMark). ``plain_text`` takes these off, so it also
+#: undoes ``unwired_writes._escape_echo``, whose set is wider than the one above.
+_MD_PUNCTUATION = frozenset(string.punctuation)
+_ENTITIES = (("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&"))
+
+
+def _fence_marker(line: str) -> str:
+    """The run of three or more backticks or tildes that opens or closes a fenced
+    block on ``line`` (after at most three spaces), or "" when there is none."""
+    body = line.lstrip(" ")
+    if len(line) - len(body) > 3 or body[:1] not in ("`", "~"):
+        return ""
+    run = len(body) - len(body.lstrip(body[0]))
+    return body[:run] if run >= 3 else ""
+
+
+def _unescape_segment(text: str) -> str:
+    """One line's text outside a fenced block: escapes and the three entities are
+    resolved outside inline code spans, which are copied as they are."""
+    out: List[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n and text[i + 1] in _MD_PUNCTUATION:
+            out.append(text[i + 1])
+            i += 2
+            continue
+        if ch == "`":
+            run = len(text) - len(text[i:].lstrip("`")) - i
+            close = i + run
+            while True:
+                close = text.find("`" * run, close)
+                if close == -1:
+                    break
+                end = close + run
+                if (end >= n or text[end] != "`") and text[close - 1] != "`":
+                    break
+                close = end
+                while close < n and text[close] == "`":
+                    close += 1
+            if close != -1:
+                out.append(text[i : close + run])
+                i = close + run
+                continue
+            out.append(text[i : i + run])
+            i += run
+            continue
+        if ch == "&":
+            for entity, char in _ENTITIES:
+                if text.startswith(entity, i):
+                    out.append(char)
+                    i += len(entity)
+                    break
+            else:
+                out.append(ch)
+                i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def plain_text(text: str) -> str:
+    """Issue 2896 (Arch, mail 01MAZWGE7AMCDXYRYT0ZBT3P1S): a reply as a reader that does
+    not render Markdown should get it. Each backslash escape is taken off, as a
+    Markdown renderer would, so a title reads as the person typed it.
+
+    A reply is stored with its escapes, because the chat page renders the stored turn
+    on reload. Every other reader of a stored reply or a stored question (a model
+    prompt, a saved file, a parse of the question) calls this first.
+
+    - It is exact for ``markdown_literal``: that function escapes the backslash too,
+      so ``plain_text(markdown_literal(x))`` is ``x`` with runs of whitespace joined
+      (which ``markdown_literal`` does on the way in).
+    - It also undoes ``unwired_writes._escape_echo`` (a backslash before any ASCII
+      punctuation, and the entities for ``&``, ``<`` and ``>``).
+    - Code is left alone: inside a fenced block or an inline code span a backslash is
+      text, in Markdown and here. A reply the model wrote can hold a regular
+      expression or a path in code; saving it must not change it.
+    - The reply's own Markdown (``**bold**``, lists, links) is not touched. This is
+      not a Markdown-to-text converter; it resolves escapes only."""
+    lines = str(text).split("\n")
+    out: List[str] = []
+    fence = ""
+    pending: List[str] = []
+
+    def flush() -> None:
+        if pending:
+            out.append(_unescape_segment("\n".join(pending)))
+            pending.clear()
+
+    for line in lines:
+        marker = _fence_marker(line)
+        if fence:
+            out.append(line)
+            if marker and marker[0] == fence[0] and len(marker) >= len(fence):
+                if not line.strip().strip(fence[0]):
+                    fence = ""
+            continue
+        if marker:
+            flush()
+            fence = marker
+            out.append(line)
+            continue
+        pending.append(line)
+    flush()
+    return "\n".join(out)
+
+
 def listed(
     lead: str,
     items: Sequence[str],
