@@ -212,6 +212,11 @@ This tracker tracks **CIO-action items** — pending PM decisions, external wait
     - 2 rules to check;
     - 1 rule for Janus.
     Docs read all 293 descriptions but only 4 files in full; how much more to read is my call.
+  - **Second input (Exec 01MAZMT4BB):** PPM's pass, `docs/internal/operations/memory-only-rules-review-2026-12-28.md` (6 lines, 5 checks). Merge it with Docs' pass.
+    - Both passes name three things to enforce: no code push during a promotion; no empty body on `gh issue edit`; append-only log edits.
+    - Only PPM has: silence is not a yes; partner copy; `git stash -u`; HOLD commits on a cycle branch.
+    - Only Docs has: relay masked credential forms to HOST the same hour.
+    - Exec's pick for room is PPM's option (a): move the Quick reference block (about 2,278 B) to a linked file. If so, check that each rule inside it survives: Postgres 5433, no `docker compose up` from a worktree, stripping the Anthropic variables, the keychain asked through Exec.
   - **Room:** a cap raise goes by mail to HOST and Arch; trimming the Review bullet needs Arch, HOST and xian.
   - **Deliverable:** one short page for Exec giving the exact sentences, where each goes, and what makes room. One proposal goes to xian, from Exec.
   - Trigger: the 12-29 START audit (fresh session).
