@@ -43,3 +43,4 @@ max_age_days: 1
 - 12-29: row 122 written (beta 986ac46252). Open: Web's served rows for the list reply.
 - 12-29: open: Web reads the seat's grant (was archive unasked with the capability off? then a gate failure, mine). 2893 and a third key bare_person_named_values coming for my Custody-Read.
 - 12-29: 2891 builder is Lead (Exec's read, my agreement 01MB1FP1Q9); my part: delete-path read plus the count line, which must return a count only.
+- 12-29: 2893 Custody-Read PASS 01MB1GVDKC (66/125); landing check owed vs final tip incl. Arch's store-raw commit, to go on the issue as a comment (my reply 01MB1GX0VB, a week's trial). Pin condition: test_the_floors_context_block_gets_titles_as_typed. Row 123 carries 2893.

@@ -21,7 +21,7 @@ Both passes read the 293 feedback descriptions, not every file in full. This mer
 | D | end of the "State you don't remember creating" paragraph | To say what happened recently, read your session logs first, then your own transcripts if the logs are thin, and say which you used. | xian's recent-past rule (klatch `5ad44c55`); `search_transcripts_for_undocumented_decisions` |
 | E | replaces **Quick reference** (makes the room) | see section 2 | none |
 
-A to D add 738 bytes and E's replacement is 707 bytes in place of 2,278. `CLAUDE.md` goes from 16,203 to about 15,370 bytes, under its 16,230 cap. (Corrected 12-29 on Exec's read, 01MB1GH9W1: the first version moved three rules out while saying none moved. They are back in the replacement line.)
+A to D add 738 bytes and E's replacement is 793 bytes in place of 2,278. `CLAUDE.md` goes from 16,203 to about 15,456 bytes, under its 16,230 cap. (Corrected 12-29 on Exec's read, 01MB1GH9W1: the first version moved three rules out while saying none moved. They are back in the replacement line.)
 
 ## 2. Room: move Quick reference to a linked file (PPM's option (a))
 
@@ -29,7 +29,7 @@ The block holds launch commands, ports and paths. Those are reference material, 
 
 > ## Quick reference
 >
-> Server, tests, data services, ports and the launch recipe: `docs/internal/operations/quick-reference.md`. The rules in it: a seat starts the server only with `--no-browser` and the inherited `ANTHROPIC_*` variables stripped; Amber's data services are shared (Postgres 5433), so never `docker compose up` from a worktree, and migrations follow recipe 14; never set `PIPER_CREDENTIAL_STORE=keychain` or read xian's login keychain (ask xian through Exec); start a browser only through the browser tool or `scripts/seat_browser.py`, and a launch by hand carries `--use-mock-keychain`; store app credentials with `KeychainService`, never the `security` CLI; deploys come from `origin/main`.
+> Server, tests, data services, ports and the launch recipe: `docs/internal/operations/quick-reference.md`. The rules in it: a seat starts the server only with `--no-browser` and the inherited `ANTHROPIC_*` variables stripped; Amber's data services are shared (Postgres 5433), so never `docker compose up` from a worktree, and migrations follow recipe 14; never set `PIPER_CREDENTIAL_STORE=keychain` or read xian's login keychain (ask xian through Exec), and provider keys come from the database store or a key variable on the command line; start a browser only through the browser tool or `scripts/seat_browser.py`, and a launch by hand carries `--use-mock-keychain`; store app credentials with `KeychainService`, never the `security` CLI; deploys come from `origin/main`.
 
 Rule by rule, nothing is lost:
 
@@ -38,7 +38,7 @@ Rule by rule, nothing is lost:
 | `--no-browser` | replacement line |
 | strip the `ANTHROPIC_*` variables | replacement line |
 | Postgres 5433, no `docker compose up` | replacement line |
-| never `=keychain`; ask through Exec | replacement line |
+| never `=keychain`; ask through Exec; provider keys from the database store or the command line (HOST's clause, 12-29) | replacement line |
 | deploys from `origin/main` | replacement line |
 | a browser only through the browser tool or `seat_browser.py`; a hand launch carries `--use-mock-keychain` | replacement line (also enforced by `guard-browser-launch.sh` and `browser_keychain_check.py`) |
 | migrations follow recipe 14 | replacement line |
@@ -60,6 +60,9 @@ Checked this turn against `.claude/hooks/` and `scripts/push-main.sh`: none of t
 | `push-main.sh` refuses a code push while a `fly-deploy.yml` promotion runs, unless it is the red-main fix | `no_code_push_while_promotion_runs` | no mention in `push-main.sh` | **Lead writes it, HOST and Arch read it** (Lead 01MB1G3S8C, 12-29: refuse while a promote dispatch is queued or running, code paths only; if GitHub can't be read, refuse with "could not measure") |
 
 ## 4. For Janus (every project; xian decides)
+
+**Overlap (Janus, 12-29):** Janus has put check-then-claim, silence-is-not-a-yes, never-print-a-config-whole and the recent-past rule to xian for the global file, which every Amber seat reads. If he says yes, parts of A to D appear twice. **Recommendation: keep A to D whole in `CLAUDE.md` anyway.** The repo file is what a session not on Amber reads, such as a cloud or Desktop session. The repeat costs about 300 bytes, and there is room. Exec decides with xian.
+
 
 - Check, then claim (A, second sentence).
 - Never print a config whole (C).
