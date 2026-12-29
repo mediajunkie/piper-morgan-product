@@ -96,8 +96,8 @@ jobs:
         run: |
           # Two ceilings (2026-12-29): push and PR runs leave pipermorgan.ai out, so their count is
           # lower. The 12-29 20:35 push run counted 47 with 5 site URLs among them; 45 is
-          # provisional, and the shrink-lock warning below gives the real number on the first run.
-          CEILING=${{ (github.event_name == 'push' || github.event_name == 'pull_request') && '45' || '50' }}
+          # provisional; the first push run under it (52613427357) counted 42, so 42 (only goes down).
+          CEILING=${{ (github.event_name == 'push' || github.event_name == 'pull_request') && '42' || '50' }}
           UNMEASURED=0
           COUNT=$(grep -oE '🚫 Errors\.+[0-9]+' link-checker-results.md | grep -oE '[0-9]+$' || echo "")
           if [ -z "$COUNT" ]; then
