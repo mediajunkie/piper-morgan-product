@@ -1,13 +1,13 @@
 # Docs Carry-Forward
 
-**Updated 2026-12-28 (after the 19:12 audit walk).** Prior text trimmed: the 12-23 to 12-27 blocks are in the session logs.
+**Updated 2026-12-29 (after the 04:12 START).** Prior text trimmed: the 12-23 to 12-27 blocks are in the session logs.
 
 ## NOW (12-28)
 - **Weekly audit 2895: DONE and CLOSED 12-28.** Findings `dev/2026/12/28/weekly-audit-2895-findings.md`, root README review beside it. Owner items: issue 2897 (PPM) and mail `01MAZWWS8MYRCCHGQ1WQ3TYR8F` to PPM, CXO, CIO and Arch. Staggered calendar row updated (next due Jan 4, 2027). The six carried depth items all ran inside it. Next audit files Mon 01-04 (cron 08:07 PST, filing can run hours late: 08:15, 08:16, 14:57, 16:35 measured), walk it the fire after it files.
 - **OWED audit-2767-open-boxes (by 2026-12-28, ESCALATED 12-28):** 17 unchecked boxes on closed issue 2767. Blocker: xian's drop-or-do per box (list in mail 01MAQ4X8TTXXHPXXSF528BANC6; escalation to Exec `01MAZX0E2JKYYC4R5420Z2PSSF`). Do not escalate a third time before 12-30.
 - **OWED audit-workflow-patch (trigger: Exec answers on the box removals):** hunk one LANDED with both trailers. Hunk two is the removals, each box named in the commit subject, then send HOST and Arch the whole diff again before pushing.
 - **Memory-only rules review: closed for Docs.** CIO owns it. My first pass is `dev/active/memory-rules-review-2026-12-28-docs.md`. No round two, no count to Janus.
-- **Ship 075 "Set the Bar First" publishes Tue 12-29** (xian's go, mail 01MAZ466F64RX7RTJ8BG6KXTYP; Comms PUBLISH-READY 01MAZ4HKRR22EZATPBR7CDJB23). At the fire: sync, re-read the file (xian edits through the compose page), fresh template-audit, image-vs-alt check (piper-ship.webp), website dry-run then real publish (`--category ship --work-date 2026-12-18`, slug `weekly-ship-075-set-the-bar-first`), live content check, update-calendar (published, blogURL, blogPath), tell Comms the URL, LinkedIn reminder for xian.
+- **Ship 075 "Set the Bar First": PUBLISHED Tue 12-29** (website commit 6792c07, live at https://pipermorgan.ai/shipping-news/weekly-ship-075-set-the-bar-first/, Comms' served check 16 of 16 new, 0 of 10 old). Calendar row `published`. OWED to xian: LinkedIn crosspost (Ship = LinkedIn only). When the URL comes back: update-calendar (linkedinURL, liPubDate, canonicalSite, status distributed), then archive the draft and tell Comms. 12-28 omnibus is done (149 lines).
 - **"Tested on the Boss" (insight) publishes Wed 12-30.** Pre-flight 3 will STOP on the Wednesday. Pass the row's category `insight`, log it as xian's one-off move, remind Medium and LinkedIn. Waits on a Comms PUBLISH-READY. altText is empty (Comms column).
 - **Briefing:** BRIEFING-ESSENTIAL-DOCS and ROLE-PORTFOLIO-DOCS re-verified 12-28. BRIEFING-CURRENT-STATE "Engineering focus" line is mine (refreshed 12-28 from the 12-27 omnibus). The Position block is PPM's (issue 2897).
 - **CIO numbers trial (week three) closed at 12-28 START.** Mail that carries counts takes them from a file with --evidence FILE.
