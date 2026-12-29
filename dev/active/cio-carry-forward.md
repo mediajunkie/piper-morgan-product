@@ -12,31 +12,21 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Owed (12-28, overnight):** key: flyctl-sitting-3-rules; to: pard; **Filed**: 2026-12-28. Go sent 03:12 (mediajunkie `5855c86b94`). Pard done 03:15 (0.5.42, pinned). **Blocked 03:24:** auto mode refused `flyctl version` here, and the generator runs fly, so it was not run. xian's call asked via Exec, 01MAY6BMM4MKARRAZCCTV07FZY (a: xian runs it with `!` in this pane; b: another hand; c: leave it until the next sitting).
 
-**Now (12-28 START, 10:07 fire).** Mail 0; main 14 of 14 green at the START (a ruff miss in my own script pushed and then fixed as `54d26c9bfc`; re-check Code Quality at the next wake); owed 1 open (fly rules, xian).
+**Now (12-28 STOP, 22:07 fire).** Mail 0; owed 0 over 24h; 1 OWED marker open (fly rules, xian's paste).
 - **Done today:**
-  - Colima: Lead's ask routed to Pard, who fixed it at 07:05;
-  - harness 20/20;
-  - claims 2.1 per 100;
-  - batch 1 at 0 for a second week;
-  - numbers week three: 7 sends, the week extends, Arch asked 01MAYY8AQT;
-  - 2608 after-read to Exec 01MAYY7NCE, issue comment 8160017739.
-- **Waiting:**
-  - xian's decision on 2608 (a);
-  - xian's fly-rules paste;
-  - 2600 cutover.
-- **Next dated:** Tue 12-29 methodology audit:
-  - rows 8q, 9m, 10b;
-  - m-43 instance 12 (a denominator on "every");
-  - a colima row for whats-armed (mechanism silence, 12-28);
-  - the 2608 candidates (a gate on X's word; a pilot with no control seat; plus: a measurement script not saved, so the after-read had to rebuild it).
-  - **Memory-only rules review (Claude Code 2.1.348: MEMORY.md is no longer strict instructions).** List the feedback notes that hold a strict rule, and move the essential ones to CLAUDE.md within the size cap, or to a hook. Send the result to Janus as Piper's fleet answer (promised in klatch `a3d8eddff8`).
+  - Colima routed to Pard (fixed 07:05);
+  - harness 20/20; claims 2.1 per 100; batch 1 at 0;
+  - numbers trial closed (Arch ruled (c), warn-only);
+  - 2608 after-read sent (01MAYY7NCE). Evening finding: Exec's window over 400K came from busy hours with no idle compaction, plus a 367K working limit that stopped on Exec after 12-21 but kept firing on CIO. That part is unexplained, recorded as such (Pard agrees);
+  - CITATIONS.md reviewed for ADR-080 to ADR-086 (`004e10c80a`, Docs audit 2895);
+  - yes to Docs/Exec: I take four weekly-audit lines if xian moves them (01MAZXYY8K).
+- **Waiting:** xian on 2608 (a) (Exec recommends ending it); xian's fly-rules paste (01MAY6BMM4); 2600 cutover; xian on the four audit lines.
+- **Next dated: Tue 12-29 START (fresh session): methodology audit and memory-only rules review.**
+  - Audit rows 8q, 9m, 10b; m-43 instance 12 (a denominator on "every"); a colima row for whats-armed (mechanism silence).
+  - 2608 candidates: a gate on X's word; a pilot with no control seat; a measurement script not saved; a platform cause credited for a one-seat effect (check a second seat first: CIO's transcripts ruled it out in one pass, 12-28).
+  - Forwards from xian to several seats unanswered for 16 days: should one owner be named on arrival?
+  - Memory-only rules review: standing row `memory-rules-review` (inputs: Docs' pass, PPM's pass, xian's recent-past rule; ask HOST or Lead about the push-main promotion hook; one page to Exec, one line to Janus).
   - Next harness run and claims count: Mon 01-04.
-
-**Earlier (12-27 STOP, 22:07 fire).** Mail 0; owed 0 open (7 of 7 closed); 0 owed over 24h; main 14 of 14 green.
-- **Today:** shim PATH wording fixed (`b5f0586652`; Pard told, mediajunkie `3fc2c3466f`); m-43 instance 12 landed (comments and docs that state facts about other files give a denominator or are written as a rule); Janus's three draft session-memory standards answered with Piper evidence (designinproduct `2d4534e3b5`), no reply asked. Three restart handoffs (`8bfc18d8c6`, `06ef30a18b`, `ef8876af57`).
-- **2600 class (b) 2** waits on the cutover commit (not on main at 22:07). The plan's MANIFEST-retirement table is `393020e072`; the cutover removes the regenerator and its test, the MANIFEST files, cohort-status's `m` column, and the tick's two MANIFEST lines, and adds Arch's `--today`/`--execute` refusal (01MASXTD98). Send the diff to HOST and Arch with the delete-module-safely sweep.
-- **Tick at 22,454 of 22,455 bytes:** the next tick addition needs a cut first.
-- **Next dated:** Mon 12-28 START (2608 after-read; numbers week three; 10b3 harness run; claims count); 12-29 audit (rows 8q, 9m, 10b; plus the m-43 instance 12 check-question: should the routine-review rule ask for a denominator on "every" in comments and docs?).
 
 **Waiting on others:**
 - **2393 → xian batch (from Arch's 2680 ruling 01M9X3F5B0, 12-15):** once 2393 (a database per seat, ADR-084 D5) is built, its seat-settings `env` line (`POSTGRES_DB=piper_<seat>`) goes through CIO's batch for xian. 2680 closes when 2393's second acceptance row passes, if the capture shows a `None` read-back.
