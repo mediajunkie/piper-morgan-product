@@ -146,6 +146,24 @@ def test_the_quoted_value_census_sees_a_planted_site_and_skips_an_escaped_one():
     assert census.sites_in(source) == [(2, "title"), (5, "{name}")]
 
 
+def test_the_quoted_value_census_fails_on_a_file_that_does_not_parse(tmp_path):
+    """Issue 2886 (Arch, mail 01MAZNAQMFKNGTDVV1MZEFMABQ): a file the walk cannot parse
+    stops the census with its path named. Skipping it would lower the count silently."""
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    try:
+        import check_unescaped_quoted_values as census
+    finally:
+        sys.path.pop(0)
+    (tmp_path / "services").mkdir()
+    (tmp_path / "web").mkdir()
+    (tmp_path / "services" / "good.py").write_text("def a(t):\n    return f'\"{t}\"'\n")
+    assert census.census(tmp_path) == [("services/good.py", 2, "t")]
+    (tmp_path / "web" / "broken.py").write_text("def a(:\n    pass\n")
+    with pytest.raises(census.UnparsedFiles) as raised:
+        census.census(tmp_path)
+    assert "web/broken.py" in str(raised.value)
+
+
 @pytest.mark.smoke
 def test_session_scope_fresh_calls_ratchet():
     """Issue 2582 step 3 (Arch, mail 01MAAF66KM8SAZ2TJTPA73W2M8): uses of the per-call

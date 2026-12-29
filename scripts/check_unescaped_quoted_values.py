@@ -22,8 +22,18 @@ and code's own fixed words. Every other site is counted. The count is frozen in
 a builder that starts calling ``markdown_literal`` lowers it in the same commit, and a
 new unescaped quoted value fails the build (``tests/test_completion_ratchets.py``).
 
-What it does not see: a person's text written with no quotation marks around it, and
-text assembled outside an f-string or a template. Those are found by reading.
+What it does not see (found by reading until the walk is widened):
+- a value between single quotation marks. There are some in replies today, for example
+  a project name written as ``'{project.name}'`` in ``canonical_handlers.py``. Widening
+  the walk to ``'…'`` is the first step of issue 2894 (Arch, mail
+  01MAZNAQMFKNGTDVV1MZEFMABQ): it must leave out arguments to ``logger.*`` calls, which
+  are most of the single-quoted values, then re-freeze, then lower the count;
+- a person's text written with no quotation marks around it;
+- text assembled outside an f-string or a template.
+
+A file that does not parse fails the census with its path named. A skipped file's
+sites would leave the count without a word, and the ratchet would read lower than the
+tree.
 
 Usage:
     python3 scripts/check_unescaped_quoted_values.py            # summary
@@ -128,19 +138,30 @@ def sites_in(source: str) -> List[Tuple[int, str]]:
     return sorted(found)
 
 
+class UnparsedFiles(Exception):
+    """One or more files under the roots did not parse, so the count is not known."""
+
+
 def census(repo_root: Path = REPO_ROOT) -> List[Tuple[str, int, str]]:
-    """Every site under the roots: (path, line, expression)."""
+    """Every site under the roots: (path, line, expression). Raises ``UnparsedFiles``,
+    naming each path, if any file does not parse: nothing is skipped."""
     rows: List[Tuple[str, int, str]] = []
+    unparsed: List[str] = []
     for root in ROOTS:
         for path in sorted((repo_root / root).rglob("*.py")):
             if "__pycache__" in path.parts:
                 continue
+            rel = path.relative_to(repo_root).as_posix()
             try:
                 found = sites_in(path.read_text(encoding="utf-8"))
-            except SyntaxError:
+            except SyntaxError as exc:
+                unparsed.append(f"{rel} (line {exc.lineno})")
                 continue
-            rel = path.relative_to(repo_root).as_posix()
             rows.extend((rel, line, expression) for line, expression in found)
+    if unparsed:
+        raise UnparsedFiles(
+            "the census cannot count files that do not parse: " + ", ".join(unparsed)
+        )
     return rows
 
 
