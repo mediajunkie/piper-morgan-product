@@ -3,8 +3,8 @@
 **Updated at the 12-28 START.** Model: Opus 5.6. Log: `dev/2026/12/28/2026-12-28-0330-exec-code-log.md`. Amber restarted late on 12-27 and runs macOS 27.3.1. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1768 = 1798509745-4191, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798506611-1a9b, 16 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "A few quick ones near the top, none urgent. No card here is due before Fri 01-15."
+- Rollup, v1769 = 1798514731-b6db, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798514677-027d, 17 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "A few quick ones near the top, none urgent. No card here is due before Fri 01-15."
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
@@ -30,8 +30,8 @@
 - **"What changed" (2439) copy:** xian's, no date.
 
 ### To ask xian next, one at a time
-1. Docs' 17 unchecked audit boxes (01MAQ4X8TT): drop the boxes on six note-only lines; move the pattern review and the multi-agent templates to CIO; drop one obsolete folder; Docs runs five README checks on 12-28; "credit only unique additions" is xian's and CIO's. Then tell Docs, who adds hunk two for HOST's and Arch's reads.
-2. HOST (01MAQ5XH7M): the weekly audit workflow file names an outside person in an old rationale line; remove it going forward or not.
+1. The iPad's pending entry on xian's own Tailscale network.
+(Asked 12-28 evening: the audit-box trim, card `pm-audit-notes-boxes`. On "Trim it": tell Docs, who adds hunk two for HOST's and Arch's reads once CIO has said yes to the four lines. On "Keep all 11": tell Docs. The name in the audit workflow file needs no question: that person is xian's advisor, covered by the 10-12 exception; HOST told.)
 
 ### Cards open (none dated before 01-15)
 - **`pm-fly-rules-record`** (12-28): xian pastes one line in CIO's session. Drop the card when CIO reports `--check` OK.
