@@ -73,7 +73,7 @@ erasure path behind it (#2064).
 Also new: a hosted MCP server at mcp.pipermorgan.ai (private-beta work, rougher than the web
 app) and an Admin Invites page for minting and revoking invite codes (#2081).
 
-See [Release Notes v0.9.0.0](releases/RELEASE-NOTES-v0.9.0.0.md) for full details.
+See [Release Notes v0.9.0.0](releases/RELEASE-NOTES-v0.9.0.0.md) for full details, and [Release Notes v0.9.0.1](releases/RELEASE-NOTES-v0.9.0.1.md) for the latest release.
 
 ---
 
@@ -195,7 +195,7 @@ See [BETA_KNOWN_ISSUES.md](BETA_KNOWN_ISSUES.md) for current limitations.
 
 ## Remember
 
-This is **private beta software** (0.9.0.0). Expect bugs. Don't use for production. You're responsible for API costs. See the Terms at https://pipermorgan.ai/terms/ for details.
+This is **private beta software** (0.9.0.x). Expect bugs. Don't use for production. You're responsible for API costs. See the Terms at https://pipermorgan.ai/terms/ for details.
 
 **Testing Focus**: Does setup finish for you? Does every integration status match what is really happening? When Piper cannot read something, does it say so?
 
