@@ -313,7 +313,7 @@ async def _make_user(client, *, seed_default_project: Optional[str] = None):
     finally:
         # FK-safe teardown: delete every user-owned row before the user. The app
         # touches many owner-scoped tables across a multi-turn session
-        # (personalization_contexts, personality_profiles, learned_patterns,
+        # (personalization_contexts, learned_patterns,
         # knowledge_*, user_trust_profiles, audit_logs, ...), so a minimal
         # conversations+projects cleanup FK-crashes. Children before parents.
         async with async_session() as s:
@@ -332,7 +332,6 @@ async def _make_user(client, *, seed_default_project: Optional[str] = None):
                 "DELETE FROM repositories WHERE owner_id = CAST(:uid AS uuid)",
                 "DELETE FROM uploaded_files WHERE owner_id = CAST(:uid AS uuid)",
                 "DELETE FROM feedback WHERE owner_id = CAST(:uid AS uuid) OR user_id = CAST(:uid AS uuid)",
-                "DELETE FROM personality_profiles WHERE owner_id = CAST(:uid AS uuid) OR user_id = CAST(:uid AS uuid)",
                 "DELETE FROM personalization_contexts WHERE owner_id = CAST(:uid AS uuid)",
                 "DELETE FROM learned_patterns WHERE user_id = CAST(:uid AS uuid)",
                 "DELETE FROM learning_settings WHERE user_id = CAST(:uid AS uuid)",

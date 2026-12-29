@@ -8533,7 +8533,6 @@ class TestOwnerIdNullabilityPin2009:
         "conversations": "ADR-071 D2 mid-transition; scoped by user_id (NOT NULL)",
         "conversational_memory_entries": "ADR-071 D2 mid-transition; scoped by user_id",
         "insights": "ADR-071 D2 mid-transition; scoped by user_id (NOT NULL)",
-        "personality_profiles": "ADR-071 D2 mid-transition; scoped by user_id (NOT NULL)",
         "standup_conversations": "ADR-071 D2 mid-transition; scoped by user_id (NOT NULL)",
         # 2009 tier C: user_id is the scoping column and went NOT NULL instead.
         "feedback": "2009 tier C; scoped by user_id (NOT NULL); owner_id follows ADR-071 D2",
