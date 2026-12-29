@@ -13,6 +13,8 @@
 
 **Every fire and wake:** `db_list` on the card page's `answers` and `notes` (slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`). Handled so far: 3 answers, 2 notes. Act or relay, tell Janus the same hour. Build and update: `scripts/exec-cards-page/README.md`. The feed `dev/active/exec-attention-cards.json` changes with every rollup change; Janus reads it too. An answered id is never reused.
 
+**Every START:** `python3 scripts/xian_gate_markers.py` (CIO, 12-29; Arch passed it). It lists open gates on xian in the two plan files. Exit 1 is a finding: `git fetch` in the mail clone and re-run before believing it, then get the ask onto a card. Exit 3 is not measured, never clear. It sees one gate per row.
+
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
 
