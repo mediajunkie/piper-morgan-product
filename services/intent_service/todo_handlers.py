@@ -735,7 +735,7 @@ def _confirm_question(
     noun = noun_word(noun_kind) if n == 1 else noun_plural(noun_kind)
     leaving = _leaving_line(left)
     if n == 1 and one_item_template is not None:
-        q = one_item_template.format(title=targets[0])
+        q = one_item_template.format(title=markdown_literal(targets[0]))
         if leaving:
             q += f" {leaving}"
         return q + " (yes/no)"
@@ -1066,13 +1066,6 @@ def _delete_decline_message(targets: List[str]) -> str:
     if n == 1:
         return f'Okay — I won\'t delete "{markdown_literal(targets[0])}". Nothing has been changed.'
     return f"Okay — I won't delete those {n}. Nothing has been changed."
-
-
-def _quote_list(texts: List[str]) -> str:
-    q = [f'"{t}"' for t in texts]
-    if len(q) <= 1:
-        return q[0] if q else ""
-    return ", ".join(q[:-1]) + " and " + q[-1]
 
 
 def _in_quoted_span(text: str, pos: int) -> bool:
@@ -1793,7 +1786,9 @@ class TodoIntentHandlers:
                 # Issue 2822 (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ): the miss names what
                 # the person asked for, never a pool they did not say.
                 head = f'I couldn\'t find a to-do called "{markdown_literal(name)}". You have:'
-            lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
+            lines = [head] + [
+                f"{i + 1}. {markdown_literal(t.text)}" for i, t in enumerate(listing_pool[:10])
+            ]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
             if picked:
@@ -2384,7 +2379,9 @@ class TodoIntentHandlers:
                 name = first[5:].strip() if first.lower().startswith("name:") else first
                 # Issue 2823: complete's ruled head (CXO, mail 01MANM5RETN6SMCCBMEMZF3PGJ).
                 head = f'I couldn\'t find a to-do called "{markdown_literal(name)}". You have:'
-            lines = [head] + [f"{i + 1}. {t.text}" for i, t in enumerate(listing_pool[:10])]
+            lines = [head] + [
+                f"{i + 1}. {markdown_literal(t.text)}" for i, t in enumerate(listing_pool[:10])
+            ]
             if len(listing_pool) > 10:
                 lines.append(overflow_line(len(listing_pool) - 10))
             if picked:

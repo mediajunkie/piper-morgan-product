@@ -41,6 +41,7 @@ import structlog
 
 # One rendering of a project's stored creation date for both picks (Arch 11-14).
 from services.intent_service.project_archive_pick import created_label
+from services.intent_service.reminder_copy import markdown_literal
 
 logger = structlog.get_logger(__name__)
 
@@ -298,9 +299,9 @@ def render_attached(titles: List[str], project_name: str, priority: Optional[str
     if len(titles) == 1:
         if priority and priority != "medium":
             return ATTACHED_PRIORITY_LINE.format(
-                text=titles[0], project=project_name, priority=priority
+                text=markdown_literal(titles[0]), project=project_name, priority=priority
             )
-        return ATTACHED_LINE.format(text=titles[0], project=project_name)
+        return ATTACHED_LINE.format(text=markdown_literal(titles[0]), project=project_name)
     return ATTACHED_SEVERAL_LINE.format(
         count=len(titles), project=project_name, names=_quoted(titles)
     )
@@ -308,7 +309,7 @@ def render_attached(titles: List[str], project_name: str, priority: Optional[str
 
 def render_without_project(titles: List[str]) -> str:
     if len(titles) == 1:
-        return ADDED_WITHOUT_PROJECT_LINE.format(text=titles[0])
+        return ADDED_WITHOUT_PROJECT_LINE.format(text=markdown_literal(titles[0]))
     return ADDED_SEVERAL_WITHOUT_PROJECT_LINE.format(count=len(titles), names=_quoted(titles))
 
 
@@ -325,9 +326,11 @@ def render_not_found(name: str, labels: List[str]) -> str:
     the question; past five, the first five and the "and N more" tail."""
     if len(labels) > MAX_LISTED:
         return NOT_FOUND_MANY_LINE.format(
-            name=name, listed=", ".join(labels[:MAX_LISTED]), more=len(labels) - MAX_LISTED
+            name=markdown_literal(name),
+            listed=", ".join(labels[:MAX_LISTED]),
+            more=len(labels) - MAX_LISTED,
         )
-    return NOT_FOUND_QUESTION.format(name=name, listed=", ".join(labels))
+    return NOT_FOUND_QUESTION.format(name=markdown_literal(name), listed=", ".join(labels))
 
 
 def _pick_record(
@@ -434,7 +437,7 @@ def build_no_projects_offer(
 ) -> Dict[str, Any]:
     """The #846 record for an account with NO projects: the titles bound at ask
     time. A yes writes them with no project; a no writes nothing."""
-    question = NO_PROJECTS_QUESTION.format(name=name)
+    question = NO_PROJECTS_QUESTION.format(name=markdown_literal(name))
     return {
         "workflow_type": TODO_NO_PROJECT_WORKFLOW,
         "question": question,

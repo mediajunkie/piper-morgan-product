@@ -121,6 +121,7 @@ from services.domain.models import Intent
 from services.intent_service.destructive_confirm import (
     CONFIRM_PENDING_ACTION_WORKFLOW,
 )
+from services.intent_service.reminder_copy import markdown_literal
 
 logger = structlog.get_logger(__name__)
 
@@ -929,7 +930,7 @@ def _ask_title_question(
     }
     pending_action[TITLE_QUESTION_KEY] = title_question
     question = (
-        TITLE_QUESTION_WITH_TITLE.format(title=proposed_title)
+        TITLE_QUESTION_WITH_TITLE.format(title=markdown_literal(proposed_title))
         if proposed_title
         else TITLE_QUESTION_NO_TITLE
     )
@@ -971,7 +972,7 @@ def _keep_title(
     tq = pending_action.pop(TITLE_QUESTION_KEY, None) or {}
     draft = pending_action.get("draft") or {}
     old_title = tq.get("old_title") or draft.get("title") or ""
-    line = TITLE_KEPT_LINE.format(title=old_title)
+    line = TITLE_KEPT_LINE.format(title=markdown_literal(old_title))
     pending_offer["pending_action"] = pending_action
     pending_offer["question"] = line
     rearmed = _store_draft(
@@ -1144,7 +1145,9 @@ def _retitle_draft(
     if intent is not None:
         intent.context = dict(intent.context or {})
         intent.context["title"] = new_title
-    capture_line = TITLE_CHANGED_LINE.format(title=new_title) if captured else None
+    capture_line = (
+        TITLE_CHANGED_LINE.format(title=markdown_literal(new_title)) if captured else None
+    )
     pending_offer["pending_action"] = pending_action
     pending_offer["question"] = capture_line or _POST_BIND_ASK
     rearmed = _store_draft(

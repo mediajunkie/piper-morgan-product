@@ -40,6 +40,7 @@ import re
 from typing import Any, Dict, Optional, Sequence
 
 from services.domain.models import Intent
+from services.intent_service.reminder_copy import markdown_literal
 
 # Stamped on ``intent.context`` by _adopt_canonical_portfolio_category; the
 # value is the classifier's own category (e.g. "query"). Present means the
@@ -218,7 +219,7 @@ def build_adopted_write_confirm_offer(operation: str, name: str, intent: Intent)
     )
 
     rail_action = ADOPTED_WRITE_RAIL_ACTIONS[operation]
-    question = ADOPTED_WRITE_CONFIRM_QUESTIONS[operation].format(name=name)
+    question = ADOPTED_WRITE_CONFIRM_QUESTIONS[operation].format(name=markdown_literal(name))
     held = dataclasses.replace(intent, action=rail_action, context=dict(intent.context or {}))
     return {
         "workflow_type": CONFIRM_PENDING_ACTION_WORKFLOW,
@@ -229,7 +230,9 @@ def build_adopted_write_confirm_offer(operation: str, name: str, intent: Intent)
             "intent": held,
             "summary": f'{operation} the project "{name}"',
         },
-        "decline_message": ADOPTED_WRITE_DECLINE_LINE.format(verb=operation, name=name),
+        "decline_message": ADOPTED_WRITE_DECLINE_LINE.format(
+            verb=operation, name=markdown_literal(name)
+        ),
     }
 
 

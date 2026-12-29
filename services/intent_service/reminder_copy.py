@@ -188,7 +188,7 @@ def delete_confirm_question(
     ``tag`` (issue 2821, CXO 01MAPRB4PR52CB0QW3HRESARGV): the undated line of a title a
     dated line shares says so, ``Delete the to-do "quill the ferret" (no due date)?
     (yes/no)``. Used only when ``due`` is empty."""
-    q = DELETE_CONFIRM_QUESTION.format(noun=noun_word(noun), title=title)
+    q = DELETE_CONFIRM_QUESTION.format(noun=noun_word(noun), title=markdown_literal(title))
     if due:
         q = f"{q[:-1]} (due {due})?"
     elif tag:
@@ -473,5 +473,5 @@ def unread_date_statement(token: str) -> str:
     from services.intent_service.temporal_utils import UNREAD_TIME_KIND
 
     if token.startswith(UNREAD_TIME_KIND):
-        return UNREAD_TIME_STATEMENT.format(token=token[len(UNREAD_TIME_KIND) :])
-    return UNREAD_DATE_STATEMENT.format(token=token)
+        return UNREAD_TIME_STATEMENT.format(token=markdown_literal(token[len(UNREAD_TIME_KIND) :]))
+    return UNREAD_DATE_STATEMENT.format(token=markdown_literal(token))
