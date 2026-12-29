@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 14:21 PST",
+ "as_of": "2026-12-29 14:52 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -98,6 +98,36 @@
    "brief": "Beta still has a table of personality profiles that nothing in Piper reads or writes any more. The team wants to remove it, and first needs to know whether it is empty. Exec passes the number to HOST privately and to nobody else. Nothing is removed by this: the removal is a separate step that needs your snapshot and your yes, and it refuses to run if the table has any rows."
   },
   {
+   "id": "pm-2891-drop-table",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Lead",
+   "type": "pick",
+   "essence": "Remove the old personality table, here and on beta? (2891)",
+   "hover": "Nothing uses it. The change refuses to run if the table has any rows.",
+   "why": {
+    "reason": "blocking",
+    "calm": true,
+    "text": "Lead has it ready and waits for your word; no date"
+   },
+   "briefing": "Nothing in Piper reads or writes the personality profiles table any more, and Lead has a change ready that removes it. Database removals need your yes. The tests pass, and Arch and HOST have approved it.\n\nThere are two places:\n- The local piper_morgan database on Amber, which also holds your own data. Lead read this table there today: 0 rows. Nothing else in that database is touched.\n- Beta. Your count (the card before this one) has to show 0 before either step starts. Beta is changed only after you take a fresh database snapshot. Exec sends you the snapshot line when Lead is ready to update, because it has to be taken just before.\n\nThe change counts the rows itself first. If there is even one, it stops and changes nothing. Undoing it brings the table back, empty.\n\nExec recommends yes to both.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/pull/2899",
+   "ctxlabel": "The change (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes to both; beta only if the count is 0",
+      "rec": true
+     },
+     {
+      "label": "Let's talk first"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 4
+  },
+  {
    "id": "pm-fly-rules-record",
    "project": "Piper",
    "poc": "Exec",
@@ -127,7 +157,7 @@
     "done": "Pasted in CIO's session"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2608-nightly-restart",
@@ -160,7 +190,7 @@
     ]
    },
    "effort": "click",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-audit-notes-boxes",
@@ -190,7 +220,7 @@
     ]
    },
    "effort": "click",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2572-usage-look",
@@ -213,7 +243,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2683-chat-turn",
@@ -236,7 +266,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-session-secret-check",
@@ -273,7 +303,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -308,7 +338,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-2473-looks-2",
@@ -331,7 +361,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-2577-rollback-token",
@@ -368,7 +398,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-vision-talk",
@@ -390,7 +420,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-invitation-sent",
@@ -412,7 +442,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 14
+   "rank": 15
   },
   {
    "id": "pm-2439-write",
@@ -434,7 +464,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 15
+   "rank": 16
   },
   {
    "id": "pm-openai-sitting",
@@ -456,7 +486,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 16
+   "rank": 17
   },
   {
    "id": "pm-2468-sitting",
@@ -478,7 +508,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 17
+   "rank": 18
   },
   {
    "id": "pm-2703-hand-counts",
@@ -507,7 +537,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 18
+   "rank": 19
   },
   {
    "id": "pm-posture-paper",
@@ -529,7 +559,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 19
+   "rank": 20
   },
   {
    "id": "pm-seat-test-key",
@@ -570,7 +600,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 20
+   "rank": 21
   }
  ]
 }
