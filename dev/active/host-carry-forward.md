@@ -45,3 +45,4 @@ max_age_days: 1
 - 12-29: 2891 builder is Lead (Exec's read, my agreement 01MB1FP1Q9); my part: delete-path read plus the count line, which must return a count only.
 - 12-29: 2893 Custody-Read PASS 01MB1GVDKC (66/125); landing check owed vs final tip incl. Arch's store-raw commit, to go on the issue as a comment (my reply 01MB1GX0VB, a week's trial). Pin condition: test_the_floors_context_block_gets_titles_as_typed. Row 123 carries 2893.
 - 12-29: 2893 landed 0c4590a4e8, landing check clean as an issue comment (trial). Row 123 carries 2893.
+- 12-29: row 123 written (beta 4b15832944: 2893). Open: Web's rows 1-6.
