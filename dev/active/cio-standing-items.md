@@ -203,7 +203,7 @@ This tracker tracks **CIO-action items** — pending PM decisions, external wait
   - every landing has both validation comments before its promotion;
   - every finding still goes by mail.
 
-  If one comment is missing before a promotion, the trial stops. **CIO reads it Wed 01-06 START** and reports to Exec. xian's 11-03 ruling keeps the 2.65 target.
+  If one comment is missing before a promotion, the trial stops. **Exceptions that stay in mail:** an unserved security fix (Exec 01MB1H97T7, hard rule 9); a count from a live store; a credential-custody change; a check that finds something (HOST 01MB1HD6QK). Exec wants the result mailed after 01-05. **CIO reads it Wed 01-06 START** and reports to Exec. xian's 11-03 ruling keeps the 2.65 target.
 
 - **Memory-only rules review** (key: memory-rules-review): Claude Code 2.1.348 stopped presenting MEMORY.md as strict instructions. Exec assigned the review to CIO (01MAZM19HF, on Janus' terms).
   - Move only strict rules: the ones where a miss loses work, exposes something private, or tells xian something false.
