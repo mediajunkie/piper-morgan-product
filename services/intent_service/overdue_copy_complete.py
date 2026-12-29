@@ -33,6 +33,8 @@ from uuid import UUID
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
+
 logger = structlog.get_logger(__name__)
 
 COMPLETE_COPY_KIND = "complete_overdue_copy_confirm"
@@ -45,7 +47,7 @@ def grouped_overdue_complete_confirm_question(title: str, overdue: int, noun: st
     (yes/no)``."""
     from services.intent_service.reminder_copy import noun_plural
 
-    return f'Mark one of your {overdue} overdue "{title}" {noun_plural(noun)} as done? (yes/no)'
+    return f'Mark one of your {overdue} overdue "{markdown_literal(title)}" {noun_plural(noun)} as done? (yes/no)'
 
 
 def dated_completed_line(todo: Any, due: str) -> str:
@@ -54,7 +56,9 @@ def dated_completed_line(todo: Any, due: str) -> str:
     from services.intent_service.todo_handlers import format_todo_completed_conscious
 
     line = format_todo_completed_conscious(todo)
-    quoted = f"'{todo.text}'"
+    # Both sides are rendered text: the line is written with the title escaped, so the
+    # fragment looked for is escaped the same way. Do not change one side alone.
+    quoted = f"'{markdown_literal(todo.text)}'"
     if not due or line.count(quoted) != 1:
         return line
     return line.replace(quoted, f"{quoted} (due {due})")

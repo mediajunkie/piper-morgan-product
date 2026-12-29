@@ -65,6 +65,7 @@ from uuid import UUID
 
 import structlog
 
+from services.intent_service.reminder_copy import markdown_literal
 from services.intent_service.temporal_utils import due_day_of, read_due_day
 from services.utils.datetime_utils import ensure_utc
 
@@ -162,12 +163,12 @@ def offer_question(todo: Any, more_overdue: int, user_zone: Optional[tzinfo] = N
     if more_overdue > 0:
         plural = "to-do is" if more_overdue == 1 else "to-dos are"
         return (
-            f'Also: your to-do "{text}" is overdue{_due_phrase(todo, user_zone)}, and '
+            f'Also: your to-do "{markdown_literal(text)}" is overdue{_due_phrase(todo, user_zone)}, and '
             f"{more_overdue} more {plural} overdue behind it. "
-            f'Want me to mark "{text}" done? (yes/no)'
+            f'Want me to mark "{markdown_literal(text)}" done? (yes/no)'
         )
     return (
-        f'Also: your to-do "{text}" is overdue{_due_phrase(todo, user_zone)}. '
+        f'Also: your to-do "{markdown_literal(text)}" is overdue{_due_phrase(todo, user_zone)}. '
         "Want me to mark that overdue to-do done? (yes/no)"
     )
 
@@ -211,7 +212,9 @@ def build_overdue_todo_offer(
                 "todo_text": text,
                 "summary": summary,
             },
-            "decline_message": (f'Okay — "{text}" stays on your list. Nothing has been changed.'),
+            "decline_message": (
+                f'Okay — "{markdown_literal(text)}" stays on your list. Nothing has been changed.'
+            ),
         },
     )
 
@@ -259,7 +262,7 @@ def state_question_reply(offer: Dict[str, Any], message: str) -> Optional[Dict[s
         status = "Yes — that standup is done; the full report rendered above."
     else:
         text = todo_text or "that to-do"
-        status = f'Not yet — "{text}" is still open; nothing has been changed.'
+        status = f'Not yet — "{markdown_literal(text)}" is still open; nothing has been changed.'
     question = offer.get("question") or ""
     return {
         "message": f"{status} {question}".strip(),
@@ -371,7 +374,7 @@ async def run_standup_complete_todo_workflow(
 
     return {
         "message": (
-            f'I couldn\'t mark "{text}" done just now — it may already be '
+            f'I couldn\'t mark "{markdown_literal(text)}" done just now — it may already be '
             "completed or removed. Say 'show my to-dos' to check the list."
         ),
         "intent_data": {

@@ -52,6 +52,7 @@ import structlog
 
 from services.domain.models import Intent
 from services.intent_service.released_question import note_read_claimed, note_released
+from services.intent_service.reminder_copy import markdown_literal
 from services.shared_types import IntentCategory
 
 logger = structlog.get_logger(__name__)
@@ -286,8 +287,8 @@ def _reading_conflict_question(
     order, each with the number the person saw (its label, or its 1..k position)
     and its line as the pick shows it."""
     numbers = list(labels) if labels else list(range(1, n + 1))
-    lines, sep = numbered_pick_lines(
-        [numbers[i] for i in positions], [display[i] for i in positions]
+    lines, sep = numbered_pick_lines(  # issue 2894: bare titles, escaped where written
+        [numbers[i] for i in positions], [markdown_literal(display[i]) for i in positions]
     )
     # Issue 2736: with kept numbers the lines are paragraphs, so the words around
     # them stand a blank line off too; with 1..k the reply is byte for byte as before.
@@ -551,7 +552,11 @@ def render_pick_question(
     else:
         head = f"Which {_word(noun)} should I {verb}?"
     numbers = list(labels) if labels else list(range(1, len(texts) + 1))
-    items, sep = numbered_pick_lines(numbers, texts)  # issue 2736: kept numbers stay visible
+    # Issue 2894 (Web's served finding on 2886): these lines are the person's titles,
+    # written bare, so each is escaped here; the census cannot see an unquoted value.
+    items, sep = numbered_pick_lines(  # issue 2736: kept numbers stay visible
+        numbers, [markdown_literal(t) for t in texts]
+    )
     # ``tail`` (issue 2735, CXO): a pick over copies of one title offers the number only.
     tail = tail or "Say the number or the name, or 'never mind' to leave them alone."
     if more:
@@ -933,7 +938,10 @@ def capped_pick_question(
     head = f"I can delete one {_word(noun)} at a time for now. You asked about these:"
     items, sep = numbered_pick_lines(  # issue 2736: kept numbers stay visible
         numbers,
-        [f'"{text}"{d}' + (f" (×{c})" if c > 1 else "") for text, c, d in zip(texts, counts, tags)],
+        [
+            f'"{markdown_literal(text)}"{d}' + (f" (×{c})" if c > 1 else "")
+            for text, c, d in zip(texts, counts, tags)
+        ],
     )
     # Blank line before the tail (#2002), as in the unarmed form.
     return (
@@ -1564,7 +1572,7 @@ async def handle_delete_todo_pick_turn(
         )
         logger.info("delete_todo_pick_named_miss", session_id=session_id)
         return {
-            "message": f'I don\'t see a {_word(noun)} called "{quoted}".\n\n{question}',
+            "message": f'I don\'t see a {_word(noun)} called "{markdown_literal(quoted)}".\n\n{question}',
             "intent_data": {
                 "category": "execution",
                 "action": CLARIFY_DELETE_PICK_WORKFLOW,
@@ -1922,7 +1930,7 @@ async def _arm_bound_delete(
     if row is None:
         return {
             "message": (
-                f'I can\'t find "{text}" anymore — it may already have been removed. '
+                f'I can\'t find "{markdown_literal(text)}" anymore — it may already have been removed. '
                 "Say 'show my to-dos' to see the list — nothing has been deleted."
             ),
             "intent_data": {
@@ -2085,7 +2093,7 @@ async def _complete_bound(
     if not rows:
         return {
             "message": (
-                f'I can\'t find "{text}" on your list anymore. '
+                f'I can\'t find "{markdown_literal(text)}" on your list anymore. '
                 "Say 'show my to-dos' to see the list — nothing has been changed."
             ),
             "intent_data": {**data, "pick_target_gone": True},
@@ -2111,7 +2119,7 @@ async def _complete_bound(
         if question is None:  # nothing could pop an answer: change nothing (todo_handlers' words)
             return {
                 "message": (
-                    f'"{rows[0].text}" is on your list {len(rows)} times, and I need a '
+                    f'"{markdown_literal(rows[0].text)}" is on your list {len(rows)} times, and I need a '
                     "session to ask which you mean. Nothing has been changed."
                 ),
                 "intent_data": data,
