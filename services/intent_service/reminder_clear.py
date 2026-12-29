@@ -591,7 +591,7 @@ def _guard_set_lead(ids: List[str], texts: List[str], message: str) -> str:
     """#2322 (CXO 11-07): 'That would cover {N} todos:' and the set, numbered and
     grouped as "show my todos" groups it, up to 10 lines then '…and K more.'. The
     noun follows the person's word (#2219)."""
-    from services.intent_service.reminder_copy import copy_noun, noun_plural
+    from services.intent_service.reminder_copy import copy_noun, markdown_literal, noun_plural
 
     order: List[str] = []
     counts: Dict[str, int] = {}
@@ -604,7 +604,8 @@ def _guard_set_lead(ids: List[str], texts: List[str], message: str) -> str:
     shown = order[:10]
     lines = [f"That would cover {len(ids)} {noun_plural(noun)}:"]
     lines += [
-        f'{n}. "{t}"' + (f" (×{counts[t]})" if counts[t] > 1 else "")
+        # Issue 2886: the title as typed.
+        f'{n}. "{markdown_literal(t)}"' + (f" (×{counts[t]})" if counts[t] > 1 else "")
         for n, t in enumerate(shown, 1)
     ]
     if len(order) > len(shown):
@@ -723,12 +724,13 @@ async def _narrow_to_named_positions(
     # armed over the rows shown and they become the session's numbered list. The kind
     # is said as a person reads it (issue 2655: "to-dos").
     from services.intent_service.delete_cap import CAPPED_LIST_ROWS
-    from services.intent_service.reminder_copy import kind_words, overflow_line
+    from services.intent_service.reminder_copy import kind_words, markdown_literal, overflow_line
 
     total, live = len(live), live[:CAPPED_LIST_ROWS]
     head = clear_miss_head(original_message, kind)
     body = [head] + [
-        f"{n}. {line[0].text}" + (f" (×{len(line)})" if len(line) > 1 else "")
+        # Issue 2886: the title as typed.
+        f"{n}. {markdown_literal(line[0].text)}" + (f" (×{len(line)})" if len(line) > 1 else "")
         for n, line in enumerate(live, 1)
     ]
     if total > len(live):

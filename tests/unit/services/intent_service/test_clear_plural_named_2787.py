@@ -242,8 +242,11 @@ async def test_a_plural_name_is_case_and_space_blind_and_matches_the_title_whole
     state = _store(monkeypatch, ["Water  the Fern", "water the fern", "water the fern today"])
     service = h._service()
     out = await h._turn(service, state, "clear the WATER the fern todos")
+    # Issue 2886: the list writes each title through ``markdown_literal``, which joins
+    # runs of whitespace into one space (the page shows them as one anyway). The stored
+    # title keeps its two spaces and both rows are still bound, as the next line pins.
     assert out.message.startswith(
-        'That would cover 2 to-dos:\n1. "Water  the Fern"\n2. "water the fern"'
+        'That would cover 2 to-dos:\n1. "Water the Fern"\n2. "water the fern"'
     )
     assert len(_bound_ids(service, state)) == 2
     assert "today" not in out.message

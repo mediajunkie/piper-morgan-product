@@ -311,7 +311,8 @@ def no_list_reply(
     # #2318: a grouped line shows its count, as "show my todos" and the cap do.
     tags = list(dues) if dues is not None else [""] * len(shown)
     items = [
-        f'{i}. "{t}"{d}' + (f" (×{n})" if n > 1 else "")
+        # Issue 2886: the title as typed (``markdown_literal``), as in ``listed``.
+        f'{i}. "{markdown_literal(t)}"{d}' + (f" (×{n})" if n > 1 else "")
         for i, (t, n, d) in enumerate(zip(shown, counts, tags), 1)
     ]
     # Issue 2739 (CXO): the overflow words are their own paragraph. As a line

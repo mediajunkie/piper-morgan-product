@@ -1,0 +1,58 @@
+{
+  "about": "Issue 2886. Each case's text is what the reply builder writes for its titles (pinned by tests/unit/services/intent_service/test_title_forms_2886.py); the page-side test renders text and expects the titles as typed. Do not edit text by hand: change the builder and regenerate.",
+  "cases": [
+    {
+      "name": "sentence form, five titles that hold Markdown or a tag",
+      "form": "sentence",
+      "titles": [
+        "#1 priority",
+        "ship *now*",
+        "the _real_ plan",
+        "see [docs](http://x.test)",
+        "a <b>bold</b> idea"
+      ],
+      "left": [],
+      "text": "Complete 5 to-dos: \"\\#1 priority\", \"ship \\*now\\*\", \"the \\_real\\_ plan\", \"see \\[docs\\](http://x.test)\" and \"a \\<b\\>bold\\</b\\> idea\"? (yes/no)",
+      "shown": "Complete 5 to-dos: \"#1 priority\", \"ship *now*\", \"the _real_ plan\", \"see [docs](http://x.test)\" and \"a <b>bold</b> idea\"? (yes/no)"
+    },
+    {
+      "name": "sentence form with a leaving line",
+      "form": "sentence",
+      "titles": [
+        "#1 priority",
+        "ship *now*"
+      ],
+      "left": [
+        "the _real_ plan"
+      ],
+      "text": "Complete 2 to-dos: \"\\#1 priority\" and \"ship \\*now\\*\"? Leaving \"the \\_real\\_ plan\" as is. (yes/no)",
+      "shown": "Complete 2 to-dos: \"#1 priority\" and \"ship *now*\"? Leaving \"the _real_ plan\" as is. (yes/no)"
+    },
+    {
+      "name": "numbered list, eight titles that hold Markdown or a tag",
+      "form": "numbered",
+      "titles": [
+        "#1 priority",
+        "- groceries",
+        "1. first thing",
+        "ship *now*",
+        "the _real_ plan",
+        "see [docs](http://x.test)",
+        "a <b>bold</b> idea",
+        "R&D `code` ~x~"
+      ],
+      "tail": "Which one do you mean?",
+      "text": "I haven't shown you a numbered list yet. Here are your to-dos:\n\n1. \"\\#1 priority\"\n2. \"\\- groceries\"\n3. \"1\\. first thing\"\n4. \"ship \\*now\\*\"\n5. \"the \\_real\\_ plan\"\n6. \"see \\[docs\\](http://x.test)\"\n7. \"a \\<b\\>bold\\</b\\> idea\"\n8. \"R\\&D \\`code\\` \\~x\\~\"\n\nWhich one do you mean?",
+      "items": [
+        "\"#1 priority\"",
+        "\"- groceries\"",
+        "\"1. first thing\"",
+        "\"ship *now*\"",
+        "\"the _real_ plan\"",
+        "\"see [docs](http://x.test)\"",
+        "\"a <b>bold</b> idea\"",
+        "\"R&D `code` ~x~\""
+      ]
+    }
+  ]
+}
