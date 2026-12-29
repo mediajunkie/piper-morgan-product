@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 2026-12-28 12:36 PT (12-28 12:33 WORK). Today's detail is in `dev/2026/12/28/2026-12-28-0634-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
+**Last rewritten**: 2026-12-28 15:36 PT (12-28 15:33 WORK). Today's detail is in `dev/2026/12/28/2026-12-28-0634-ppm-code-log.md`; older blocks are in the session logs and this file's git history.
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
@@ -23,7 +23,13 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-28 `12:36`; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 431 = heading sum = gh 431. Map v583 `1798490089-e254` is the next base_version.
+- **Plan:** Total 432 = heading sum = gh 432. Map v588 `1798502767-9006` is the next base_version. 2889 and 2887 closed 16:00. Promotion 52412927336 carries 2882 and the three deletions. 2888 lands after it. 2886's rulings are all in (Arch, CXO, HOST).
+- **2886 re-cut (15:40):** the three forms, the Slack step (with its named limit; product view (a)) and the census ratchet. 2894 (the person's own text, about 115 sites) and 2893 (GitHub and calendar titles) drain the ratchet. Sequence: 2886, then 2894, then 2893.
+- **15:33 update:**
+  - 2882 closed 14:37. The three deletions landed (2884 batch 1, 2889, 2887); 2889 and 2887 close on green CI, and 2884 stays open for item 4 (unblocked).
+  - 2888 built 79f0514e00; Arch and HOST are reviewing.
+  - Placed: 2891 (table drop, buildable; beta count is xian's hand through Exec), 2892 (timing test), 2893 (GitHub and calendar titles, split from 2886).
+  - 2886 scope: to-dos, reminders and the Slack converter step.
   - Closed and marked 12-28: 2875, 2879, 2881, 2849, 2852, 2850, 2858, 2885, 2880.
   - Placed 12-28: 2882, 2883, 2884, 2885, 2886, 2887, 2888, 2889.
 - **Beta:** 3720c1f93f (promotion 118: 2849, 2852, 2850, 2858, 2885).
@@ -39,7 +45,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Ack only after the send prints.
   - Re-run the snapshot if the map comes back unchanged after a placement.
   - A product condition can ride a reviewer's gap: say so in the acceptance (2885 strict zip, 2882 pin).
-- **Marks owed when each closes:** 2882, 2884, 2886, 2887, 2888, 2889, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+- **Marks owed when each closes:** 2894, 2891, 2892, 2893, 2884, 2886, 2887, 2888, 2889, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
