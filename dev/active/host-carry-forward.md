@@ -39,3 +39,4 @@ max_age_days: 1
 - 12-29: row 121 written (beta 68d9314c18: 2892, 2894 step 1, 2896, slice A). Open: Web's served rows.
 - 12-29: census widening coming as a new key unescaped_list_item_values (Arch ruling); my read of its ceiling by running the script on the tip, no allow-list growth.
 - 12-29: 2894 next slice (lead/2894-b 2b9e9b3720) Custody-Read PASS 01MB19PK2B; 116 and 125 reproduced; condition: the echo pin test_summary_echo_2894 stays. Landing check owed vs final tip; row 122 carries it.
+- 12-29: 2894 next slice landed 986ac46252, landing check clean (01MB1AF5GW). Rides next promotion: row 122.
