@@ -512,7 +512,7 @@ async def _analyze_bound_held_file(
         return IntentProcessingResult(
             success=False,
             message=(
-                f"I found '{markdown_literal(held['filename'] or 'that document')}' in your documents but couldn't "
+                f"I found '{markdown_literal(held['filename'] or '') or 'that document'}' in your documents but couldn't "
                 "read its content. It may have been removed. Try uploading it again."
             ),
             intent_data={**intent_data, "file_id": held["file_id"]},
@@ -614,7 +614,7 @@ async def _answer_question_about_held_file(
         result = await handle_question_document(held["file_id"], message, user_id)
     except FileNotFoundError:
         return _said(
-            f"I found '{markdown_literal(held['filename'] or 'that document')}' in your documents but couldn't "
+            f"I found '{markdown_literal(held['filename'] or '') or 'that document'}' in your documents but couldn't "
             "read its content. It may have been removed. Try uploading it again.",
             success=False,
             file_id=held["file_id"],
