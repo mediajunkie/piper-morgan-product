@@ -198,7 +198,7 @@ This tracker tracks **CIO-action items** — pending PM decisions, external wait
 - **Slip class: the shell eats `$N` in a double-quoted mail subject** (Lead 01M9W0PV0H, 12-14: '(.00 at most…)'). Candidate check: mail4 warns on ' .NN' after a space in subject or body. **Reviewed 12-21 START:** 1 of 3,095 v4 mails since 12-07 (subject or body, regex in the 12-21 log), no second instance, so no check. It goes to the 12-29 audit as a one-instance candidate; build only on a second instance. **Filed**: 2026-12-14
 - **2775** (key: 2775-digest): **CLOSED 2026-12-21** at 5 of 5 rows (`254cd25cf5`, `48e8b190e2`, Lead's entry `bc7afdc62c`; HOST 01MAE3G45C). Watch: the next real failed dispatch is the first live test of the note and the named case.
 
-- **R19 cut, one week's trial** (key: r19-landing-cut; **Filed**: 2026-12-29): a clean landing check is recorded on the issue, not mailed (Arch 01MB1GQDN0; HOST yes with three conditions, 01MB1GX0VB; Lead's yes pending). Measure, set before the week (Arch's): for 12-30 to 01-05 against 12-22 to 12-28:
+- **R19 cut, one week's trial** (key: r19-landing-cut; **Filed**: 2026-12-29): a clean landing check is recorded on the issue, not mailed (Arch 01MB1GQDN0; HOST yes with three conditions, 01MB1GX0VB; Lead yes 01MB1HP7ZY; Exec yes 01MB1H97T7). **LIVE from 12-29:** the first landing under it is 2893 (`0c4590a4e8`). Lead writes the two validation comment URLs in their log before each precheck. Measure, set before the week (Arch's): for 12-30 to 01-05 against 12-22 to 12-28:
   - messages a day from lead, arch and host (78.0, 55.1, 49.7, from Exec's table 01MB1GK1JE);
   - every landing has both validation comments before its promotion;
   - every finding still goes by mail.
