@@ -21,15 +21,15 @@ Both passes read the 293 feedback descriptions, not every file in full. This mer
 | D | end of the "State you don't remember creating" paragraph | To say what happened recently, read your session logs first, then your own transcripts if the logs are thin, and say which you used. | xian's recent-past rule (klatch `5ad44c55`); `search_transcripts_for_undocumented_decisions` |
 | E | replaces **Quick reference** (makes the room) | see section 2 | none |
 
-All five add 1,212 bytes and E removes 2,278. `CLAUDE.md` goes from 16,203 to about 15,137 bytes, under its 16,230 cap, with about 1.1K to spare.
+A to D add 738 bytes and E's replacement is 707 bytes in place of 2,278. `CLAUDE.md` goes from 16,203 to about 15,370 bytes, under its 16,230 cap. (Corrected 12-29 on Exec's read, 01MB1GH9W1: the first version moved three rules out while saying none moved. They are back in the replacement line.)
 
 ## 2. Room: move Quick reference to a linked file (PPM's option (a))
 
-The block holds launch commands, ports and paths. Those are reference material, not rules. They move whole to a new `docs/internal/operations/quick-reference.md`, and a row is added under "More detail when you need it". Every rule in the block stays in `CLAUDE.md` as this replacement:
+The block holds launch commands, ports and paths. Those are reference material, not rules. They move whole to a new `docs/internal/operations/quick-reference.md`, and a row is added under "More detail when you need it". Every rule in the block stays in `CLAUDE.md`, in this replacement:
 
 > ## Quick reference
 >
-> Server, tests, data services, ports and the launch recipe: `docs/internal/operations/quick-reference.md`. The rules in it: a seat starts the server only with `--no-browser` and the inherited `ANTHROPIC_*` variables stripped; Amber's data services are shared (Postgres 5433), so never `docker compose up` from a worktree; never set `PIPER_CREDENTIAL_STORE=keychain` or read xian's login keychain (ask xian through Exec); deploys come from `origin/main`.
+> Server, tests, data services, ports and the launch recipe: `docs/internal/operations/quick-reference.md`. The rules in it: a seat starts the server only with `--no-browser` and the inherited `ANTHROPIC_*` variables stripped; Amber's data services are shared (Postgres 5433), so never `docker compose up` from a worktree, and migrations follow recipe 14; never set `PIPER_CREDENTIAL_STORE=keychain` or read xian's login keychain (ask xian through Exec); start a browser only through the browser tool or `scripts/seat_browser.py`, and a launch by hand carries `--use-mock-keychain`; store app credentials with `KeychainService`, never the `security` CLI; deploys come from `origin/main`.
 
 Rule by rule, nothing is lost:
 
@@ -40,9 +40,10 @@ Rule by rule, nothing is lost:
 | Postgres 5433, no `docker compose up` | replacement line |
 | never `=keychain`; ask through Exec | replacement line |
 | deploys from `origin/main` | replacement line |
-| a hand-launched browser carries `--use-mock-keychain` | still enforced by `guard-browser-launch.sh` and every fire's `browser_keychain_check.py`; the full recipe moves to the file |
-| migrations follow recipe 14 | moves to the file |
-| `JWT_SECRET_KEY`, `KeychainService`, `origin/production` is stale | moves to the file (facts) |
+| a browser only through the browser tool or `seat_browser.py`; a hand launch carries `--use-mock-keychain` | replacement line (also enforced by `guard-browser-launch.sh` and `browser_keychain_check.py`) |
+| migrations follow recipe 14 | replacement line |
+| app credentials through `KeychainService`, never the `security` CLI | replacement line |
+| `JWT_SECRET_KEY`, the ports, `origin/production` is stale | move to the file (facts, not rules) |
 
 **Not chosen:** raising the cap (HOST and Arch's call, and every seat pays for it every fire), and trimming the Review bullet (needs Arch, HOST and xian).
 
