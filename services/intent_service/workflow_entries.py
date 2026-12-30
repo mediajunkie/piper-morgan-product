@@ -733,6 +733,49 @@ async def run_todo_query_workflow(
     return await intent_service._handle_execution_intent(intent, None, session_id, user_id)
 
 
+def todo_detail_read_applies(handlers: Any, intent: Any, message: str) -> bool:
+    """Issue 2810, placement (a): the reader runs only on a direct create that carries
+    exactly one title from the router.
+
+    False on a confirmed yes (the question already bound the title and, where it showed
+    one, the date), on a turn with no router arguments, on a list of titles, and when
+    the router's own title does not pass today's guard (that case keeps today's
+    behaviour)."""
+    args = (getattr(intent, "context", None) or {}).get("inversion_args")
+    if not isinstance(args, dict):
+        return False
+    bound = _words.bound_write_values(intent, "create_todo")
+    if bound.get("text") or bound.get("project_id"):
+        return False
+    if handlers._router_todo_items(intent, message):
+        return False
+    return bool(handlers._router_todo_text(intent, message))
+
+
+async def _read_details_into_router_args(intent_service: Any, intent: Any, user_id: str) -> None:
+    """Issue 2810: where the reader applies and its checked details are usable, they
+    replace the router's title and due words for this turn. Otherwise nothing changes."""
+    from services.intent_service import todo_detail_read as _detail
+
+    handlers = intent_service.todo_handlers
+    message = intent.original_message or (intent.context or {}).get("original_message", "")
+    if not todo_detail_read_applies(handlers, intent, message):
+        return
+    details = await _detail.read_todo_details(
+        message,
+        llm_service=getattr(getattr(intent_service, "intent_classifier", None), "_llm", None),
+        user_id=user_id,
+    )
+    if not details.usable:
+        return
+    intent.context["inversion_args"] = _detail.with_details(
+        intent.context.get("inversion_args"),
+        details,
+        handlers.ROUTER_TODO_TEXT_KEYS,
+        handlers.ROUTER_TODO_DUE_KEYS,
+    )
+
+
 async def run_create_todo_workflow(
     session_id: str,
     user_id: Optional[str] = None,
@@ -802,6 +845,18 @@ async def run_create_todo_workflow(
             message=_no_title.no_title_line(_date_words),
             intent_data={"category": category, "action": intent.action, "todo_created": False},
         )
+
+    # Issue 2810 (Arch's seam, choice 4, placement (a) of 2026-12-24): one small call
+    # copies the title and the due words out of the request itself, and code checks each
+    # piece before it replaces the router's. Not made unless ``todo_detail_read.SERVED``
+    # is on, which it is not. Only on the create request itself with one title from the
+    # router: not a confirmed yes (the question bound its title, issue 2304), not a list
+    # of titles (issue 2094). A failed call or a refused piece leaves the router's
+    # arguments as they are, so everything below runs as today.
+    from services.intent_service import todo_detail_read as _detail
+
+    if _detail.SERVED:
+        await _read_details_into_router_args(intent_service, intent, str(todo_user_id))
 
     # #2297 (Arch 11-06 11:13 (A)): the router's `project` arg, resolved against
     # the person's own active projects by exact name. No arg: unchanged below.
