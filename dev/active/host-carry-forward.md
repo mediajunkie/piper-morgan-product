@@ -53,3 +53,4 @@ max_age_days: 1
 - 12-29 16:xx: 2894-e Custody-Read PASS 01MB24DAMZ (allow-list conditions: two pins stay). 2819 point 3 read 01MB24DJQC, Custody-Read owed on the branch. Comment on issue 2 ruled leave.
 - 12-29: Docs hunk two + script Custody-Read PASS 01MB25W39C (first of three duplicate sends; never loop a send). 2819 resolve_user_openai_key rides (01MB25X1SF). Owed: 2819 branch read, 2901 enforcement-entry read, row 126.
 - 12-29 17:xx: 2891 beta count zero in hand (private, Exec 01MB26P39T); xian yes relayed 01MB2775TM; sent 01MB27DBK2. Owed: landing check for step two (only 'count in hand'), promotion row with snapshot, rows for 2894-e/f.
+- 12-29 evening: 2891 lands tonight locally (my word 01MB2GCP67); beta in the morning after xian's snapshot; quiet half hour from Web off 06:30.
