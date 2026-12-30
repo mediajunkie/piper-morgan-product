@@ -3,15 +3,15 @@
 **Updated at the 12-30 START.** Model: Opus 5.6. Log: `dev/2026/12/30/2026-12-30-0601-exec-code-log.md`. Amber restarted late on 12-27 and runs macOS 27.3.1. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1798 = 1798645301-ce5c, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798644772-291c, 10 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "One click is due today, and nothing stops if it waits. No other card is due before Fri 01-15."
+- Rollup, v1799 = 1798647553-4cb8, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798647552-608e, 10 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "One click is due today, and nothing stops if it waits. No other card is due before Fri 01-15."
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
 **Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake. `mail4.py read ID` and `check` take no `--role`. Read, then ack, one id at a time: never a loop, never through a pipe. Send with `--require-read`; roles as separate args. A fetch race or timeout reads NOT MEASURED or NOT SENT: re-run. v3 memos (Janus, Pard) still land in `mailboxes/exec/inbox/`: read, `mv` to `read/`, then `scripts/mail-send.sh`.
 
-**Every fire and wake:** `db_list` on the card page's `answers` and `notes` (slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`). Handled so far: 10 answers, 5 notes. Act or relay, tell Janus the same hour. Build and update: `scripts/exec-cards-page/README.md`. The feed `dev/active/exec-attention-cards.json` changes with every rollup change; Janus reads it too. An answered id is never reused.
+**Every fire and wake:** `db_list` on the card page's `answers` and `notes` (slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`). Handled so far: 11 answers, 5 notes. Act or relay, tell Janus the same hour. Build and update: `scripts/exec-cards-page/README.md`. The feed `dev/active/exec-attention-cards.json` changes with every rollup change; Janus reads it too. An answered id is never reused.
 
 **Every START:** `python3 scripts/xian_gate_markers.py` (CIO, 12-29; Arch passed it). It lists open gates on xian in the two plan files. Exit 1 is a finding: `git fetch` in the mail clone and re-run before believing it, then get the ask onto a card. Exit 3 is not measured, never clear. It sees one gate per row.
 
@@ -43,13 +43,14 @@
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
 - **2533 is finished (12-27 evening):** passed, cleanup done, its card dropped. Pard has the real all-clear (mediajunkie 5e074451d0); xian installs macOS 27.3.1 next and Amber restarts. HOST told: the only run key is deleted (01MAXCG8RF5EQQ6NXHPABGKXZE). The issue itself stays open; Docs quotes the run on 2474 and the guide. One small thing is xian's: the iPad may still show as awaiting approval on xian's own Tailscale network.
 - **2683:** xian's turn went to Lead and PPM 12-30; PPM filed the other faults as 2910 and 2911. I corrected Lead: 2426 is closed (xian's yes was 12-18), so the miss needs one open issue; PPM and CXO choose which.
-- The rest: 2473 (answer to Lead; xian started it 12-30, card links fixed), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
+- **2473:** xian's looks went to Lead 12-30 (01MB3VXHNJ6NKNKD760HCDP6YT); Lead says what still uses the two old clients.
+- The rest: 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
 - **User guide:** agreed (12-30): pipermorgan.ai, plain and matter-of-fact, high-school reading level. Comms owns; plan and check lists on main; first edition to xian Wed 01-13; each edition is one push by xian.
 - **Goals first (xian, 12-30):** goal 1: 2809 started 12-30 (Lead; built switched off; price comes to xian through me, then HOST's GO, then the run); Lead says Mon 01-04 whether 2810's run fits before 01-07. Goal 2: D1 and D2 are Lead's to close now. Goal 3: 2611 closes on row 2 (CIO); 2591 starts when the 2819/2902/2909 promotion is served; admin pages are xian's own read at the end, with CXO's checklist.
 - **Mini-retro: final, xian likes it.** Mine: check every goal on sprint day 4 and day 9 (sprint 5's day 9 is Sat 01-02; sprint 6 opens Fri 01-08).
-- **Seats' modes listing:** after HOST answers (due 12-31), a one-minute card for xian: `python3 -I ~/Development/piper-morgan-product/dev/active/list-seat-permissions-2611.py | grep -E "^==|defaultMode|files read"`.
+- **Seats' modes listing:** card `pm-2611-seat-modes` and rollup task 2 (12-30). On the paste: names, modes and the "files read" line to HOST by private mail; a seat with no mode line: ask Pard how it is launched (mode only). HOST passed the plan (01MB3VV47N).
 - **Combined counts run** (1735, 2909, documents by kind): when Lead says the lines are served, ask xian for the whole output; to HOST by private mail only.
 - **PPM's sweep** of planned-but-unplaced items: PPM says by Mon 01-04 when it's due; drops come to xian as one list.
 - **Documents:** create and edit are D9 (2916), after 1.0, no date. The four-page limit for questions stays until D3b (search index); 2914 says it up front (CXO's words; Lead confirms the numbers).

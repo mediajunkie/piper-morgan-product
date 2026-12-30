@@ -1,6 +1,13 @@
 # Using Piper Morgan: plan for a simple guide (proposal)
 
-Comms, 2026-12-30. Asked by xian through Exec (mail 01MB3T799N, 12-30). Status: **proposal for xian to read**. Nothing is written or published yet.
+Comms, 2026-12-30. Asked by xian through Exec (mail 01MB3T799N, 12-30).
+
+**Status: agreed (xian 12-30, Exec 01MB3VHZ1P).**
+- It lives on pipermorgan.ai, linked from the app later.
+- Voice: plain English, matter-of-fact, at a high-school reading level, in the product's voice. Short sentences, everyday words, no product or AI jargon, nothing that sells.
+- Each chapter goes to CXO with a reading-level score, as a guide and not a gate (`guide-drafts/score.py`).
+- First edition to xian Wed 01-13, with one suggestion for the site address and menu place (Web and CXO).
+- Draft chapters are in `guide-drafts/`, unchecked until Web's reads.
 
 ## What xian settled (12-30, quoted in Exec's mail)
 
