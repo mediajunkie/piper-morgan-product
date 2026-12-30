@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 10:21 PST",
+ "as_of": "2026-12-30 10:24 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -33,42 +33,6 @@
    },
    "effort": "click",
    "rank": 1
-  },
-  {
-   "id": "pm-2591-mobile-in-1-0",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PPM",
-   "type": "pick",
-   "essence": "How much of the new mobile design does 1.0 need?",
-   "hover": "One click. The public beta isn't affected by any choice.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "It tells CXO where to cut the mobile proposal, due Fri 01-08"
-   },
-   "briefing": "On 12-19 you made 'mobile and tablet' one of the nine conditions for 1.0. Today you asked for a proper mobile design process with no rush. Those two pull against each other, so PPM asks which way to go. The public beta doesn't depend on this.\n\n1. The whole redesign: 1.0 waits until every page meets the new bar, so 1.0 comes later.\n2. The first screens only: 1.0 needs your agreement to the new process, plus sign-in, create account and chat rebuilt to it. Settings and the admin pages follow after 1.0.\n3. None of it: 1.0 ships for the desktop first, with phones as they are today.\n4. Decide after you've seen CXO's outline, due Mon 01-04.\n\nPPM recommends 2, and Exec agrees. Someone you invite may well open the link on a phone, so those three screens matter most.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2591",
-   "ctxlabel": "Issue 2591 (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "1. The whole redesign"
-     },
-     {
-      "label": "2. The first screens only",
-      "rec": true
-     },
-     {
-      "label": "3. None of it"
-     },
-     {
-      "label": "4. After CXO's outline"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 2
   },
   {
    "id": "pm-session-secret-length",
@@ -105,7 +69,7 @@
     "placeholder": "beta number, staging number"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-2591-device-read",
@@ -147,7 +111,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "pm-2577-rollback-token",
@@ -184,7 +148,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "pm-vision-talk",
@@ -206,7 +170,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 5
   },
   {
    "id": "pm-invitation-sent",
@@ -228,7 +192,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 6
   },
   {
    "id": "pm-2439-write",
@@ -250,7 +214,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 8
+   "rank": 7
   },
   {
    "id": "pm-openai-sitting",
@@ -272,7 +236,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "pm-2468-sitting",
@@ -294,7 +258,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "pm-2703-hand-counts",
@@ -323,7 +287,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "pm-posture-paper",
@@ -345,7 +309,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "pm-seat-test-key",
@@ -386,7 +350,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 12
   }
  ]
 }
