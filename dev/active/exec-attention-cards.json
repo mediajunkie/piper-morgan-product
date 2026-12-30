@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 18:36 PST",
+ "as_of": "2026-12-29 18:42 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -37,62 +37,6 @@
    "rank": 1
   },
   {
-   "id": "pm-2608-nightly-restart",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Exec",
-   "type": "pick",
-   "essence": "The nightly restart trial: end it, keep it on CIO only, or widen it? (2608)",
-   "hover": "CIO's one credited gain was probably a Claude Code change. Exec would end it; CIO's read fits.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "Corrected Mon 12-28 evening; no rush"
-   },
-   "briefing": "CIO's session has restarted every night as a trial. It hasn't saved tokens: CIO's cost per wake rose from 194k before the trial to 293k since 12-22. The one gain CIO credited to it, a smaller session, probably comes from Claude Code itself. It has long summarized a session after about 55 quiet minutes. Since a mid-December update it also does so while the session is busy, at about 367k tokens (you've since given Lead and Exec the larger size back). CIO now calls the restart close to neutral and says ending it costs nothing measurable. Exec recommends ending it, and that fits CIO's read.\n\nWith 'End it', Pard turns CIO's nightly restart off. 'CIO only' changes nothing. With 'Every seat', Pard sets it up for the rest of the team. The trial's other half, not waking an agent for mail it's only copied on, saves up to about 55 wakes a day and stays whatever you choose here.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2608",
-   "ctxlabel": "Issue 2608, with CIO's full read (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "End it",
-      "rec": true
-     },
-     {
-      "label": "CIO only"
-     },
-     {
-      "label": "Every seat"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 2
-  },
-  {
-   "id": "pm-2572-usage-look",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "Has anyone come back? One number from the Usage page (2572)",
-   "hover": "Read the middle number in the headline.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; it closes 2572"
-   },
-   "briefing": "Signed in as mvp-tester, open beta's Usage page. The headline's middle number ('M have used Piper on more than one day') is the answer. The first number should be 6 or fewer. If it is more, tell Exec the extra row's sign-in name in chat, not here.",
-   "context": "https://beta.pipermorgan.ai/settings/usage",
-   "ctxlabel": "Beta's Usage page",
-   "ask": {
-    "prompt": "The headline's three numbers",
-    "placeholder": "\u2026"
-   },
-   "effort": "minutes",
-   "rank": 3
-  },
-  {
    "id": "pm-2683-chat-turn",
    "project": "Piper",
    "poc": "Exec",
@@ -113,7 +57,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 2
   },
   {
    "id": "pm-session-secret-check",
@@ -150,7 +94,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 3
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -185,7 +129,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 4
   },
   {
    "id": "pm-2473-looks-2",
@@ -208,7 +152,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 5
   },
   {
    "id": "pm-2577-rollback-token",
@@ -245,7 +189,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 8
+   "rank": 6
   },
   {
    "id": "pm-vision-talk",
@@ -267,7 +211,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 7
   },
   {
    "id": "pm-invitation-sent",
@@ -289,7 +233,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 10
+   "rank": 8
   },
   {
    "id": "pm-2439-write",
@@ -311,7 +255,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 11
+   "rank": 9
   },
   {
    "id": "pm-openai-sitting",
@@ -333,7 +277,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 10
   },
   {
    "id": "pm-2468-sitting",
@@ -355,7 +299,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 11
   },
   {
    "id": "pm-2703-hand-counts",
@@ -384,7 +328,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 12
   },
   {
    "id": "pm-posture-paper",
@@ -406,7 +350,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 13
   },
   {
    "id": "pm-seat-test-key",
@@ -447,7 +391,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 16
+   "rank": 14
   }
  ]
 }
