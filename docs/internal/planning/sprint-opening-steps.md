@@ -19,12 +19,21 @@ The retro found that a goal can be placed on the sprint page and the board while
 
 ## The goal lines (machine-readable; added 12-30 `10:13`, Exec 01MB42ESYR)
 
-Each sprint page carries one line per goal, under a heading `## Goal handoffs`, in exactly this form (one line, fields in this order, separated by ` | `):
+Each sprint page carries, under a heading `## Goal handoffs`, first one line `OPENS: YYYY-MM-DD` (the sprint's opening day, with the year; CIO 01MB43EB9Y), then one line per goal in exactly this form (one line, fields in this order, separated by ` | `):
 
 ```
 GOAL: <n> | issue: <number> | seat: <role slug> | mail: <mail id, or none> | acked: <YYYY-MM-DD, or no>
 ```
 
+Example:
+
+```
+## Goal handoffs
+OPENS: 2027-01-08
+GOAL: 1 | issue: 2810 | seat: lead | mail: none | acked: no
+```
+
+- Without the `OPENS:` line, the check reports the page as unread.
 - `<n>` is the goal's number on the page; `issue` is the goal's lead issue (its epic, if it has one).
 - `mail` is the task mail's id from the send output; `none` until it's sent.
 - `acked` is the date the seat acked it; `no` until then.
