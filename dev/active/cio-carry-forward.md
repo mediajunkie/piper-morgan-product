@@ -10,7 +10,16 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-30, early START at 07:17, xian present).** 12-29 marker ok. Tests on 4025f1e3e1 SUCCESS. Daily link checker ran on schedule (`09:04Z`, 7h late, success). Link red 52777779663 was web.archive.org weather; the next run is green at 42. Fly rules: xian ran option (a); OWED flyctl-sitting-3-rules closed (dbfe8bdf6d; Pard c0afd04b9f; HOST and Exec 01MB3RFNJZ). PP-006 named (pre-run hooks). The 10:07 fire is WORK, not START.
+**Now (12-30, after the 10:07 WORK fire).**
+- START was run early, at 07:17, because xian was present.
+  - The fly rules owed item is closed.
+  - PP-006 is named (pre-run hooks).
+- 2611 is CLOSED: row 2 landed 3891bd9f03 with both trailers and clean landing checks. The local files are split to 2917 (owner:exec; first step is Exec's ask to xian for a modes-only listing).
+- The mini-retro on the stalled goals:
+  - CIO's slip is traced (a prose trigger that no scan reads).
+  - Fix: a step owed on a date or fire is written as an OWED marker.
+  - xian approved the three retro changes; sprint 6 opens Fri 01-08 with task mails per goal.
+- Main CI is 14 of 14 green.
 
 **Now (12-29, at the STOP).** Mail 0; owed 0 over 24h. No nightly restart any more (2608 ended), so the session carries into 12-30's START.
 - **Done today (detail in the 12-29 log):**
