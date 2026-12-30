@@ -61,9 +61,16 @@ DECISION_REASK = "reask"
 ROUTER_RELEASE = "release"
 ROUTER_BIND = "bind"
 ROUTER_CONFIRM = "confirm"
+VARIANT_B = "B"
+VARIANT_B_PRIME = "B-prime"
+# The variant the carrier follows when ``SERVED`` is on. B is the one built first and the
+# narrower; the serve change sets this from the run's result by the order fixed above.
+VARIANT = VARIANT_B
 
 
-def carrier_decision(router_outcome: str, label: Optional[str]) -> str:
+def carrier_decision(
+    router_outcome: str, label: Optional[str], variant: Optional[str] = None
+) -> str:
     """What the reminder's task-question carrier does, from the router's consult and this
     check's label. Arch's table (mail 01MB40YCDDP1BRFKXN7ED9EY22), the second seam:
 
@@ -71,14 +78,27 @@ def carrier_decision(router_outcome: str, label: Optional[str]) -> str:
     - with no label (the check is off, or it failed) every row is today's path: the
       router's ``none`` binds, and its unsure reading (CONFIRM) asks again;
     - ANSWER binds, also over the router's unsure reading: the one bind the check adds;
-    - OTHER, BOTH and UNCLEAR ask again: the one bind the check removes is the router's
-      ``none`` on a message the check does not read as the answer.
+    - OTHER, BOTH and UNCLEAR ask again.
 
-    A command is never bound on the label alone, and no cell writes anything."""
+    Two variants, declared before any run and scored from the same calls (Arch, mail
+    01MB42FFXXBG9B7FR6QYF9PB6G; CXO, 01MB42HHDJEJVDX5XFMEF9B981):
+
+    - ``VARIANT_B``: as above. On the router's ``none`` a label other than ANSWER asks
+      again, so the check can take away a bind today's path makes.
+    - ``VARIANT_B_PRIME``: on the router's ``none`` the label is not consulted and the
+      turn binds, as today. The check then acts only where today asks again (CONFIRM),
+      so it can add a bind and cannot take one away.
+
+    Which one serves was fixed before the run: B if both pass on both providers, B-prime
+    if only it does, neither otherwise. A command is never bound on the label alone, and
+    no cell writes anything."""
+    variant = variant or VARIANT
     if router_outcome == ROUTER_RELEASE:
         return DECISION_RELEASE
     if label is None:
         return DECISION_BIND if router_outcome == ROUTER_BIND else DECISION_REASK
+    if variant == VARIANT_B_PRIME and router_outcome == ROUTER_BIND:
+        return DECISION_BIND
     if label == LABEL_ANSWER:
         return DECISION_BIND
     return DECISION_REASK
@@ -197,6 +217,9 @@ __all__ = (
     "ReminderAnswerReading",
     "SERVED",
     "TASK_TYPE",
+    "VARIANT",
+    "VARIANT_B",
+    "VARIANT_B_PRIME",
     "build_prompt",
     "carrier_decision",
     "parse_label",

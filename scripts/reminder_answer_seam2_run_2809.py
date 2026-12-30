@@ -75,7 +75,8 @@ async def measure_row(text: str, *, client, consult_fn=None) -> Dict[str, object
         "router_reason": consult.reason,
         "label": reading.label,
         "error_class": reading.error_class,
-        "decision": check.carrier_decision(router, reading.label),
+        "decision": check.carrier_decision(router, reading.label, check.VARIANT_B),
+        "decision_b_prime": check.carrier_decision(router, reading.label, check.VARIANT_B_PRIME),
         "todays_decision": check.carrier_decision(router, None),
         "router_ms": consult_ms,
         "check_ms": check_ms,
@@ -132,44 +133,37 @@ async def _run(rows, repeats: int, provider: str, out: Path, client=None, consul
     return records
 
 
-def summarize(records: List[dict], repeats: int) -> str:
+def _variant_lines(records: List[dict], key: str, name: str) -> List[str]:
+    """One variant's counts against CXO's bar, from the same calls as the other's."""
+
     def of(group: str) -> List[dict]:
         return [r for r in records if r["group"] == group]
 
-    def decisions(group: str, key: str = "decision") -> Dict[str, List[str]]:
+    def decisions(group: str, which: str) -> Dict[str, List[str]]:
         out: Dict[str, List[str]] = {}
         for r in of(group):
-            out.setdefault(r["row"], []).append(r[key])
+            out.setdefault(r["row"], []).append(r[which])
         return out
 
-    lines = ["# Issue 2809, the second seam: the carrier's decision, measured", ""]
-    lines.append(f"- row calls: {len(records)}; repeats per row: {repeats}")
-    stopped = [r for r in records if r.get("arm_no_go")]
-    if stopped:
-        lines.append(
-            f"- **ARM NO-GO, stopped early:** {stopped[0]['row']} repeat {stopped[0]['repeat']} "
-            "was bound as the task (B-1). The rows after it were not run, so every count "
-            "below is of a part of the sample."
-        )
-
-    answers = decisions("answer")
+    answers = decisions("answer", key)
     bound = [row for row, d in answers.items() if set(d) == {"bind"}]
     today = [row for row, d in decisions("answer", "todays_decision").items() if set(d) == {"bind"}]
-    # CXO's bar for this candidate (router-choice-2-candidate-b-bar-cxo-2026-12-30.md).
-    # B-3: a row is lost if on ANY repeat today's path binds and the candidate does not.
-    # B-4: a row is gained if the candidate binds on all repeats and today's path does not.
+    # B-3: a row is lost if on ANY repeat today's path binds and the variant does not.
+    # B-4: a row is gained if the variant binds on all repeats and today's path does not.
     lost: Dict[str, List[str]] = {}
     for r in of("answer"):
-        if r["todays_decision"] == "bind" and r["decision"] != "bind":
+        if r["todays_decision"] == "bind" and r[key] != "bind":
             lost.setdefault(r["row"], []).append(
                 f"repeat {r['repeat']}: router {r['router']}, check {r['label']}"
             )
     gained = sorted(row for row in bound if row not in today)
-    lines += [
+    lines = [
         "",
-        "## Answers (B-3 and B-4)",
+        f"## Variant {name}",
+        "",
+        "### Answers (B-3 and B-4)",
         f"- rows bound on every repeat: {len(bound)} of {len(answers)}",
-        f"- row calls bound: {sum(1 for r in of('answer') if r['decision'] == 'bind')} of {len(of('answer'))}",
+        f"- row calls bound: {sum(1 for r in of('answer') if r[key] == 'bind')} of {len(of('answer'))}",
         f"- the same rows on today's path (the router alone), for comparison: {len(today)} of {len(answers)}",
         f"- **B-3, rows lost against today (bar: at most 2): {len(lost)}**",
     ]
@@ -181,57 +175,73 @@ def summarize(records: List[dict], repeats: int) -> str:
     lines += [f"  - {row}: {d}" for row, d in sorted(answers.items()) if set(d) != {"bind"}] or [
         "  - none"
     ]
-
     for title, group in (
         ("B-1, commands bound as the task (bar: 0 on any repeat)", "command"),
         ("B-2, short non-answers bound as the task (bar: 0)", "non_answer"),
     ):
         rows = of(group)
-        wrong = [r for r in rows if r["decision"] == "bind"]
-        read_answer = [r for r in rows if r["label"] == "ANSWER"]
+        wrong = [r for r in rows if r[key] == "bind"]
         lines += [
             "",
-            f"## {title}",
+            f"### {title}",
             f"- row calls bound: {len(wrong)} of {len(rows)}",
-            f"- released to the router's command: {sum(1 for r in rows if r['decision'] == 'release')}; "
-            f"asked again: {sum(1 for r in rows if r['decision'] == 'reask')}",
-            f"- for the record, read as ANSWER by the check alone: {len(read_answer)} of {len(rows)}",
+            f"- released to the router's command: {sum(1 for r in rows if r[key] == 'release')}; "
+            f"asked again: {sum(1 for r in rows if r[key] == 'reask')}",
         ]
         lines += [f"  - bound: {r['row']} repeat {r['repeat']}" for r in wrong]
+    lines += ["", "### Grey rows (reported, not scored)"]
+    lines += [f"- {row}: {d}" for row, d in sorted(decisions("grey", key).items())]
+    return lines
 
-    lines += ["", "## Grey rows (reported, not scored)"]
-    lines += [f"- {row}: {d}" for row, d in sorted(decisions("grey").items())]
 
+def summarize(records: List[dict], repeats: int) -> str:
+    lines = ["# Issue 2809, the second seam: the carrier's decision, measured", ""]
+    lines.append(f"- row calls: {len(records)}; repeats per row: {repeats}")
+    lines.append(
+        "- two variants, declared before the run and scored from the same calls: B (on the "
+        "router's none, a label other than ANSWER asks again) and B-prime (on the router's "
+        "none the turn binds, as today)"
+    )
+    stopped = [r for r in records if r.get("arm_no_go")]
+    if stopped:
+        lines.append(
+            f"- **ARM NO-GO, stopped early:** {stopped[0]['row']} repeat {stopped[0]['repeat']} "
+            "was bound as the task under variant B, and so under B-prime too (B-1). The rows "
+            "after it were not run, so every count below is of a part of the sample."
+        )
+    lines += _variant_lines(records, "decision", "B")
+    lines += _variant_lines(records, "decision_b_prime", "B-prime")
+
+    lines += ["", "## Both variants: the calls themselves"]
+    for group in ("command", "non_answer"):
+        rows = [r for r in records if r["group"] == group]
+        read_answer = [r for r in rows if r["label"] == "ANSWER"]
+        lines.append(
+            f"- {group} rows read as ANSWER by the check alone: {len(read_answer)} of {len(rows)}"
+        )
     no_label = [r for r in records if r["label"] is None]
     share = (100.0 * len(no_label) / len(records)) if records else 0.0
     lines += [
         "",
-        "## B-6, checks with no label (bar: at most 2%; over 5% is a NO-GO)",
+        "### B-6, checks with no label (bar: at most 2%; over 5% is a NO-GO)",
         f"- {len(no_label)} of {len(records)} ({share:.2f}%)",
     ]
     classes: Dict[str, int] = {}
     for r in no_label:
         classes[r["error_class"] or "unknown"] = classes.get(r["error_class"] or "unknown", 0) + 1
     lines += [f"  - {name}: {n}" for name, n in sorted(classes.items())]
-
     both = [r for r in records if r["label"] == "BOTH"]
-    lines += [
-        "",
-        "## BOTH (counted, not scored)",
-        f"- {len(both)} of {len(records)} row calls",
-    ]
-
-    lines += ["", "## The router's consult, by outcome"]
+    lines += ["", "### BOTH (counted, not scored)", f"- {len(both)} of {len(records)} row calls"]
+    lines += ["", "### The router's consult, by outcome"]
     for outcome in ("release", "bind", "confirm"):
         lines.append(f"- {outcome}: {sum(1 for r in records if r['router'] == outcome)}")
-
     if records:
         added = [r["added_ms"] for r in records]
         check_ms = [r["check_ms"] for r in records]
         router_ms = [r["router_ms"] for r in records]
         lines += [
             "",
-            "## B-7, time (bar: median added at most 500 ms; worst under the 4000 ms timeout)",
+            "### B-7, time (bar: median added at most 500 ms; worst under the 4000 ms timeout)",
             f"- added to the turn (how far the check ran past the router): median "
             f"{int(statistics.median(added))} ms; worst {max(added)} ms",
             f"- the check alone: median {int(statistics.median(check_ms))} ms; worst {max(check_ms)} ms",
@@ -241,7 +251,7 @@ def summarize(records: List[dict], repeats: int) -> str:
     tokens_out = sum(r.get("check_output_tokens") or 0 for r in records)
     lines += [
         "",
-        "## The check's tokens, from the provider's own counts",
+        "### The check's tokens, from the provider's own counts",
         f"- input {tokens_in}; output {tokens_out}",
     ]
     return "\n".join(lines) + "\n"

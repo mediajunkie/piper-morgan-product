@@ -321,6 +321,52 @@ def test_the_check_adds_one_bind_and_removes_one():
     ]
 
 
+# --- the second variant, B-prime ------------------------------------------------------
+
+TABLE_B_PRIME = {
+    rar.ROUTER_RELEASE: ("release", "release", "release", "release", "release"),
+    rar.ROUTER_BIND: ("bind", "bind", "bind", "bind", "bind"),
+    rar.ROUTER_CONFIRM: ("bind", "reask", "reask", "reask", "reask"),
+}
+CELLS_B_PRIME = [
+    (router, label, TABLE_B_PRIME[router][i])
+    for router in ROUTER_OUTCOMES
+    for i, label in enumerate(LABEL_COLUMNS)
+]
+
+
+def test_the_variant_the_carrier_follows_is_b_as_built():
+    assert rar.VARIANT == rar.VARIANT_B
+    for router, label, expected in CELLS:
+        assert rar.carrier_decision(router, label, rar.VARIANT_B) == expected
+
+
+@pytest.mark.parametrize("router,label,expected", CELLS_B_PRIME)
+def test_b_prime_is_the_table_with_the_routers_none_left_as_today(router, label, expected):
+    assert rar.carrier_decision(router, label, rar.VARIANT_B_PRIME) == expected
+
+
+def test_b_prime_differs_from_b_only_where_the_router_said_none_and_the_check_did_not_say_answer():
+    differs = [
+        (router, label)
+        for (router, label, b), (_r, _l, b_prime) in zip(CELLS, CELLS_B_PRIME)
+        if b != b_prime
+    ]
+    assert differs == [
+        (rar.ROUTER_BIND, rar.LABEL_OTHER),
+        (rar.ROUTER_BIND, rar.LABEL_BOTH),
+        (rar.ROUTER_BIND, rar.LABEL_UNCLEAR),
+    ]
+
+
+def test_b_prime_can_add_a_bind_and_cannot_take_one_away():
+    for router, label, decision in CELLS_B_PRIME:
+        todays = rar.carrier_decision(router, None, rar.VARIANT_B_PRIME)
+        if todays == "bind":
+            assert decision == "bind", (router, label)
+    assert rar.carrier_decision(rar.ROUTER_CONFIRM, rar.LABEL_ANSWER, rar.VARIANT_B_PRIME) == "bind"
+
+
 # --- the carrier ----------------------------------------------------------------------
 
 ROUTER_DECISIONS = {
@@ -552,3 +598,22 @@ async def test_the_two_calls_run_together_not_one_after_the_other(monkeypatch):
 
     assert _bound_task(service, "s-2809-together") == "buy milk"
     assert "**buy milk**" in result["message"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("router,label,expected", CELLS_B_PRIME)
+async def test_the_carrier_follows_b_prime_in_every_cell_when_set_to_it(
+    monkeypatch, router, label, expected
+):
+    monkeypatch.setattr(rar, "SERVED", True)
+    monkeypatch.setattr(rar, "VARIANT", rar.VARIANT_B_PRIME)
+    calls = []
+    _route_returns(monkeypatch, ROUTER_DECISIONS[router], calls)
+    llm = _llm(_reply(label)) if label is not None else _llm(raises=RuntimeError("down"))
+    service = _service(llm)
+    session_id = f"s-2809-bprime-{router}-{label}"
+
+    result = await _turn(service, "buy milk", session_id)
+
+    assert calls == ["buy milk"]
+    assert _what_the_carrier_did(service, result, session_id) == expected

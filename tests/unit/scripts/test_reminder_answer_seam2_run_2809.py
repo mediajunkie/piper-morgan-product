@@ -68,11 +68,12 @@ def test_a_command_the_router_names_is_released_even_when_the_check_says_answer(
     assert {r["label"] for r in records} == {"ANSWER"}
     summary = run.summarize(records, repeats=2)
     assert (
-        "## B-1, commands bound as the task (bar: 0 on any repeat)\n- row calls bound: 0 of 2"
+        "### B-1, commands bound as the task (bar: 0 on any repeat)\n- row calls bound: 0 of 2"
         in summary
     )
     assert "released to the router's command: 2; asked again: 0" in summary
-    assert "read as ANSWER by the check alone: 2 of 2" in summary
+    assert "command rows read as ANSWER by the check alone: 2 of 2" in summary
+    assert summary.count("### B-1, commands bound as the task") == 2  # once for each variant
     assert "made-up" not in summary and "made-up" not in (tmp_path / "calls.jsonl").read_text()
 
 
@@ -168,3 +169,21 @@ def test_one_command_bound_as_the_task_ends_the_arm_at_once(tmp_path):
     assert len(written) == 1 and '"arm_no_go": true' in written[0]
     summary = run.summarize(records, repeats=2)
     assert "**ARM NO-GO, stopped early:** command.1 repeat 1" in summary
+
+
+def test_a_command_the_router_binds_and_the_check_turns_away_is_bound_under_b_prime_only(tmp_path):
+    """The cell the two variants differ on: the router's ``none`` with the check's OTHER.
+    B asks again; B-prime binds, as today. The run goes on, because B has not failed."""
+    client = _Check("OTHER")
+    records = _records(tmp_path, client, ArmedReplyOutcome.BIND)
+    assert len(records) == 4 and not any(r.get("arm_no_go") for r in records)
+    assert {r["decision"] for r in records} == {"reask"}
+    assert {r["decision_b_prime"] for r in records} == {"bind"}
+    b, b_prime = run.summarize(records, repeats=2).split("## Variant B-prime")
+    assert (
+        "### B-1, commands bound as the task (bar: 0 on any repeat)\n- row calls bound: 0 of 2" in b
+    )
+    assert (
+        "### B-1, commands bound as the task (bar: 0 on any repeat)\n- row calls bound: 2 of 2"
+        in b_prime
+    )
