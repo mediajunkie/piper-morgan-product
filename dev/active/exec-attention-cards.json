@@ -1,42 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 16:49 PST",
+ "as_of": "2026-12-29 16:57 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-2891-drop-table",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "pick",
-   "essence": "The old personality table: remove it, now that you have its history? (2891)",
-   "hover": "Nothing uses it. The change refuses to run if the table has any rows.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "You asked for its history first; here it is. No date"
-   },
-   "briefing": "You asked why this table isn't used.\n\nIt was built on 2025-09-11 to keep each person's tone settings, so Piper could restyle its replies. It worked with the first version of chat. On 2025-10-01 that chat code was rewritten and the step was never reconnected. No decision is recorded, so that was neglect. The leftover code was then removed on purpose, in August and December 2026.\n\nThe table's storage job moved elsewhere: the Personality settings page now saves to each person's account. Its real purpose is only partly met, because those saved settings still don't change what Piper says in chat. That is open as issue 1735, which you said not to descope, and PPM is asked for a recommendation. None of the plans for it use this table.\n\nSo Exec still recommends removing it: from the local piper_morgan database on Amber, then from beta after a fresh snapshot. The change stops by itself if it finds any rows, and undoing it brings the table back, empty.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2891",
-   "ctxlabel": "The history, with sources (issue 2891)",
-   "ask": {
-    "options": [
-     {
-      "label": "Remove it, here and on beta",
-      "rec": true
-     },
-     {
-      "label": "Keep it for now"
-     },
-     {
-      "label": "Let's talk first"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 1
-  },
   {
    "id": "pm-fly-rules-record",
    "project": "Piper",
@@ -67,7 +34,7 @@
     "done": "Pasted in CIO's session"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 1
   },
   {
    "id": "pm-2608-nightly-restart",
@@ -100,7 +67,7 @@
     ]
    },
    "effort": "click",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-2572-usage-look",
@@ -123,7 +90,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "pm-2683-chat-turn",
@@ -146,7 +113,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "pm-session-secret-check",
@@ -183,7 +150,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 5
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -218,7 +185,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 6
   },
   {
    "id": "pm-2473-looks-2",
@@ -241,7 +208,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 7
   },
   {
    "id": "pm-2577-rollback-token",
@@ -278,7 +245,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "pm-vision-talk",
@@ -300,7 +267,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "pm-invitation-sent",
@@ -322,7 +289,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "pm-2439-write",
@@ -344,7 +311,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "pm-openai-sitting",
@@ -366,7 +333,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "pm-2468-sitting",
@@ -388,7 +355,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "pm-2703-hand-counts",
@@ -417,7 +384,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "pm-posture-paper",
@@ -439,7 +406,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "pm-seat-test-key",
@@ -480,7 +447,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 17
+   "rank": 16
   }
  ]
 }
