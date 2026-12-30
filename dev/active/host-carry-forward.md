@@ -51,3 +51,4 @@ max_age_days: 1
 - 12-29: row 124 written (beta c6ab26d7fa). 2891 step two: Custody-Read PASS 01MB1XYRV6, four gates (Tests rc 0 on PR 2899, count in hand via private mail, xian's yes, docs-links failure explained). Count above zero => I read the data decision, no promotion.
 - 12-29: 2894-d Custody-Read PASS 01MB20Z7Y4 (64/125/122). Landing comment owed. Row 125 carries 2894-d and the link-checker removal 96c35ab724.
 - 12-29 16:xx: 2894-e Custody-Read PASS 01MB24DAMZ (allow-list conditions: two pins stay). 2819 point 3 read 01MB24DJQC, Custody-Read owed on the branch. Comment on issue 2 ruled leave.
+- 12-29: Docs hunk two + script Custody-Read PASS 01MB25W39C (first of three duplicate sends; never loop a send). 2819 resolve_user_openai_key rides (01MB25X1SF). Owed: 2819 branch read, 2901 enforcement-entry read, row 126.
