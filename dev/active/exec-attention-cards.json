@@ -1,9 +1,39 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 08:19 PST",
+ "as_of": "2026-12-30 09:37 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-2918-alert-drill",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "pick",
+   "essence": "May HOST send you one test alert? (2918)",
+   "hover": "One email from GitHub and one test comment on an issue. Piper stays up.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "It proves the outage alert reaches you; no date"
+   },
+   "briefing": "GitHub checks every few minutes that Piper is up, and is set to email you if it isn't. HOST has changed that check to use beta's address, and wants to prove the alert still reaches you. The test pretends Piper is down. You would get one email from GitHub, and one comment would appear on an issue assigned to you. HOST closes the issue afterwards. Beta stays up the whole time, and no one else is told.\n\nExec recommends yes.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2918",
+   "ctxlabel": "Issue 2918 (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes, send one test",
+      "rec": true
+     },
+     {
+      "label": "Not now"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 1
+  },
   {
    "id": "pm-2611-seat-modes",
    "project": "Piper",
@@ -35,7 +65,52 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
+  },
+  {
+   "id": "pm-2591-device-read",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "CXO",
+   "type": "write",
+   "essence": "Look at a few pages on your phone and iPad (2591)",
+   "hover": "About ten minutes. Nothing here changes any data.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "The last step of the phone and tablet check; no date"
+   },
+   "briefing": "Web checked Piper's pages in a browser that imitates a phone and tablet. A real device, and the admin pages only you can open, are left. On your phone, then your iPad, open each page below. Good means it fits, nothing is cut off, you never have to swipe sideways, and tapping a box doesn't zoom the page. For the admin pages, a wide table may swipe inside its own box. Send one line for each: 'fine', or what you saw. Pages: beta.pipermorgan.ai/login and /reset-password while signed out; then, signed in, /settings, /settings/what-piper-may-do and /settings/spending-limit; then the admin pages, /settings/people and /settings/usage; then pipermorgan.ai/admin/calendar/compose.\n\nSkip chat, Personality and creating an account for now. They have known faults, and Exec will ask again once those are fixed.",
+   "brief": "Web checked Piper's pages in a browser that imitates a phone and tablet. A real device, and the admin pages only you can open, are left. Good means the page fits, nothing is cut off, you never have to swipe sideways, and tapping a box doesn't zoom the page. Skip chat, Personality and creating an account for now: they have known faults, and Exec will ask again once those are fixed.",
+   "steps": [
+    {
+     "text": "Phone first, signed out: the sign-in page. Then the reset page at /reset-password. Don't submit anything.",
+     "url": "https://beta.pipermorgan.ai/login"
+    },
+    {
+     "text": "Signed in as mvp-tester: Settings, then What Piper may do, then Spending limit.",
+     "url": "https://beta.pipermorgan.ai/settings"
+    },
+    {
+     "text": "Two admin pages: People, then Usage at /settings/usage. A wide table may swipe inside its own box. If a page works best wider, it should say so.",
+     "url": "https://beta.pipermorgan.ai/settings/people"
+    },
+    {
+     "text": "The website's compose page. Open 'Tested on the Boss' while you're there: start typing and see that no warning appears. Undo what you typed.",
+     "url": "https://pipermorgan.ai/admin/calendar/compose"
+    },
+    {
+     "text": "Do the same on your iPad, upright and then sideways."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/design/mobile-xian-read-checklist-2026-12-30.md",
+   "ctxlabel": "CXO's full checklist (GitHub)",
+   "ask": {
+    "prompt": "One line for each page: fine, or what you saw",
+    "placeholder": "Phone: \u2026\niPad: \u2026"
+   },
+   "effort": "sitting",
+   "rank": 3
   },
   {
    "id": "pm-2577-rollback-token",
@@ -72,7 +147,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 2
+   "rank": 4
   },
   {
    "id": "pm-vision-talk",
@@ -94,7 +169,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 5
   },
   {
    "id": "pm-invitation-sent",
@@ -116,7 +191,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 4
+   "rank": 6
   },
   {
    "id": "pm-2439-write",
@@ -138,7 +213,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 5
+   "rank": 7
   },
   {
    "id": "pm-openai-sitting",
@@ -160,7 +235,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 6
+   "rank": 8
   },
   {
    "id": "pm-2468-sitting",
@@ -182,7 +257,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 7
+   "rank": 9
   },
   {
    "id": "pm-2703-hand-counts",
@@ -211,7 +286,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 10
   },
   {
    "id": "pm-posture-paper",
@@ -233,7 +308,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 11
   },
   {
    "id": "pm-seat-test-key",
@@ -274,7 +349,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 12
   }
  ]
 }
