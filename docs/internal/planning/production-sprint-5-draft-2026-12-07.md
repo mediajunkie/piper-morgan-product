@@ -53,6 +53,7 @@
 - D3a (local embeddings). Its leaving also takes his beta memory reading off this sprint.
 - Stretch 5 to 9 (D3b, V3's build, 1701, P3, D5 step 2).
 - 2532, 2533 and 2158, as before.
+- **2161, the planned-update and outage banner: a named sprint 6 candidate on xian's aim** (12-30: "let's shoot for sprint 6 for that"; Exec 01MB3QVDTT). It's an aim, not a commitment. If it doesn't fit, PPM tells xian through Exec at planning, with what it would displace. If only part fits, the planned-update case is the part he asked for. Lead's size is asked. *(PPM `07:14`.)*
 
 ### What starts 12-25 if he hasn't answered
 
