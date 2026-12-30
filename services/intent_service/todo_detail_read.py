@@ -10,10 +10,11 @@ copied from the message, never values. The due words are turned into a date by t
 date code that exists today, on the person's own clock. The model does no date
 arithmetic.
 
-Code checks every returned piece before it is used (``checked``): each piece must be
-the person's own words, in their order; the due words must stand together in the
-message; the title must not hold the due words. A piece that fails is not used, and
-the router's arguments stand, as today.
+Code checks every returned piece before it is used (``checked``): the due words must
+stand together in the message; the title must not hold them; and the title must stand
+together in the message once the due words are taken out, so the reader cannot leave a
+word out of a title. What is kept is the person's own casing and spelling. A piece that
+fails is not used, and the router's arguments stand, as today.
 
 ``SERVED`` is False: the create path does not make this call. It is built and tested
 only. Turning it on is its own reviewed change, after the measured run meets the bar
@@ -99,53 +100,84 @@ def parse_reply(reply: str) -> Dict[str, Optional[str]]:
     return out
 
 
+_SENTENCE_END = ".,;:!?"
+
+
 def _words(text: str) -> List[str]:
     """The text's words, lower-cased, with punctuation taken off each end."""
     cleaned = [w.strip(string.punctuation).lower() for w in (text or "").split()]
     return [w for w in cleaned if w]
 
 
-def _in_order(piece: List[str], message: List[str]) -> bool:
-    """Every word of the piece is in the message, in the same order (others may sit between)."""
-    position = 0
-    for word in piece:
-        try:
-            position = message.index(word, position) + 1
-        except ValueError:
-            return False
-    return True
+def _typed(text: str) -> List[str]:
+    """The text's words as typed, for each word that has a letter or digit in it, so the
+    list lines up with ``_words``."""
+    return [w for w in (text or "").split() if w.strip(string.punctuation)]
 
 
-def _together(piece: List[str], message: List[str]) -> bool:
-    """The piece's words stand side by side in the message."""
+def _runs(piece: List[str], words: List[str]) -> List[int]:
+    """Every position at which the piece's words stand side by side in ``words``."""
     n = len(piece)
-    return any(message[i : i + n] == piece for i in range(len(message) - n + 1))
+    return [i for i in range(len(words) - n + 1) if words[i : i + n] == piece]
+
+
+def _as_typed(message: str, model_copy: str, typed_span: List[str]) -> str:
+    """The piece in the person's own casing and spelling. The model's copy is kept when
+    it is in the message character for character; otherwise the words as typed, with a
+    sentence's closing mark taken off the last one."""
+    copy = " ".join((model_copy or "").split())
+    if copy and copy in " ".join((message or "").split()):
+        return copy
+    span = list(typed_span)
+    if span:
+        span[-1] = span[-1].rstrip(_SENTENCE_END) or span[-1]
+    return " ".join(span)
 
 
 def checked(message: str, title: Optional[str], due: Optional[str]) -> TodoDetails:
     """What code lets through, and how many pieces it refused.
 
-    - The title's words must all be the person's own, in their order.
     - The due words must stand together in the message.
     - The title must not hold the due words.
-    A refused due leaves no details at all: a title read alongside a due that code
-    cannot trust is not used either, and the router's arguments stand.
+    - The title must stand together in the message once the due words are taken out
+      once (Arch, mail 01MB414E0P8DER0DAZQTGT2ZMF): the reader may leave the due words
+      out of the middle of a title, and may not leave out any other word. Dropping
+      "don't" from a title would pass a looser check and reverse its meaning.
+    - What is kept is the person's own casing and spelling, not the model's copy.
+    A refused piece leaves no details at all, and the router's arguments stand.
     """
     said = _words(message)
+    typed = _typed(message)
     details = TodoDetails()
     title_words = _words(title or "")
     due_words = _words(due or "")
     if not title_words:
         return details
-    if not _in_order(title_words, said):
+    if len(typed) != len(said):  # cannot line the typed words up; nothing is trusted
         details.refused_pieces += 1
         return details
+
+    due_out = None
+    candidates = [(said, typed)]
     if due_words:
-        if not _together(due_words, said) or _together(due_words, title_words):
+        due_runs = _runs(due_words, said)
+        if not due_runs or _runs(due_words, title_words):
             details.refused_pieces += 1
             return details
-        details.due = " ".join((due or "").split())
-    details.title = " ".join((title or "").split())
+        n = len(due_words)
+        candidates = [(said[:i] + said[i + n :], typed[:i] + typed[i + n :]) for i in due_runs]
+        due_out = _as_typed(message, due or "", typed[due_runs[0] : due_runs[0] + n])
+
+    for words, typed_words in candidates:
+        runs = _runs(title_words, words)
+        if runs:
+            start = runs[0]
+            details.title = _as_typed(
+                message, title or "", typed_words[start : start + len(title_words)]
+            )
+            details.due = due_out
+            return details
+    details.refused_pieces += 1
     return details
 
 

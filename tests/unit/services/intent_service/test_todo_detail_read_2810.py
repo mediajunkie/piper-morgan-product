@@ -185,6 +185,89 @@ def test_a_piece_that_is_not_refuses_everything(message, title, due, why):
     assert details.refused_pieces == 1
 
 
+@pytest.mark.parametrize(
+    "message,title,due,why",
+    [
+        (
+            "add a to-do to make sure we do not move the standing meeting",
+            "make sure we do move the standing meeting",
+            None,
+            "a word left out of the middle of the title (here it reverses the meaning)",
+        ),
+        (
+            "add a to-do to email the long overdue report to finance tomorrow",
+            "email the report to finance",
+            "tomorrow",
+            "two words left out of the title",
+        ),
+        (
+            "add a to-do to water the fern and feed the heron",
+            "water the heron",
+            None,
+            "words taken from two places",
+        ),
+    ],
+)
+def test_a_title_with_a_word_left_out_is_refused(message, title, due, why):
+    """Arch's tightening (mail 01MB414E0P8DER0DAZQTGT2ZMF): only the due words may be
+    left out of the middle of a title."""
+    details = tdr.checked(message, title, due)
+    assert details.usable is False, why
+    assert details.refused_pieces == 1
+
+
+@pytest.mark.parametrize(
+    "message,title,due,kept_title,kept_due",
+    [
+        # The model changed the casing: the person's own is kept.
+        (
+            "add a to-do to Call Dr. Okafor Tomorrow",
+            "call dr. okafor",
+            "tomorrow",
+            "Call Dr. Okafor",
+            "Tomorrow",
+        ),
+        # A closing full stop is not part of the title.
+        (
+            "please add a to-do to return the ladder.",
+            "Return the ladder",
+            None,
+            "return the ladder",
+            None,
+        ),
+        # Brackets the person typed are kept, whichever way the model copied them.
+        (
+            "add a to-do: walk step 4 (item 22)",
+            "walk step 4 (item 22)",
+            None,
+            "walk step 4 (item 22)",
+            None,
+        ),
+        (
+            "add a to-do: walk step 4 (item 22)",
+            "walk step 4 item 22",
+            None,
+            "walk step 4 (item 22)",
+            None,
+        ),
+        # The due words come out of the middle, and the title closes up around them.
+        (
+            "add a to-do to ring the garage tomorrow about the brakes",
+            "ring the garage about the brakes",
+            "tomorrow",
+            "ring the garage about the brakes",
+            "tomorrow",
+        ),
+    ],
+)
+def test_what_is_kept_is_the_persons_own_casing_and_spelling(
+    message, title, due, kept_title, kept_due
+):
+    details = tdr.checked(message, title, due)
+    assert (details.title, details.due) == (kept_title, kept_due)
+    assert details.refused_pieces == 0
+
+
 @pytest.mark.parametrize("title", [None, "", "   ", "!!!"])
 def test_no_title_is_not_usable_and_is_not_counted_as_a_refusal(title):
     details = tdr.checked("add a to-do for tomorrow", title, "tomorrow")
