@@ -42,7 +42,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - A served read row names an input that reaches the code on the served road.
   - A product condition can ride a reviewer's gap: say so in the acceptance.
   - Re-run the snapshot if the map comes back unchanged.
-- **Marks owed when each closes:** 2901, 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+- **Marks owed when each closes:** 2902, 2901, 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
@@ -59,4 +59,4 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Read the pins and rulings an earlier issue set before ruling a scope form.
   - A mail id goes into a plan row only from the send output.
   - In zsh, split field pairs with `${pair%%:*}` / `${pair##*:}`.
-- **1735 recommendation for xian** (key: 1735-page-rec; Filed 2026-12-29): draft sent to CXO 01MB270PJE (warmth made real, plus honest lines for the other three; one sprint-6 slice). When CXO agrees or changes it, send the agreed version to Exec. By Mon 01-04 (Exec 01MB26VAC9).
+- **1735 plan for xian** (key: 1735-page-rec; Filed 2026-12-29): xian asked for a real plan (Exec 01MB277EX3), replacing the quick draft. The draft plan is on main at `docs/internal/product/personality-settings-plan-1735-2026-12-29.md` and recommends option 2. Final when three facts are in: Lead's sizes, the beta use counts (asked in 01MB27XCYP) and Arch's export/erase check. Send the final to Exec within one fire of the last; if the count waits on xian, send without it, marked. Status mail: 01MB27XZ7E. S0 is filed as 2902.
