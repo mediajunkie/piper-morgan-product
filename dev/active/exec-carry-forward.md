@@ -3,7 +3,7 @@
 **Updated at the 12-30 START.** Model: Opus 5.6. Log: `dev/2026/12/30/2026-12-30-0601-exec-code-log.md`. Amber restarted late on 12-27 and runs macOS 27.3.1. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1797 = 1798644766-3dc9, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Rollup, v1798 = 1798645301-ce5c, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
 - Card page, 1798644772-291c, 10 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "One click is due today, and nothing stops if it waits. No other card is due before Fri 01-15."
 - Say "updated", never "published".
 
@@ -42,12 +42,15 @@
 - **`pm-invitation-sent`:** on "sent", a one-line name-free fyi to HOST. Not before the holiday weekend is over.
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
 - **2533 is finished (12-27 evening):** passed, cleanup done, its card dropped. Pard has the real all-clear (mediajunkie 5e074451d0); xian installs macOS 27.3.1 next and Amber restarts. HOST told: the only run key is deleted (01MAXCG8RF5EQQ6NXHPABGKXZE). The issue itself stays open; Docs quotes the run on 2474 and the guide. One small thing is xian's: the iPad may still show as awaiting approval on xian's own Tailscale network.
-- **2683:** xian's turn went to Lead and PPM 12-30 (01MB3S3C4C) with three more to-do faults; PPM files them.
+- **2683:** xian's turn went to Lead and PPM 12-30; PPM filed the other faults as 2910 and 2911. I corrected Lead: 2426 is closed (xian's yes was 12-18), so the miss needs one open issue; PPM and CXO choose which.
 - The rest: 2473 (answer to Lead; xian started it 12-30, card links fixed), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
-- **Banner (2161):** xian wants it in sprint 6 (12-30); it's a named candidate in the sprint 6 list; Lead is sizing it. If it doesn't fit, PPM says so through me.
-- **Sprint 5** (to Thu 01-07; `docs/internal/planning/production-sprint-5-draft-2026-12-07.md`, first section governs). Goal 1: 2798 and 2794 closed; 2773 waits on 2810. Goal 2 (2813, 2814) served and closed 12-25. Goal 3: 2611's second row (HOST, CIO) and 2591.
+- **User guide (xian, 12-30):** Comms owns a simple guide by area with screenshots, for pipermorgan.ai. Outline, owners, cadence and a first-edition date to me by Mon 01-04; xian reads before publishing.
+- **Goals first (xian, 12-30):** relayed to Lead and PPM. Due 12-31: what is left on 2553, 2554 and 2810; goal 3 status from HOST and CXO. Tell xian.
+- **To-dos and projects:** 2910, 2911, 2913 filed together as sprint 6 candidates; 2683 stays open for the project-list miss.
+- **Banner (2161):** xian wants it in sprint 6 (12-30); it's a named candidate in the sprint 6 list; sized: the planned-update case about 3 units, first in sprint 6; needs a snapshot and yes from xian when built; the whole issue 6 to 7, plus an unreachable page that is xian's hand. If it doesn't fit, PPM says so through me.
+- **Sprint 5** (to Thu 01-07; `docs/internal/planning/production-sprint-5-draft-2026-12-07.md`, first section governs). Goal 1: 2798 and 2794 closed; 2773 waits on 2810. Goal 2 (2813, 2814) served and closed 12-25. Goal 3: 2611's second row (HOST, CIO) and 2591 (CXO, Web): no sign of a start as of 12-30; status asked, due 12-31, then tell xian. 2554 (D2) is still open on GitHub.
 - **To-dos:** 2841 waits for the router work (2810); 2821 is closed. Of the eight follow-ups PPM placed in Sprint 5, seven are closed and only 2841 is open, so the ask to xian is dropped (12-27). 2847 and 2849 filed 12-25. 2846 ruled: delete the module.
 - **Router (xian ruled 12-24):** 2809 (first), 2810, 2811 (three arms). HOST's GO before each paid run. Results come to me, then xian decides choice 3. Neither build is a yes to serve.
 - **Piper Local:** stage 1 passed on the 27B, only with the tuned prompt, which is not the app's. Any change to the app is a later call of xian's.
