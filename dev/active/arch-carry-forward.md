@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30 12:30
+last_updated: 2026-12-30 15:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -41,14 +41,13 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 ## Lesson 12-29
 - **A trace for one question can find a bigger one:** CXO asked whether a card was reachable; the same trace showed a code write on a substring (2909). Follow the data to its write before answering the narrow question.
 
-## 12-30 state (as of 12:30)
-- **2809 (choice 2): STOPPED** after two candidates, both NO-GO (CXO's verdict files). Parked under owner:ppm, trigger 2810's result; the parked shape is a yes/no confirm. 5 router-released answer rows are on 2811.
-- **2810 (choice 4):** Arch-Review on 17d50b1c70 (title check tightened); 4-G met, 662 of 662 identical. The run is Thu 12-31 on HOST's GO. Next for me: CXO's verdict, then the landing check.
-- **2909b + 2912:** Arch-Review PASS (01MB492B3T); landing check pending Lead's squash.
-- **2914:** landed 188b771f85; landing check clean.
-- **2925 (services/actions):** HELD for xian via Exec (01MB492KW4). If xian says yes: delete it, amend ADR-057, and move the consequential_sites entry.
-- **2904 tone test:** sample plus addendum on main, R2 ruled. Lead does the stub proof, then the price goes to xian.
-- **2918:** Arch-Review PASS; HOST lands it; then my landing check.
-- **Mobile:** the OWED mobile-template-rulings, due when CXO's outline lands 01-04.
-- **CIO goal-handoff check:** landed dee315cf2e, clean.
-- Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; give a cited number its unit; grep a prompt for its sample's rows.
+## 12-30 state (as of 15:30)
+- **2810 (choice 4):** the run is Thu 12-31 on HOST's GO. Next for me: CXO's verdict, then the landing check.
+- **2809:** stopped and parked under owner:ppm (trigger: 2810's result).
+- **Served on beta 85ba352958:** 2909b, 2912, 2914 and the count lines. Web's reads match. 2914 and 2912 are closed; 2909 stays open for the held card. My landing checks are clean (2914, 2909b).
+- **2918:** landing check clean (c6f4e83626). The drill waits on xian via Exec.
+- **2925 (services/actions):** HELD for xian via Exec (01MB492KW4).
+- **2904 tone test:** the sample plus addendum 2 are on main; the script is at 6b685bf1dd with HOST's Custody-Read 01MB4CTHYE. It waits on xian's price via Exec.
+- **2926 push gate:** my Arch-Review is 01MB4HS5SJ on 890ced31b4. The squash waits on Exec's card to xian; then my landing check.
+- **Mobile:** OWED mobile-template-rulings, when CXO's outline lands (due 01-04).
+- Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; check a cleanup's keys before changing seed data; keep a guard's weak points out of public files.
