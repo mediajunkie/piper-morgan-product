@@ -97,11 +97,11 @@ async def accept_preference(
     """
     Accept a preference suggestion from the system.
 
-    When a user clicks "Apply" on a preference suggestion, this endpoint:
-    1. Confirms the preference in UserPreferenceManager
-    2. Updates PersonalityProfile
-    3. Logs to learning system
-    4. Triggers preference application
+    When a person clicks "Apply" on a preference suggestion, this stores one key,
+    ``personality_<dimension>``, in their own preferences (``users.preferences["upm"]``)
+    through ``confirm_preference``. It does nothing else: it does not update a
+    PersonalityProfile, log to a learning system or change replies (issue 2909; an
+    earlier docstring here listed those as effects).
 
     Args:
         hint_id: ID of the preference hint
@@ -154,10 +154,8 @@ async def dismiss_preference(
     """
     Dismiss a preference suggestion.
 
-    When a user clicks "Dismiss" on a preference suggestion:
-    1. Log the dismissal for learning system
-    2. Remove suggestion from UI
-    3. Optionally track for preference refinement
+    When a person clicks "Dismiss" on a preference suggestion, nothing is stored.
+    The handler logs the dismissal and the page removes the card.
 
     Args:
         hint_id: ID of the preference hint

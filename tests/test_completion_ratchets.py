@@ -619,13 +619,16 @@ _HTML_LITERAL = re.compile(r"""['"]([\w\-/\.]+\.html)['"]""")
 # "500.html" and "network-error.html" removed from this allowlist: the three files
 # were deleted (no exception handler rendered them; the app answers JSON, a refusal
 # page or not_found.html). dark_templates ceiling lowered 13->10 in the same commit.
+# 2026-12-30 (issue 2909, second landing): "components/preference_suggestion.html"
+# removed from this allowlist: the file was deleted. Nothing included it (its only
+# mention was its own usage comment), and it still carried the "Confidence: N%"
+# markup that 2909 removed from the card a page can draw. Ceiling 10->9.
 DARK_TEMPLATE_ALLOWLIST = {
     "components/channel_continuity.html",
     "components/insight_card.html",
     "components/insight_controls.html",
     "components/lifecycle_detail.html",
     "components/lifecycle_notification.html",
-    "components/preference_suggestion.html",  # self-include in a usage comment only
     "components/privacy_mode.html",
     "components/reflection_summary.html",
     "components/skeleton.html",

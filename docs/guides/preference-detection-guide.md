@@ -197,14 +197,11 @@ result = await handler.confirm_preference(
     hint_id=hint_id,
     accepted=True
 )
-
-# Apply auto-preferences (high confidence)
-await handler.apply_auto_preferences(
-    user_id=user_id,
-    session_id=session_id,
-    hints=auto_apply_hints
-)
 ```
+
+Issue 2909 (2026-12-30): there is no auto-apply. `apply_auto_preferences` was removed.
+A detected preference is never written by code; only the person's accept
+(`confirm_preference(..., accepted=True)`) stores it.
 
 ### 5. Conversation Analyzer
 

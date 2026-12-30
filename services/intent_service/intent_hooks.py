@@ -119,13 +119,8 @@ class IntentProcessingHooks:
                 current_profile=current_profile,
             )
 
-            # Process auto-apply hints (high confidence)
-            if detection_result.auto_apply_hints:
-                await self.preference_handler.apply_auto_preferences(
-                    user_id=user_id,
-                    session_id=session_id,
-                    hints=detection_result.auto_apply_hints,
-                )
+            # Issue 2909: a detected preference is never written here. It reaches the
+            # person at most as a suggestion, and only their accept stores it.
 
             # Store suggested hints in session for later retrieval
             if detection_result.suggested_hints and session_id:
