@@ -10,7 +10,7 @@
    "poc": "Exec",
    "owner": "HOST",
    "type": "write",
-   "essence": "Which mode does each agent run in? One paste (2611)",
+   "essence": "Which mode does each agent run in? One paste (2917)",
    "hover": "Read only, under a minute. It shows agent names, file paths and modes, nothing else.",
    "why": {
     "reason": "new",
@@ -28,8 +28,8 @@
      "text": "Paste everything it prints. An agent with no mode line is fine; HOST checks that one with Pard."
     }
    ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2611",
-   "ctxlabel": "Issue 2611 (GitHub)",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2917",
+   "ctxlabel": "Issue 2917 (GitHub)",
    "ask": {
     "prompt": "What it printed",
     "placeholder": "\u2026"
