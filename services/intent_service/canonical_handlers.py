@@ -860,7 +860,7 @@ class CanonicalHandlers:
             # and cheap. GatherOutcome §5b. Missed by the 2026-09-13 class-(a)
             # sweep because this site is silent, in the MOST detailed mode.
             for priority in user_context.priorities:
-                lines.append(f"  - {priority}")
+                lines.append(f"  - {markdown_literal(priority)}")
 
         return "\n".join(lines)
 
@@ -1026,7 +1026,7 @@ class CanonicalHandlers:
         details = ["Here's your detailed project status:\n"]
 
         for i, project in enumerate(projects, 1):
-            details.append(f"\n**{i}. {project}**")
+            details.append(f"\n**{i}. {markdown_literal(project)}**")
 
             # Issue #18: Use real metadata if available
             metadata = project_metadata.get(project, {})
@@ -1127,9 +1127,9 @@ class CanonicalHandlers:
             metadata = project_metadata.get(project, {})
             issues_count = metadata.get("open_issues_count")
             if issues_count is not None:
-                summary.append(f"- {project} ({issues_count} open issues)")
+                summary.append(f"- {markdown_literal(project)} ({issues_count} open issues)")
             else:
-                summary.append(f"- {project}")
+                summary.append(f"- {markdown_literal(project)}")
 
         if user_context.organization:
             summary.append(f"\nOrganization: {user_context.organization}")
@@ -1196,7 +1196,7 @@ class CanonicalHandlers:
         for i, project in enumerate(projects, 1):
             metadata = project_metadata.get(project, {})
 
-            lines.append(f"\n**{i}. {project}**")
+            lines.append(f"\n**{i}. {markdown_literal(project)}**")
 
             # Repository info
             repo = metadata.get("repository")
@@ -1510,7 +1510,7 @@ class CanonicalHandlers:
             # priority is one it believes it was never told (#1738's mechanism,
             # GatherOutcome §5b).
             for priority in priorities[1:]:
-                message.append(f"- {priority}")
+                message.append(f"- {markdown_literal(priority)}")
 
         # Issue #496 / #1799: Add high-priority GitHub issues if available,
         # or the shared honest failure note if the read failed. Before #1799
@@ -2216,7 +2216,7 @@ class CanonicalHandlers:
             # was fixed to `[1:]` on 2026-09-13. This one was silent, so the
             # census's marker grep never saw it.
             for priority in user_context.priorities[1:]:
-                details.append(f"    - {priority}")
+                details.append(f"    - {markdown_literal(priority)}")
 
         details.append(f"\n**This Week**:")
         details.append(f"  - Continue work on {org_text}")
@@ -2230,9 +2230,9 @@ class CanonicalHandlers:
                 meta = (project_metadata or {}).get(project, {})
                 issues_count = meta.get("open_issues_count")
                 if issues_count is not None:
-                    details.append(f"    - {project} ({issues_count} issues)")
+                    details.append(f"    - {markdown_literal(project)} ({issues_count} issues)")
                 else:
-                    details.append(f"    - {project}")
+                    details.append(f"    - {markdown_literal(project)}")
 
         details.append(f"\n**Strategic Direction**:")
         details.append(
@@ -2525,7 +2525,7 @@ Ask me how project context works any time. Are you ready to set up your first pr
         # Bounded user-owned set (PIPER.md), render == data (GatherOutcome §5b).
         project_list = ""
         for project in project_names:
-            project_list += f"- {project}\n"
+            project_list += f"- {markdown_literal(project)}\n"
 
         message = f"""{intro}!
 
@@ -3077,7 +3077,7 @@ What would you like to set up first?"""
                 priority_icon = {"high": "🔴", "medium": "🟡", "low": "🟢"}.get(
                     todo["priority"], "⚪"
                 )
-                message += f"- {priority_icon} {todo['title']}\n"
+                message += f"- {priority_icon} {markdown_literal(todo['title'])}\n"
             # #1776: STANDARD states no total at all, so a capped gather here
             # is SILENT rather than false — m-44's purest form, since an
             # unannounced subset reads as a measurement. Stated only when the
@@ -3192,7 +3192,7 @@ What would you like to set up first?"""
             # complete list while dropping priorities 4+. Bounded PIPER.md
             # set; render == data (§5b).
             for i, priority in enumerate(priorities, 1):
-                message += f"{i}. {priority}\n"
+                message += f"{i}. {markdown_literal(priority)}\n"
         else:
             message += "No priorities configured.\n"
 
@@ -3444,7 +3444,7 @@ What would you like to set up first?"""
         # user-owned set; render == data (GatherOutcome §5b).
         for todo in completed_todos:
             priority_icon = {"high": "🔴", "medium": "🟡", "low": "🟢"}.get(todo["priority"], "⚪")
-            message += f"  - {priority_icon} {todo['title']}\n"
+            message += f"  - {priority_icon} {markdown_literal(todo['title'])}\n"
 
         message += f"\n📊 **Summary**: Productive day with {len(completed_todos)} tasks completed!"
         return message
@@ -3470,19 +3470,19 @@ What would you like to set up first?"""
         if high:
             message += "## 🔴 High Priority Completed\n"
             for todo in high:
-                message += f"  - {todo['title']}\n"
+                message += f"  - {markdown_literal(todo['title'])}\n"
             message += "\n"
 
         if medium:
             message += "## 🟡 Medium Priority Completed\n"
             for todo in medium:
-                message += f"  - {todo['title']}\n"
+                message += f"  - {markdown_literal(todo['title'])}\n"
             message += "\n"
 
         if low:
             message += "## 🟢 Low Priority Completed\n"
             for todo in low:
-                message += f"  - {todo['title']}\n"
+                message += f"  - {markdown_literal(todo['title'])}\n"
             message += "\n"
 
         # Summary stats
@@ -4003,7 +4003,7 @@ What would you like to set up first?"""
         lines.append(f"**Total Projects Analyzed**: {len(ranked_projects)}\n")
 
         for i, proj in enumerate(ranked_projects, 1):
-            lines.append(f"### {i}. {proj['name']}")
+            lines.append(f"### {i}. {markdown_literal(proj['name'])}")
             lines.append(f"**Priority Score**: {proj['score']}/100")
             lines.append(f"**Top Reason**: {proj['top_reason']}")
             lines.append("\n**Score Breakdown**:")
@@ -4124,28 +4124,28 @@ What would you like to set up first?"""
         if health_groups["healthy"]:
             lines.append(f"✅ **Healthy** ({len(health_groups['healthy'])}):")
             for proj in health_groups["healthy"]:
-                lines.append(f"  - {proj['name']}")
+                lines.append(f"  - {markdown_literal(proj['name'])}")
             lines.append("")
 
         # At-risk projects
         if health_groups["at-risk"]:
             lines.append(f"⚠️ **At Risk** ({len(health_groups['at-risk'])}):")
             for proj in health_groups["at-risk"]:
-                lines.append(f"  - {proj['name']} ({proj['reason']})")
+                lines.append(f"  - {markdown_literal(proj['name'])} ({proj['reason']})")
             lines.append("")
 
         # Stalled projects
         if health_groups["stalled"]:
             lines.append(f"🛑 **Stalled** ({len(health_groups['stalled'])}):")
             for proj in health_groups["stalled"]:
-                lines.append(f"  - {proj['name']} ({proj['reason']})")
+                lines.append(f"  - {markdown_literal(proj['name'])} ({proj['reason']})")
             lines.append("")
 
         # Unknown status
         if health_groups["unknown"]:
             lines.append(f"❓ **Unknown** ({len(health_groups['unknown'])}):")
             for proj in health_groups["unknown"]:
-                lines.append(f"  - {proj['name']} (No GitHub data)")
+                lines.append(f"  - {markdown_literal(proj['name'])} (No GitHub data)")
             lines.append("")
 
         return "\n".join(lines)
@@ -5034,7 +5034,7 @@ What would you like to set up first?"""
                         response = (
                             f"You have {len(projects)} active project{'s' if len(projects) != 1 else ''}:\n\n"
                             + "\n".join(  # #2129
-                                f"- {name}" for name in project_names
+                                f"- {markdown_literal(name)}" for name in project_names
                             )
                         )
                     else:
@@ -5531,7 +5531,7 @@ What would you like to set up first?"""
                 project_names = [p.name for p in results]
                 response = (
                     f"Found {len(results)} projects matching '{markdown_literal(search_terms)}':\n\n"
-                    + "\n".join(f"- {name}" for name in project_names)
+                    + "\n".join(f"- {markdown_literal(name)}" for name in project_names)
                 )
             else:
                 # #1766: imperative, non-interrogative copy — see this
@@ -6209,7 +6209,9 @@ What would you like to set up first?"""
                                 "gitlab": "🦊",
                                 "bitbucket": "🪣",
                             }.get(r.provider, "📦")
-                            repo_lines.append(f"- {icon} {r.full_name} ({r.provider})")
+                            repo_lines.append(
+                                f"- {icon} {markdown_literal(r.full_name)} ({r.provider})"
+                            )
                         # CXO 2026-10-05: "all 1 of your repository" read like a
                         # bug; "only" does the same job "all" does for n>=2 (stops
                         # the one listed repo reading as the missing project's).
@@ -6250,7 +6252,9 @@ What would you like to set up first?"""
                         icon = {"github": "🐙", "gitlab": "🦊", "bitbucket": "🪣"}.get(
                             r.provider, "📦"
                         )
-                        repo_lines.append(f"- {icon} {r.full_name} ({r.provider})")
+                        repo_lines.append(
+                            f"- {icon} {markdown_literal(r.full_name)} ({r.provider})"
+                        )
                     response = (
                         f"**{markdown_literal(project.name)}** has {len(repos)} linked "
                         f"{'repository' if len(repos) == 1 else 'repositories'}:\n\n"
@@ -6286,7 +6290,9 @@ What would you like to set up first?"""
                         icon = {"github": "🐙", "gitlab": "🦊", "bitbucket": "🪣"}.get(
                             r.provider, "📦"
                         )
-                        repo_lines.append(f"- {icon} {r.full_name} ({r.provider})")
+                        repo_lines.append(
+                            f"- {icon} {markdown_literal(r.full_name)} ({r.provider})"
+                        )
                     response = (
                         f"You have {len(repos)} registered "
                         f"{'repository' if len(repos) == 1 else 'repositories'}:\n\n"
