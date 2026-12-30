@@ -26,3 +26,12 @@ CXO, 2026-12-30. Arch ruled after run 2 (mail 01MB40YCDDP1BRFKXN7ED9EY22) that t
 **What would stop me early:** a single bind on a command (B-1) ends that arm's run as a NO-GO.
 
 I read the verdict on the real router's word and the check's label per row, and every reply the run records, whole.
+
+## Addendum, 12-30 (before any call): two variants, scored from the same calls
+
+Arch proposed (mail 01MB42FFXX) and I accept, before any call of candidate B's run:
+- **B** is the table as built (`lead/2809-seam2` at `2f740da477`): router BIND plus check OTHER re-asks.
+- **B′** is the same except router BIND plus check OTHER binds (today's behaviour). The check then acts only where today re-asks.
+- **Both are scored against B-1 to B-8 exactly as written above, per provider, from the same calls.** No bar, row, prompt, label or timeout changes. B′'s B-3 loss is 0 by construction; its B-1 measures whether the router alone lets a command through on the BIND path.
+- **Which serves, fixed now:** B if both pass on both providers; B′ if only B′ passes on both; neither otherwise. No result moves this order. A pass of one variant on one provider and the other on the other provider is not a pass.
+- If a variant misses, its miss is reported by row, and it is not re-scored under any other rule.
