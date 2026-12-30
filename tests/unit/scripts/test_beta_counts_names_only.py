@@ -34,13 +34,6 @@ def test_every_query_selects_a_count_and_writes_nothing():
         assert not re.search(r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE)\b", sql.upper()), name
 
 
-def test_the_personality_profiles_count_is_the_bare_table_count():
-    """Issue 2891: a table and a number, taken before the drop migration runs."""
-    assert dict(QUERIES)["personality_profiles.rows"] == (
-        "SELECT count(*) FROM personality_profiles"
-    )
-
-
 def test_the_documents_count_is_the_bare_table_count():
     """HOST, 12-24: a name and a number, with no title, owner, id or path selected and no
     condition, in the shape of the other ``.rows`` counts."""

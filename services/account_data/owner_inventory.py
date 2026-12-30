@@ -145,7 +145,6 @@ PLAN: Tuple[Step, ...] = (
     # --- connectors, personalization, learning ---
     Step("connector_bindings", _own("owner_id"), why="owner FK has no ondelete"),
     Step("connector_configs", _own("owner_id"), why="owner FK has no ondelete"),
-    Step("personality_profiles", _own("user_id", "owner_id"), why="user_id FK has no ondelete"),
     Step("personalization_contexts", _own("owner_id"), why="owner FK has no ondelete"),
     Step("learned_patterns", _own("user_id")),
     Step("learning_settings", _own("user_id")),
@@ -578,7 +577,6 @@ EXPORT: Dict[str, ExportDisposition] = {
         "01MA5829MFGB3EDPASSHN1N8DT). If a picker ever stores what the person cannot see "
         "on that page, this is read again",
     ),
-    "personality_profiles": _in_full(),
     "personalization_contexts": ExportDisposition(
         exported=True,
         json_keys=(("context", ("Standing Priorities", "User Context")),),
