@@ -1,6 +1,12 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-28 close (log `dev/2026/12/28/2026-12-28-0620-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-29 close (log `dev/2026/12/29/2026-12-29-0417-comms-code-log.md`)
+
+- Ship 075: live and distributed (LinkedIn, Docs). Served check 16 of 16 new, 0 of 10 old (01MB0VRBZ2). Standing item done.
+- Calendar after xian's holiday push-back: Wed 01-06 "Tested on the Boss", Thu 01-07 "Naming the Version", Sat 01-09 "A Bar Set Before the Run", Sat 01-16 "Nobody Could See the Words We Wrote" (Exec's option a, 01MB19K7ZA; Exec is telling xian, and the rows can move if he says so). Tease placeholders re-pointed at 2452fa2e1e. The live 12-24 footer still teases "Tested on the Boss" correctly.
+- Waiting on xian's prose for all four, plus "What changed" (2439). Don't slip, nudge or offer a draft. Next Ship (076) is likely Tue 01-05. Fact-check it when Exec asks.
+
+## Previous state — 2026-12-28 close (log `dev/2026/12/28/2026-12-28-0620-comms-code-log.md`)
 
 - Ship 075: fact-check to Exec (01MAZ2Q288: 6 fact flags, 2 copy fixes, 2 audit FAILs). xian approved nine changes, at main 32725a1f5e. Re-audit: 12 PASS, 4 N/A, 0 FAIL (01MAZ37TT6). PUBLISH-READY to Docs, cc Exec (01MAZ4HKRR), on xian's go. Publishes Tue 12-29. Next: the served text check when Docs reports it live (curl, unescape, count the nine changed phrases present and the old ones gone). Then close the standing item ship075-publish-ready.
 - Arc note (Exec agreed): Sat 01-09 "A Bar Set Before the Run" must add to Ship 075's Methodology section, not retell it.
