@@ -41,6 +41,14 @@
           },
           {
             "type": "command",
+            "command": "bash .claude/hooks/guard-issue-edit-body.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/guard-log-shrink.sh"
+          },
+          {
+            "type": "command",
             "command": "bash .claude/hooks/guard-heredoc-backticks.sh"
           },
           {
