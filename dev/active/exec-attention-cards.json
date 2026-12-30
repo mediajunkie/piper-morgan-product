@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 14:04 PST",
+ "as_of": "2026-12-30 14:52 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -68,6 +68,36 @@
    "rank": 2
   },
   {
+   "id": "pm-2926-push-check-on",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "CIO",
+   "type": "pick",
+   "essence": "Turn on the check that blocks unapproved pushes to Piper's public repo? (2926)",
+   "hover": "One click. It can also stop some of your own pushes.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "Built and reviewed today; it stays off until you answer"
+   },
+   "briefing": "On 12-16 you agreed that a push outside the routine files needs your recorded approval. Since then a check has only warned. The team is ready to let it block.\n\nWhat it stops: changes to a short list of files, unless your approval is on record as a ruling. The main ones are the agents' rules file (CLAUDE.md), the version files, database changes, and the files that decide what stays out of the public repo. The main README and the operations pages pass on Arch's or HOST's review instead. Everyday code, logs, drafts and the public guides pass as before.\n\nHow often: over the last 14 days it would have stopped 9 of 6,590 changes.\n\nYour own pushes: it also runs when you push from your copy of the repo on Amber. If it stops you, it lists the files. Tell Exec what the change is, and Exec will get the ruling number and give you the exact lines to paste. Edits you make on the GitHub website aren't blocked.\n\nHOST and Arch have both passed it. Exec recommends turning it on.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2926",
+   "ctxlabel": "Issue 2926 (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Turn it on",
+      "rec": true
+     },
+     {
+      "label": "Keep it as a warning for now"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 3
+  },
+  {
    "id": "pm-test-key-file-check",
    "project": "Piper",
    "poc": "Exec",
@@ -102,7 +132,7 @@
     "placeholder": "200, shows today"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2683-log-read",
@@ -149,7 +179,7 @@
     "placeholder": "Reply 1: \u2026\nFirst result: \u2026\nReply 2: \u2026\nReply 3: \u2026\nSecond result: \u2026"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2905-counts-and-2473-reads",
@@ -190,7 +220,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2703-counts-run",
@@ -212,7 +242,7 @@
     "done": "Done; the rows are in chat"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2591-device-read",
@@ -254,7 +284,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-vision-talk",
@@ -276,7 +306,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-invitation-sent",
@@ -298,7 +328,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2439-write",
@@ -320,7 +350,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-openai-sitting",
@@ -342,7 +372,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 12
   }
  ]
 }
