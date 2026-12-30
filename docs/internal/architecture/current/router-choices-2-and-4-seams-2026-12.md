@@ -78,6 +78,8 @@ Lead confirms that placement against those two paths before building.
 3. The checks: how often a returned piece fails the word-for-word check (a model that invents words is a finding).
 4. Time per call.
 
+**The run's script (added by Lead, 2026-12-30, issue 2810):** `scripts/todo_detail_read_run_2810.py`. Each row goes through the real router, then `services/intent_service/todo_detail_read.py`, then today's create handler with the to-do store replaced by a recorder. It reads its rows from CXO's committed sample and writes its output outside the repo.
+
 Reminders come after to-dos, only if to-dos pass.
 
 ## What this doesn't change
