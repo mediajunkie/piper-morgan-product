@@ -2583,7 +2583,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2806	OPEN	Production	PROD-CONVO - Conversation Reliability	Asking Piper to prioritize, learn a pattern or draft content reaches an entry that refuses ('type required') instead of helping or saying what it can do	owner:lead		
 2807	CLOSED	Production	PROD-CONVO - Conversation Reliability	After 2794: remove the answer paths for one list line holding copies with different due dates (2735 form 2, 2743's two forms)	owner:lead		COMPLETED
 2808	CLOSED	Production	PROD-CONVO - Conversation Reliability	'The overdue one' on a line with none: offer the overdue same-titled line instead ('Line 4 is the overdue one. Complete it?'), after 2794	owner:lead		COMPLETED
-2809	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-2: one small AI call reads the answer to Piper's open reminder question (build and test; xian 12-24)	owner:lead		
+2809	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-2: one small AI call reads the answer to Piper's open reminder question (build and test; xian 12-24)	owner:ppm		
 2810	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-4: a second small AI call fills a to-do's title and date from the request (build and test; xian 12-24)	owner:lead		
 2811	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-3-MEASURE: today's router on made-up follow-ups, with and without the previous exchange (xian 12-24; informs choice 3)	owner:arch		
 2812	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Delete TodoKnowledgeService: unreachable, and the only writer of knowledge_edges.node_metadata	owner:lead		COMPLETED
@@ -2689,3 +2689,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2921	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Personality page on a small phone: help bubbles run off the screen at 360 px; option rows under 44 px (epic 2591)	UX,owner:lead		
 2922	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Create-account page on a phone: the step bar is wider than the screen and the page scrolls sideways (epic 2591)	UX,owner:lead		
 2924	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	[UX] LLM keys page: replacing a key leaves the table unchanged, so a person can't tell it was replaced	UX,owner:lead		
+2925	OPEN	Production	PROD-INFRA - Infra & Security Hardening	services/actions (ActionRegistry, GithubIssueCommand) has no caller once 2912's cuts land: rule and remove	owner:arch		
