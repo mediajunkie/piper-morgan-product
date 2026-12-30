@@ -58,7 +58,9 @@
 - **2468 sitting:** xian this afternoon or Thu 12-31; PZ is ready and the steps are re-checked (01MB45HK89). Tell PZ the minute xian starts.
 - **Mobile web (2591, xian 12-30):** bar too low; CXO's outline comes to me Mon 01-04, the proposal is on main by Fri 01-08 (01MB42FJ7D), then to xian; PPM placed the skunkworks concept (after 1.0, informs only). 1.0 needs the process plus sign-in, create account and chat (xian 12-30; relayed to PPM and CXO); chat's shared templates are part of it. 2920, 2921, 2922 held, not patched. xian's notes (card `pm-2591-device-read`) go to CXO.
 - **Sprint-start check: landed** (dee315cf2e, START step 1l: `python3 scripts/sprint-goal-handoffs.py`). Unread until sprint 6's page exists. Sprint 5 by hand Sat 01-02.
-- **Combined counts run** (1735, 2909, documents by kind): when Lead says the lines are served, ask xian for the whole output; to HOST by private mail only.
+- **Combined counts run** (1735, 2905, 2909): the lines are on main (b2b05d44d6); runnable once a promotion serves it, and Lead says when. Then one card for xian, with 2473's two reads in the same sitting. Numbers go to HOST by private mail only; Lead hears "count in hand".
+- **Before a promotion** Lead mails me first (12-30); answer at once whether xian is mid-check on beta.
+- **2904 tone test:** shape settled (the served road, 12 turns, CXO's bar). Lead's price comes to me, then to xian before any run.
 - **PPM's sweep:** PDR pass closed 12-30, no drops: xian keeps the practice sandbox for later (card, 10:36); PDR-101 stays dormant (10-23). Other sources in sprint 6's first week.
 - **Documents:** create and edit are D9 (2916), after 1.0, no date. The four-page limit for questions stays until D3b (search index); 2914 says it up front (CXO's words; Lead confirms the numbers).
 - **To-dos and projects:** 2910, 2911, 2913 filed together as sprint 6 candidates; 2683 stays open for the project-list miss.
