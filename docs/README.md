@@ -36,7 +36,7 @@ Not in the beta yet? You can follow along at [pipermorgan.ai](https://pipermorga
 
 - **Conversational interface** — natural language for PM tasks; Piper tracks context across a conversation so you don't repeat yourself
 - **GitHub integration** — issue triage, status, prioritization, cross-feature patterns
-- **Morning standup** — honest assembly from live sources, with explicit provenance (no hallucinated progress)
+- **Morning standup** — assembly from live sources, with explicit provenance (no hallucinated progress)
 - **Integrations** — GitHub and Google Calendar (read-only) work in the beta; Slack is not a beta feature; connector architecture (RECONNECT) actively extending
 - **Radar** — structured display layer for the objects Piper tracks (WorkItems, Documents, People, Conversations)
 - **Trust-gating** — proactive skills surface when invited; consequential actions require explicit confirmation
