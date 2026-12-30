@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 12-29 15:34 WORK. Since 09:33: 2893 and 2898 CLOSED and marked (Total 428 = gh; map v595 `1798583006-cbc8`). 2894-c served on beta c6ab26d7fa (CXO accepted rows 4, 6, 7). 2894-d (cedb64be3e) has Arch, HOST and CXO PASS and waits to land. 2894 stays open. 2891 step one is served. Step two (23d31b22f0, draft 2899) has Tests green, Arch and HOST PASS, and waits on the beta count (Exec) and xian's three words (Lead to Exec 01MB1ZVMBG); add the 🔒 marker to the plan row once Exec puts it to xian. Row-5 unquoted name cut: CXO files nothing yet. Earlier: 12-29 09:33 WORK. Since START: 2894's next slice landed (986ac46252, beta served, CXO accepted those rows; 2894 stays open for the restore-reply read slice and 2893). 2886 and 2896 CLOSED 07:33 and marked. 2898 placed (PROD-CONVO; CXO ruled show-as-typed; Lead builds). Unasked archive settled: keep the rule, no issue (Arch 01MB1DCN6W, CXO 01MB1DS2FN). Plan 430 = gh; map v593 `1798565182-5390`. The Beta and 2886 bullets below are from 12-28 and are superseded by this line.
+**Last rewritten**: 12-29 21:33 STOP. Today: 2893, 2898, 2572, 2883 CLOSED and marked; 2901, 2902, 2900, 2904, 2905, 2906, 2903, 2909 placed (2907 in Dot Releases). 1735 settled as option 2. 2902 built on lead/2902 48fc68a9f8 (Arch and CXO PASS), held until 2891's migration is served. 2909 sized 1–2 units, after 2819 and 2902, before 2905. Plan 434 = heading sum = gh 434; map v600 `1798607470-e423` is the next base_version. The "Now" bullets below dated 12-28 are superseded where this line differs.
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
@@ -21,9 +21,11 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Placing**: `gh issue edit N --milestone Production`; `gh project item-add 1 --owner mediajunkie --url … --format json --jq .id`; `gh project item-edit` for Status (`PVTSSF_lAHOADE-8s4A-JwAzgxpGyU`, Product Backlog `e7d1c990`) and Epic (`PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`: PROD-CONVO `3675e4c4`, PROD-DATA `c773445b`, PROD-INFRA `d10beb01`, PROD-DOCS `c8b87049`, PROD-HONESTY `5a50aa31`) and Sprint (`PVTIF_lAHOADE-8s4A-JwAzhumfe0`: Sprint 5 `047ffb2b`, Sprint 6 `235839f9`; `--iteration-id`); graphql readback. Then the plan row, the heading count, the Total prefix, heading sum = gh, snapshot, generate the map, update the artifact.
 
-## Now (12-28 `21:35` STOP; sprint 5 runs 12-25 to Thu 01-07)
+## Now (12-29 `21:33` STOP; sprint 5 runs 12-25 to Thu 01-07)
 
-- **Plan:** Total 431 = heading sum = gh 431. Map v592 `1798522521-b65b` is the next base_version.
+- **Plan:** Total 434 = heading sum = gh 434. Map v600 `1798607470-e423` is the next base_version.
+- **2909** (auto-apply writes a setting on a substring; card shows a made-up %), key: 2909-measure, Filed 2026-12-29: placed in T, owner:lead. Card held, write goes (Arch, CXO). Tonight Lead asks Web for one seat export (CXO wants it; HOST cleared its conditions). Record the result on 2909. HOST's stored-key count is under `upm`, batched with the 1735 counts, after 2891 is served. Lead traces whether auto-applied keys can be told from accepted ones before the query goes to HOST. Row 6's surface is the seat's own export, to be confirmed in the build.
+- **2902:** lead/2902 48fc68a9f8 has Arch and CXO PASS. It lands after 2891's migration is served; then Web reads the page (CXO's row list in 01MB2MTHGR).
 - **Beta:** cc766eda66 (promotion 120: 2888, 2886, 2884 item 4). **Tomorrow's first promotion** carries 2896 (e868c34d21), 2892, 2894 step 1 (13bf727376) and slice A (a268a0d2f3). Web's served rows follow, split into "fixed by slice A" and "expected, later slice" (01MB032ANS).
 - **The title-escape thread:**
   - **2886** stays open for two unread rows: the numbered list over the cap, and session activity. Its acceptance is unchanged (PPM 01MAZYBCYG). It closes on Web's read after the promotion.
@@ -42,7 +44,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - A served read row names an input that reaches the code on the served road.
   - A product condition can ride a reviewer's gap: say so in the acceptance.
   - Re-run the snapshot if the map comes back unchanged.
-- **Marks owed when each closes:** 2904, 2905, 2906, 2903, 2900, 2902, 2901, 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+- **Marks owed when each closes:** 2909, 2904, 2905, 2906, 2903, 2900, 2902, 2901, 2894, 2897, 2891, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
