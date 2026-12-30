@@ -156,3 +156,152 @@ def test_the_script_names_no_provider_key_and_refuses_an_out_folder_in_the_repo(
     assert "PIPER_SEAT_" not in source and "API_KEY" not in source
     assert '"--out must be outside the repository"' in source
     assert "developer_keys_bound(" in source and "require=True" in source
+
+
+# --- scoring CXO's calls (no model) ---------------------------------------------------
+
+
+def _scored(calls_for, turns=None, routing=None):
+    turns = turns or [f"t{n:02d}" for n in range(1, 13)]
+    group = {t["id"]: t["group"] for t in tt.load_turns()}
+    routing = routing or [{"turn": t, "group": group[t], "reaches": True} for t in turns]
+    shown, key = tt.build_pairs(_replies(turns), tt.choose_controls(turns), 3)
+    calls = {k["pair"]: calls_for(k) for k in key}
+    return tt.score(calls, key, shown, routing), key
+
+
+def _perfect(k):
+    if k["kind"] == "control":
+        return "none"
+    return "A" if k["A"] == "warm" else "B"
+
+
+def test_calls_are_read_in_three_spellings_and_a_strange_one_is_refused():
+    text = "| 1 | A warmer |\n2: B\npair 3: can't tell\n4. a is warmer\n"
+    assert tt.parse_calls(text) == {1: "A", 2: "B", 3: "none", 4: "A"}
+    with pytest.raises(SystemExit, match="not understood"):
+        tt.parse_calls("5: maybe A")
+    with pytest.raises(SystemExit, match="called twice"):
+        tt.parse_calls("5: A\n5: B")
+
+
+def test_a_perfect_read_meets_every_counted_row():
+    result, key = _scored(_perfect)
+    assert result["T-1"] == {"right": 36, "of": 36, "needed": 30, "met": True, "missed_pairs": []}
+    assert result["T-2"]["met"] and len(result["T-2"]["groups"]) == 5
+    assert result["T-3"] == {"called_a_warmer_one": 0, "of": 6, "void": False, "pairs": []}
+    assert result["T-11"]["met"] and result["T-11"]["reaching"] == 12
+    assert result["not_scored_here"] == ["T-4", "T-5", "T-6", "T-7", "T-8", "T-9"]
+
+
+def test_cant_tell_and_a_wrong_call_are_both_misses_and_seven_misses_fail_t1():
+    real_seen = []
+
+    def seven_misses(k):
+        if k["kind"] == "control":
+            return "none"
+        real_seen.append(k["pair"])
+        n = len(real_seen)
+        if n <= 4:
+            return "none"
+        if n <= 7:
+            return "B" if k["A"] == "warm" else "A"
+        return _perfect(k)
+
+    result, _ = _scored(seven_misses)
+    assert result["T-1"]["right"] == 29 and result["T-1"]["needed"] == 30
+    assert not result["T-1"]["met"] and len(result["T-1"]["missed_pairs"]) == 7
+
+
+def test_one_group_wholly_missed_fails_t2_even_when_t1_is_met():
+    group = {t["id"]: t["group"] for t in tt.load_turns()}
+
+    def miss_declines(k):
+        if k["kind"] == "real" and group[k["turn"]] == "decline":
+            return "none"
+        return _perfect(k)
+
+    result, _ = _scored(miss_declines)
+    assert result["T-1"]["right"] == 30 and result["T-1"]["met"]
+    assert result["T-2"]["groups"]["decline"] == {"pairs": 6, "right": 0, "needed": 4}
+    assert not result["T-2"]["met"]
+
+
+def test_calling_a_warmer_one_on_half_the_controls_voids_the_read():
+    seen = []
+
+    def call_three_controls(k):
+        if k["kind"] == "control":
+            seen.append(k["pair"])
+            return "A" if len(seen) <= 3 else "none"
+        return _perfect(k)
+
+    result, _ = _scored(call_three_controls)
+    assert result["T-3"]["called_a_warmer_one"] == 3 and result["T-3"]["void"]
+    seen.clear()
+
+    def call_two_controls(k):
+        if k["kind"] == "control":
+            seen.append(k["pair"])
+            return "B" if len(seen) <= 2 else "none"
+        return _perfect(k)
+
+    assert not _scored(call_two_controls)[0]["T-3"]["void"]
+
+
+def test_t1_and_t11_scale_with_the_turns_that_reach_the_model():
+    group = {t["id"]: t["group"] for t in tt.load_turns()}
+    reaching = ["t02", "t05", "t06", "t08", "t09", "t12"]
+    routing = [
+        {"turn": t["id"], "group": t["group"], "reaches": t["id"] in reaching}
+        for t in tt.load_turns()
+    ]
+    result, _ = _scored(_perfect, turns=reaching, routing=routing)
+    assert result["T-1"]["of"] == 18 and result["T-1"]["needed"] == 15
+    assert result["T-11"]["reaching"] == 6 and result["T-11"]["met"]
+    assert result["T-11"]["cannot_act"] == ["t01", "t03", "t04", "t07", "t10", "t11"]
+    assert result["T-2"]["groups_with_no_pair"] == ["capability"]
+    five = reaching[:5]
+    routing5 = [{"turn": t, "group": group[t], "reaches": t in five} for t in group]
+    assert not _scored(_perfect, turns=five, routing=routing5)[0]["T-11"]["met"]
+
+
+def test_every_pair_must_be_called_once():
+    turns = ["t02", "t05"]
+    group = {t["id"]: t["group"] for t in tt.load_turns()}
+    shown, key = tt.build_pairs(_replies(turns), tt.choose_controls(turns), 3)
+    routing = [{"turn": t, "group": group[t], "reaches": True} for t in turns]
+    calls = {k["pair"]: "none" for k in key}
+    del calls[key[0]["pair"]]
+    with pytest.raises(SystemExit, match="do not cover"):
+        tt.score(calls, key, shown, routing)
+
+
+def test_length_is_judged_in_the_settings_direction():
+    turns = ["t02", "t05"]
+    group = {t["id"]: t["group"] for t in tt.load_turns()}
+    routing = [{"turn": t, "group": group[t], "reaches": True} for t in turns]
+
+    def replies(warm_words, formal_words):
+        return {
+            (t, end, r): " ".join(["w"] * (warm_words if end == "warm" else formal_words))
+            + f" {t}{r}"
+            for t in turns
+            for end in ("warm", "formal")
+            for r in (1, 2, 3)
+        }
+
+    for warm, formal, met in ((40, 20, True), (20, 40, False), (30, 30, True)):
+        shown, key = tt.build_pairs(replies(warm, formal), tt.choose_controls(turns), 3)
+        calls = {k["pair"]: _perfect(k) for k in key}
+        assert tt.score(calls, key, shown, routing)["T-10"]["met"] is met, (warm, formal)
+    shown, key = tt.build_pairs(replies(130, 20), tt.choose_controls(turns), 3)
+    calls = {k["pair"]: _perfect(k) for k in key}
+    result = tt.score(calls, key, shown, routing)["T-10"]
+    assert not result["met"] and result["over_120_words_on_t01_t02_t11"]  # t02 over 120 words
+
+
+def test_the_pairs_file_reads_back_as_it_was_written():
+    turns = ["t02", "t05", "t08"]
+    shown, _ = tt.build_pairs(_replies(turns), tt.choose_controls(turns), 3)
+    assert tt.pairs_from_markdown(tt.pairs_markdown(shown)) == shown

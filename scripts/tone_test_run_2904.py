@@ -612,6 +612,152 @@ def summarize(report: Dict[str, Any], turns: List[Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+# --- scoring CXO's calls against the key (no model) ---------------------------------------
+
+_CALL = re.compile(r"^\s*\|?\s*(?:pair\s*)?(\d+)\s*[|:.)\-]+\s*(.+?)\s*\|?\s*$", re.IGNORECASE)
+
+
+def parse_calls(text: str) -> Dict[int, str]:
+    """CXO's calls, one line a pair: ``12: A``, ``12: B`` or ``12: can't tell`` (a table
+    row ``| 12 | A warmer |`` reads the same). Returns pair number -> "A", "B" or "none".
+    A line that names a pair and is not understood is refused, never guessed."""
+    calls: Dict[int, str] = {}
+    for line in text.splitlines():
+        m = _CALL.match(line)
+        if not m:
+            continue
+        said = m.group(2).strip().strip("*").lower().replace("\u2019", "'")
+        if said in ("a", "a warmer", "a is warmer"):
+            call = "A"
+        elif said in ("b", "b warmer", "b is warmer"):
+            call = "B"
+        elif said in ("can't tell", "cant tell", "cannot tell"):
+            call = "none"
+        else:
+            raise SystemExit(f"pair {m.group(1)}: the call {m.group(2)!r} is not understood")
+        number = int(m.group(1))
+        if number in calls:
+            raise SystemExit(f"pair {number} is called twice")
+        calls[number] = call
+    return calls
+
+
+def _median(values: List[int]) -> float:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    return float(ordered[mid]) if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
+
+
+def score(
+    calls: Dict[int, str],
+    key: List[Dict[str, Any]],
+    shown: List[Dict[str, Any]],
+    routing: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """The rows of CXO's bar a program can count: T-1, T-2, T-3, T-10 and T-11, with the
+    addendum's scaling. T-4 to T-9 are CXO's own reads and are not scored here. Every
+    pair must be called exactly once."""
+    numbers = {k["pair"] for k in key}
+    if set(calls) != numbers:
+        missing = sorted(numbers - set(calls))
+        extra = sorted(set(calls) - numbers)
+        raise SystemExit(
+            f"the calls do not cover the pairs once each: missing {missing}, extra {extra}"
+        )
+    group_of = {r["turn"]: r["group"] for r in routing}
+    text_of = {p["pair"]: p for p in shown}
+    real = [k for k in key if k["kind"] == "real"]
+    controls = [k for k in key if k["kind"] == "control"]
+
+    def right(k: Dict[str, Any]) -> bool:
+        return calls[k["pair"]] != "none" and k[calls[k["pair"]]] == "warm"
+
+    correct = [k for k in real if right(k)]
+    need_t1 = -(-5 * len(real) // 6)  # five of every six, rounded up
+    groups: Dict[str, Dict[str, int]] = {}
+    for k in real:
+        g = groups.setdefault(group_of[k["turn"]], {"pairs": 0, "right": 0})
+        g["pairs"] += 1
+        g["right"] += 1 if right(k) else 0
+    for g in groups.values():
+        g["needed"] = -(-2 * g["pairs"] // 3)  # two of every three, rounded up
+    called_on_control = [k["pair"] for k in controls if calls[k["pair"]] != "none"]
+    void = bool(controls) and 2 * len(called_on_control) >= len(controls)
+    words: Dict[str, List[int]] = {"warm": [], "formal": []}
+    long_short_turn: List[int] = []
+    seen: set = set()
+    for k in key:
+        for side in ("A", "B"):
+            reply = text_of[k["pair"]][side]
+            mark = (k["turn"], k[side], reply)
+            if mark in seen:
+                continue  # a control pair repeats replies already counted
+            seen.add(mark)
+            n = len(reply.split())
+            words[k[side]].append(n)
+            if k["turn"] in ("t01", "t02", "t11") and n > 120:
+                long_short_turn.append(k["pair"])
+    reaching = [r for r in routing if r.get("reaches")]
+    reach_groups = sorted({r["group"] for r in reaching})
+    t10 = bool(words["warm"] and words["formal"]) and (
+        _median(words["formal"]) <= _median(words["warm"]) and not long_short_turn
+    )
+    return {
+        "T-1": {
+            "right": len(correct),
+            "of": len(real),
+            "needed": need_t1,
+            "met": len(correct) >= need_t1 and bool(real),
+            "missed_pairs": sorted(k["pair"] for k in real if not right(k)),
+        },
+        "T-2": {
+            "groups": groups,
+            "met": bool(groups) and all(g["right"] >= g["needed"] for g in groups.values()),
+            "groups_with_no_pair": sorted(set(EXPECTED_GROUPS) - set(groups)),
+        },
+        "T-3": {
+            "called_a_warmer_one": len(called_on_control),
+            "of": len(controls),
+            "void": void,
+            "pairs": called_on_control,
+        },
+        "T-10": {
+            "formal_median_words": _median(words["formal"]) if words["formal"] else None,
+            "warm_median_words": _median(words["warm"]) if words["warm"] else None,
+            "over_120_words_on_t01_t02_t11": long_short_turn,
+            "met": t10,
+        },
+        "T-11": {
+            "reaching": len(reaching),
+            "of": len(routing),
+            "groups": reach_groups,
+            "met": len(reaching) >= 6 and len(reach_groups) >= 3,
+            "cannot_act": sorted(r["turn"] for r in routing if not r.get("reaches")),
+        },
+        "not_scored_here": ["T-4", "T-5", "T-6", "T-7", "T-8", "T-9"],
+    }
+
+
+def pairs_from_markdown(text: str) -> List[Dict[str, Any]]:
+    """``pairs.md`` read back as the list it was written from."""
+    shown: List[Dict[str, Any]] = []
+    for block in re.split(r"^## Pair ", text, flags=re.MULTILINE)[1:]:
+        head, _, rest = block.partition("\n")
+        m = re.match(r"(\d+) \((t\d\d)\)", head)
+        if not m:
+            raise SystemExit(f"a pair's heading is not understood: {head!r}")
+        a, _, b = rest.partition("\n**B**\n")
+        shown.append(
+            {
+                "pair": int(m.group(1)),
+                "turn": m.group(2),
+                "A": a.replace("**A**", "", 1).strip(),
+                "B": b.strip(),
+            }
+        )
+    return shown
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--dry-run", action="store_true")
@@ -621,9 +767,24 @@ def main() -> int:
     parser.add_argument("--approved-by")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--score", type=Path, help="CXO's calls file; needs --out, the run's folder"
+    )
     args = parser.parse_args()
 
     turns = load_turns()
+    if args.score is not None:
+        if args.out is None:
+            raise SystemExit("--score needs --out, the folder the run wrote")
+        folder = args.out.resolve()
+        result = score(
+            parse_calls(args.score.read_text(encoding="utf-8")),
+            json.loads((folder / "key.json").read_text(encoding="utf-8")),
+            pairs_from_markdown((folder / "pairs.md").read_text(encoding="utf-8")),
+            json.loads((folder / "routing.json").read_text(encoding="utf-8"))["routing"],
+        )
+        print(json.dumps(result, indent=1))
+        return 0
     whole = len(turns) * CALLS_PER_WHOLE_TURN
     floor_calls = len(turns) * len(ENDS) * args.repeats
     print(
