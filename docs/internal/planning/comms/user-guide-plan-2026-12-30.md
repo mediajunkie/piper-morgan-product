@@ -100,6 +100,18 @@ Exec's limits: it doesn't go ahead of the Wed 01-06 post or anyone's sprint 5 go
 - **Sprint 6's first week (from 01-08):** Web runs the reads and takes the screenshots. CXO reads the words.
 - **Wed 01-13:** the first edition goes to xian to read. Once he says go, Web and Docs publish it.
 
+## What Web and CXO added (12-30)
+
+- **Web (01MB3TS1N1):**
+  - Rendering `docs/guide/` on the site is doable: the prebuild already copies the editorial calendar this way. Web sizes it once the chapter shape is fixed.
+  - **Each edition needs one push by xian**, because a product-repo change doesn't rebuild the website. A deploy hook would be custody, HOST's to read. Unverified.
+  - The beta reads come after CXO's phone and tablet pass (2591).
+  - Check lists first: `user-guide-check-lists.md`.
+- **CXO (01MB3TWVYQ):**
+  - Plain second person in the product's voice is right. That is CXO's read, and xian still decides.
+  - CXO won't pass a "Piper does X" sentence that lacks its beta check's date and seat.
+  - The Documents chapter says how much of a long document Piper reads, in CXO's words, once Lead confirms the numbers.
+
 ## Open questions for xian
 
 1. **Where it lives.** A section of pipermorgan.ai (Web suggests the path), or a page linked from the app's Help? My lean: the site, linked from the app later.
