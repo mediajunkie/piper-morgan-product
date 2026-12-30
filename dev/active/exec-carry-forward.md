@@ -19,6 +19,7 @@
 
 
 ## Resume here (Wed 12-30)
+- **Log these at START (done at the 03:14 mail wake, before today's log existed):** Pard's memo on `Web-key-for-testing` (xian's own test key, ends 01-20; Pard's card, not mine) read, filed and answered: no known consumer, but xian may have it in an own Piper account. CIO 01MB2TW66Q read: three memory-rule guards landed (4025f1e3e1); nothing needs xian. Canary PASS. At the first rollup rebuild, change the "Optional, key name" line: the key ends 01-20 and Pard's card asks whether to renew it.
 - **FIRST at START: 2891's beta half** (see the 2891 line). xian has not named a time yet: ask in the first reply, and ask xian to stay off beta when Lead's quiet half hour starts.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
 - **Posts moved (12-29):** "Tested on the Boss" to Wed 01-06, xian's word to Docs. "Nobody Could See" from Sat 01-02 to Sat 01-16, my read to Comms (01MB19K7ZAZ84M345T68Y1JC1W), told to xian; if xian wants another order, mail Comms the same hour. Nothing publishes Wed 12-30, Thu 12-31 or the weekend. Put "Tested on the Boss" on the rollup's queue Mon 01-04.
