@@ -54,7 +54,7 @@ Production's own close is 1.0 / GA (`release-model.md` §2). Named front-loaded 
 - **1.0 closes when all nine are true:**
   1. the cohort is supported;
   2. learning works end to end;
-  3. mobile and tablet;
+  3. mobile and tablet, **narrowed 12-30 by xian (Exec 01MB4352B5)**: the mobile web design process, as xian agrees it, plus sign-in, create account and chat built to it, including the shared templates chat needs ("a step toward the more full solution"). Settings, the admin pages and the rest follow after 1.0. *(PPM `10:29`.)*;
   4. ready for outside users (epic R, 2613);
   5. V1 trust grants and V3 the standup;
   6. documents D1 to D4;
@@ -641,7 +641,7 @@ Sizes are counts, not effort. Nothing here is estimated. We'll discover more alo
 
 ### M: Mobile and tablet (9)
 
-**12-30 `10:12`, xian (via Exec 01MB42CMN1): the bar was too low.** "Most of them 'swim' in their view port … clearly needs higher standards than today's 'is it possible to use' check." CXO proposes a mobile web design process: phone-first and mid-size-first, touch conventions, progressive rendering, single-function screens. **2920, 2921 and 2922 are held as evidence, not built as separate patches.** 2591's acceptance gets reworded with the proposal. Where this sits against 1.0 (condition 3 of the nine) is with xian through Exec (PPM 01MB42KJG1).
+**12-30 `10:12`, xian (via Exec 01MB42CMN1): the bar was too low.** "Most of them 'swim' in their view port … clearly needs higher standards than today's 'is it possible to use' check." CXO proposes a mobile web design process: phone-first and mid-size-first, touch conventions, progressive rendering, single-function screens. **2920, 2921 and 2922 are held as evidence, not built as separate patches.** 2591's acceptance gets reworded with the proposal. **xian chose (b), 12-30 (Exec 01MB4352B5):** 1.0 needs the process plus sign-in, create account and chat built to it, with chat's shared templates sized in that slice. The rest follows after 1.0. CXO's proposal is cut in three parts (process; 1.0 slice; after 1.0). *(PPM `10:29`.)*
 
 **New 12-09 `17:25`, on xian's word** ("We do need that as a production goal", via Exec 01M9ERDKYQ). Epic https://github.com/mediajunkie/piper-morgan-product/issues/2591: the app usable on a phone and a tablet. **What the 2025 native prototype taught us** (kept when its code leaves main, xian 12-12, 2625): https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/mobile-skunkworks/what-we-learned-2026-12-12.md (CXO, with PPM's product note). CXO sets the bar; the four defects moved here from E. PPM's oversight: until 12-09 no goal or sprint carried mobile.
 
