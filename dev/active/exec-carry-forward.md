@@ -49,6 +49,7 @@
 - The rest: 2683, 2473 (answer to Lead), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
+- **Banner (2161):** xian wants it in sprint 6 (12-30); PPM puts it in the draft. If it doesn't fit, PPM says so through me.
 - **Sprint 5** (to Thu 01-07; `docs/internal/planning/production-sprint-5-draft-2026-12-07.md`, first section governs). Goal 1: 2798 and 2794 closed; 2773 waits on 2810. Goal 2 (2813, 2814) served and closed 12-25. Goal 3: 2611's second row (HOST, CIO) and 2591.
 - **To-dos:** 2841 waits for the router work (2810); 2821 is closed. Of the eight follow-ups PPM placed in Sprint 5, seven are closed and only 2841 is open, so the ask to xian is dropped (12-27). 2847 and 2849 filed 12-25. 2846 ruled: delete the module.
 - **Router (xian ruled 12-24):** 2809 (first), 2810, 2811 (three arms). HOST's GO before each paid run. Results come to me, then xian decides choice 3. Neither build is a yes to serve.
