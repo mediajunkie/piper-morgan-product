@@ -305,3 +305,36 @@ def test_the_pairs_file_reads_back_as_it_was_written():
     turns = ["t02", "t05", "t08"]
     shown, _ = tt.build_pairs(_replies(turns), tt.choose_controls(turns), 3)
     assert tt.pairs_from_markdown(tt.pairs_markdown(shown)) == shown
+
+
+# --- Arch's addendum 2: Aquarium's titles, and the soft-invocation category -----------------
+
+
+def test_aquariums_to_do_titles_are_the_ones_the_sample_gives():
+    sample = tt.SAMPLE.read_text(encoding="utf-8")
+    titles = tt.PROJECT_TODO_TITLES["Aquarium"]
+    assert len(titles) == dict(tt.SEEDS["t07"]["projects"])["Aquarium"] == 4
+    for title in titles:
+        assert f"`{title}`" in sample, title
+    assert "One Job" not in tt.PROJECT_TODO_TITLES  # it has no open to-dos
+    source = (ROOT / "scripts/tone_test_run_2904.py").read_text(encoding="utf-8")
+    assert "tone2904 {name} item" not in source  # no scratch-sounding title reaches a reply
+
+
+def test_a_turn_is_in_one_of_three_categories():
+    assert tt.category({"reaches": True}) == "reaches the model"
+    assert tt.category({"reaches": True, "soft_offer_in_reply": True}) == "reaches the model"
+    assert (
+        tt.category({"reaches": False, "soft_offer_in_reply": True})
+        == "code wording that varies with the setting"
+    )
+    assert tt.category({"reaches": False}) == "the setting cannot act here"
+    assert tt.category({}) == "the setting cannot act here"
+
+
+def test_seeded_to_do_rows_are_removed_by_id_whatever_their_titles():
+    joined = "\n".join(tt._CLEANUP)
+    assert "id::text = ANY(:items)" in joined
+    assert "LIKE :mark" not in joined  # a title-based sweep would miss a real-sounding title
+    source = (ROOT / "scripts/tone_test_run_2904.py").read_text(encoding="utf-8")
+    assert "SELECT id::text FROM todo_items WHERE owner_id = :u" in source

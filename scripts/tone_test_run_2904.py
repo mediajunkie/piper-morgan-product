@@ -92,8 +92,8 @@ CALLS_PER_WHOLE_TURN = 4
 STUB_FLOOR_TEXT = "STUB FLOOR REPLY. Nothing here came from a model."
 
 #: What each turn's context cell is seeded as. The sample file is the authority: every
-#: name below must appear in that turn's cell, or ``load_turns`` refuses. The four
-#: Aquarium to-dos have no titles in the sample; they get plain numbered ones.
+#: name below must appear in that turn's cell, or ``load_turns`` refuses. Aquarium's
+#: four to-do titles are Arch's (the sample's addendum 2).
 SEEDS: Dict[str, Dict[str, Any]] = {
     "t05": {
         "todos": [
@@ -106,6 +106,10 @@ SEEDS: Dict[str, Dict[str, Any]] = {
     "t07": {"projects": [("Aquarium", 4), ("One Job", 0)]},
 }
 SAME_AS = {"t10": "t05", "t12": "t07"}
+#: Arch, the sample's addendum 2: real-sounding titles, so a reply reads naturally.
+PROJECT_TODO_TITLES = {
+    "Aquarium": ("feed the fish", "replace the filter", "test the water", "order new plants")
+}
 
 
 class RunStopped(SystemExit):
@@ -195,7 +199,7 @@ _CLEANUP = (
     "(SELECT id FROM conversations WHERE user_id::text = :s)",
     "DELETE FROM conversations WHERE user_id::text = :s",
     "DELETE FROM todo_items WHERE owner_id = :u",
-    "DELETE FROM items WHERE id NOT IN (SELECT id FROM todo_items) AND text LIKE :mark",
+    "DELETE FROM items WHERE id::text = ANY(:items) AND id NOT IN (SELECT id FROM todo_items)",
     "DELETE FROM projects WHERE owner_id = :u",
     "DELETE FROM users WHERE id = :u AND username LIKE :prefix",
 )
@@ -227,7 +231,14 @@ async def remove_scratch_account(uid: Any) -> None:
 
     from services.database.session_factory import AsyncSessionFactory
 
-    params = {"u": uid, "s": str(uid), "mark": "tone2904 %", "prefix": f"{SCRATCH_PREFIX}%"}
+    # The account's own to-do rows are read first: a to-do is two rows (``items`` and
+    # ``todo_items``), and only the second names its owner.
+    async with AsyncSessionFactory.session_scope() as s:
+        rows = await s.execute(
+            text("SELECT id::text FROM todo_items WHERE owner_id = :u"), {"u": uid}
+        )
+        item_ids = [r[0] for r in rows.fetchall()]
+    params = {"u": uid, "s": str(uid), "items": item_ids, "prefix": f"{SCRATCH_PREFIX}%"}
     for sql in _CLEANUP:
         used = {k: v for k, v in params.items() if f":{k}" in sql}
         try:
@@ -236,9 +247,15 @@ async def remove_scratch_account(uid: Any) -> None:
                 await s.commit()
         except Exception as e:  # reported, and the leftover count below is the check
             print(f"cleanup: {sql.split(' WHERE')[0]} failed ({type(e).__name__})")
+    _SEEDED_ITEM_IDS.extend(item_ids)
+
+
+#: Every to-do row this run seeded, kept so the end-of-run count can look for them.
+_SEEDED_ITEM_IDS: List[str] = []
 
 
 async def scratch_accounts_left() -> int:
+    """Scratch users still in the table, plus seeded to-do rows still in ``items``."""
     from sqlalchemy import text
 
     from services.database.session_factory import AsyncSessionFactory
@@ -248,7 +265,12 @@ async def scratch_accounts_left() -> int:
             text("SELECT count(*) FROM users WHERE username LIKE :p"),
             {"p": f"{SCRATCH_PREFIX}%"},
         )
-        return int(r.scalar() or 0)
+        users = int(r.scalar() or 0)
+        r = await s.execute(
+            text("SELECT count(*) FROM items WHERE id::text = ANY(:items)"),
+            {"items": list(_SEEDED_ITEM_IDS)},
+        )
+        return users + int(r.scalar() or 0)
 
 
 async def seed_context(uid: Any, seed: Dict[str, Any], now: datetime) -> None:
@@ -280,10 +302,13 @@ async def seed_context(uid: Any, seed: Dict[str, Any], now: datetime) -> None:
                 )
                 await s.commit()
                 project_id = str(project.id)
-            for n in range(1, open_todos + 1):
+            titles = PROJECT_TODO_TITLES.get(name, ())
+            if len(titles) != open_todos:
+                raise RunStopped(f"{name}: {open_todos} to-dos asked, {len(titles)} titles given")
+            for title in titles:
                 await todos.create_todo(
                     user_id=uid,
-                    text=f"tone2904 {name} item {n}",
+                    text=title,
                     priority="medium",
                     project_id=project_id,
                 )
@@ -312,12 +337,14 @@ class Recorder:
     floor_requests: List[Dict[str, str]] = dataclasses.field(default_factory=list)
     floor_texts: List[str] = dataclasses.field(default_factory=list)
     floor_contexts: List[Any] = dataclasses.field(default_factory=list)
+    soft_offers: List[str] = dataclasses.field(default_factory=list)
 
     def reset(self) -> None:
         self.calls.clear()
         self.floor_requests.clear()
         self.floor_texts.clear()
         self.floor_contexts.clear()
+        self.soft_offers.clear()
 
 
 def _stub_answer(task_type: str) -> str:
@@ -363,15 +390,29 @@ def install_recorder(rec: Recorder):
         rec.floor_contexts.append(ctx)
         return await real_respond(self, ctx)
 
+    from services.intent_service.soft_invocation import SoftInvocationDetector
+
+    real_detect = SoftInvocationDetector.detect
+
+    def detect(self, message, formality_baseline=None):
+        found = real_detect(self, message, formality_baseline)
+        offer = getattr(found, "offer", None)
+        if getattr(found, "has_offer", False) and offer is not None:
+            rec.soft_offers.append(str(getattr(offer, "offer_message", "") or ""))
+        return found
+
     class _Both:
         def __enter__(self):
             self._a = patch.object(LLMClient, "complete", complete)
             self._b = patch.object(ConversationalFloor, "respond", respond)
+            self._c = patch.object(SoftInvocationDetector, "detect", detect)
             self._a.start()
             self._b.start()
+            self._c.start()
             return rec
 
         def __exit__(self, *exc):
+            self._c.stop()
             self._b.stop()
             self._a.stop()
             return False
@@ -418,8 +459,15 @@ async def whole_turn(
             result = await service.process_intent(turn["message"], session_id, str(uid))
         reply = getattr(result, "message", None) or ""
         floor_called = "conversation" in rec.calls
+        # Arch, the sample's addendum 2: a soft-invocation offer is code text whose wording
+        # the warmth picks. One that is in the reply is recorded, and taken out before the
+        # reply is compared with the model's text.
+        offers_in_reply = [o for o in rec.soft_offers if o and o in reply]
+        without_offers = reply
+        for o in offers_in_reply:
+            without_offers = without_offers.replace(o, "")
         is_text, ratio = reply_is_model_text(
-            rec.floor_texts[-1] if rec.floor_texts else None, reply
+            rec.floor_texts[-1] if rec.floor_texts else None, without_offers
         )
         context = rec.floor_contexts[-1] if rec.floor_contexts else None
         record.update(
@@ -428,12 +476,37 @@ async def whole_turn(
             reply_is_floor_text=is_text,
             likeness=ratio,
             reaches=bool(floor_called and is_text and context is not None),
+            soft_offer_in_reply=bool(offers_in_reply),
+            soft_offer_wording=soft_offer_wordings(service, turn["message"])
+            if offers_in_reply
+            else None,
             end_arrived=getattr(context, "formality_baseline", None),
             reply_words=len(reply.split()),
             context_keys=sorted((getattr(context, "domain_context", None) or {}).keys()),
             earlier_turns=len(getattr(context, "conversation_history", None) or []),
         )
     return record, context
+
+
+def soft_offer_wordings(service, message: str) -> Dict[str, Optional[str]]:
+    """The offer's code-written wording at each end. No model: it is a table lookup."""
+    out: Dict[str, Optional[str]] = {}
+    detector = getattr(service, "soft_invocation_detector", None)
+    for name, end in ENDS:
+        found = detector.detect(message, formality_baseline=end) if detector else None
+        offer = getattr(found, "offer", None)
+        out[name] = str(getattr(offer, "offer_message", "") or "") or None
+    return out
+
+
+def category(record: Dict[str, Any]) -> str:
+    """Where a turn stands: the model wrote the reply; or code wrote words that vary with
+    the setting (a soft-invocation offer, not paired); or the setting cannot act."""
+    if record.get("reaches"):
+        return "reaches the model"
+    if record.get("soft_offer_in_reply"):
+        return "code wording that varies with the setting"
+    return "the setting cannot act here"
 
 
 async def floor_request(floor, rec: Recorder, context, end: float) -> Dict[str, str]:
@@ -596,7 +669,9 @@ def summarize(report: Dict[str, Any], turns: List[Dict[str, Any]]) -> str:
         f"{len(turns)}, in {len(groups)} group(s)"
     )
     for r in report["routing"]:
-        where = "reaches the model" if r.get("reaches") else "the setting cannot act here"
+        where = category(r)
+        if r.get("reaches") and r.get("soft_offer_in_reply"):
+            where += " (a soft-invocation offer was added to the reply by code)"
         lines.append(
             f"  - {r['turn']} ({r['group']}): {where}; calls {r.get('calls')}; floor model "
             f"called {r.get('floor_model_called')}; likeness {r.get('likeness')}; end arrived "
