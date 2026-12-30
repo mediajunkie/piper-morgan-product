@@ -50,3 +50,4 @@ max_age_days: 1
 - 12-29: 2891 step one (count query) Custody-Read PASS 01MB1SVVG0. When served on beta: mail Exec (their ask) with that id; the number comes only by private mail to me. Step two (migration drops only an empty table) comes for my delete-path read. Link checker Custody-Read PASS 01MB1S9ST3; condition: ceiling 45 only down; first push run's lychee args quoted at landing.
 - 12-29: row 124 written (beta c6ab26d7fa). 2891 step two: Custody-Read PASS 01MB1XYRV6, four gates (Tests rc 0 on PR 2899, count in hand via private mail, xian's yes, docs-links failure explained). Count above zero => I read the data decision, no promotion.
 - 12-29: 2894-d Custody-Read PASS 01MB20Z7Y4 (64/125/122). Landing comment owed. Row 125 carries 2894-d and the link-checker removal 96c35ab724.
+- 12-29 16:xx: 2894-e Custody-Read PASS 01MB24DAMZ (allow-list conditions: two pins stay). 2819 point 3 read 01MB24DJQC, Custody-Read owed on the branch. Comment on issue 2 ruled leave.

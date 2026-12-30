@@ -317,7 +317,7 @@ def render_several(labels: List[str], titles: Optional[List[str]] = None) -> str
     """The pick question. ``labels`` are the numbered lines as shown (name, with
     the stored created date when there is one). ``titles`` are the bound titles,
     shown exactly as stored (Arch 11-14 ruling 2)."""
-    listed = " ".join(f"{i}. {n}" for i, n in enumerate(labels, 1))
+    listed = " ".join(f"{i}. {markdown_literal(n)}" for i, n in enumerate(labels, 1))
     return SEVERAL_QUESTION.format(listed=listed, titles=_quoted(list(titles or [])))
 
 
