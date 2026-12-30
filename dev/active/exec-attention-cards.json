@@ -1,132 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 16:21 PST",
+ "as_of": "2026-12-29 16:57 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-promotion-grant-review",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "CIO",
-   "type": "pick",
-   "essence": "Lead's standing permission to update beta: keep it?",
-   "hover": "146 updates since 11-27, none failed partway. CIO and Exec say keep it.",
-   "why": {
-    "reason": "due",
-    "calm": true,
-    "text": "Its review date is Tue 12-29; it stays in force until you answer"
-   },
-   "briefing": "Lead may update beta without asking you each time, as long as the tests pass, beta is quiet and nobody has called a hold. You last renewed this on 11-27 and set today for the next review.\n\nSince then beta has been updated 146 times. Two more tries were stopped by the safety checks before anything changed, and beta stayed as it was. None broke partway; there were two of those in the four weeks before. A database change still needs your yes each time, and you can say 'hold promotions' to any agent to stop them.\n\nCIO recommends keeping it as it is, with the next review on Tue 01-26. Exec agrees. With 'Let's talk first', nothing changes until we do.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/alpha-promotion-standing-grant.md",
-   "ctxlabel": "The grant, with CIO's review at the end (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "Keep it, next review 01-26",
-      "rec": true
-     },
-     {
-      "label": "Let's talk first"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 1
-  },
-  {
-   "id": "pm-claude-md-four-rules",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "CIO",
-   "type": "pick",
-   "essence": "Add four short rules to Piper's CLAUDE.md?",
-   "hover": "They live only in agents' memory now, which Claude Code no longer treats as strict.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "From the memory review you asked for; no rush"
-   },
-   "briefing": "A recent Claude Code update made agents' shared memory background reading rather than strict instructions. CIO, Docs and PPM looked for rules that exist only there and matter most: missing one could lose work, expose something private, or tell you something false. Four came out:\n- Say 'landed', 'served' or 'approved' only with evidence for that word, and check before claiming.\n- Silence is not a yes.\n- Never print a whole config file, since addresses in it can carry passwords.\n- To say what happened recently, read the session logs first, then the transcripts, and say which. This one is your own rule.\n\nTo make room, launch commands and ports move to a linked file. Every rule in that section stays, including the ones that protect your keychain; Exec and HOST checked. The file ends up smaller than today.\n\nJanus has a longer card with rules for all your projects, and parts of these four are in it. You can say yes to both: Piper would keep its own copy for sessions that don't run on Amber. Exec recommends 'Add them'.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/operations/memory-only-rules-review-2026-12-29-cio.md",
-   "ctxlabel": "The exact text, in sections 1 and 2 (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "Add them",
-      "rec": true
-     },
-     {
-      "label": "Not now"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 2
-  },
-  {
-   "id": "pm-2891-profile-count",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "Is beta's old personality table empty? One paste (2891)",
-   "hover": "Read only, under a minute. It prints one name and one number.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "No rush; the clean-up of that table waits on it"
-   },
-   "briefing": "Beta still has a table of personality profiles that nothing in Piper reads or writes any more. The team wants to remove it, and first needs to know whether it is empty. In a terminal on Amber, paste this line: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\" | grep personality_profiles\n\nIt runs the read-only counts script you've used before and shows only one line: the table's name and how many rows it has. If nothing prints, or it says 'error', tell Exec that instead. Exec passes the number to HOST privately and to nobody else.\n\nNothing is removed by this. The removal is a separate step that needs your snapshot and your yes, and it refuses to run if the table has any rows.",
-   "steps": [
-    {
-     "text": "In a terminal on Amber, paste this line. It only reads.",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\" | grep personality_profiles"
-    },
-    {
-     "text": "Type the number it shows. If nothing prints, or it says error, type that."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2891",
-   "ctxlabel": "Issue 2891 (GitHub)",
-   "ask": {
-    "prompt": "The number after personality_profiles.rows",
-    "placeholder": "\u2026"
-   },
-   "effort": "minutes",
-   "rank": 3,
-   "brief": "Beta still has a table of personality profiles that nothing in Piper reads or writes any more. The team wants to remove it, and first needs to know whether it is empty. Exec passes the number to HOST privately and to nobody else. Nothing is removed by this: the removal is a separate step that needs your snapshot and your yes, and it refuses to run if the table has any rows."
-  },
-  {
-   "id": "pm-2891-drop-table",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "pick",
-   "essence": "Remove the old personality table, here and on beta? (2891)",
-   "hover": "Nothing uses it. The change refuses to run if the table has any rows.",
-   "why": {
-    "reason": "blocking",
-    "calm": true,
-    "text": "Lead has it ready and waits for your word; no date"
-   },
-   "briefing": "Nothing in Piper reads or writes the personality profiles table any more, and Lead has a change ready that removes it. Database removals need your yes. The tests pass, and Arch and HOST have approved it.\n\nThere are two places:\n- The local piper_morgan database on Amber, which also holds your own data. Lead read this table there today: 0 rows. Nothing else in that database is touched.\n- Beta. Your count (the card before this one) has to show 0 before either step starts. Beta is changed only after you take a fresh database snapshot. Exec sends you the snapshot line when Lead is ready to update, because it has to be taken just before.\n\nThe change counts the rows itself first. If there is even one, it stops and changes nothing. Undoing it brings the table back, empty.\n\nExec recommends yes to both.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/pull/2899",
-   "ctxlabel": "The change (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "Yes to both; beta only if the count is 0",
-      "rec": true
-     },
-     {
-      "label": "Let's talk first"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 4
-  },
   {
    "id": "pm-fly-rules-record",
    "project": "Piper",
@@ -157,7 +34,7 @@
     "done": "Pasted in CIO's session"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 1
   },
   {
    "id": "pm-2608-nightly-restart",
@@ -190,7 +67,7 @@
     ]
    },
    "effort": "click",
-   "rank": 6
+   "rank": 2
   },
   {
    "id": "pm-2572-usage-look",
@@ -213,7 +90,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 3
   },
   {
    "id": "pm-2683-chat-turn",
@@ -236,7 +113,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 4
   },
   {
    "id": "pm-session-secret-check",
@@ -273,7 +150,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 5
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -308,7 +185,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 6
   },
   {
    "id": "pm-2473-looks-2",
@@ -331,7 +208,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 11
+   "rank": 7
   },
   {
    "id": "pm-2577-rollback-token",
@@ -368,7 +245,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 12
+   "rank": 8
   },
   {
    "id": "pm-vision-talk",
@@ -390,7 +267,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 9
   },
   {
    "id": "pm-invitation-sent",
@@ -412,7 +289,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 14
+   "rank": 10
   },
   {
    "id": "pm-2439-write",
@@ -434,7 +311,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 15
+   "rank": 11
   },
   {
    "id": "pm-openai-sitting",
@@ -456,7 +333,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 16
+   "rank": 12
   },
   {
    "id": "pm-2468-sitting",
@@ -478,7 +355,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 17
+   "rank": 13
   },
   {
    "id": "pm-2703-hand-counts",
@@ -507,7 +384,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 18
+   "rank": 14
   },
   {
    "id": "pm-posture-paper",
@@ -529,7 +406,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 19
+   "rank": 15
   },
   {
    "id": "pm-seat-test-key",
@@ -570,7 +447,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 20
+   "rank": 16
   }
  ]
 }

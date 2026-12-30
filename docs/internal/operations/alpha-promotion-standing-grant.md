@@ -154,3 +154,5 @@ Verified how:
 - **Dispatches:** `gh run list --workflow fly-deploy.yml --event workflow_dispatch --created ">=2026-11-27T18:07:00Z"` gave 152 runs. For each run, `gh api …/runs/{id}/jobs` gave the conclusion of every job and the name of any failed step. That covers all 152.
 - **What the two refusals left serving:** Lead's 12-04 and 12-21 logs, as recorded on their days, not re-measured.
 - **Layer:** GitHub Actions records plus logs. I didn't read beta's `/health` history.
+
+**Outcome (2026-12-29, xian in conversation, via Exec 01MB26NTDRTWMJ0Y46GG6MJSXK):** "keep the current process. It's working great." The grant continues unchanged: Lead keeps the permission, and the conditions are as written. Next review **2027-01-26** (CIO), or sooner after a promotion that leaves beta serving neither the promoted build nor the one before it. Exec writes the decisions.log line.
