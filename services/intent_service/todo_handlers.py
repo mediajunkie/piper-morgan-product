@@ -5731,36 +5731,39 @@ async def handle_reminder_task_turn(
         classify_armed_reply,
     )
 
-    # Issue 2809 (Arch's seam, 2026-12-24): one small call reads the question's fixed
-    # words and this message, and says whether the message is the answer. Not made
-    # unless ``reminder_answer_check.SERVED`` is on, which it is not. A failed call
-    # gives no label, and the turn runs today's path below unchanged.
+    # Issue 2809, the second seam (Arch, mail 01MB40YCDDP1BRFKXN7ED9EY22, after the first
+    # candidate missed its bar): the router ALWAYS runs, and a command it names always
+    # wins. Beside it, one small call reads the question's fixed words and this message
+    # and says whether the message is the answer. The two run together. The check is
+    # not made unless ``reminder_answer_check.SERVED`` is on, which it is not; a failed
+    # check gives no label, and with no label every row below is today's path.
+    #
+    #   router says    | ANSWER | OTHER  | BOTH/UNCLEAR | no label
+    #   RELEASE        | release| release| release      | release (today)
+    #   BIND (none)    | bind   | re-ask | re-ask       | bind (today)
+    #   CONFIRM        | bind   | re-ask | re-ask       | re-ask (today)
+    #
+    # ``reminder_answer_check.carrier_decision`` is that table as code; the blocks below
+    # follow it, and a test walks every cell through this function.
     answer_label = None
     if reminder_answer_check.SERVED:
-        reading = await reminder_answer_check.read_reminder_answer(
-            REMINDER_TASK_ASK,
-            text,
-            llm_service=getattr(getattr(intent_service, "intent_classifier", None), "_llm", None),
-            user_id=user_id or offer_user,
+        consult, reading = await asyncio.gather(
+            classify_armed_reply(
+                text,
+                user_id or offer_user,
+                session_id=session_id,
+                intent_service=intent_service,
+            ),
+            reminder_answer_check.read_reminder_answer(
+                REMINDER_TASK_ASK,
+                text,
+                llm_service=getattr(
+                    getattr(intent_service, "intent_classifier", None), "_llm", None
+                ),
+                user_id=user_id or offer_user,
+            ),
         )
         answer_label = reading.label
-
-    if answer_label in (reminder_answer_check.LABEL_BOTH, reminder_answer_check.LABEL_UNCLEAR):
-        # An answer with something else in it, or no clear reading: ask again, in
-        # the words this carrier already uses. Nothing is saved.
-        rearmed = _rearm_task_question(intent_service, session_id, user_id, pending_offer)
-        logger.info(
-            "reminder_task_question_answer_read_reasked",
-            session_id=session_id,
-            label=answer_label,
-            rearmed=rearmed,
-        )
-        return _task_reask("I still need to know what it's for.", rearmed)
-
-    if answer_label == reminder_answer_check.LABEL_ANSWER:
-        # The message is the answer. It binds as the router's ``none`` does, and the
-        # router is not asked on this turn.
-        consult = ArmedReplyDecision(outcome=ArmedReplyOutcome.BIND, reason="answer_read")
     else:
         consult = await classify_armed_reply(
             text,
@@ -5768,19 +5771,28 @@ async def handle_reminder_task_turn(
             session_id=session_id,
             intent_service=intent_service,
         )
-    if (
-        answer_label == reminder_answer_check.LABEL_OTHER
-        and consult.outcome is ArmedReplyOutcome.BIND
-    ):
-        # Read as something other than the answer, and the router names no command to
-        # hand it to. It is never bound as the task: ask again.
-        rearmed = _rearm_task_question(intent_service, session_id, user_id, pending_offer)
-        logger.info(
-            "reminder_task_question_other_not_bound_reasked",
-            session_id=session_id,
-            rearmed=rearmed,
-        )
-        return _task_reask("I still need to know what it's for.", rearmed)
+
+    decision = reminder_answer_check.carrier_decision(consult.outcome.value, answer_label)
+    if answer_label is not None and consult.outcome is not ArmedReplyOutcome.RELEASE:
+        if decision == reminder_answer_check.DECISION_REASK:
+            # Not read as the answer, and the router names no command to hand it to.
+            # Never bound as the task: ask again, in the words this carrier already
+            # uses. Nothing is saved.
+            rearmed = _rearm_task_question(intent_service, session_id, user_id, pending_offer)
+            logger.info(
+                "reminder_task_question_answer_check_reasked",
+                session_id=session_id,
+                label=answer_label,
+                router=consult.outcome.value,
+                rearmed=rearmed,
+            )
+            return _task_reask("I still need to know what it's for.", rearmed)
+        if consult.outcome is ArmedReplyOutcome.CONFIRM:
+            # The router was unsure and named no command; the check reads the message
+            # as the answer. It binds, as the router's ``none`` does.
+            consult = ArmedReplyDecision(
+                outcome=ArmedReplyOutcome.BIND, reason="answer_check_over_confirm"
+            )
     if consult.outcome is ArmedReplyOutcome.RELEASE:
         logger.info(
             "reminder_task_question_command_released",

@@ -10,6 +10,11 @@ messages, the message that started the reminder, or anything stored.
 
 The model decides meaning, and code decides permission (ADR-080). The label only
 chooses which existing path the carrier runs, and no path writes on the label alone.
+
+The second seam (Arch, 2026-12-30, after the first candidate missed its bar on three
+commands a one-message reader cannot tell from answers): the router's consult always
+runs beside this check, and a command the router names always wins. ``carrier_decision``
+is the whole table.
 The call does not rewrite or shorten the person's words.
 
 ``SERVED`` is False: the carrier does not make this call. It is built and tested
@@ -49,6 +54,35 @@ LABEL_UNCLEAR = "UNCLEAR"
 LABELS = (LABEL_ANSWER, LABEL_OTHER, LABEL_BOTH, LABEL_UNCLEAR)
 
 READ_TIMEOUT_SECONDS = 4.0
+
+DECISION_RELEASE = "release"
+DECISION_BIND = "bind"
+DECISION_REASK = "reask"
+ROUTER_RELEASE = "release"
+ROUTER_BIND = "bind"
+ROUTER_CONFIRM = "confirm"
+
+
+def carrier_decision(router_outcome: str, label: Optional[str]) -> str:
+    """What the reminder's task-question carrier does, from the router's consult and this
+    check's label. Arch's table (mail 01MB40YCDDP1BRFKXN7ED9EY22), the second seam:
+
+    - a command the router names (RELEASE) always releases, whatever the label;
+    - with no label (the check is off, or it failed) every row is today's path: the
+      router's ``none`` binds, and its unsure reading (CONFIRM) asks again;
+    - ANSWER binds, also over the router's unsure reading: the one bind the check adds;
+    - OTHER, BOTH and UNCLEAR ask again: the one bind the check removes is the router's
+      ``none`` on a message the check does not read as the answer.
+
+    A command is never bound on the label alone, and no cell writes anything."""
+    if router_outcome == ROUTER_RELEASE:
+        return DECISION_RELEASE
+    if label is None:
+        return DECISION_BIND if router_outcome == ROUTER_BIND else DECISION_REASK
+    if label == LABEL_ANSWER:
+        return DECISION_BIND
+    return DECISION_REASK
+
 
 REMINDER_ANSWER_SYSTEM_PROMPT = (
     "An assistant asked a person what they want to be reminded about. You are given "
@@ -150,6 +184,9 @@ async def read_reminder_answer(
 
 
 __all__ = (
+    "DECISION_BIND",
+    "DECISION_REASK",
+    "DECISION_RELEASE",
     "LABELS",
     "LABEL_ANSWER",
     "LABEL_BOTH",
@@ -161,6 +198,7 @@ __all__ = (
     "SERVED",
     "TASK_TYPE",
     "build_prompt",
+    "carrier_decision",
     "parse_label",
     "read_reminder_answer",
 )

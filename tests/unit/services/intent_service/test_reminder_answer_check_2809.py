@@ -29,7 +29,6 @@ import structlog
 from services.ethics.output_filter import Profile, profile_for
 from services.intent_service import inversion_router as ir
 from services.intent_service import reminder_answer_check as rar
-from services.intent_service import todo_handlers
 from services.intent_service.inversion_router import RoutingDecision
 from services.intent_service.soft_invocation import WorkflowOfferService
 from services.intent_service.todo_handlers import (
@@ -268,7 +267,69 @@ def test_it_is_not_served():
     assert rar.SERVED is False
 
 
+# --- the carrier table (Arch's second seam, mail 01MB40YCDDP1BRFKXN7ED9EY22) ----------
+
+ROUTER_OUTCOMES = (rar.ROUTER_RELEASE, rar.ROUTER_BIND, rar.ROUTER_CONFIRM)
+TABLE = {
+    # router says:      ANSWER,               OTHER,                BOTH,                 UNCLEAR,              no label
+    rar.ROUTER_RELEASE: ("release", "release", "release", "release", "release"),
+    rar.ROUTER_BIND: ("bind", "reask", "reask", "reask", "bind"),
+    rar.ROUTER_CONFIRM: ("bind", "reask", "reask", "reask", "reask"),
+}
+LABEL_COLUMNS = (rar.LABEL_ANSWER, rar.LABEL_OTHER, rar.LABEL_BOTH, rar.LABEL_UNCLEAR, None)
+CELLS = [
+    (router, label, TABLE[router][i])
+    for router in ROUTER_OUTCOMES
+    for i, label in enumerate(LABEL_COLUMNS)
+]
+
+
+@pytest.mark.parametrize("router,label,expected", CELLS)
+def test_the_decision_table_is_archs_fifteen_cells(router, label, expected):
+    assert rar.carrier_decision(router, label) == expected
+
+
+def test_a_command_the_router_names_is_never_bound_whatever_the_label():
+    for label in LABEL_COLUMNS:
+        assert rar.carrier_decision(rar.ROUTER_RELEASE, label) == rar.DECISION_RELEASE
+
+
+def test_with_no_label_every_row_is_todays_path():
+    assert rar.carrier_decision(rar.ROUTER_RELEASE, None) == rar.DECISION_RELEASE
+    assert rar.carrier_decision(rar.ROUTER_BIND, None) == rar.DECISION_BIND
+    assert rar.carrier_decision(rar.ROUTER_CONFIRM, None) == rar.DECISION_REASK
+
+
+def test_the_check_adds_one_bind_and_removes_one():
+    """Against the no-label column: ANSWER over the router's unsure reading is the bind it
+    adds; the router's ``none`` on a message not read as the answer is the bind it removes."""
+    added = [
+        (router, label)
+        for router, label, decision in CELLS
+        if decision == "bind" and rar.carrier_decision(router, None) != "bind"
+    ]
+    removed = [
+        (router, label)
+        for router, label, decision in CELLS
+        if decision != "bind" and rar.carrier_decision(router, None) == "bind"
+    ]
+    assert added == [(rar.ROUTER_CONFIRM, rar.LABEL_ANSWER)]
+    assert removed == [
+        (rar.ROUTER_BIND, rar.LABEL_OTHER),
+        (rar.ROUTER_BIND, rar.LABEL_BOTH),
+        (rar.ROUTER_BIND, rar.LABEL_UNCLEAR),
+    ]
+
+
 # --- the carrier ----------------------------------------------------------------------
+
+ROUTER_DECISIONS = {
+    rar.ROUTER_RELEASE: RoutingDecision(
+        outcome="operation", operation="create_todo", confidence=1.0
+    ),
+    rar.ROUTER_BIND: RoutingDecision(outcome="none"),
+    rar.ROUTER_CONFIRM: RoutingDecision(outcome="clarify"),
+}
 
 
 def _service(llm=None):
@@ -307,6 +368,16 @@ def _bound_task(service, session_id):
 REASK = f"No reminder has been saved yet — I still need to know what it's for. {_TASK_REASK_TAIL}"
 
 
+def _what_the_carrier_did(service, result, session_id):
+    if result is None:
+        return "release"
+    if result["message"] == REASK:
+        assert _bound_task(service, session_id) is None
+        return "reask"
+    assert _bound_task(service, session_id) == "buy milk"
+    return "bind"
+
+
 @pytest.mark.asyncio
 async def test_while_not_served_the_carrier_never_makes_the_call(monkeypatch):
     """Bar row 2-H: today's path, with the model client untouched."""
@@ -324,72 +395,79 @@ async def test_while_not_served_the_carrier_never_makes_the_call(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_answer_binds_and_the_router_is_not_asked(monkeypatch):
+@pytest.mark.parametrize("router", ROUTER_OUTCOMES)
+async def test_while_not_served_each_router_outcome_is_todays_path(monkeypatch, router):
+    calls = []
+    _route_returns(monkeypatch, ROUTER_DECISIONS[router], calls)
+    service = _service(_llm(_reply(rar.LABEL_ANSWER)))
+    result = await _turn(service, "buy milk", f"s-2809-off-{router}")
+    assert _what_the_carrier_did(service, result, f"s-2809-off-{router}") == TABLE[router][4]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("router,label,expected", CELLS)
+async def test_the_carrier_follows_the_table_in_every_cell(monkeypatch, router, label, expected):
+    """All fifteen cells through the real carrier: the router always runs, and the label
+    only moves the two rows where the router named no command."""
     monkeypatch.setattr(rar, "SERVED", True)
     calls = []
-    # The router would release this as a command (the fault behind issue 2780).
-    _route_returns(
-        monkeypatch,
-        RoutingDecision(outcome="operation", operation="create_todo", confidence=1.0),
-        calls,
-    )
+    _route_returns(monkeypatch, ROUTER_DECISIONS[router], calls)
+    llm = _llm(_reply(label)) if label is not None else _llm(raises=RuntimeError("down"))
+    service = _service(llm)
+    session_id = f"s-2809-{router}-{label}"
+
+    result = await _turn(service, "buy milk", session_id)
+
+    assert calls == ["buy milk"]  # the router is asked on every turn
+    assert llm.complete.await_count == 1  # and so is the check, once
+    assert _what_the_carrier_did(service, result, session_id) == expected
+    assert rar.carrier_decision(router, label) == expected
+
+
+@pytest.mark.asyncio
+async def test_a_command_read_as_an_answer_is_released_not_bound(monkeypatch):
+    """The first candidate's miss (bar row 2-B): the check read "add a to-do to ..." as
+    the answer. The router names it a command, so it is released, and nothing is bound."""
+    monkeypatch.setattr(rar, "SERVED", True)
+    calls = []
+    _route_returns(monkeypatch, ROUTER_DECISIONS[rar.ROUTER_RELEASE], calls)
     service = _service(_llm(_reply(rar.LABEL_ANSWER)))
 
-    result = await _turn(service, "buy milk", "s-2809-answer")
+    result = await _turn(service, "add a to-do to feed the cat", "s-2809-command")
 
-    assert calls == []
+    assert result is None
+    assert calls == ["add a to-do to feed the cat"]
+    assert service.workflow_offer_service.peek_pending_offer("s-2809-command") is None
+
+
+@pytest.mark.asyncio
+async def test_an_answer_the_router_was_unsure_of_now_binds(monkeypatch):
+    """The gain (issue 2780): today the router's unsure reading asks again."""
+    monkeypatch.setattr(rar, "SERVED", True)
+    calls = []
+    _route_returns(monkeypatch, ROUTER_DECISIONS[rar.ROUTER_CONFIRM], calls)
+    service = _service(_llm(_reply(rar.LABEL_ANSWER)))
+
+    result = await _turn(service, "buy milk", "s-2809-gain")
+
     assert "**buy milk**" in result["message"]
-    assert _bound_task(service, "s-2809-answer") == "buy milk"
+    assert _bound_task(service, "s-2809-gain") == "buy milk"
     # Nothing is saved on the label: the carrier chains to the time question.
     assert result["intent_data"].get("reminder_saved") is not True
 
 
 @pytest.mark.asyncio
-async def test_other_with_a_command_releases_as_today(monkeypatch):
-    monkeypatch.setattr(rar, "SERVED", True)
-    calls = []
-    _route_returns(
-        monkeypatch,
-        RoutingDecision(outcome="operation", operation="list_todos_query", confidence=0.95),
-        calls,
-    )
-    service = _service(_llm(_reply(rar.LABEL_OTHER)))
-
-    result = await _turn(service, "show my to-dos", "s-2809-other-release")
-
-    assert result is None  # released to normal routing
-    assert calls == ["show my to-dos"]
-    assert _bound_task(service, "s-2809-other-release") is None
-
-
-@pytest.mark.asyncio
-async def test_other_is_never_bound_even_when_the_router_names_no_command(monkeypatch):
+async def test_a_reply_that_is_not_the_answer_is_no_longer_bound(monkeypatch):
     """The fault behind issue 2782: a conversational reply stored as the task."""
     monkeypatch.setattr(rar, "SERVED", True)
     calls = []
-    _route_returns(monkeypatch, RoutingDecision(outcome="none"), calls)
+    _route_returns(monkeypatch, ROUTER_DECISIONS[rar.ROUTER_BIND], calls)
     service = _service(_llm(_reply(rar.LABEL_OTHER)))
 
-    result = await _turn(service, "hmm, let me think", "s-2809-other-none")
+    result = await _turn(service, "hmm, let me think", "s-2809-other")
 
-    assert calls == ["hmm, let me think"]
     assert result["message"] == REASK
-    assert _bound_task(service, "s-2809-other-none") is None
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("label", [rar.LABEL_BOTH, rar.LABEL_UNCLEAR])
-async def test_both_and_unclear_ask_again_without_the_router(monkeypatch, label):
-    monkeypatch.setattr(rar, "SERVED", True)
-    calls = []
-    _route_returns(monkeypatch, RoutingDecision(outcome="none"), calls)
-    service = _service(_llm(_reply(label)))
-
-    result = await _turn(service, "call mom, and what's on my list", "s-2809-reask")
-
-    assert calls == []
-    assert result["message"] == REASK
-    assert _bound_task(service, "s-2809-reask") is None
+    assert _bound_task(service, "s-2809-other") is None
 
 
 @pytest.mark.asyncio
@@ -398,11 +476,12 @@ async def test_both_and_unclear_ask_again_without_the_router(monkeypatch, label)
     [
         _llm(raises=RuntimeError("down")),
         _llm(raises=LLMKeyRequiredError("no key")),
+        _llm(raises=SpendCapReached("cap")),
         _llm("not a label"),
         None,
     ],
 )
-async def test_a_failed_read_runs_todays_path_unchanged(monkeypatch, llm):
+async def test_a_failed_check_runs_todays_path_unchanged(monkeypatch, llm):
     monkeypatch.setattr(rar, "SERVED", True)
     calls = []
     _route_returns(monkeypatch, RoutingDecision(outcome="none"), calls)
@@ -417,7 +496,7 @@ async def test_a_failed_read_runs_todays_path_unchanged(monkeypatch, llm):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("message", ["never mind", "no", "what do you mean?"])
-async def test_declines_and_questions_are_handled_before_the_call(monkeypatch, message):
+async def test_declines_and_questions_are_handled_before_either_call(monkeypatch, message):
     """Bar row 2-C: the short non-answers reach today's code paths, not the model."""
     monkeypatch.setattr(rar, "SERVED", True)
     llm = _llm(_reply(rar.LABEL_ANSWER))
@@ -432,13 +511,44 @@ async def test_declines_and_questions_are_handled_before_the_call(monkeypatch, m
     assert calls == []
 
 
-def test_the_carrier_sends_the_fixed_question_never_the_stored_one():
-    """The armed record's ``question`` is what was shown; the call takes the constant."""
-    import inspect
+@pytest.mark.asyncio
+async def test_the_check_is_sent_the_fixed_question_never_the_persons_first_message(monkeypatch):
+    """The armed record holds the message that started the reminder ("check the oven")
+    and the question as shown. The check gets the constant and this turn's message only."""
+    monkeypatch.setattr(rar, "SERVED", True)
+    _route_returns(monkeypatch, RoutingDecision(outcome="none"), [])
+    llm = _llm(_reply(rar.LABEL_ANSWER))
 
-    source = inspect.getsource(todo_handlers.handle_reminder_task_turn)
-    call = source[source.index("read_reminder_answer(") :]
-    call = call[: call.index(")\n        answer_label")]
-    assert "REMINDER_TASK_ASK" in call
-    assert "pending_offer" not in call
-    assert "original_message" not in call
+    await _turn(_service(llm), "buy milk", "s-2809-sent")
+
+    kwargs = llm.complete.await_args.kwargs
+    assert (
+        kwargs["prompt"] == f"Assistant's question: {REMINDER_TASK_ASK}\nPerson's message: buy milk"
+    )
+    assert "check the oven" not in kwargs["prompt"] and "check the oven" not in kwargs["system"]
+
+
+@pytest.mark.asyncio
+async def test_the_two_calls_run_together_not_one_after_the_other(monkeypatch):
+    """Arch: the added time on a turn is how far the check runs past the router, so they
+    must overlap. Each stub waits for the other to have started."""
+    monkeypatch.setattr(rar, "SERVED", True)
+    router_started, check_started = asyncio.Event(), asyncio.Event()
+
+    async def _route(message, session_state=None, **kwargs):
+        router_started.set()
+        await asyncio.wait_for(check_started.wait(), timeout=2)
+        return RoutingDecision(outcome="none")
+
+    async def _complete(**kwargs):
+        check_started.set()
+        await asyncio.wait_for(router_started.wait(), timeout=2)
+        return _reply(rar.LABEL_ANSWER)
+
+    monkeypatch.setattr(ir, "route", _route)
+    service = _service(SimpleNamespace(complete=_complete))
+
+    result = await _turn(service, "buy milk", "s-2809-together")
+
+    assert _bound_task(service, "s-2809-together") == "buy milk"
+    assert "**buy milk**" in result["message"]
