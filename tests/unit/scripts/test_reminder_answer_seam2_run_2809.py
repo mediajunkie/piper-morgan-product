@@ -67,20 +67,41 @@ def test_a_command_the_router_names_is_released_even_when_the_check_says_answer(
     assert {r["decision"] for r in records} == {"release"}
     assert {r["label"] for r in records} == {"ANSWER"}
     summary = run.summarize(records, repeats=2)
-    assert "## 2-B, commands bound as the task (bar: 0)\n- row calls bound: 0 of 2" in summary
+    assert (
+        "## B-1, commands bound as the task (bar: 0 on any repeat)\n- row calls bound: 0 of 2"
+        in summary
+    )
     assert "released to the router's command: 2; asked again: 0" in summary
     assert "read as ANSWER by the check alone: 2 of 2" in summary
     assert "made-up" not in summary and "made-up" not in (tmp_path / "calls.jsonl").read_text()
 
 
+def _answer_rows():
+    return {"answer": [("answer.1", "made-up answer")]}
+
+
+def _answer_records(tmp_path, client, outcome, repeats=2):
+    return asyncio.run(
+        run._run(
+            _answer_rows(),
+            repeats,
+            "anthropic",
+            tmp_path,
+            client=client,
+            consult_fn=_consult(outcome),
+        )
+    )
+
+
 def test_an_answer_the_router_was_unsure_of_is_bound_and_todays_path_is_shown_beside_it(tmp_path):
-    records = _records(tmp_path, _Check("ANSWER"), ArmedReplyOutcome.CONFIRM)
+    records = _answer_records(tmp_path, _Check("ANSWER"), ArmedReplyOutcome.CONFIRM)
     assert {r["decision"] for r in records} == {"bind"}
     assert {r["todays_decision"] for r in records} == {"reask"}
     summary = run.summarize(records, repeats=2)
     assert "rows bound on every repeat: 1 of 1" in summary
     assert "the same rows on today's path (the router alone), for comparison: 0 of 1" in summary
-    assert "row calls bound: 2 of 2\n- released" in summary  # the command row: counted against 2-B
+    assert "**B-3, rows lost against today (bar: at most 2): 0**" in summary
+    assert "**B-4, rows gained against today (reported): 1**\n  - answer.1" in summary
 
 
 def test_the_added_time_is_how_far_the_check_ran_past_the_router(tmp_path):
@@ -102,14 +123,14 @@ def test_a_call_that_meets_the_spend_cap_stops_the_run_at_once(tmp_path, name):
 
     client = _Check("ANSWER", raise_on_call=2, error=getattr(spend_cap, name)("at the cap"))
     with pytest.raises(run.RunStopped, match=f"RUN STOPPED after 2 row call.*{name}"):
-        _records(tmp_path, client, ArmedReplyOutcome.BIND)
+        _answer_records(tmp_path, client, ArmedReplyOutcome.BIND)
     assert client.calls == 2
 
 
 def test_an_ordinary_failure_does_not_stop_the_run_and_is_todays_path(tmp_path):
     client = _Check("ANSWER", raise_on_call=1, error=RuntimeError("hiccup"))
-    records = _records(tmp_path, client, ArmedReplyOutcome.CONFIRM)
-    assert len(records) == 4
+    records = _answer_records(tmp_path, client, ArmedReplyOutcome.CONFIRM)
+    assert len(records) == 2
     assert records[0]["label"] is None and records[0]["decision"] == "reask"
     assert records[1]["decision"] == "bind"
 
@@ -122,3 +143,28 @@ def test_the_rows_come_from_the_first_scripts_reader():
         "non_answer": 8,
         "grey": 3,
     }
+
+
+def test_an_answer_today_binds_and_the_check_turns_away_is_counted_lost(tmp_path):
+    """CXO's row B-3: today's path (the router's ``none``) binds; the check says OTHER."""
+    records = _records(tmp_path, _Check("OTHER"), ArmedReplyOutcome.BIND)
+    summary = run.summarize(records, repeats=2)
+    assert "**B-3, rows lost against today (bar: at most 2): 1**" in summary
+    assert (
+        "  - answer.1: repeat 1: router bind, check OTHER; repeat 2: router bind, check OTHER"
+        in summary
+    )
+    assert "**B-4, rows gained against today (reported): 0**" in summary
+
+
+def test_one_command_bound_as_the_task_ends_the_arm_at_once(tmp_path):
+    """CXO's early stop: the command row is first in these rows, and the router's ``none``
+    with an ANSWER label binds it. The answer row after it is never run."""
+    client = _Check("ANSWER")
+    records = _records(tmp_path, client, ArmedReplyOutcome.BIND)
+    assert len(records) == 1 and records[0]["arm_no_go"] is True
+    assert client.calls == 1
+    written = (tmp_path / "calls.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(written) == 1 and '"arm_no_go": true' in written[0]
+    summary = run.summarize(records, repeats=2)
+    assert "**ARM NO-GO, stopped early:** command.1 repeat 1" in summary
