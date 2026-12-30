@@ -2002,7 +2002,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2205	CLOSED	MVP	Beta Blockers - Hard Gates Only	A new user's first 'Create an issue' goes to an auto-picked oldest repo (issues disabled) and fails with 'GitHub didn't confirm it'	bug,close:pins-only		COMPLETED
 2206	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Setup wizard: 'Connect Your AI' offers an optional Notion key, while Slack and Calendar are 'later in Settings'	UX,owner:ppm		
 2207	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	repo_clarification resolves a bare repo name under the OFFER's stored principal when the turn has none (the fallback ruled out for the milestone pick in 2199)	owner:ppm		
-2208	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Learned-pattern execute route reports a failed action as success (status error is counted as success)	bug,owner:ppm		
+2208	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Learned-pattern execute route reports a failed action as success (status error is counted as success)	bug,owner:ppm		COMPLETED
 2209	OPEN	Production	PUB - Public Beta	Naming a milestone the account doesn't have gets another milestone's issues, with no word that it isn't there	UX,owner:ppm		
 2210	CLOSED	Production		TEST: tests/web/test_smoke_static.py::test_template_renders fails on main (Jinja2Templates not initialized in app state)	testing		COMPLETED
 2211	OPEN	Production	PROD-TECHDEBT - General Cleanup	Delete dead floor door _handle_guidance_via_floor (no callers) and correct the door-count comments	owner:ppm		
