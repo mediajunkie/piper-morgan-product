@@ -370,7 +370,6 @@ class TestArchsGuardOverEveryMarkedRaise:
             "web/api/routes/artifacts.py": 3,
             "web/api/routes/auth.py": 12,  # +2, issue 2646: the sign-in limit's 429 and 503
             "web/api/routes/conversations.py": 7,
-            "web/api/routes/documents.py": 7,  # +2, issue 2547: the spending-limit lines
             "web/api/routes/feedback.py": 1,
             "web/api/routes/files.py": 8,  # issue 2443: the type and extension refusals are one
             # Issue 2135: "What Piper may do" could not be read (1) or turned off (2). Both

@@ -536,35 +536,3 @@ def test_the_classifier_still_wraps_every_failure_which_is_why_the_mark_is_read(
 
     source = inspect.getsource(IntentClassifier.classify)
     assert "raise IntentClassificationFailedError(" in source
-
-
-# --- (4) a document route ---------------------------------------------------------------
-
-
-def test_a_document_request_stopped_by_the_limit_gets_the_line_not_a_500():
-    from web.api.routes import documents
-
-    refused = sc.AccountSpendCapReached("internal text", part_way=False)
-    http = documents._spend_refusal_http(refused, USER_ID)
-    assert (http.status_code, http.detail) == (403, CAP_FIRST)
-    unreadable = sc.AccountSpendUnreadable("internal text", part_way=False)
-    http = documents._spend_refusal_http(unreadable, USER_ID)
-    assert (http.status_code, http.detail) == (503, UNREADABLE_FIRST)
-
-
-def test_every_document_route_that_binds_a_key_maps_the_refusal():
-    import re
-    from pathlib import Path
-
-    source = Path(documents_path()).read_text()
-    binds = len(re.findall(r"with request_api_key\(", source))
-    maps = len(
-        re.findall(r"except \(SpendCapReached, SpendCapUncounted\) as spend_refusal:", source)
-    )
-    assert binds == maps == 6
-
-
-def documents_path():
-    from web.api.routes import documents
-
-    return documents.__file__

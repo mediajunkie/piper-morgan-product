@@ -221,7 +221,9 @@ def test_every_slash_command_reply_goes_through_the_slack_converter():
         ("services/intent_service/conversation_context.py", 1),
         ("services/intent_service/snapshot_assembly.py", 1),
         ("services/intent_service/dropped_confirm.py", 1),
-        ("services/intent_service/document_handlers.py", 2),
+        # 1 since issue 2819: the second reader was handle_reference_in_conversation,
+        # deleted with its route.
+        ("services/intent_service/document_handlers.py", 1),
         ("web/api/routes/artifacts.py", 1),
     ],
 )

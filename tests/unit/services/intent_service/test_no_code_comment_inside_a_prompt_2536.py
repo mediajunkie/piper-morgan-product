@@ -50,10 +50,12 @@ def test_the_two_removed_comments_are_gone_and_the_slices_stay():
     assert "# Limit document content" not in src
     # Issue 2541 replaced the question prompt's 4,000-character slice: a question now
     # reads the first PIECE of the file (the length-only splitter the summary uses), so
-    # this pin follows it. The other prompt's 3,000-character slice is unchanged.
+    # this pin follows it. The other prompt, with its 3,000-character slice, went with
+    # its handler (handle_reference_in_conversation, issue 2819), so its slice is no
+    # longer pinned as present; it must not come back with a comment either.
     assert "{text_content[:4000]}" not in src
     assert "pieces = split_pieces(text_content)" in src and "content = pieces[0]" in src
-    assert "{text_content[:3000]}\n" in src
+    assert "{text_content[:3000]}" not in src
 
 
 def test_the_check_sees_the_shape_it_guards_against():

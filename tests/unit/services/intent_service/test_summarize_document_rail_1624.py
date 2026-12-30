@@ -216,16 +216,6 @@ def _boundary_patches(
 
 
 class TestSummarizeDocumentDispatch:
-    def test_rest_and_rail_share_the_same_function(self):
-        """Option A's definition: the chat handler calls the SAME code path the
-        working REST endpoint uses. Identity, not similarity."""
-        from services.intent_service import document_handlers
-        from web.api.routes import documents as rest_documents
-
-        assert (
-            rest_documents.handle_summarize_document is document_handlers.handle_summarize_document
-        )
-
     @pytest.mark.asyncio
     async def test_resolved_document_is_summarized_via_the_rest_path(self):
         p1, p2, p3, p4, resolver_cls, analyze = _boundary_patches()
