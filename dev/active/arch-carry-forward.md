@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30 07:35
+last_updated: 2026-12-30 09:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -41,10 +41,12 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 ## Lesson 12-29
 - **A trace for one question can find a bigger one:** CXO asked whether a card was reachable; the same trace showed a code write on a substring (2909). Follow the data to its write before answering the narrow question.
 
-## Since 12-29 close
-- Post-close items (2909 correction, CIO memory checks HOLD, PASS, landing check) logged in the 12-30 START entry. HOST's own landing check on 4025f1e3e1 clean (01MB2V4DBT, cc).
-- 12-30 07:09: 2891 SERVED on beta (51c3a64e14, d2891dropprofiles; Promotion 128). Hold over.
-- 2819 landed 884fb00f34 and 2902 landed 42a539d95d: landing checks posted (both clean); Tests verdicts to confirm on each issue.
-- 2909a: Arch-Review PASS 01MB3QJEDN (on Lead's whole-tree rc 0); landing check when it lands, diff vs d6e83de31b.
-- Names-only count lines: Arch 01MB3QK8PY (drop 1; line 3 IS DISTINCT FROM); HOST Custody-Read 01MB3QXA49.
-- 2611 row 2 (CIO allowlist narrowing): review the branch cio/2611-narrow-allow when sent.
+## 12-30 state (as of 09:30)
+- Beta serves 4ddef50bc7 (2891's migration, plus 2819, 2902 and 2909a); CXO accepted the served rows. Sprint 5 goal 2 is met (2465, 2554, 2553 closed); ADR-087 is on main.
+- **2809 (goal 1):** my Arch-Review carries to lead/2809 b4ddc2175e (01MB3YVQTH). HOST's GO for run 2 (Anthropic, 438 calls) is given; run 3 (OpenAI) follows. CXO judges against the bar. Landing check: against the tip that ran. 2810 follows (owner:lead); Lead's checkpoint is Mon 01-04.
+- **2912:** Rule 0 ruled (decisions.log); the card family plus the /execute and /feedback routes go, if the sweep is clean. I review Lead's branch (it rides 2909b).
+- **2909b:** I review Lead's branch (write removal plus the Rule 0 cuts); it must land before 2905.
+- **find_decisions:** Rule 0 cut ruled; PPM agreed. It rides a later documents change.
+- **2534 question half:** ruled; it builds on D3 retrieval (a D3b follow-on).
+- **2161:** I review the notice-table migration when Lead builds it (sprint 6).
+- Lessons 12-30: a number I cite gets its unit (36 and 42 were calls, not answers); grep a prompt for its sample's rows; a waiting row names `asked:`; agents are they/them in mail.

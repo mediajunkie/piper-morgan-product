@@ -2686,3 +2686,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2918	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Failure alert for the public-beta host: extend the health watch beyond alpha, repeat the forced-failure check, name who is told (PDR-009 G7)	owner:host		
 2919	OPEN	Production	PROD-HONESTY - Failed Reads Say So	A public known-issues line: what doesn't work yet, said where people see it, re-read each beta wave (PDR-009 line 41)	owner:cxo		
 2920	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Chat page on a phone and tablet: card clipped 8 px, main area scrolls sideways; two text sizes under the bar (epic 2591)	UX,owner:lead		
+2921	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Personality page on a small phone: help bubbles run off the screen at 360 px; option rows under 44 px (epic 2591)	UX,owner:lead		
+2922	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Create-account page on a phone: the step bar is wider than the screen and the page scrolls sideways (epic 2591)	UX,owner:lead		
