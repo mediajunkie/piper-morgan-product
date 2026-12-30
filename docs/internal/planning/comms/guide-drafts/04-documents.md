@@ -5,7 +5,7 @@ You can give Piper a document and then ask about it.
 
 ## Upload a document
 
-Open the Files page from the menu. Upload your file there. It shows in the list. [check 4.2]
+Open Documents from the menu. Click "+ Add a document" and choose your file. It shows in the list. [check 4.2]
 
 ## Ask about it
 
@@ -19,7 +19,7 @@ Piper reads only part of a long document. For a question, Piper reads about the 
 
 | Mark | Claim | Checked on beta |
 |---|---|---|
-| 4.1 | Empty Files page wording | not yet |
+| 4.1 | Empty Documents page wording | not yet |
 | 4.2 | Upload, shows in list | not yet |
 | 4.3 | Summary | not yet |
 | 4.4 | Question answered; partial-read line | not yet |
