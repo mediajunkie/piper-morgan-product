@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-29 21:30
+last_updated: 2026-12-29 22:00
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -40,3 +40,8 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## Lesson 12-29
 - **A trace for one question can find a bigger one:** CXO asked whether a card was reachable; the same trace showed a code write on a substring (2909). Follow the data to its write before answering the narrow question.
+
+## After the 12-29 day close (to log at 12-30 START, since the 12-29 log is closed)
+- Mail read after close: CXO 01MB2PZ3DY and PPM 01MB2Q1VPQ (both said yes to the seat export, cc), and Lead 01MB2QD7D6 (no export ask; the auto-apply write can't fire from chat; the card can show 50%).
+- **My error, corrected:** I filed 2909 saying "more detail" auto-applies at 0.9. That rule is in uncalled methods (analyze_response, analyze_feedback); chat calls only analyze_message (capped at 0.7). I also called owner_inventory's export "exported", but it's script-only. Fixed: a correction note at the head of the 2909 body; a decisions.log CORRECTION line; mail **01MB2QMKGF7ZVG5H4XR7J5GZ29**. Ruling stands; Rule 0 lets the uncalled methods ride 2909 after a sweep. Row 6 becomes a store-layer pin, not a served row.
+- **Lesson:** before citing a rule as live, open the method it sits in and grep its callers. The same as "open the function a claim names" (12-26), missed again.
