@@ -4,9 +4,9 @@ Rewritten 21:00 PST 2026-12-29. The session log is the record: dev/2026/12/29/20
 
 ## Do first, in this order
 
-1. **2809's run (sprint 5 goal 1).** `lead/2809` at 10b78f3628 (tree lead-2732), built, not served. PLANNED 01MB3XP37T8AW7XKN1Y5SMRNKZ. It waits on HOST's read of the branch and GO, Arch's review and CXO's two answers. On HOST's GO: check the tree equals the tip, run the 3-call ledger check, send ACTUAL to HOST, then the two full arms, each on HOST's word. Results against CXO's bar go back through Exec. No rerun, no row changed after a result.
-2. **2810 (goal 1, second call).** Not started. Build the reader in `run_create_todo_workflow` per Arch's seam note, the dated sample with CXO, HOST's custody read, a priced run. **On Mon 2027-01-04 say whether its run fits before 01-07.**
-3. **2473**: answer Exec (01MB3VXHNJ6NKNKD760HCDP6YT): what could still use each old Google client, from code and settings names only.
+1. **2809 (goal 1, first call): run 2 MISSED the bar on row 2-B (three commands read as answers, 6 of 6); NO-GO on Anthropic.** ACTUAL 01MB404BDG1GSDQAY8FEDJ6F8F. Run 3 (OpenAI) only on HOST's GO and CXO's word. No rerun and no prompt change. The lever is Arch's ruling. `lead/2809` at b4ddc2175e, tree lead-2732: keep that tree at that tip until run 3 is settled.
+2. **2810 (goal 1, second call): built on `lead/2810` at ddc3348655 (tree lead-2730), not served.** Kickoff 01MB405HV42M6CWMGZDH8F59Z7. Next of mine: the run's script, then the PLANNED with a real price once the sample is committed and HOST has read custody. **On Mon 2027-01-04 say whether its run fits before 01-07.**
+3. **2473**: answered (01MB3YKGT6ZG43PMP72700FQ8V, 01MB405T9C7NQV1J7GNTK9HB6T); waits on xian's two hosted reads through Exec. **Goal 3's phone defects, mine: 2922 (create-account step bar), 2920 (chat page), 2921 (Personality page).** Each needs a browser at phone width.
 4. **2683's free trace**, then **2909 (b) with 2912 riding it** (`lead/2909b` at 657515eed7), then the two count lines (Arch 01MB3QK8PYM88PDEE0FRHNV7Y8, HOST 01MB3QXA49DNAGB0DRQ64Z1TB3), then 2914 (CXO's words are on the issue; confirm 12,000 characters and eight pieces in the code first; trace whether pasted text is kept).
 5. Then 2904, 2905, 2906, 2903; sprint 6 candidates 2161, 2913, 2910, 2911.
 6. **From 12-31, the first log entry of the day names each sprint goal with a step of mine and says whether it moved the day before** (my change after the mini-retro, 01MB3V4X1B55AQH2WVV56G2T2S).
