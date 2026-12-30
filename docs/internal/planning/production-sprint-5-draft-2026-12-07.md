@@ -30,7 +30,7 @@
    - Lead's first act is the census and the child issues; the size is confirmed the same day.
    - **Census done, children filed (12-24, Lead 01MAN6YSDN; Arch's rulings 01MAN73QGN):** 2813 (migration), 2814 (every upload and saved output writes its record), 2815 (dead code), 2816 (delete follows the file), 2818 (CXO's one-word census), all Sprint 5. Off the goal: 2817 (artifacts owner key) and 2819 (the six documents routes, PPM's call later). The size holds: D1 a week, D2 two to three days. Beta has no index collection (HOST), so no old chunks need a backfill. *(PPM `15:55`.)* Sprint 6 cost of moving D3a: 2465's fix is re-checked against the new collection. *(Lead 01MAMR2FND, `11:22`.)*
 3. **Work that isn't Lead's days:**
-   - https://github.com/mediajunkie/piper-morgan-product/issues/2611 (narrowing the agents' permissions; CIO and HOST);
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2611 (narrowing the agents' permissions; CIO and HOST) ✅ CLOSED 12-30 08:24 PT on row 2, board Done (CIO's close comment 8227250025); the seats' local files moved to 2917 (Ongoing, no sprint). *(PPM `08:29`.)*;
    - https://github.com/mediajunkie/piper-morgan-product/issues/2591 (CXO's phone and tablet inventory, with Web; no build).
 
 ### Only if xian does his part (not goals)
