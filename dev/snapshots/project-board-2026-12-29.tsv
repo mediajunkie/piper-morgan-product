@@ -2668,3 +2668,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2898	CLOSED	Production	PROD-CONVO - Conversation Reliability	A conversation's sidebar title drops underscores and stars inside words (a_b_c becomes abc)	owner:lead		COMPLETED
 2901	OPEN	Production	PROD-INFRA - Infra & Security Hardening	PM-number CLI commands read a CSV that was dropped; the JSON beside it has no code reader	owner:lead		
 2902	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Personality page says it customizes replies; none of its four settings is used yet: say so on the page (copy only, 1735's first slice)	owner:lead		
+2900	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Show-issue asked with its comments silently leaves the comments out	UX,owner:lead		
