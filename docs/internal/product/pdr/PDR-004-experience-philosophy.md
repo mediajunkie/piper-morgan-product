@@ -52,6 +52,7 @@ Guided workflows activate only when the user chooses to enter them. Piper offers
 - Onboarding is an offer, not a capture: "I can walk you through setting up your workspace — want to do that now, or would you rather just dive in?"
 - If the user declines, the workflow never activates and Piper handles whatever the user actually wanted to talk about
 - Contextual suggestions for unconfigured integrations are throttled: maximum 1 per session, stop entirely after 3 declined across sessions
+  - *Reading (CXO 12-30, 01MB418BTG; recorded by PPM `09:59`):* this throttle covers **unprompted** suggestions. It does not cover the reason a reply is incomplete ("GitHub isn't connected yet"), which the honest-degrade rule (1231) says every time. If a tester reports being nagged, the reason and the invitation get split, and only the invitation is throttled.
 - Future guided workflows must follow the offer-first pattern unless there is a specific, documented exception approved by PM
 
 **What this means in practice:** A new user's first interaction with Piper is a welcome that offers help, not a wizard that demands answers. Piper works (with reduced capability) even if the user never configures anything. The user discovers Piper's depth by experiencing it, not by being forced through a setup flow.
@@ -212,6 +213,7 @@ and the question of its standing surfaced.
 | 2026-03-22 | PDR-004 created, consolidating all four principles into single product decision record |
 | 2026-07-30 | **Amendment A PROPOSED (CXO)** — ratifies that the experience gate (DoD Layer B) binds, while keeping the rubrics as unratified CXO-owned instruments. Awaiting PPM + PM. |
 | 2026-10-23 | **Amendment A RATIFIED (xian)**, with PPM and CXO concurring. The outside tester's name was replaced by a role label in the Amendment's originating-context line (xian's scrub ruling, same day). |
+| 2026-12-30 | **Reading recorded (CXO ruling, PPM `09:59`)**: the integration-suggestion throttle covers unprompted suggestions only, not the reason a reply is incomplete (Lead's trace 01MB40Y1CA: `degrade_nudge` is a reason line, counted nowhere). No code change. |
 
 ---
 

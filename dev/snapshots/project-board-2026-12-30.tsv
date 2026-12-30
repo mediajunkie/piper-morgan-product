@@ -2248,7 +2248,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2462	OPEN	Production	PROD-CONVO - Conversation Reliability	Router: 'update project plan with new deadline' is CLARIFY 7 of 7 on main today, update_document 6 of 6 on 11-23, with no router commits between	owner:ppm		
 2463	CLOSED	Production		[UX] Status reply calls the account "pretty quiet" and the issue "the only open item" after reading only issues	UX		COMPLETED
 2464	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	[UX] GitHub settings page says "Choose which repositories Piper can access" but offers no choice	UX,owner:ppm		
-2465	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	erase_user deletes index chunks another owner still reads (shared base id)	owner:lead		
+2465	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	erase_user deletes index chunks another owner still reads (shared base id)	owner:lead		COMPLETED
 2466	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	GitHub settings, non-App install: a stale classic grant says Reconnect, which refuses; point it to the token form	owner:ppm		
 2467	CLOSED	Production		Project status with no repo leads with a GitHub refusal and offers a connect that wouldn't help	UX,owner:lead		COMPLETED
 2469	CLOSED	Production		'set the title of 7 to Fix login' reaches an unwired action (update_issue_title), not update_issue: "I didn't recognize that"			COMPLETED
@@ -2331,8 +2331,8 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2550	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V2: Learning from correction: a correction log the person can read; a repeated correction becomes a proposed, visible, undoable preference	epic,owner:arch		
 2551	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	EPIC V3: A standup that saves a check: decisions first, live not merged, whose problem and blocking marked, says what it couldn't read, commitments aging; invited on day one	epic,owner:cxo		
 2552	OPEN	Fast Follow	PROD-TRUST - Trust + Learning Continuation	EPIC V4: One cadence: Piper wakes once a day, only within what the person has granted	epic,owner:arch		
-2553	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D1: One document record: one parent record per document whatever its source; the dead code goes	epic,owner:lead		
-2554	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D2: Erase and derived data follow the document; every new store named in erase_user's plan in the change that creates it	epic,owner:lead		
+2553	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D1: One document record: one parent record per document whatever its source; the dead code goes	epic,owner:lead		COMPLETED
+2554	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D2: Erase and derived data follow the document; every new store named in erase_user's plan in the change that creates it	epic,owner:lead		COMPLETED
 2555	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D3: Uploads indexed by default, locally (D3a local embeddings, D3b ingest on upload, D3c every readable type); the reply says it indexed	epic,owner:lead		
 2556	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	EPIC D4: Associations, not buckets: documents with projects and chats, many to many, documents first; associations confer no access	epic,owner:lead		
 2557	OPEN	Fast Follow	PROD-DOCS - Documents/Files/Artifacts	EPIC D5: Search covers every document Piper holds; Notion is one source; the reply says what it searched and what it didn't	epic,owner:arch		
@@ -2388,7 +2388,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2588	CLOSED	Production	PROD-TECHDEBT - General Cleanup	ROUTERS-AT-IMPORT: mount the four lifespan-mounted API routers at import time; the route table must not change at start-up	owner:lead		COMPLETED
 2590	CLOSED	Production	PROD-DESIGN - Design, UX & Product Features	Beta sign-in page on a phone: the form renders below and to the right of the viewport, so the first screen looks blank	UX,owner:lead		COMPLETED
 2591	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	EPIC M1: Mobile and tablet: the app usable on a phone and a tablet	owner:cxo		
-2592	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] A: Settings pages on a phone and a tablet: inventory and defects (epic 2591)	UX,owner:cxo		
+2592	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] A: Settings pages on a phone and a tablet: inventory and defects (epic 2591)	UX,owner:web		
 2593	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] B: Admin pages degrade gracefully on a phone and a tablet (epic 2591, item 5)	UX,owner:cxo		
 2594	CLOSED	Production	PROD-TECHDEBT - General Cleanup	ROOT-SCAFFOLD: delete the leftover web-site scaffold at the repo root (package.json, lock file, next.config.ts)	owner:lead		COMPLETED
 2595	CLOSED	Production	PROD-TECHDEBT - General Cleanup	USAGE-CAP-FAIL-CLOSED: start-up fails if the usage-cap middleware can't register	owner:lead		COMPLETED
@@ -2407,7 +2407,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2608	CLOSED	Ongoing		WAKE-ON-DEMAND-TRIAL: a one-sprint trial of waking seats on demand (xian decides)	owner:cio		COMPLETED
 2609	OPEN	Ongoing		ONE-RECORD-PER-CHANGE: a trial of recording each change once	owner:docs		
 2610	OPEN	Production	PROD-INFRA - Infra & Security Hardening	HARDENING-BATCH: headers, the rate-limit key, prefix-matched auth exemptions (first), upload filenames, labelled third-party text	owner:host		
-2611	OPEN	Ongoing		AGENT-PERMISSIONS: narrow the agents' tool permissions for unattended runs	owner:cio		
+2611	CLOSED	Ongoing		AGENT-PERMISSIONS: narrow the agents' tool permissions for unattended runs	owner:cio		COMPLETED
 2612	CLOSED	Production	PROD-DIST - MCP Marketplace Distribution	PLUGIN-ACCURACY: the plugin README's headline and a paragraph on what leaves Piper	owner:pa		COMPLETED
 2613	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	EPIC R: Ready for outside users: Terms and legal review, backups, support, incident notice, account safety, export	owner:ppm		
 2615	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	LEARNED-SECTION: one canonical store for what Piper learns about a person (V2's first child; one migration)	owner:lead		
@@ -2583,11 +2583,11 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2806	OPEN	Production	PROD-CONVO - Conversation Reliability	Asking Piper to prioritize, learn a pattern or draft content reaches an entry that refuses ('type required') instead of helping or saying what it can do	owner:lead		
 2807	CLOSED	Production	PROD-CONVO - Conversation Reliability	After 2794: remove the answer paths for one list line holding copies with different due dates (2735 form 2, 2743's two forms)	owner:lead		COMPLETED
 2808	CLOSED	Production	PROD-CONVO - Conversation Reliability	'The overdue one' on a line with none: offer the overdue same-titled line instead ('Line 4 is the overdue one. Complete it?'), after 2794	owner:lead		COMPLETED
-2809	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-2: one small AI call reads the answer to Piper's open reminder question (build and test; xian 12-24)	owner:arch		
-2810	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-4: a second small AI call fills a to-do's title and date from the request (build and test; xian 12-24)	owner:arch		
+2809	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-2: one small AI call reads the answer to Piper's open reminder question (build and test; xian 12-24)	owner:lead		
+2810	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-4: a second small AI call fills a to-do's title and date from the request (build and test; xian 12-24)	owner:lead		
 2811	OPEN	Production	PROD-CONVO - Conversation Reliability	ROUTER-CHOICE-3-MEASURE: today's router on made-up follow-ups, with and without the previous exchange (xian 12-24; informs choice 3)	owner:arch		
 2812	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Delete TodoKnowledgeService: unreachable, and the only writer of knowledge_edges.node_metadata	owner:lead		COMPLETED
-2819	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	The six /api/v1/documents routes lose their page callers when D1 deletes the documents templates: keep (owner-scoped) or delete, per route	owner:lead		
+2819	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	The six /api/v1/documents routes lose their page callers when D1 deletes the documents templates: keep (owner-scoped) or delete, per route	owner:lead		COMPLETED
 2813	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-RECORD-MIGRATION: documents gains its kind, its upload and saved-output links and the content hash; existing documents backfilled; each reader keeps its population (D1)	owner:lead		COMPLETED
 2814	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-RECORD-WRITE: every new upload and saved output writes its document record in the same transaction (D1)	owner:lead		COMPLETED
 2815	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	DOC-DEAD-CODE: delete the unreached document code (second chunker, upload_pdf, the unfiltered readers, the domain Document classes, the two dead templates) (D1)	owner:lead		COMPLETED
@@ -2667,7 +2667,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2897	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Docs: beta guides pinned to 0.9.0.0, README capability list, briefing position block	documentation,owner:ppm		
 2898	CLOSED	Production	PROD-CONVO - Conversation Reliability	A conversation's sidebar title drops underscores and stars inside words (a_b_c becomes abc)	owner:lead		COMPLETED
 2901	OPEN	Production	PROD-INFRA - Infra & Security Hardening	PM-number CLI commands read a CSV that was dropped; the JSON beside it has no code reader	owner:lead		
-2902	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Personality page says it customizes replies; none of its four settings is used yet: say so on the page (copy only, 1735's first slice)	owner:lead		
+2902	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Personality page says it customizes replies; none of its four settings is used yet: say so on the page (copy only, 1735's first slice)	owner:lead		COMPLETED
 2900	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Show-issue asked with its comments silently leaves the comments out	UX,owner:lead		
 2904	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1c: personality settings: the tone test's bar and sample written first, priced for xian, then run on warmth (CXO reads the verdict)	owner:lead		
 2905	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1a: warmth becomes a real per-person setting in one store (the page's upm value); stop the 'detailed' default; retire the confidence display control	owner:lead		
@@ -2677,3 +2677,14 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2909	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Preference auto-apply writes a person's setting on a substring match, and the suggestion card shows a code-made confidence %	owner:lead		
 2910	OPEN	Production	PROD-CONVO - Conversation Reliability	Add a to-do 'to that project': the words go into the title and the to-do misses the project; a list drops '(item N)' from titles (xian, beta 12-30)	owner:lead		
 2911	OPEN	Production	PROD-CONVO - Conversation Reliability	To-do requests land on GitHub issue handlers: 'rename that todo …' asks for an issue number; 'Add a todo … "CLAUDE.md length question"' asks what the issue is about (xian, beta 12-30)	owner:lead		
+2912	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Pattern-suggestion cards under a reply show a formula's 'N% confidence' and an untraced 'Execute Now', unmatched to the request: hold them	owner:lead		
+2913	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	To-dos don't show which project they belong to, on the to-do page or in Piper's chat lists (xian, 12-30)	owner:lead		
+2915	OPEN	Fast Follow	PROD-CONVO - Conversation Reliability	Rename a to-do, and move one into or out of a project, by asking Piper (real actions; 2911 ships the honest line first)	owner:ppm		
+2914	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Documents page: the empty state promises 'connect Notion' and 'I'll remember' pasted text, and nothing says up front how much of a long document Piper reads	owner:lead		
+2916	OPEN	Dot Releases (Post-MVP)	PROD-DOCS - Documents/Files/Artifacts	EPIC D9: Piper creates documents, and edits them in place through connectors (PDR-102's vision; named, no date)	owner:ppm		
+2917	OPEN	Ongoing		SEAT-LOCAL-PERMISSIONS: check each seat's mode, then narrow local allow rules only for seats outside auto mode	owner:exec		
+2918	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Failure alert for the public-beta host: extend the health watch beyond alpha, repeat the forced-failure check, name who is told (PDR-009 G7)	owner:host		
+2919	OPEN	Production	PROD-HONESTY - Failed Reads Say So	A public known-issues line: what doesn't work yet, said where people see it, re-read each beta wave (PDR-009 line 41)	owner:cxo		
+2920	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Chat page on a phone and tablet: card clipped 8 px, main area scrolls sideways; two text sizes under the bar (epic 2591)	UX,owner:lead		
+2921	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Personality page on a small phone: help bubbles run off the screen at 360 px; option rows under 44 px (epic 2591)	UX,owner:lead		
+2922	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Create-account page on a phone: the step bar is wider than the screen and the page scrolls sideways (epic 2591)	UX,owner:lead		

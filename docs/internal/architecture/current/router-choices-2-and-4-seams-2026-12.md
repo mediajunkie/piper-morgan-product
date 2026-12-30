@@ -3,8 +3,8 @@
 Arch, 2026-12-24, on xian's yes to build and test both (Exec mail 01MAN0MW1S, decisions.log). This note says where each new AI call sits in the code, what it is given, what it returns, and what happens when it fails. HOST writes the custody read from it. CXO sets each bar before its run. A yes to build and test is not a yes to serve: a result that passes comes back through Exec before beta.
 
 **Order: choice 2 first, then choice 4.**
-- Choice 2 has one call site, and a test set already exists: the real answers from the two earlier tries (36 and 42).
-- On a turn that is an answer, it costs no more than today: the new call replaces the router call.
+- Choice 2 has one call site, and a test set already exists: the task answers from the two earlier tries. *(Corrected 2026-12-30, Arch: 36 and 42 were call counts, not answers. The tries used 6 and then 7 cohort-written task phrasings, each repeated 6 times: `call the dentist`, `mom's birthday`, `buy milk`, `review the beta notes`, `the quarterly report`, `to send the invoice`, plus CXO's re-ask row on 12-23. Listed in Lead's logs, 2026-12-22 and 2026-12-23. No line came from a person's account.)*
+- ~~On a turn that is an answer, it costs no more than today: the new call replaces the router call.~~ *(Superseded 2026-12-30 by the amended choice-2 table below: the router now always runs, so the check is one extra light call a turn.)*
 - Choice 4 needs its own test set of dated requests and adds a call to every to-do it reads, so it goes second.
 
 Each can be dropped if its test fails. Dropping either one means deleting its function and its one call. Nothing else is built on them.
@@ -30,6 +30,18 @@ Not the list of abilities, no earlier messages, not the person's first message (
 | BOTH | an answer plus something else ("call mom, and what's on my list?") | re-asks, as today's CLARIFY does. Counted in the test, not acted on. It earns its own behaviour only if the count says it's common. |
 | UNCLEAR | can't tell | re-asks. |
 
+**Amended 2026-12-30 (Arch, after run 2's NO-GO, CXO's verdict `router-choice-2-verdict-anthropic-cxo-2026-12-30.md`).** The table above is the candidate that ran on 12-30. It is kept as the record of that run and is not served. On Anthropic, three of the 24 commands were read as ANSWER on all 6 repeats, against a bar of 0. A one-message reader can't tell an instruction to Piper from the same words given as the thing to remember. The router, which sees the catalog, can. **The next candidate changes the seam, not the prompt.** The call, its prompt, labels, timeout and failure rule are unchanged. The router now always runs, at the same time as the check (`asyncio.gather`; the check keeps its own 4 s timeout). A command the router names always wins:
+
+| Router says | Check: ANSWER | OTHER | BOTH or UNCLEAR | no label (failure) |
+|---|---|---|---|---|
+| RELEASE (names a command) | release | release | release | release (today) |
+| BIND (`none`) | bind | re-ask | re-ask | bind (today) |
+| CONFIRM (`clarify`) | bind | re-ask | re-ask | re-ask (today) |
+
+- The only bind the check adds is CONFIRM plus ANSWER. BIND plus OTHER re-asks where today binds, which only removes binds.
+- It's a new candidate, so it gets a new run against a bar CXO writes before it. The same 73 rows are used, and the 24 commands stay scored at 0, including the three that missed. The run sends each row through the real router and the check, and scores the carrier's decision by this table. No row of runs 2 or 3 is rescored under it.
+- A serve needs both providers to pass, because a person's key may be either.
+
 **The model decides meaning, and code decides permission** (ADR-080). The label changes which existing path runs, and no path writes on it alone. The words the person typed are bound as they are today. The call doesn't rewrite or shorten them, because pulling words out of a message is choice 4's work, and keeping it out keeps this test to one variable.
 
 **Strict reading.** The reply must be exactly one of the four labels. Anything else counts as a failure.
@@ -41,7 +53,7 @@ Not the list of abilities, no earlier messages, not the person's first message (
 **Stores and logs.** Nothing new is stored. No log line carries the message, the question or the reply.
 
 **What the test measures** (CXO sets the bar before the run):
-1. The real answers from the two earlier tries: how many are read as ANSWER.
+1. The task answers from the two earlier tries (7 distinct phrasings, widened before the run; see the correction above): how many are read as ANSWER.
 2. A set of commands said while the question waits: how many are read as ANSWER. This is the serious error, because it would make a command the reminder's text. It needs its own bar, stricter than the first.
 3. How many come back BOTH, to decide whether BOTH earns behaviour.
 4. Time per call.

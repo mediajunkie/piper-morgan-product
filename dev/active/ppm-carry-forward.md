@@ -23,6 +23,18 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 ## Now (12-29 `21:33` STOP; sprint 5 runs 12-25 to Thu 01-07)
 
+- **Sprint opening (xian 12-30, Exec 01MB3VHPHY):** run `docs/internal/planning/sprint-opening-steps.md` on Fri 01-08 for sprint 6. OWED[key: sprint6-opening-mails; to: exec; by: 2027-01-08] **Recurring at every sprint opening** (xian 12-30, Exec 01MB42ESYR): write the sprint page's `## Goal handoffs` lines at the draft, and fill mail and acked on the opening day (format in the steps file). Before each opening, the next sprint's OWED row is written here with its date.: one task mail per sprint 6 goal, acked, ids on the sprint page. Filed 2026-12-30.
+- **Planned but not on the roadmap (xian 12-30, Exec 01MB3VHPHY):** list what xian or a ratified doc says Piper will do with no epic, issue or roadmap line; give each a place, or send the drops to Exec as one list. OWED-CLOSED[key: planned-not-placed-pdr-pass]: sent 12-30 as 01MB41R02A (roadmap v19.7; two keep-or-drop questions with xian via Exec). The other sources follow in sprint 6's first week: OWED[key: planned-not-placed-rest; to: exec; by: 2027-01-15]. Filed 2026-12-30.
+- **12-30 day state (09:37):**
+  - Goal 2 met (2553, 2554, 2465 closed and marked).
+  - Goal 3: 2611 closed; the seat inventory is done; 2920, 2921 and 2922 are placed (M; 2922 first); xian's phone checklist went to Exec.
+  - Goal 1: 2809's Anthropic arm missed bar 2-B (NO-GO; 2780 and 2782 don't ship); run 3 (OpenAI) as planned; Arch's call next. 2810 is built (ddc3348655) and needs HOST custody, Arch review and the sample check; best run day Thu 12-31; Lead says on Mon 01-04 whether it fits.
+  - Closed and marked: 2819, 2902. 2909 stays open for 2909b.
+  - Placed today: 2910 to 2922.
+  - PDR pass draft: `docs/internal/planning/planned-not-placed-pdr-pass-2026-12-30.md`, due to Exec Mon 01-04.
+  - Total 438; map v608 `1798652100-f72c` (the next base_version).
+- **Mobile:** ✅ xian chose (b) on 12-30 (Exec 01MB4352B5): condition 3, the roadmap and 2591's body are changed. CXO's outline is due Mon 01-04 and the proposal Fri 01-08. OWED[key: mobile-1-0-slice-size; to: exec; by: 2027-01-11]: the 1.0 slice (sign-in, create account, chat, and chat's shared templates) sized by Lead after CXO's outline and Arch's structural rulings, and placed in a sprint. Filed 2026-12-30.
+- **Sandbox (PDR-001):** xian's keep-or-drop through Exec (01MB41XGEQ); write the roadmap line on the answer.
 - **Plan:** Total 434 = heading sum = gh 434. Map v600 `1798607470-e423` is the next base_version.
 - **2909**, key: 2909-measure, Filed 2026-12-29. **For the 12-30 START log, after the 12-29 DAY-CLOSED:** at 21:51 mails Lead 01MB2QD7D6, Arch 01MB2QMKGF and CXO 01MB2QW42X were read. Auto-apply can't fire from chat: the 0.9 substring rules sit in uncalled methods. The live part is the card at 50%. There is no person-reachable export of `upm`. PPM's miss: my 0.9 note read an uncalled method. PPM placed: **two landings, (a) the card's hold first**, then (b) the write's removal and the Rule 0 cuts. Row 5 counts accepts; row 6 is a pin row; row 7 is a served "explain more please" turn after (a). Body edited, plan row noted, mail 01MB2R4RMJ sent. No export tonight. HOST's count is batched with the 1735 counts, after 2891 is served.
 - **2902:** lead/2902 48fc68a9f8 has Arch and CXO PASS. It lands after 2891's migration is served; then Web reads the page (CXO's row list in 01MB2MTHGR).

@@ -30,9 +30,9 @@ The status comes from `gh issue view` on each issue, read at 06:34.
 | #1551 per-user isolation | Tenancy | Guard green, Arch's validation, all 50 sites ruled | **Met** 11-04 20:49 (Lead; Arch 19:45 and 20:21). The epic stays open for the Slack and Notion families behind the offer gate. |
 | #2283 OAuth callback tenancy | Tenancy | Served | **Closed** 11-05 |
 | #2178 Disconnect revokes GitHub's grant | Overreach | Served | **Closed** 11-05 |
-| #2261 GitHub connect scope | Overreach | ADR-081 D3 via #2174's staging check, or `public_repo` with CXO's two conditions (11-04 18:50) | **Open.** Waits on xian's #2174 runs. |
-| #2282 one canonical host | Front door | Its four acceptance rows | **Open.** The MCP lane (a to c) is done. The browser row waits on xian's word for Web's sign-in check. |
-| #2292 SPF, DKIM, DMARC | Front door | Records live, DMARC at `p=none` first (CIO 11-05 22:08), and one test mail lands in an inbox | **Open**, P1. Waits on xian's records. |
+| #2261 GitHub connect scope | Overreach | ADR-081 D3 via #2174's staging check, or `public_repo` with CXO's two conditions (11-04 18:50) | **Closed 11-27** (state read 12-30 by PPM). Was: **Open.** Waits on xian's #2174 runs. |
+| #2282 one canonical host | Front door | Its four acceptance rows | **Closed 12-04** (state read 12-30 by PPM). Was: **Open.** The MCP lane (a to c) is done. The browser row waits on xian's word for Web's sign-in check. |
+| #2292 SPF, DKIM, DMARC | Front door | Records live, DMARC at `p=none` first (CIO 11-05 22:08), and one test mail lands in an inbox | **Closed 11-12** (state read 12-30 by PPM). Was: **Open**, P1. Waits on xian's records. |
 
 ## 3. Lifting the hold (restates goal 1)
 

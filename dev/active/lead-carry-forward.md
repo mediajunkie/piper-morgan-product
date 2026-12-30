@@ -2,17 +2,18 @@
 
 Rewritten 21:00 PST 2026-12-29. The session log is the record: dev/2026/12/29/2026-12-29-0646-lead-code-log.md. Standing items: dev/active/lead-standing-items.md (rows keyed 2891, 2819, 2902, 2894 are current as of this rewrite).
 
-## Do first, in this order (rewritten 2026-12-30 in the morning; time corrected at 07:36 PST: I had typed a time, not read it)
+## Do first, in this order
 
-1. **Promote 2819, 2902 and 2909 (a)**, all on main since this morning (884fb00f34, 42a539d95d, 99a4d2c05d). Gate: main's Tests green on the tip; Arch's and HOST's landing-check comments on each of the three issues read whole and their URLs logged (trial rule); `scripts/promote_precheck.sh` READY read whole; inbox; dispatch in its own call; tell HOST. No migration in it. Then Web's rows: 2819 (a document ask in chat still answers), 2902 (CXO's list, in the 2902 standing row), 2909 row 7 ("explain more please", nothing clicked, no card). None writes outside Piper.
-2. **2909 (b)** on `lead/2909b` in lead-2696 (local only): fix the new pin file's seed (the `upm` store's item format), run the files that name the cut code, whole tree with the bar set first, then Arch's review and HOST's read. The standing row lists what to name for Arch and not cut.
-3. **The second card's hold**, if CXO says "hold it" (trace 01MB3SF0Y2A97JKBKNFDDEA852): one call in `web/assets/bot-message-renderer.js`; a small change of its own ahead of (b).
-4. **Count lines** for `scripts/beta_counts_names_only.py`: two lines, passed by Arch (01MB3QK8PYM88PDEE0FRHNV7Y8) and HOST (01MB3QXA49DNAGB0DRQ64Z1TB3, the Custody-Read id). Build with a seeded row and control rows (one holding a null style), local test database only.
-5. Then PPM's order: 2904 (not ahead of sprint 5's goals; CXO writes the bar when asked), 2905, 2906, 2903; 2910 and 2911 when placed.
+1. **2809's second seam (goal 1): run it on HOST's GO.** `lead/2809-seam2` at 22e20942c7, tree lead-2696; sent 01MB43QQDD0T57C6JSXDDMPDS8. It waits on Arch's review (and his word on B-prime's row) and HOST's read and GO. Run A Anthropic (cap $3.00), ACTUAL to HOST, then run B OpenAI (cap $1.00). Two variants, B and B-prime, scored from the same calls against CXO's bar; nothing changes after a result. The first candidate is closed, NO-GO on both providers.
+2. **2810 (goal 1, second call): run on Thu 2026-12-31.** `lead/2810` at 17d50b1c70, tree lead-2730. Before it: HOST's read of the last commit; **my 4-G comparison** (rendered router requests, main against the branch, every corpus row, count stated, output kept). That morning: a one-line "ready" with the tip to HOST; on the GO, run 1 Anthropic (cap $3.00), ACTUAL, then run 2 OpenAI (cap $1.00). I must not read the sample's rows before the run. **On Mon 2027-01-04 say whether goal 1 fits before 01-07.**
+3. **2473**: answered (01MB3YKGT6ZG43PMP72700FQ8V, 01MB405T9C7NQV1J7GNTK9HB6T); waits on xian's two hosted reads through Exec. **2920, 2921 and 2922 are HELD by xian's ruling of 12-30: not patched one by one; evidence for CXO's mobile web design process.**
+4. **2683's free trace**, then **2909 (b) with 2912 riding it** (`lead/2909b` at 657515eed7), then the two count lines (Arch 01MB3QK8PYM88PDEE0FRHNV7Y8, HOST 01MB3QXA49DNAGB0DRQ64Z1TB3), then 2914 (CXO's words are on the issue; confirm 12,000 characters and eight pieces in the code first; trace whether pasted text is kept).
+5. Then 2904, 2905, 2906, 2903; sprint 6 candidates 2161, 2913, 2910, 2911.
+6. **From 12-31, the first log entry of the day names each sprint goal with a step of mine and says whether it moved the day before** (my change after the mini-retro, 01MB3V4X1B55AQH2WVV56G2T2S).
 
 ## State at this rewrite
 
-- Beta serves 51c3a64e14 at alembic d2891dropprofiles (health page read 07:09 on 12-30; run 52776811472). 2891 is closed. The hold on runtime changes to main ended with that.
+- Beta serves 4ddef50bc7 at alembic d2891dropprofiles (health page read 08:27 on 12-30; run 52791321616). Closed 12-30: 2891, 2465, 2554 (D2), 2553 (D1), 2819, 2902. Sprint 5 goal 2 is met. No hold is in force.
 - Amber's three databases (suite 1, suite 2, `piper_morgan`) are at d2891dropprofiles, each read back; both test-database checks READY.
 - Landed 12-29: 2894 slice b, 2893, 2898, 2894's third shape, 2891 step one, 2894's comment-confirm slice, list-item slice and comment-added reply, 2891 step two. Closed: 2896, 2886, 2893, 2898.
 - Landing-checks trial (12-30 to 01-05): a clean landing is recorded as a comment on its issue; I read Arch's and HOST's landing-check comments whole and log their URLs before each promotion precheck; one dispatch without both stops the trial.

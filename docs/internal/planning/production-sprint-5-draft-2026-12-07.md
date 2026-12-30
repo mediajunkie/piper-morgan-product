@@ -21,7 +21,7 @@
    **2835 (12-25 `09:33`, PPM):** a served fault from Web's read of 2823. `clear <name>` says the to-do was cleared when no row changed. It joins this goal under the served-fault rule, after 2794's close.
 
    2801 closed 12-24. A new tester fault goes ahead of everything, the same day. **2798 closed 12-24 12:48** (served, CXO PASS; PPM `12:52`). Lead's state: 2794's list half is built, with about a day left.
-2. **Documents, the first two parts (Lead):**
+2. **Documents, the first two parts (Lead): ✅ GOAL MET 12-30** (PPM `08:42`). 2465 closed at 08:05, 2554 at 08:06 and 2553 at 08:28 PT, each board Done (graphql read). D2 closed on what was served, with ADR-087 on main and `find_decisions` decided: cut. D1's by-kind split rides the coming count run as a second check, not a gate (HOST 01MB3V5SPA).
    - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2554 (D2, erase follows the document).
 
@@ -30,7 +30,7 @@
    - Lead's first act is the census and the child issues; the size is confirmed the same day.
    - **Census done, children filed (12-24, Lead 01MAN6YSDN; Arch's rulings 01MAN73QGN):** 2813 (migration), 2814 (every upload and saved output writes its record), 2815 (dead code), 2816 (delete follows the file), 2818 (CXO's one-word census), all Sprint 5. Off the goal: 2817 (artifacts owner key) and 2819 (the six documents routes, PPM's call later). The size holds: D1 a week, D2 two to three days. Beta has no index collection (HOST), so no old chunks need a backfill. *(PPM `15:55`.)* Sprint 6 cost of moving D3a: 2465's fix is re-checked against the new collection. *(Lead 01MAMR2FND, `11:22`.)*
 3. **Work that isn't Lead's days:**
-   - https://github.com/mediajunkie/piper-morgan-product/issues/2611 (narrowing the agents' permissions; CIO and HOST);
+   - https://github.com/mediajunkie/piper-morgan-product/issues/2611 (narrowing the agents' permissions; CIO and HOST) ✅ CLOSED 12-30 08:24 PT on row 2, board Done (CIO's close comment 8227250025); the seats' local files moved to 2917 (Ongoing, no sprint). *(PPM `08:29`.)*;
    - https://github.com/mediajunkie/piper-morgan-product/issues/2591 (CXO's phone and tablet inventory, with Web; no build).
 
 ### Only if xian does his part (not goals)
@@ -53,6 +53,8 @@
 - D3a (local embeddings). Its leaving also takes his beta memory reading off this sprint.
 - Stretch 5 to 9 (D3b, V3's build, 1701, P3, D5 step 2).
 - 2532, 2533 and 2158, as before.
+- **2534's question half: not a sprint 6 candidate after all.** Arch's ruling (01MB3V6P5X): it builds on D3, by retrieval over D3a's index and D3b's ingest on upload, with no read-every-piece stopgap. So it's a D3b follow-on, about 1 unit by Arch's guess, plus a measured run priced to xian first. It enters a sprint with D3b or after it. Until then, 2914 tells people the limit up front. *(PPM `08:10`, replacing the earlier line that named it a candidate.)*
+- **To-do faults from xian's 12-30 session, considered together (Exec 01MB3SVKTS):** 2910 ("to that project"), 2911 (to-do requests land on GitHub issues), 2913 (no project shown on to-dos). **Sized together (Lead 01MB3TDF9S): about 9 to 10 units plus one priced run they share with 2683's miss.** Order: 2913's page and code-written lists first (no paid run); then the shared measurement (one price to xian through Exec); then 2911's and 2910's fixes; 2913's model-written lists last. 2911's rename and move get the honest line only; the real actions are 2915 (Fast Follow). *(PPM `07:56`.)* *(PPM `07:43`.)*
 - **2161, the planned-update and outage banner: a named sprint 6 candidate on xian's aim** (12-30: "let's shoot for sprint 6 for that"; Exec 01MB3QVDTT). It's an aim, not a commitment. If it doesn't fit, PPM tells xian through Exec at planning, with what it would displace. If only part fits, the planned-update case is the part he asked for. **Lead's size (01MB3S9ZP4):** the planned-update case is about 3 units in three landings (a notice record with an admin route, which needs an additive migration, Arch and HOST; the banner in the one shared layout, with CXO's words; served rows and a runbook line). The whole issue is about 6 to 7 units, plus the static unreachable page (xian's hand, in front of the app) and the status page (a separate decision). Sprint 6 order: the three planned-update landings first. *(PPM `07:33`.)*
 
 ### What starts 12-25 if he hasn't answered

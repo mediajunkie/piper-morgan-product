@@ -53,7 +53,10 @@ jobs:
       kind: ${{ steps.probe.outputs.kind }}
       db_misses: ${{ steps.probe.outputs.db_misses }}
     env:
-      HEALTH_URL: https://alpha.pipermorgan.ai/health
+      # Issue 2918: the host people use is beta.pipermorgan.ai. alpha.pipermorgan.ai answers
+      # /health from the same app (same sha and uptime, read 12-30) but redirects its pages
+      # to beta, so the watch probes the name that stays.
+      HEALTH_URL: https://beta.pipermorgan.ai/health
       PROBES: "5"
       MISS_LIMIT: "3"
     steps:
@@ -117,7 +120,7 @@ jobs:
           if [ "$KIND" = "forced" ]; then
             line="FORCED TEST of this alert path ($when): probes $MISSES; close this issue after reading it. Run: $RUN_URL"
           else
-            line="ALPHA STALL ($when): $MISSES probes of https://alpha.pipermorgan.ai/health missed within five minutes. Run: $RUN_URL"
+            line="ALPHA STALL ($when): $MISSES probes of https://beta.pipermorgan.ai/health missed within five minutes. Run: $RUN_URL"
           fi
           number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
             --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")

@@ -81,7 +81,7 @@ In **Settings → Integrations**: GitHub and Google Calendar. Each is optional; 
 
 **⚠️ PRIVATE BETA SOFTWARE WARNING ⚠️**
 
-This is private beta software (version 0.9.0.0). By proceeding, you acknowledge:
+This is private beta software (version 0.9.0.1). By proceeding, you acknowledge:
 
 1. **Expected Issues**: bugs, rough edges, and incomplete features are normal
 2. **Data Loss Risk**: your data on the beta instance may be lost at any time
@@ -365,7 +365,7 @@ SEVERITY: [blocker/major/minor]
 
 ## Questions?
 
-This is private beta software (version 0.9.0.0) — expect rough edges, and thank you for being
+This is private beta software (version 0.9.0.1) — expect rough edges, and thank you for being
 an early adopter. 🚀
 
 ---
@@ -380,5 +380,5 @@ an early adopter. 🚀
 
 ---
 
-_Last updated: October 31, 2026_
-_Software version: 0.9.0.0_
+_Last updated: December 30, 2026_
+_Software version: 0.9.0.1_

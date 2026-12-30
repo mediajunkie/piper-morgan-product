@@ -1,42 +1,87 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 07:29 PST",
+ "as_of": "2026-12-30 10:39 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-2473-looks-2",
+   "id": "pm-session-secret-length",
    "project": "Piper",
    "poc": "Exec",
-   "owner": "Lead",
+   "owner": "HOST",
    "type": "write",
-   "essence": "Google sign-in: three more quick looks (2473)",
-   "hover": "Read only. It decides whether the other project's two clients stay.",
+   "essence": "How long is each server's session secret?",
+   "hover": "Two pastes in your own terminal. Each prints only a number.",
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "After your first looks on Mon 12-21"
+    "text": "HOST needs it to settle whether the secrets can stay; no date"
    },
-   "briefing": "(1) Signed in as your pipermorgan.ai account: how many clients the Alpha project lists (console.cloud.google.com/auth/clients?project=piper-morgan-alpha). (2) Signed in as your designinproduct.com account: the redirect URIs of the other project's 'Piper Alpha' and 'Piper Morgan' clients. (3) A last-used date beside each client, if the page shows one. Don't touch Branding or Data access. A client that points only at places that no longer run goes on a short removal line; anything live stays.",
-   "context": "https://console.cloud.google.com/auth/clients?project=piper-morgan-alpha",
-   "ctxlabel": "The Alpha project's Clients page (pipermorgan.ai account)",
-   "ask": {
-    "prompt": "What each page showed",
-    "placeholder": "Alpha project: \u2026\nPiper Alpha: \u2026\nPiper Morgan: \u2026"
-   },
-   "effort": "minutes",
-   "rank": 1,
-   "brief": "Read only. The two projects belong to two different Google accounts, so each step has its own link and account. Don't touch Branding or Data access. A client that points only at places that no longer run goes on a short removal line; anything live stays.",
+   "briefing": "This morning's paste included the first six characters of each server's session secret, so they're now in a private transcript on Amber. HOST says both secrets can stay as they are if they're long, and needs only their lengths to be sure. In a terminal on Amber, run these two lines one at a time. Each prints one number. Beta: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"' Staging: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"' If a number is under 33, HOST looks again and tells you what to do.",
+   "brief": "This morning's paste included the first six characters of each server's session secret, so they're now in a private transcript on Amber. HOST says both secrets can stay as they are if they're long, and needs only their lengths to be sure.",
    "steps": [
     {
-     "text": "Signed in as your pipermorgan.ai account, open the Alpha project's Clients page. How many clients are listed? Note a last-used date beside each, if there is one.",
-     "url": "https://console.cloud.google.com/auth/clients?project=piper-morgan-alpha"
+     "text": "In your own terminal on Amber, run this for beta. It prints one number:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"'"
     },
     {
-     "text": "Signed in as your designinproduct.com account, open the other project's Clients page. Open 'Piper Alpha' and copy its redirect addresses, then do the same for 'Piper Morgan'. Note a last-used date beside each, if there is one.",
-     "url": "https://console.cloud.google.com/auth/clients?project=piper-morgan"
+     "text": "Then this for staging:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"'"
+    },
+    {
+     "text": "Send the two numbers."
     }
-   ]
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/services/auth/jwt_service.py",
+   "ctxlabel": "The code that reads the secret",
+   "ask": {
+    "prompt": "Beta, then staging",
+    "placeholder": "beta number, staging number"
+   },
+   "effort": "minutes",
+   "rank": 1
+  },
+  {
+   "id": "pm-2591-device-read",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "CXO",
+   "type": "write",
+   "essence": "Your notes from Piper on a phone and iPad (2591)",
+   "hover": "Your own look, in your own words. Nothing here changes any data.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "Your notes feed CXO's proposal for a proper mobile design; no date"
+   },
+   "briefing": "You judged the phone and tablet bar too low, and CXO will propose a proper mobile web design process. Your own look feeds that proposal. It isn't a pass or fail, and nothing gets patched page by page. Use Piper on your phone and iPad however you like, and note what feels wrong: pages that swim, anything awkward to touch, screens that try to do too much. Pages worth a look: beta.pipermorgan.ai (chat), /settings, /settings/personality, the admin pages /settings/people and /settings/usage, and pipermorgan.ai/admin/calendar/compose. Rough notes are fine, and so are photos.",
+   "brief": "You judged the phone and tablet bar too low, and CXO will propose a proper mobile web design process. Your own look feeds that proposal. It isn't a pass or fail, and nothing gets patched page by page. Note what feels wrong: pages that swim, anything awkward to touch, screens that try to do too much. Rough notes are fine.",
+   "steps": [
+    {
+     "text": "Chat, on your phone and then your iPad.",
+     "url": "https://beta.pipermorgan.ai/"
+    },
+    {
+     "text": "Settings and the pages under it, Personality included.",
+     "url": "https://beta.pipermorgan.ai/settings"
+    },
+    {
+     "text": "The admin pages: People, then Usage at /settings/usage.",
+     "url": "https://beta.pipermorgan.ai/settings/people"
+    },
+    {
+     "text": "The website's compose page. While you're there, start typing in 'Tested on the Boss' and see that no warning appears. Undo what you typed.",
+     "url": "https://pipermorgan.ai/admin/calendar/compose"
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2591",
+   "ctxlabel": "Issue 2591 (GitHub)",
+   "ask": {
+    "prompt": "What you noticed, in your own words",
+    "placeholder": "Phone: \u2026\niPad: \u2026"
+   },
+   "effort": "sitting",
+   "rank": 2
   },
   {
    "id": "pm-2577-rollback-token",
@@ -73,7 +118,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-vision-talk",
@@ -95,7 +140,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-invitation-sent",
@@ -117,7 +162,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2439-write",
@@ -139,7 +184,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-openai-sitting",
@@ -161,7 +206,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2468-sitting",
@@ -183,7 +228,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2703-hand-counts",
@@ -212,7 +257,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-posture-paper",
@@ -234,7 +279,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-seat-test-key",
@@ -275,7 +320,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   }
  ]
 }
