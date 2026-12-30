@@ -21,7 +21,7 @@
    **2835 (12-25 `09:33`, PPM):** a served fault from Web's read of 2823. `clear <name>` says the to-do was cleared when no row changed. It joins this goal under the served-fault rule, after 2794's close.
 
    2801 closed 12-24. A new tester fault goes ahead of everything, the same day. **2798 closed 12-24 12:48** (served, CXO PASS; PPM `12:52`). Lead's state: 2794's list half is built, with about a day left.
-2. **Documents, the first two parts (Lead):**
+2. **Documents, the first two parts (Lead): ✅ GOAL MET 12-30** (PPM `08:42`). 2465 closed at 08:05, 2554 at 08:06 and 2553 at 08:28 PT, each board Done (graphql read). D2 closed on what was served, with ADR-087 on main and `find_decisions` decided: cut. D1's by-kind split rides the coming count run as a second check, not a gate (HOST 01MB3V5SPA).
    - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record);
    - https://github.com/mediajunkie/piper-morgan-product/issues/2554 (D2, erase follows the document).
 
