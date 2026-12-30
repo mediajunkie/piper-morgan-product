@@ -1,9 +1,45 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 16:57 PST",
+ "as_of": "2026-12-29 17:37 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-1735-personality-plan",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "PPM",
+   "type": "pick",
+   "essence": "Personality settings: drop them, make three real, or build a full voice layer? (1735)",
+   "hover": "The plan you asked for, with input from CXO and Arch. They recommend the middle option.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "You asked for this plan Tue 12-29; no date"
+   },
+   "briefing": "Today the Personality page saves four settings that change nothing, and nobody using Piper on the web can choose a tone at all. Everyone gets the same 'balanced, collegial' Piper.\n\n1. Drop the page. Small job. Nobody can choose how Piper talks.\n2. Make three settings real: warmth, next steps, and technical depth. Retire the 'how confident' setting, because Piper has no real number to show. Lead's rough estimate is six or seven pieces of work, each about the size of one of today's beta updates.\n3. A full voice layer: more settings, presets and a live preview. It builds on option 2, so it could come later.\n\nPPM, CXO and Arch recommend option 2, tested first. A paid test would show whether you could really tell each setting's two ends apart, and a setting ships only if it passes. You'd see a price before anything runs. If warmth's two ends don't sound different, PPM would recommend dropping the page.\n\nWhat a difference might look like, written by CXO as examples and not run in Piper. 'How should I prioritise these three features?'\n- Formal: 'Rank them by impact on your goal, then by effort. Send me the goal and the three features and I will score each.'\n- Warm: 'Happy to help you sort these out! A good way is to ask which one moves your goal the most, and which is cheapest to build.'\n\nExec agrees with option 2. Choosing it also says yes to retiring the confidence setting. It doesn't approve any spending.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/personality-settings-plan-1735-2026-12-29.md",
+   "ctxlabel": "The full plan, with all six examples (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "1. Drop the page"
+     },
+     {
+      "label": "2. Three real settings, tested first",
+      "rec": true
+     },
+     {
+      "label": "3. Aim for the full voice layer"
+     },
+     {
+      "label": "Let's talk first"
+     }
+    ]
+   },
+   "effort": "minutes",
+   "rank": 1
+  },
   {
    "id": "pm-fly-rules-record",
    "project": "Piper",
@@ -34,7 +70,7 @@
     "done": "Pasted in CIO's session"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2608-nightly-restart",
@@ -67,7 +103,7 @@
     ]
    },
    "effort": "click",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2572-usage-look",
@@ -90,7 +126,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2683-chat-turn",
@@ -113,7 +149,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-session-secret-check",
@@ -150,7 +186,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -185,7 +221,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2473-looks-2",
@@ -208,7 +244,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2577-rollback-token",
@@ -245,7 +281,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-vision-talk",
@@ -267,7 +303,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-invitation-sent",
@@ -289,7 +325,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-2439-write",
@@ -311,7 +347,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-openai-sitting",
@@ -333,7 +369,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-2468-sitting",
@@ -355,7 +391,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-2703-hand-counts",
@@ -384,7 +420,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 15
   },
   {
    "id": "pm-posture-paper",
@@ -406,7 +442,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 15
+   "rank": 16
   },
   {
    "id": "pm-seat-test-key",
@@ -447,7 +483,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 16
+   "rank": 17
   }
  ]
 }

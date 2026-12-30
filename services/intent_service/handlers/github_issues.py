@@ -73,6 +73,24 @@ if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
 
 
+def comment_added_message(issue_number: Any, comment_body: str, url: Optional[str] = None) -> str:
+    """The reply after a comment is posted: the issue, the start of the comment, its
+    address. Issue 2894 (Web's served read on beta 2bcee90aa4): the comment is the
+    person's text and was written bare, so a line starting with a dash became a
+    bullet and stars became emphasis. CXO's ruling (mail 01MB244TPV2ZRWJ64T3TCGX94V):
+    the echo is a one-line preview, so it is written as one line, escaped. The cut
+    to fifty characters comes before the escape, so no mark is cut from its
+    backslash. The words are unchanged."""
+    preview = comment_body[:50] + "..." if len(comment_body) > 50 else comment_body
+    lines = [
+        f"Successfully added comment to issue #{issue_number}",
+        f"Comment: {markdown_literal(preview)}",
+    ]
+    if url:
+        lines.append(f"{url}")
+    return "\n".join(lines)
+
+
 def _router_list_issue_args(intent) -> Dict[str, Any]:
     """#2186: the live router's list qualifiers for a GitHub issue list read.
 
@@ -1756,18 +1774,9 @@ async def handle_comment_issue_query(
                 workflow_id=workflow_id,
             )
 
-        # Format confirmation message
-        comment_preview = comment_body[:50] + "..." if len(comment_body) > 50 else comment_body
-
-        message_lines = [
-            f"Successfully added comment to issue #{issue_number}",
-            f"Comment: {comment_preview}",
-        ]
-
-        if comment_result and comment_result.get("html_url"):
-            message_lines.append(f"{comment_result.get('html_url')}")
-
-        message = "\n".join(message_lines)
+        message = comment_added_message(
+            issue_number, comment_body, (comment_result or {}).get("html_url")
+        )
 
         return IntentProcessingResult(
             success=True,
