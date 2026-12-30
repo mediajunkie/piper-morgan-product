@@ -1,136 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 18:42 PST",
+ "as_of": "2026-12-30 07:29 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-fly-rules-record",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "CIO",
-   "type": "misc",
-   "essence": "Refresh the Fly rules record in CIO's session",
-   "hover": "One paste, about a minute. Nothing is broken meanwhile.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No rush; one of Pard's checks stays red until it's done"
-   },
-   "briefing": "Pard updated flyctl to 0.5.42 early on 12-28. The record of which flyctl version our Fly rules came from now needs a refresh. Seats aren't allowed to run fly, so CIO can't do it. The script only reads flyctl's version and help text, and sends nothing to Fly. The rules themselves stay in force either way. Paste this whole line in CIO's session: ! python3 scripts/gen-fly-permissions.py --check; python3 scripts/gen-fly-permissions.py; python3 scripts/gen-fly-permissions.py --check",
-   "brief": "Pard updated flyctl to 0.5.42. The record of which version our Fly rules came from needs a refresh, and seats aren't allowed to run fly. The script reads only flyctl's version and help text.",
-   "steps": [
-    {
-     "text": "In CIO's session, paste this whole line, including the ! at the start.",
-     "copy": "! python3 scripts/gen-fly-permissions.py --check; python3 scripts/gen-fly-permissions.py; python3 scripts/gen-fly-permissions.py --check"
-    },
-    {
-     "text": "The first check will report a difference. That's expected. The last one should say OK. CIO sees the output and does the rest."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/scripts/gen-fly-permissions.py",
-   "ctxlabel": "The script",
-   "ask": {
-    "done": "Pasted in CIO's session"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
-  {
-   "id": "pm-2683-chat-turn",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "One chat turn on beta, reply pasted back (2683)",
-   "hover": "Type one sentence in a fresh chat and send the whole reply.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; Lead closes 2683 on what it shows"
-   },
-   "briefing": "On your own account, in a fresh conversation, type: show me the todos in the Launch project (or use one of your real project names). On Web's test account this lists the project's to-dos in one turn, so that is what to expect. Paste the reply word for word, leaving out anything private.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2683",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "prompt": "The whole reply",
-    "placeholder": "\u2026"
-   },
-   "effort": "minutes",
-   "rank": 2
-  },
-  {
-   "id": "pm-session-secret-check",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "Check that neither server uses an old example secret",
-   "hover": "Two pastes in your own terminal, about two minutes.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; a match is very unlikely"
-   },
-   "briefing": "An old release note shows an example session secret. The code never falls back to one, so a server could only have it if someone typed it in. In a terminal on Amber, run these two lines one at a time. Each shows the first six characters of one server's secret. Compare each with ea31f4 and answer only match or no match for each, never the characters. Beta: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | cut -c1-6\"' Staging: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | cut -c1-6\"'",
-   "brief": "An old release note shows an example session secret. The code never falls back to one, so a server could only have it if someone typed it in. If one does match, tell Exec right away and HOST has it changed the same day.",
-   "steps": [
-    {
-     "text": "In your own terminal on Amber (not in a Claude session), run this for beta:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | cut -c1-6\"'"
-    },
-    {
-     "text": "Then this for staging:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | cut -c1-6\"'"
-    },
-    {
-     "text": "Compare each with ea31f4. Answer only 'match' or 'no match' for each. Don't send the characters."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/services/auth/jwt_service.py",
-   "ctxlabel": "The code that reads the secret",
-   "ask": {
-    "prompt": "Beta, then staging: match or no match",
-    "placeholder": "no match, no match"
-   },
-   "effort": "minutes",
-   "rank": 3
-  },
-  {
-   "id": "pm-staging-oauth-cleanup",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Arch",
-   "type": "misc",
-   "essence": "Tidy the 'Piper Morgan Staging' GitHub app, or drop it",
-   "hover": "Two small edits, two minutes. Arch checked it again today.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; it has waited since early December"
-   },
-   "briefing": "Open the pipermorgan org's OAuth Apps list on GitHub and click Piper Morgan Staging. Delete the redirect line that starts https://beta.pipermorgan.ai/api/v1 and keep the staging line. Untick Enable Device Flow. Press Update application. Keep the app and its secret. No code uses this app now, so neither edit can break Piper. If you'd rather not bother, say drop.",
-   "brief": "No code uses this app now, so neither edit can break Piper. Keep the app and its secret. If you'd rather not bother, tell Exec 'drop'.",
-   "steps": [
-    {
-     "text": "Open the org's OAuth Apps list and click Piper Morgan Staging. (Signed out, GitHub shows a 404.)",
-     "url": "https://github.com/organizations/pipermorgan/settings/applications"
-    },
-    {
-     "text": "Beside the redirect line starting https://beta.pipermorgan.ai/api/v1, press Delete. The staging line stays."
-    },
-    {
-     "text": "Untick Enable Device Flow, then press Update application."
-    }
-   ],
-   "context": "https://github.com/organizations/pipermorgan/settings/applications",
-   "ctxlabel": "The org's OAuth Apps",
-   "ask": {
-    "done": "Both edits saved"
-   },
-   "effort": "minutes",
-   "rank": 4
-  },
   {
    "id": "pm-2473-looks-2",
    "project": "Piper",
@@ -145,14 +18,25 @@
     "text": "After your first looks on Mon 12-21"
    },
    "briefing": "(1) Signed in as your pipermorgan.ai account: how many clients the Alpha project lists (console.cloud.google.com/auth/clients?project=piper-morgan-alpha). (2) Signed in as your designinproduct.com account: the redirect URIs of the other project's 'Piper Alpha' and 'Piper Morgan' clients. (3) A last-used date beside each client, if the page shows one. Don't touch Branding or Data access. A client that points only at places that no longer run goes on a short removal line; anything live stays.",
-   "context": "https://console.cloud.google.com/auth/clients?project=piper-morgan",
-   "ctxlabel": "The other project's Clients page",
+   "context": "https://console.cloud.google.com/auth/clients?project=piper-morgan-alpha",
+   "ctxlabel": "The Alpha project's Clients page (pipermorgan.ai account)",
    "ask": {
     "prompt": "What each page showed",
-    "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
+    "placeholder": "Alpha project: \u2026\nPiper Alpha: \u2026\nPiper Morgan: \u2026"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 1,
+   "brief": "Read only. The two projects belong to two different Google accounts, so each step has its own link and account. Don't touch Branding or Data access. A client that points only at places that no longer run goes on a short removal line; anything live stays.",
+   "steps": [
+    {
+     "text": "Signed in as your pipermorgan.ai account, open the Alpha project's Clients page. How many clients are listed? Note a last-used date beside each, if there is one.",
+     "url": "https://console.cloud.google.com/auth/clients?project=piper-morgan-alpha"
+    },
+    {
+     "text": "Signed in as your designinproduct.com account, open the other project's Clients page. Open 'Piper Alpha' and copy its redirect addresses, then do the same for 'Piper Morgan'. Note a last-used date beside each, if there is one.",
+     "url": "https://console.cloud.google.com/auth/clients?project=piper-morgan"
+    }
+   ]
   },
   {
    "id": "pm-2577-rollback-token",
@@ -189,7 +73,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 6
+   "rank": 2
   },
   {
    "id": "pm-vision-talk",
@@ -211,7 +95,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 3
   },
   {
    "id": "pm-invitation-sent",
@@ -233,7 +117,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 8
+   "rank": 4
   },
   {
    "id": "pm-2439-write",
@@ -255,7 +139,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 9
+   "rank": 5
   },
   {
    "id": "pm-openai-sitting",
@@ -277,7 +161,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 6
   },
   {
    "id": "pm-2468-sitting",
@@ -299,7 +183,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 7
   },
   {
    "id": "pm-2703-hand-counts",
@@ -328,7 +212,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 8
   },
   {
    "id": "pm-posture-paper",
@@ -350,7 +234,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 9
   },
   {
    "id": "pm-seat-test-key",
@@ -391,7 +275,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 10
   }
  ]
 }

@@ -399,7 +399,6 @@ RouterInitializer.mount_router(
 )  # Issue #390
 RouterInitializer.mount_router(app, "web.api.routes.files", "router", "Files API")
 RouterInitializer.mount_router(app, "web.api.routes.artifacts", "router", "Artifacts API")
-RouterInitializer.mount_router(app, "web.api.routes.documents", "router", "Documents API")
 # #1427 (PM-ratified 2026-07-18): services/api/todo_management.py — the mocked
 # end-to-end todos REST surface (fabricated responses, nothing persisted) — had
 # its mount removed here rather than shipped as a lie, and the module itself was

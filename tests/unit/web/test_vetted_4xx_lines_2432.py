@@ -180,32 +180,6 @@ TABLE = [
         "That conversation has already been deleted.",
         CXO,
     ),
-    (
-        "web.api.routes.documents",
-        "USER_KEY_REQUIRED_DETAIL",
-        "This needs an OpenAI or Anthropic API key of your own. "
-        "Add one in Settings → LLM API Keys, then try again. Nothing was charged.",
-        ADDENDUM,
-    ),
-    (
-        "web.api.routes.documents",
-        "SEARCH_KEY_REQUIRED_DETAIL",
-        "Document search needs an OpenAI API key of your own. "
-        "Add one in Settings → LLM API Keys, then try again. Nothing was charged.",
-        CXO,
-    ),
-    (
-        "web.api.routes.documents",
-        "TOO_FEW_TO_COMPARE_LINE",
-        "Pick at least two documents to compare.",
-        CXO,
-    ),
-    (
-        "web.api.routes.documents",
-        "TOO_MANY_TO_COMPARE_LINE",
-        "You can compare up to five documents at a time.",
-        CXO,
-    ),
     ("web.api.routes.feedback", "FEEDBACK_NEEDED_LINE", "Write your feedback first.", CXO),
     ("web.api.routes.files", "CHOOSE_A_FILE_LINE", "Choose a file first.", CXO),
     ("web.api.routes.files", "CHOOSE_AT_LEAST_ONE_FILE_LINE", "Choose at least one file.", CXO),
@@ -570,7 +544,10 @@ class TestEveryKeptOrRewordedLine:
         # 77 since issue 2712: the knowledge graph's write routes went, and with them
         # NODE_NAME_NEEDED_LINE, NODE_TYPE_NEEDED_LINE, EDGE_TYPE_NEEDED_LINE and
         # EDGE_TYPE_NOT_RECOGNISED_LINE.
-        assert len(seen) == 77  # -4, issue 2712 (81 since issue 2653)
+        # 72 since issue 2819: the six /api/v1/documents routes went, and with them their
+        # five marked lines (the two key refusals, the two compare limits, the not-found
+        # message).
+        assert len(seen) == 72  # -5, issue 2819 (77 since issue 2712)
 
 
 class TestTheComputedLines:

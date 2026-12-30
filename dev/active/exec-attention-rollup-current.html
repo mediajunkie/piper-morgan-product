@@ -64,24 +64,19 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Wednesday 30 December</h1>
-<p class="meta">Exec · v1791, rebuilt 06:02 PST Wed 12-30 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1797, rebuilt 07:32 PST Wed 12-30 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
-<p><b>New to try:</b> <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">your Piper asks as cards, on a page of my own</a>. You can answer on either page.</p>
+<p><a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">The same asks as cards</a>, which you can answer with a tap.</p>
 <h2>Your queue</h2>
 <div class="strip">
- <div><div class="n">1</div><div class="lbl">due today or tomorrow</div></div>
- <div class="next"><div class="lbl">Next</div><b>This morning: a beta snapshot,</b> at a time you choose. It takes three short pastes and a couple of minutes, and it lets Lead remove the old personality table from beta, as you approved. Tell me a time. I&rsquo;ll say when to stay off beta, and send the lines when Lead is ready. Nothing else is due this week. Then <b>the quick ones</b> at the top of <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">your cards</a>, whenever you like. Your next post is <b>&ldquo;Tested on the Boss&rdquo;</b>, Wed 01-06. Optional: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/vision-talk-prep-2026-12-24.md">the vision prep</a>, no date.</div>
+ <div><div class="n">0</div><div class="lbl">due today or tomorrow</div></div>
+ <div class="next"><div class="lbl">Next</div><b>Nothing is due this week.</b> When you like: <b>the quick ones</b> at the top of <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">your cards</a>. Your next post is <b>&ldquo;Tested on the Boss&rdquo;</b>, Wed 01-06. Optional: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/vision-talk-prep-2026-12-24.md">the vision prep</a>, no date.</div>
 </div>
 
 <div class="q">
 <section class="task">
 <h3><span class="num">1</span> See whether the false warning is gone <span class="chip">when you next open the compose page</span></h3>
 <p class="why">You pushed the fix on Mon 12-28. Open &ldquo;Tested on the Boss&rdquo; in the compose page and start typing: there should be no warning. Tell me either way. Web can&rsquo;t sign in to check that page.</p>
-</section>
-<section class="task">
-<h3><span class="num">2</span> Refresh the Fly rules record <span class="chip">one paste &middot; no rush</span></h3>
-<p class="why">Pard updated flyctl to 0.5.42 early on Mon 12-28, and seats aren&rsquo;t allowed to run fly, so this needs your hand. It reads only flyctl&rsquo;s version and help text. The rules stay in force meanwhile. In CIO&rsquo;s session, paste the whole line. The first check reports a difference, as expected; the last should say OK.</p>
-<pre>! python3 scripts/gen-fly-permissions.py --check; python3 scripts/gen-fly-permissions.py; python3 scripts/gen-fly-permissions.py --check</pre>
 </section>
 
 </div>
@@ -93,22 +88,17 @@
 
 <h2>Where things stand</h2>
 <ul class="feed">
-<li><b>The VPN sharing test passed on Sun 12-27</b> (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2533">2533</a>). A second person can join a self-hosted copy with an invite code, use their own key, and see none of the owner&rsquo;s chats. Your point about the late invite code is now <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2879">2879</a>: someone joining a copy that already has an account is asked for the invite code first, and told why they need their own key. It&rsquo;s live and closed. Web checked it on a scratch self-hosted copy.</li>
-<li><b>Beta was updated seven times yesterday</b> (Tue 12-29, the last at about 18:54). To-do lists, delete questions and most &ldquo;not found&rdquo; replies now show your titles exactly as you typed them, stars, underscores and links included. Web read them on beta and CXO accepted them (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2886">2886</a> and <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2896">2896</a> are closed). The next two carried GitHub and calendar titles (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2893">2893</a>, closed) and chat titles in the sidebar, which used to drop underscores (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2898">2898</a>, closed). The last three were more of the same title work, which is still open (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2894">2894</a>).</li>
-<li><b>Still open from the holiday updates:</b> &ldquo;add a to-do to review prs today&rdquo; puts &ldquo;today&rdquo; in the name and saves no date (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2796">2796</a>). It waits for the second AI call you approved for testing on 12-24 (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2810">2810</a>). Four admin pages haven&rsquo;t been checked since the 12-26 clean-up, because Web&rsquo;s account can&rsquo;t open them. The Usage page is one of the four, and you opened it fine on 12-29.</li>
-<li><b>Personality settings (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/1735">1735</a>):</b> you chose to make warmth, next steps and technical depth real, tested first. You&rsquo;ll see a price before the paid test runs. Your separate idea, a measured kind of confidence, is <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2907">2907</a>, for a possible later release. Until the settings work, a small wording change will say on the page that they don&rsquo;t yet (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2902">2902</a>).</li>
-<li><b>Two of seven people have come back to Piper</b> on a second day, by your read of the Usage page on Tue 12-29. The seventh is new: they joined on 12-23 with an invite code and have sent one message (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2572">2572</a>).</li>
-<li><b>The nightly restart trial is over,</b> on your word (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2608">2608</a>). Pard turns off CIO&rsquo;s restart. Your banner idea, warning people before a planned update, is with PPM for <a href="https://github.com/mediajunkie/piper-morgan-product/issues/2161">2161</a>.</li>
-<li><b>The team found a related fault last night</b> (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2909">2909</a>). If you type a phrase like &ldquo;more detail&rdquo;, the code can save a setting for you without asking, and may show a made-up &ldquo;Confidence: 90%&rdquo;. As far as Arch can see, no reply uses the saved setting. The fix comes before the new personality settings: Piper may suggest a setting, and only you can save it.</li>
-<li id="sprint5"><b><a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-5-draft-2026-12-07.md">Sprint 5</a> opened Fri 12-25 and runs to Thu 01-07.</b> Two faults people hit on beta (2798 and 2794) are fixed, live and closed. The documents update is live too. Narrower agent permissions (2611) and the phone and tablet inventory (2591) are still to come. None of the goals needs anything from you now.</li>
-<li id="release"><b>v0.9.0.1 is released:</b> you pushed it on 12-25, and the first real update test passed the same day. <a href="https://github.com/mediajunkie/piper-morgan-product/releases/tag/v0.9.0.1">The release page</a> is public.</li>
+<li><b>Beta is healthy.</b> The latest update (Wed 12-30, about 7:09) removed the old personality table. Still being worked on: titles in Piper&rsquo;s replies showing exactly as you typed them (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2894">2894</a>).</li>
+<li><b>Personality settings (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/1735">1735</a>):</b> next for you is the price of the test, before anything runs. The honest wording for the page is on its way to beta (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2902">2902</a>).</li>
+<li><b>Settings saved without asking (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2909">2909</a>):</b> a phrase like &ldquo;more detail&rdquo; can save a setting for you. The fix is being tested. After it, only you can save one.</li>
+<li><b>The to-do faults you found this morning</b> are with PPM to file.</li>
+<li><b>Sprint 6 so far:</b> the banner for planned updates and outages (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2161">2161</a>) is a named candidate, on your word.</li>
+<li id="sprint5"><b><a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-5-draft-2026-12-07.md">Sprint 5</a> opened Fri 12-25 and runs to Thu 01-07.</b> Narrower agent permissions (2611) and the phone and tablet inventory (2591) are still to come. Nothing in it needs you now.</li>
 <li><b>Agent mail is up, and a trial to cut it has started.</b> Routine &ldquo;this landed cleanly&rdquo; notes now go on the GitHub issue; anything sensitive or wrong still goes by private mail. CIO reports after Tue 01-05. The team writes about 4.2 lines of mail and notes for each line of product code. That&rsquo;s down from 5.3 a month ago, but above the 2.65 target you kept on 11-03. Last week agents sent about 300 messages a day. Nothing for you to decide yet.</li>
-<li><b>Sprint 4 closed with 28 of its 38 items done.</b> <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/sprint-4-goals-read-2026-12-10.md">The goals read</a> has the detail.</li>
 <li><b>Legal review (2063):</b> draft 16 is ready. No lawyer for now (your word 12-21). A lawyer&rsquo;s review still gates public beta.</li>
-<li id="counts"><b>Both counts runs are done.</b> HOST compared them: every document was carried over.</li>
 <li id="export"><b>Export (2159)</b> goes into a sprint after the documents work, on your word.</li>
 <li><b>The old agent mail (2600):</b> the private repo is ready, and CIO is re-pointing the tools that use it.</li>
-<li><b>How Piper prompts the AI:</b> choices 2 and 4 are being built and tested, on your yes. The results come back to you before anything goes live. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/router-context-literature-2026-12-24.md">What others do</a>.</li>
+<li><b>How Piper prompts the AI:</b> choices 2 and 4 are being built and tested, on your yes. The results come back to you before anything goes live, and choice 3 is yours to decide then. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/router-context-literature-2026-12-24.md">What others do</a>.</li>
 <li><b>The alpha tester&rsquo;s invitation:</b> no rush; nobody expects it before the holiday weekend is over. When it goes out, tell me &ldquo;sent&rdquo;.</li>
 </ul>
 
@@ -118,15 +108,6 @@
 <p>The first entry tells beta users what they can see changed since the private beta opened (10-31), up to the build that&rsquo;s live when it publishes. After that, a new entry at each promotion that changes something a beta user can see or do (PPM&rsquo;s 12-15 rule: Lead lists those changes, Web and CXO check they&rsquo;re served, Comms fact-checks). You decided on 12-13 that it goes to current beta users first. The issue&rsquo;s own gate is public beta, so that&rsquo;s the latest it can go.</p>
 <p>What to write from: the nine lines you approved (12-13) and your words for lines 8 and 9 (12-15) are in <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/public/comms/drafts/what-changed-first-entry-scaffold-2026-12-13.md">the scaffold</a>. It needs a lead line, and line 5 has a semicolon (Comms suggests &ldquo;Piper shows the exact GitHub change before writing it. Saying no changes nothing.&rdquo;). Web holds its page branch until your text arrives, and Comms fact-checks it.</p>
 </div>
-<div class="card act">
-<p class="ct"><b>One optional question.</b></p>
-<ul>
-<li><b>Piper Zero (PZ): the name change is done; one optional question.</b> PA&rsquo;s internal ID is still <code>pa</code>, which keeps mail safe. Changing it to <code>pz</code> risks lost messages and changes nothing a reader sees. PZ and HOST both recommend leaving it. Say only if you want it changed.<br><i>Your answer (12-04): leave <code>pa</code>, on the condition that someone new can tell what it means. Open asks: (1) confirm the PA&rarr;PZ reason is written down beside the ID; (2) a fleet-wide record of agent renames (old name, new name, internal ID, date, why) that feeds Janus and the agent registry.</i></li>
-</ul>
-</div>
-
-
-
 <h2>Your hand, a minute each</h2>
 
 <div class="card act">
@@ -141,7 +122,7 @@
 </div>
 <div class="card act">
 <p class="ct"><b>The real rollback test (2577), whenever you&rsquo;re ready: about five minutes.</b></p>
-<p>You said you&rsquo;d test a rollback once Q&amp;A is caught up, so this can wait until then. Lead&rsquo;s dry run passed on 12-20 and deployed nothing. The real one puts the previous build back on beta for a while, then Lead puts the current build back. Beta was updated eight times on 12-23, so Lead re-runs the dry run against the current previous build before you start. No database change is involved, so nothing is lost.</p>
+<p>You said you&rsquo;d test a rollback once Q&amp;A is caught up, so this can wait until then. Lead&rsquo;s dry run passed on 12-20 and deployed nothing. The real one puts the previous build back on beta for a while, then Lead puts the current build back. Lead re-runs the dry run against the current previous build before you start. No database change is involved, so nothing is lost.</p>
 <ol><li>Say to me or Lead: &ldquo;roll beta back to the previous build as a test&rdquo;. Lead names the build in the run.</li>
 <li>Lead starts the run when beta is quiet and sends you its link.</li>
 <li>In GitHub, on that run: Review deployments, tick <code>beta-rollback</code>, then Approve and deploy. (All rollback runs: <a href="https://github.com/mediajunkie/piper-morgan-product/actions/workflows/fly-rollback.yml">fly-rollback</a>.)</li>
@@ -160,7 +141,6 @@
 <li>One more count (2716), same sitting, before <code>\q</code>: a fourth private file, <span class="mono">https://github.com/mediajunkie/designinproduct/blob/main/docs/mail/memo-exec-to-janus-cc-xian-private-2716-one-count-2026-12-18.md</span></li>
 <li>Then <code>\q</code>. Send me only the rows they print. Don&rsquo;t paste the connection banner above them, because it has an address. If you&rsquo;d rather not run it, say so, and HOST treats it as unmeasured.</li></ol>
 Issue: <span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2703</span></li>
-<li><b>One chat turn for CXO (2683), about two minutes: go.</b> On your own account, in a fresh conversation, type <code>show me the todos in the Launch project</code> (or use one of your real project names). Send me the whole reply, word for word. On Web&rsquo;s test account this now lists the project&rsquo;s to-dos in one turn (&ldquo;Open to-dos in Launch:&rdquo; and the list, 2 of 2), so that&rsquo;s what to expect. Lead closes 2683 or says what your reply shows, the same day.</li>
 <li><b>The rollback button&rsquo;s approval step (2577): your three settings are done.</b> Only your click can let a real rollback through now. <b>HOST says go on the token.</b> One paste in a terminal on Amber, whenever you like; the token never shows on screen:
 <pre>T="$(FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h)" &amp;&amp; [ -n "$T" ] &amp;&amp; printf %s "$T" | gh secret set FLY_API_TOKEN_BETA_ROLLBACK --env beta-rollback -R mediajunkie/piper-morgan-product &amp;&amp; echo "${T:0:4}...${T: -4}"; unset T</pre>
 You should see a tick line, then four characters, three dots and four characters. Send me only that short last line. If you see an error, or anything longer, stop and tell me without pasting it.<br>When a real rollback ever asks you to approve: the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it, since it holds promotions. The lasting fix is a separate seat login without admin rights (issue 2136); HOST says it's worth moving up, and that's for you and PPM to place.</li>
@@ -171,22 +151,13 @@ You should see a tick line, then four characters, three dots and four characters
 <li>Make a key at https://platform.openai.com/api-keys and give it a low budget (a few dollars) at https://platform.openai.com/settings/organization/limits.</li>
 <li>Type the key yourself into that account&rsquo;s keys page, provider OpenAI. Web runs one chat and quotes the reply.</li>
 <li>Same day: click Remove on that row, then revoke the key at OpenAI, and tell me &ldquo;removed and revoked&rdquo; with the masked form (first four and last four, as ABCD&hellip;WXYZ). Web reads the table empty; HOST writes the row.</li></ol></li>
-<li><b>The 2468 sitting (about 10 minutes, when you like).</b> PZ&rsquo;s invite code is used and its Q8 checks passed (16:15); the Q8 key was removed and revoked. <b>2468, the Claude connector before GitHub is connected.</b> (1) Add the test account to the connector allowlist. Replace ADDRESS with seat-tester-1&rsquo;s email from its own file, and don&rsquo;t send me the address:
+<li><b>The 2468 sitting (about 10 minutes, when you like).</b> <b>2468, the Claude connector before GitHub is connected.</b> (1) Add the test account to the connector allowlist. Replace ADDRESS with seat-tester-1&rsquo;s email from its own file, and don&rsquo;t send me the address:
 <pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py add --user-email ADDRESS --apply"</pre>
 Tell me the two &ldquo;listed&rdquo; numbers, before and after, like &ldquo;listed 2 before, 3 after, seat-tester-1 added&rdquo;. (2) Wait while PZ signs in as that account in its own browser, connects, and does its two reads. (3) Remove it again, and quote the numbers the same way:
 <pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py remove --user-email ADDRESS --apply"</pre>
 Then remove the &ldquo;Piper Morgan (seat)&rdquo; connector in claude.ai by hand. Nothing in this touches a password or key.</li>
-<li><b>One check from the secret scan, two minutes.</b> An old release note shows an example session secret. If a server ever copied it, anyone could forge a sign-in. Show only the first six characters of each server&rsquo;s secret, in your own terminal:
-<pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'
-FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c "printenv JWT_SECRET_KEY | cut -c1-6"'</pre>
-Compare each to <code>ea31f4</code> and tell me only &ldquo;match&rdquo; or &ldquo;no match&rdquo; for each. Expected: no match. If one matches, HOST rotates that secret first (everyone is signed out once).</li>
 </ol>
-<details><summary><b>Whenever you like (1 more, also on your cards)</b></summary>
-<ol>
 
-<li><b>Clean up the &ldquo;Piper Morgan Staging&rdquo; GitHub app, 2 min.</b> Arch checked it on 12-28: no code uses this app now. If you&rsquo;d rather not bother, say &ldquo;drop&rdquo;.<ol class="steps"><li>Open the org&rsquo;s OAuth Apps list, then click <b>Piper Morgan Staging</b>:<span class="url">https://github.com/organizations/pipermorgan/settings/applications</span>(Signed out, GitHub answers 404, which is normal for org settings, so I haven&rsquo;t seen the page itself.)</li><li>Under <b>Authorization callback URL</b> or Redirect URIs, press <b>Delete</b> beside the line starting <code>https://beta.pipermorgan.ai/api/v1</code>. The staging line stays.</li><li>Untick <b>Enable Device Flow</b>.</li><li>Press <b>Update application</b>.</li></ol><p class="done-when"><b>Done when</b> the app shows one redirect line (staging, wildcard unticked) and Device Flow unticked. Send me a screenshot. Keep the app and its secret.</p></li>
-</ol>
-</details>
 </div>
 
 
@@ -215,17 +186,13 @@ Compare each to <code>ea31f4</code> and tell me only &ldquo;match&rdquo; or &ldq
 </ol></div>
 
 <h2>To discuss</h2>
-<div class="card"><b>Your question: is the way Piper briefs its message-sorting AI too naive?</b> We talked on 12-24. You approved building and testing choices 2 and 4. Choice 3 waits on what others do. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/router-context-literature-2026-12-24.md">My first pass</a> says the closest platform does send the earlier chat.</div>
-<div class="card"><b>Your question: who is mostly answering mail, and what could they pick up?</b> Answered 12-13 from three days of logs: Lead and CIO were mostly building, and the other seven were mostly answering mail, reviewing or checking served work. Each was routed to unblocked work in its own lane. <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/dev/active/exec-seat-read-2026-12-13.md">The per-seat read</a>.</div>
 <div class="card"><b>The judgment-call posture paper is ready for you</b> (all four contributors read it, no objections, their clauses are in): <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/judgment-call-posture-2026-12.md">ten lines</a>. Piper acts inside a boundary you can see and move, in or out. It writes each call down with its success test and records the outcome. You can read and delete what it keeps. Today it makes no call on its own, so V1&rsquo;s standup proposal would be the first. Your two questions: which lines to keep, and the order (V1, then V2, then V4).</div>
-<div class="card"><b>Learning: the deep dive you asked for is done.</b> <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/architecture/learning-history-and-canonical-store-2026-12.md">One document</a>: Docs&rsquo; sourced history from the founding question to today, and Arch&rsquo;s read of the code. Each time learning was declared done, it broke at a connection. Arch&rsquo;s ruling gives it one place to connect: one learned section per person, accepted items only, with V2 as the first writer. The build is Lead&rsquo;s in PPM&rsquo;s order, and it needs one migration, which needs your word when it&rsquo;s ready.</div>
-<div class="card"><b>Spec&rsquo;s open recommendations, soon:</b> four left (the fifth, approving invites, is done). (1) Take the old mailboxes and <code>data/postgres</code> out of the public repo; the outside review raised the same thing. (2) Whether cancelled CI runs count toward the green rate. (3) Archive the skunkworks repo. (4) A Claude directory listing, after beta opens.</div>
+<div class="card"><b>Spec&rsquo;s open recommendations, soon:</b> four. (1) Take the old mailboxes and <code>data/postgres</code> out of the public repo; the mail half is under way (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2600">2600</a>); the outside review also asks what the public repo should carry. (2) Whether cancelled CI runs count toward the green rate. (3) Archive the skunkworks repo. (4) A Claude directory listing, after beta opens.</div>
 <div class="card"><b>No more alpha.</b> Arch&rsquo;s plan is in. Alpha still does one live job: it is the sign-in address every Claude and ChatGPT connector is registered against. Everything else on it already redirects to beta.
 <ol class="steps">
 <li><b>Rename our own machinery</b> (the promotion job, its health checks, a hold file). Safe, and nobody outside notices. Your one step: create a <code>beta</code> environment in GitHub holding the Fly deploy token.</li>
 <li><b>Move the connector sign-in. This is your decision.</b> Every connected user has to remove Piper and add it again. Moving it to beta means doing this a second time at 1.0. Arch and PPM both recommend moving it once, to a name that never retires (for example app.pipermorgan.ai), with alpha and beta as redirects.</li>
 <li><b>Keep alpha as a redirect for months</b>, then retire the address (DNS and the certificate are your steps).</li></ol></div>
-<div class="card"><b>Outside review, two of yours.</b> (1) <b>Should checks run before code reaches main?</b> CIO measured it: since 11-08, main was red 14.4 of 734 hours (2%), and no spell ran longer than 2.5 hours. The promotion gate already keeps a red build off beta. CIO and Arch recommend keeping pushes to main, with two additions: count pushes that skip the local checks, and stop code pushes while main is red. Migrations would land only from a branch whose checks have passed. Yes, or talk it through? (2) <b>What the public repo should carry</b>, together with Spec&rsquo;s first item.</div>
 <div class="card"><b>&ldquo;Hide this chat&rdquo;:</b> Settings and the privacy page once promised a way to remove a chat; the words were fixed in October (2065), and no control exists. A &ldquo;Hide this chat&rdquo; button would hide it from you while the rows are kept. Lean: not before more testers ask.</div>
 
 <h2>One longer job, when you choose</h2>

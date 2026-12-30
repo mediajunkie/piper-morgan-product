@@ -53,6 +53,11 @@
         font-weight: 600;
         margin-bottom: 15px;
       }
+      .not-used-yet {
+        margin-top: 6px;
+        font-style: italic;
+      }
+
       .preference-description {
         color: var(--text-secondary, #7f8c8d);
         margin-bottom: 20px;
@@ -125,37 +130,6 @@
         margin: 0;
         font-weight: 500;
       }
-      .preview-section {
-        background: var(--bg-secondary, #f8f9fa);
-        border-radius: 8px;
-        padding: 20px;
-        margin: 30px 0;
-        border: 1px solid var(--border-color, #ecf0f1);
-      }
-      .preview-title {
-        color: var(--primary-color, #3498db);
-        font-size: 1.2em;
-        margin-bottom: 15px;
-      }
-      .preview-examples {
-        display: grid;
-        gap: 15px;
-      }
-      .example-item {
-        background: white;
-        padding: 15px;
-        border-radius: 6px;
-        border-left: 4px solid var(--primary-color, #3498db);
-      }
-      .example-label {
-        color: var(--text-secondary, #7f8c8d);
-        font-size: 0.85em;
-        margin-bottom: 5px;
-      }
-      .example-text {
-        color: var(--text-primary, #1f2937);
-        font-weight: 500;
-      }
       .controls {
         text-align: center;
         margin-top: 40px;
@@ -219,8 +193,8 @@
     <div class="header">
       <h1>🎭 Personality Preferences</h1>
       <p>
-        Customize how Piper responds to make interactions feel natural and
-        helpful
+        These settings are saved to your account. Piper does not use them in
+        its replies yet.
       </p>
     </div>
 
@@ -228,12 +202,11 @@
     <div class="preference-section">
       <div class="preference-title">
         Warmth Level
-        {% set help_text = "At 0.0 (Professional): 'Task completed successfully.' At 0.7 (Balanced): 'Perfect! Your task is complete and ready for the next step.' At 1.0 (Friendly): 'Fantastic! Everything's done and looking great—you're all set!'" %}
-        {% include 'components/help-tooltip.html' %}
       </div>
       <div class="preference-description">
         Controls how friendly vs formal Piper's responses feel. Higher values
         add warmth while maintaining professionalism.
+        <div class="not-used-yet">Saved, but not used in replies yet.</div>
       </div>
       <div class="slider-container">
         <div class="slider-label">
@@ -256,12 +229,11 @@
     <div class="preference-section">
       <div class="preference-title">
         Confidence Display Style
-        {% set help_text = "Numeric: Shows a percentage (e.g., 87% confident). Descriptive: Uses words like 'high confidence' or 'moderate uncertainty'. Contextual: Adjusts the style based on the situation. Hidden: No confidence indicators." %}
-        {% include 'components/help-tooltip.html' %}
       </div>
       <div class="preference-description">
         How Piper shows confidence in responses. Choose the style that feels
         most helpful to you.
+        <div class="not-used-yet">Saved, but not used in replies yet.</div>
       </div>
       <div class="radio-group" id="confidence-group">
         <div class="radio-option" data-value="numeric">
@@ -271,7 +243,7 @@
             value="numeric"
             id="conf-numeric"
           />
-          <label for="conf-numeric">Numeric (87% confident)</label>
+          <label for="conf-numeric">Numeric (a percentage)</label>
         </div>
         <div class="radio-option" data-value="descriptive">
           <input
@@ -307,11 +279,12 @@
     <div class="preference-section">
       <div class="preference-title">
         Action Orientation
-        {% set help_text = "High: Every response includes suggested next steps. Medium: Next steps suggested when relevant to the topic. Low: Minimal guidance—mostly just answer your question." %}
+        {% set help_text = "Not used in replies yet. This is what the choices are meant to do: High: Every response includes suggested next steps. Medium: Next steps suggested when relevant to the topic. Low: Minimal guidance—mostly just answer your question." %}
         {% include 'components/help-tooltip.html' %}
       </div>
       <div class="preference-description">
         How much guidance and next steps Piper provides in responses.
+        <div class="not-used-yet">Saved, but not used in replies yet.</div>
       </div>
       <div class="radio-group" id="action-group">
         <div class="radio-option selected" data-value="high">
@@ -338,12 +311,13 @@
     <div class="preference-section">
       <div class="preference-title">
         Technical Depth
-        {% set help_text = "Detailed: Full technical explanations with architecture, code examples, and advanced concepts. Balanced: Enough detail to be useful without overwhelming. Simplified: High-level summaries focused on practical 'what to do'." %}
+        {% set help_text = "Not used in replies yet. This is what the choices are meant to do: Detailed: Full technical explanations with architecture, code examples, and advanced concepts. Balanced: Enough detail to be useful without overwhelming. Simplified: High-level summaries focused on practical 'what to do'." %}
         {% include 'components/help-tooltip.html' %}
       </div>
       <div class="preference-description">
         Level of technical detail in responses. Adjust based on your preference
         for technical depth.
+        <div class="not-used-yet">Saved, but not used in replies yet.</div>
       </div>
       <div class="radio-group" id="technical-group">
         <div class="radio-option" data-value="detailed">
@@ -377,30 +351,6 @@
             id="tech-simplified"
           />
           <label for="tech-simplified">Simplified (high-level summaries)</label>
-        </div>
-      </div>
-    </div>
-
-    <div class="preview-section">
-      <div class="preview-title">🔍 Live Preview</div>
-      <div class="preview-examples" id="preview-examples">
-        <div class="example-item">
-          <div class="example-label">Task Completion:</div>
-          <div class="example-text" id="preview-success">
-            Perfect! Your task is complete and ready for the next step.
-          </div>
-        </div>
-        <div class="example-item">
-          <div class="example-label">Analysis Result:</div>
-          <div class="example-text" id="preview-analysis">
-            I've analyzed this thoroughly—here's what I found:
-          </div>
-        </div>
-        <div class="example-item">
-          <div class="example-label">Error Handling:</div>
-          <div class="example-text" id="preview-error">
-            I ran into an issue, but let me try a different approach.
-          </div>
         </div>
       </div>
     </div>
@@ -469,8 +419,6 @@
         updateRadioSelection("action-group", currentConfig.action_orientation);
         updateRadioSelection("technical-group", currentConfig.technical_depth);
 
-        // Update preview
-        updatePreview();
       }
 
       function updateRadioSelection(groupId, value) {
@@ -484,51 +432,6 @@
         });
       }
 
-      // Update preview examples based on current config
-      function updatePreview() {
-        const examples = {
-          success: getSuccessExample(),
-          analysis: getAnalysisExample(),
-          error: getErrorExample(),
-        };
-
-        document.getElementById("preview-success").textContent =
-          examples.success;
-        document.getElementById("preview-analysis").textContent =
-          examples.analysis;
-        document.getElementById("preview-error").textContent = examples.error;
-      }
-
-      function getSuccessExample() {
-        if (currentConfig.warmth_level >= 0.8) {
-          return "Fantastic! Everything's done and looking great—you're all set!";
-        } else if (currentConfig.warmth_level >= 0.5) {
-          return "Perfect! Your task is complete and ready for the next step.";
-        } else {
-          return "Task completed successfully.";
-        }
-      }
-
-      function getAnalysisExample() {
-        if (currentConfig.warmth_level >= 0.8) {
-          return "Great question! I've dug into this and have some exciting insights:";
-        } else if (currentConfig.warmth_level >= 0.5) {
-          return "I've analyzed this thoroughly—here's what I found:";
-        } else {
-          return "Analysis complete. Results available.";
-        }
-      }
-
-      function getErrorExample() {
-        if (currentConfig.warmth_level >= 0.8) {
-          return "Oops, hit a small bump, but no worries—I've got a backup plan!";
-        } else if (currentConfig.warmth_level >= 0.5) {
-          return "I ran into an issue, but let me try a different approach.";
-        } else {
-          return "Error encountered. Retrying with alternative method.";
-        }
-      }
-
       // Event listeners
       document
         .getElementById("warmth-slider")
@@ -536,7 +439,6 @@
           currentConfig.warmth_level = parseFloat(e.target.value);
           document.getElementById("warmth-value").textContent =
             currentConfig.warmth_level.toFixed(1);
-          updatePreview();
         });
 
       // Radio button event listeners
@@ -557,7 +459,6 @@
 
               // Update config
               currentConfig[configKey] = value;
-              updatePreview();
             }
           });
       }

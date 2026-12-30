@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30 06:35
+last_updated: 2026-12-30 07:35
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -43,4 +43,8 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 
 ## Since 12-29 close
 - Post-close items (2909 correction, CIO memory checks HOLD, PASS, landing check) logged in the 12-30 START entry. HOST's own landing check on 4025f1e3e1 clean (01MB2V4DBT, cc).
-- 12-30 06:28: beta still serves 58e3237d8f; the 2891 promotion waits on xian's snapshot (Exec).
+- 12-30 07:09: 2891 SERVED on beta (51c3a64e14, d2891dropprofiles; Promotion 128). Hold over.
+- 2819 landed 884fb00f34 and 2902 landed 42a539d95d: landing checks posted (both clean); Tests verdicts to confirm on each issue.
+- 2909a: Arch-Review PASS 01MB3QJEDN (on Lead's whole-tree rc 0); landing check when it lands, diff vs d6e83de31b.
+- Names-only count lines: Arch 01MB3QK8PY (drop 1; line 3 IS DISTINCT FROM); HOST Custody-Read 01MB3QXA49.
+- 2611 row 2 (CIO allowlist narrowing): review the branch cio/2611-narrow-allow when sent.
