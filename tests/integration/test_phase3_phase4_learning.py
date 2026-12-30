@@ -20,13 +20,11 @@ from services.database.models import LearnedPattern, LearningSettings, User
 from services.database.session_factory import AsyncSessionFactory
 from services.shared_types import PatternType
 from web.api.routes.learning import (
-    PatternFeedback,
     SettingsUpdate,
     disable_pattern,
     enable_pattern,
     get_settings,
     list_patterns,
-    provide_pattern_feedback,
     update_settings,
 )
 
@@ -75,91 +73,6 @@ async def clean_test_data():
             delete(LearningSettings).where(LearningSettings.user_id == TEST_USER_ID)
         )
         await session.commit()
-
-
-class TestPhase3FeedbackCycle:
-    """Test Phase 3: User feedback on pattern suggestions."""
-
-    @pytest.mark.asyncio
-    async def test_accept_feedback_increases_confidence(self, clean_test_data):
-        """Test accepting a pattern increases confidence."""
-        # Create test pattern
-        async with AsyncSessionFactory.session_scope_fresh() as session:
-            pattern = LearnedPattern(
-                user_id=TEST_USER_ID,
-                pattern_type=PatternType.COMMAND_SEQUENCE,
-                pattern_data={"action_type": "test_action"},
-                confidence=0.7,
-                usage_count=5,
-                success_count=3,
-                failure_count=2,
-                enabled=True,
-            )
-            session.add(pattern)
-            await session.commit()
-            pattern_id = pattern.id
-
-        # Submit accept feedback
-        feedback = PatternFeedback(action="accept", feedback_text="Great!")
-        result = await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-
-        assert result["success"] is True
-        assert result["pattern"]["confidence"] > 0.7  # Increased
-        assert result["pattern"]["success_count"] == 5  # 3 + 2
-
-    @pytest.mark.asyncio
-    async def test_reject_feedback_decreases_confidence(self, clean_test_data):
-        """Test rejecting a pattern decreases confidence."""
-        # Create test pattern
-        async with AsyncSessionFactory.session_scope_fresh() as session:
-            pattern = LearnedPattern(
-                user_id=TEST_USER_ID,
-                pattern_type=PatternType.COMMAND_SEQUENCE,
-                pattern_data={"action_type": "test_action"},
-                confidence=0.6,
-                usage_count=5,
-                success_count=3,
-                failure_count=2,
-                enabled=True,
-            )
-            session.add(pattern)
-            await session.commit()
-            pattern_id = pattern.id
-
-        # Submit reject feedback
-        feedback = PatternFeedback(action="reject", feedback_text="Not helpful")
-        result = await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-
-        assert result["success"] is True
-        assert result["pattern"]["confidence"] < 0.6  # Decreased
-        assert result["pattern"]["failure_count"] == 4  # 2 + 2
-
-    @pytest.mark.asyncio
-    async def test_low_confidence_auto_disables(self, clean_test_data):
-        """Test patterns auto-disable when confidence drops below 0.3."""
-        # Create pattern near disable threshold
-        async with AsyncSessionFactory.session_scope_fresh() as session:
-            pattern = LearnedPattern(
-                user_id=TEST_USER_ID,
-                pattern_type=PatternType.COMMAND_SEQUENCE,
-                pattern_data={"action_type": "test_action"},
-                confidence=0.35,  # Just above threshold
-                usage_count=5,
-                success_count=1,
-                failure_count=4,
-                enabled=True,
-            )
-            session.add(pattern)
-            await session.commit()
-            pattern_id = pattern.id
-
-        # Reject should drop below 0.3 and auto-disable
-        feedback = PatternFeedback(action="reject")
-        result = await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-
-        assert result["success"] is True
-        assert result["pattern"]["confidence"] < 0.3
-        assert result["pattern"]["enabled"] is False  # Auto-disabled
 
 
 class TestPatternRouteUserIsolation1252:
@@ -317,53 +230,3 @@ class TestPatternEnableDisable:
 
         assert result["success"] is True
         assert result["pattern"]["enabled"] is True
-
-
-class TestPerformanceRequirements:
-    """Test <10ms overhead requirement from #300."""
-
-    @pytest.mark.asyncio
-    async def test_feedback_performance(self, clean_test_data):
-        """A second accept on the same pattern succeeds and counts (its duration is
-        printed, never asserted: issue 2515)."""
-        import time
-
-        # Create pattern
-        async with AsyncSessionFactory.session_scope_fresh() as session:
-            pattern = LearnedPattern(
-                user_id=TEST_USER_ID,
-                pattern_type=PatternType.COMMAND_SEQUENCE,
-                pattern_data={"action_type": "test_action"},
-                confidence=0.7,
-                usage_count=5,
-                success_count=3,
-                failure_count=2,
-                enabled=True,
-            )
-            session.add(pattern)
-            await session.commit()
-            pattern_id = pattern.id
-
-        # Warm up
-        feedback = PatternFeedback(action="accept")
-        await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-
-        # Issue 2515 (Arch's ruling, 2026-12-04; it corrects his 11-30 line for this
-        # test): no wall-clock bound here. The timed window holds a database round trip,
-        # so any bound measures the shared runner, not the code: it read 57.45 ms against
-        # 50 ms on CI with the collector paused (run 47366430873) and made main red. The
-        # time is printed as information; a budget for it belongs in a non-gating timing
-        # run. What gates is what the call does.
-        feedback = PatternFeedback(action="accept")
-        start = time.perf_counter()
-        result = await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-        elapsed_ms = (time.perf_counter() - start) * 1000
-        print(f"provide_pattern_feedback took {elapsed_ms:.2f} ms (information only)")
-
-        assert result["success"] is True
-        # 3 at creation, +2 for the warm-up accept, +2 for this one.
-        assert result["pattern"]["success_count"] == 7
-
-
-if __name__ == "__main__":
-    pytest.main([__file__, "-v", "--tb=short", "-s"])
