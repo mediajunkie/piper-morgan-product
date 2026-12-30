@@ -1,42 +1,41 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 07:29 PST",
+ "as_of": "2026-12-30 08:19 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-2473-looks-2",
+   "id": "pm-2611-seat-modes",
    "project": "Piper",
    "poc": "Exec",
-   "owner": "Lead",
+   "owner": "HOST",
    "type": "write",
-   "essence": "Google sign-in: three more quick looks (2473)",
-   "hover": "Read only. It decides whether the other project's two clients stay.",
+   "essence": "Which mode does each agent run in? One paste (2611)",
+   "hover": "Read only, under a minute. It shows agent names, file paths and modes, nothing else.",
    "why": {
-    "reason": "waiting",
+    "reason": "new",
     "calm": true,
-    "text": "After your first looks on Mon 12-21"
+    "text": "No rush; it may let us close this without any edits"
    },
-   "briefing": "(1) Signed in as your pipermorgan.ai account: how many clients the Alpha project lists (console.cloud.google.com/auth/clients?project=piper-morgan-alpha). (2) Signed in as your designinproduct.com account: the redirect URIs of the other project's 'Piper Alpha' and 'Piper Morgan' clients. (3) A last-used date beside each client, if the page shows one. Don't touch Branding or Data access. A client that points only at places that no longer run goes on a short removal line; anything live stays.",
-   "context": "https://console.cloud.google.com/auth/clients?project=piper-morgan-alpha",
-   "ctxlabel": "The Alpha project's Clients page (pipermorgan.ai account)",
-   "ask": {
-    "prompt": "What each page showed",
-    "placeholder": "Alpha project: \u2026\nPiper Alpha: \u2026\nPiper Morgan: \u2026"
-   },
-   "effort": "minutes",
-   "rank": 1,
-   "brief": "Read only. The two projects belong to two different Google accounts, so each step has its own link and account. Don't touch Branding or Data access. A client that points only at places that no longer run goes on a short removal line; anything live stays.",
+   "briefing": "The shared permission file was narrowed on 12-30. Each agent also has its own settings file, which agents aren't allowed to read. HOST and CIO want to know whether any agent runs outside auto mode, because only then could a broad old permission matter. In a terminal on Amber, paste: python3 -I ~/Development/piper-morgan-product/dev/active/list-seat-permissions-2611.py | grep -E \"^==|defaultMode|files read\"\n\nIt is the script you ran on 12-12, cut down to names, paths and modes. If every agent is in auto mode, there is nothing more for you to do.",
+   "brief": "The shared permission file was narrowed on 12-30. Each agent also has its own settings file, which agents aren't allowed to read. HOST and CIO want to know whether any agent runs outside auto mode, because only then could a broad old permission matter. If every agent is in auto mode, there is nothing more for you to do.",
    "steps": [
     {
-     "text": "Signed in as your pipermorgan.ai account, open the Alpha project's Clients page. How many clients are listed? Note a last-used date beside each, if there is one.",
-     "url": "https://console.cloud.google.com/auth/clients?project=piper-morgan-alpha"
+     "text": "In a terminal on Amber, paste this line. It only reads.",
+     "copy": "python3 -I ~/Development/piper-morgan-product/dev/active/list-seat-permissions-2611.py | grep -E \"^==|defaultMode|files read\""
     },
     {
-     "text": "Signed in as your designinproduct.com account, open the other project's Clients page. Open 'Piper Alpha' and copy its redirect addresses, then do the same for 'Piper Morgan'. Note a last-used date beside each, if there is one.",
-     "url": "https://console.cloud.google.com/auth/clients?project=piper-morgan"
+     "text": "Paste everything it prints. An agent with no mode line is fine; HOST checks that one with Pard."
     }
-   ]
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2611",
+   "ctxlabel": "Issue 2611 (GitHub)",
+   "ask": {
+    "prompt": "What it printed",
+    "placeholder": "\u2026"
+   },
+   "effort": "minutes",
+   "rank": 1
   },
   {
    "id": "pm-2577-rollback-token",
