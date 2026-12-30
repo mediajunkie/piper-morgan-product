@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-29 22:00
+last_updated: 2026-12-30 06:35
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -41,9 +41,6 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 ## Lesson 12-29
 - **A trace for one question can find a bigger one:** CXO asked whether a card was reachable; the same trace showed a code write on a substring (2909). Follow the data to its write before answering the narrow question.
 
-## After the 12-29 day close (to log at 12-30 START, since the 12-29 log is closed)
-- Mail read after close: CXO 01MB2PZ3DY and PPM 01MB2Q1VPQ (both said yes to the seat export, cc), and Lead 01MB2QD7D6 (no export ask; the auto-apply write can't fire from chat; the card can show 50%).
-- **My error, corrected:** I filed 2909 saying "more detail" auto-applies at 0.9. That rule is in uncalled methods (analyze_response, analyze_feedback); chat calls only analyze_message (capped at 0.7). I also called owner_inventory's export "exported", but it's script-only. Fixed: a correction note at the head of the 2909 body; a decisions.log CORRECTION line; mail **01MB2QMKGF7ZVG5H4XR7J5GZ29**. Ruling stands; Rule 0 lets the uncalled methods ride 2909 after a sweep. Row 6 becomes a store-layer pin, not a served row.
-- **Lesson:** before citing a rule as live, open the method it sits in and grep its callers. The same as "open the function a claim names" (12-26), missed again.
-- Also after close: CXO 01MB2QW42X and PPM 01MB2R4RMJ (cc): 2909 now lands in two parts, (a) the card hold first, then (b) the write's removal and the Rule 0 cuts. Row 6 is a pin row.
-- **CIO memory checks** (cio/memory-checks 7cafe1a7b6): Arch-Review HOLD sent **01MB2SKXVKRNCRZ2H2NSDFCSS7**. The edit-body hook refuses `$VAR` paths (rc=2, run). Log-shrink and stash PASS, with limits for the registry. Fix at 8a5929cca3 re-run ($VAR rc=0, missing literal rc=2): Arch-Review PASS **01MB2TATTZ491645ADSRR42WXJ**. HOST's Custody-Read conditioned on the fix (01MB2SPGG7). Landed as 4025f1e3e1; landing check clean by mail **01MB2V2PEPRB7P65D9E9W9J5P8** (0 lines vs 8a5929cca3 over 8 paths; both trailers).
+## Since 12-29 close
+- Post-close items (2909 correction, CIO memory checks HOLD, PASS, landing check) logged in the 12-30 START entry. HOST's own landing check on 4025f1e3e1 clean (01MB2V4DBT, cc).
+- 12-30 06:28: beta still serves 58e3237d8f; the 2891 promotion waits on xian's snapshot (Exec).
