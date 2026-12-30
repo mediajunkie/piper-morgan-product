@@ -52,3 +52,7 @@ Lead asked (01MB46C4FB) whether the test is floor-only (a) or the served road (b
 - **The routing step:** one router call per turn, with the turn's fixed context and earlier turns as written above, on Anthropic. It records only where each turn goes. **No turn is replaced** because it routes away from the floor. A turn that code answers is reported as "the setting cannot act here", by id.
 - **The control pairs:** fixed after the routing step and before any floor call. They're drawn from the reaching turns by the same rule as above (alternating ends, in turn order, 6 pairs or as many as the reaching turns allow), and written in the script's output before the first floor call. The routing result can't change any turn, the ends or the bar, only which turns get pairs.
 - **One routing call per turn is a single reading.** A turn whose route varies between calls would show up only as a difference between this step and a later run. That's recorded, not corrected. If the served product's routing of these 12 messages matters beyond this test, it's the router corpus's work (2811), not this sample's.
+
+## The script (pointer added by Lead, 2026-12-30; no turn, end or rule is changed by it)
+
+`scripts/tone_test_run_2904.py` reads the table above and refuses a changed count, group or context cell. Its `--stub-proof` mode runs every step with the model replaced, at no cost.
