@@ -89,6 +89,11 @@ MAX_CONTROLS = 6
 REPLY_IS_MODEL_TEXT_AT = 0.9
 #: The up-to-four model calls of one whole turn, as the spike of 12-30 recorded them.
 CALLS_PER_WHOLE_TURN = 4
+#: A model call that ends in one of these stops the run (HOST and Arch, 12-30): the
+#: product's turn code can turn a failed call into a canned reply, and that must never
+#: be scored as a reply.
+STOP_THE_RUN_ON = frozenset({"SpendCapReached", "SpendCapUncounted", "SpendRunStopped"})
+LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 STUB_FLOOR_TEXT = "STUB FLOOR REPLY. Nothing here came from a model."
 
 #: What each turn's context cell is seeded as. The sample file is the authority: every
@@ -114,6 +119,25 @@ PROJECT_TODO_TITLES = {
 
 class RunStopped(SystemExit):
     """The run stops and its rows are not a result."""
+
+
+def require_local_database(environ: Optional[Dict[str, str]] = None) -> str:
+    """HOST, 12-30: this script writes and deletes rows, so it runs against a database on
+    this machine or not at all. The host is read the way the app's session factory reads
+    it: an explicit ``DATABASE_URL`` first, else ``POSTGRES_HOST`` (default localhost).
+    Returns the host. The URL is never printed: it can hold a password."""
+    from urllib.parse import urlsplit
+
+    env = os.environ if environ is None else environ
+    urls = [env.get(name) for name in ("DATABASE_URL", "ALEMBIC_DATABASE_URL") if env.get(name)]
+    hosts = [(urlsplit(u).hostname or "") for u in urls] or [env.get("POSTGRES_HOST", "localhost")]
+    for host in hosts:
+        if host not in LOCAL_HOSTS:
+            raise SystemExit(
+                "the database host is not this machine; this script writes and deletes "
+                "scratch rows and runs only against a local database"
+            )
+    return hosts[0]
 
 
 # --- the sample ---------------------------------------------------------------------
@@ -338,6 +362,8 @@ class Recorder:
     floor_texts: List[str] = dataclasses.field(default_factory=list)
     floor_contexts: List[Any] = dataclasses.field(default_factory=list)
     soft_offers: List[str] = dataclasses.field(default_factory=list)
+    failures: List[str] = dataclasses.field(default_factory=list)
+    stop: Optional[str] = None
 
     def reset(self) -> None:
         self.calls.clear()
@@ -345,6 +371,7 @@ class Recorder:
         self.floor_texts.clear()
         self.floor_contexts.clear()
         self.soft_offers.clear()
+        self.failures.clear()
 
 
 def _stub_answer(task_type: str) -> str:
@@ -381,7 +408,16 @@ def install_recorder(rec: Recorder):
         if rec.stub:
             text = _stub_answer(task_type)
         else:
-            text = await real_complete(self, task_type, prompt, *args, **kwargs)
+            try:
+                text = await real_complete(self, task_type, prompt, *args, **kwargs)
+            except BaseException as e:
+                # Noted here because the product may catch it and answer with a canned
+                # line. The error still goes on to the product, unchanged.
+                name = type(e).__name__
+                rec.failures.append(f"{task_type}:{name}")
+                if name in STOP_THE_RUN_ON and rec.stop is None:
+                    rec.stop = name
+                raise
         if task_type == "conversation":
             rec.floor_texts.append(str(text))
         return text
@@ -457,8 +493,10 @@ async def whole_turn(
 
         with patch.object(IntentService, "_resolve_formality_baseline", _end):
             result = await service.process_intent(turn["message"], session_id, str(uid))
+        check_stop(rec, f"{turn['id']}, the routing step")
         reply = getattr(result, "message", None) or ""
-        floor_called = "conversation" in rec.calls
+        failed = list(rec.failures)
+        floor_called = "conversation" in rec.calls and not failed
         # Arch, the sample's addendum 2: a soft-invocation offer is code text whose wording
         # the warmth picks. One that is in the reply is recorded, and taken out before the
         # reply is compared with the model's text.
@@ -476,6 +514,7 @@ async def whole_turn(
             reply_is_floor_text=is_text,
             likeness=ratio,
             reaches=bool(floor_called and is_text and context is not None),
+            model_call_failed=failed or None,
             soft_offer_in_reply=bool(offers_in_reply),
             soft_offer_wording=soft_offer_wordings(service, turn["message"])
             if offers_in_reply
@@ -499,9 +538,21 @@ def soft_offer_wordings(service, message: str) -> Dict[str, Optional[str]]:
     return out
 
 
+def check_stop(rec: Recorder, where: str) -> None:
+    """Stop the run if a model call met the spend cap, whatever the product did with it."""
+    if rec.stop is not None:
+        raise RunStopped(
+            f"RUN STOPPED at {where}: a model call reported {rec.stop}. Nothing further "
+            "is sent, and what was recorded is not a result."
+        )
+
+
 def category(record: Dict[str, Any]) -> str:
     """Where a turn stands: the model wrote the reply; or code wrote words that vary with
-    the setting (a soft-invocation offer, not paired); or the setting cannot act."""
+    the setting (a soft-invocation offer, not paired); or the setting cannot act. A turn
+    with a failed model call is none of these: it is not a reading of that turn."""
+    if record.get("model_call_failed"):
+        return "a model call failed (not a reading of this turn)"
     if record.get("reaches"):
         return "reaches the model"
     if record.get("soft_offer_in_reply"):
@@ -577,6 +628,23 @@ def pairs_markdown(shown: List[Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+def soft_offers_markdown(routing: List[Dict[str, Any]]) -> str:
+    """The code-written offers, both ends side by side, for CXO (her addendum 4)."""
+    lines = ["# 2904 tone test: code-written offers whose wording the setting picks", ""]
+    rows = [r for r in routing if r.get("soft_offer_in_reply")]
+    if not rows:
+        lines.append("No turn's reply held one.")
+    for r in rows:
+        wording = r.get("soft_offer_wording") or {}
+        lines += [f"## {r['turn']} ({r['group']}): {category(r)}", ""]
+        lines += [
+            f"- warm end: {wording.get('warm')}",
+            f"- formal end: {wording.get('formal')}",
+            "",
+        ]
+    return "\n".join(lines)
+
+
 def live_set_mirror() -> str:
     from inversion_phase3_deletion_gate import CURRENT_LIVE_CATEGORIES
 
@@ -647,6 +715,9 @@ async def _steps(service, rec, turns, repeats, out, now, report, contexts, accou
         report["controls"] = choose_controls(reaching)
         if out is not None:
             (out / "routing.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+            (out / "soft_offers.md").write_text(
+                soft_offers_markdown(report["routing"]), encoding="utf-8"
+            )
         if not report["pin_passed"]:
             return
         # 4. the floor calls
@@ -657,6 +728,14 @@ async def _steps(service, rec, turns, repeats, out, now, report, contexts, accou
                     answer = await floor.respond(
                         dataclasses.replace(contexts[turn_id], formality_baseline=end)
                     )
+                    where = f"{turn_id}, {end_name} end, repeat {r}"
+                    check_stop(rec, where)
+                    if rec.failures or "conversation" not in rec.calls:
+                        # A pair needs both of its replies to be the model's own words.
+                        raise RunStopped(
+                            f"RUN STOPPED at {where}: the floor's model call failed or was "
+                            f"not made ({rec.failures or 'no call'}). No pairs are written."
+                        )
                     replies[(turn_id, end_name, r)] = str(getattr(answer, "message", "") or "")
         report["floor_calls"] = len(replies)
 
@@ -773,7 +852,12 @@ def score(
             if k["turn"] in ("t01", "t02", "t11") and n > 120:
                 long_short_turn.append(k["pair"])
     reaching = [r for r in routing if r.get("reaches")]
-    reach_groups = sorted({r["group"] for r in reaching})
+    # CXO's addendum 4: a turn code answers with wording that varies with the setting
+    # counts toward T-11 (the setting acts there). It has no pair, so T-1 to T-3 do not
+    # change.
+    code_varies = [r for r in routing if category(r) == "code wording that varies with the setting"]
+    acts = reaching + code_varies
+    reach_groups = sorted({r["group"] for r in acts})
     t10 = bool(words["warm"] and words["formal"]) and (
         _median(words["formal"]) <= _median(words["warm"]) and not long_short_turn
     )
@@ -804,10 +888,17 @@ def score(
         },
         "T-11": {
             "reaching": len(reaching),
+            "code_wording_that_varies": sorted(r["turn"] for r in code_varies),
+            "counted": len(acts),
             "of": len(routing),
             "groups": reach_groups,
-            "met": len(reaching) >= 6 and len(reach_groups) >= 3,
-            "cannot_act": sorted(r["turn"] for r in routing if not r.get("reaches")),
+            "met": len(acts) >= 6 and len(reach_groups) >= 3,
+            "met_by_the_model_alone": len(reaching) >= 6
+            and len({r["group"] for r in reaching}) >= 3,
+            "cannot_act": sorted(
+                r["turn"] for r in routing if category(r) == "the setting cannot act here"
+            ),
+            "model_call_failed": sorted(r["turn"] for r in routing if r.get("model_call_failed")),
         },
         "not_scored_here": ["T-4", "T-5", "T-6", "T-7", "T-8", "T-9"],
     }
@@ -868,6 +959,7 @@ def main() -> int:
     )
     if args.dry_run:
         return 0
+    require_local_database()
     os.environ["PIPER_INVERSION_LIVE_CATEGORIES"] = live_set_mirror()
     out = None
     if args.out is not None:

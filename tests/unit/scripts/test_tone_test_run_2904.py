@@ -338,3 +338,140 @@ def test_seeded_to_do_rows_are_removed_by_id_whatever_their_titles():
     assert "LIKE :mark" not in joined  # a title-based sweep would miss a real-sounding title
     source = (ROOT / "scripts/tone_test_run_2904.py").read_text(encoding="utf-8")
     assert "SELECT id::text FROM todo_items WHERE owner_id = :u" in source
+
+
+# --- HOST's two changes (12-30): a local database only, and a stop on the spend cap --------
+
+
+@pytest.mark.parametrize(
+    "environ",
+    [
+        {},
+        {"POSTGRES_HOST": "localhost"},
+        {"POSTGRES_HOST": "127.0.0.1"},
+        {"DATABASE_URL": "postgresql+asyncpg://someone:word@localhost:5433/piper_morgan"},
+        {"DATABASE_URL": "postgresql://someone:word@127.0.0.1/x", "POSTGRES_HOST": "elsewhere"},
+    ],
+)
+def test_a_local_database_is_accepted(environ):
+    assert tt.require_local_database(environ) in tt.LOCAL_HOSTS
+
+
+@pytest.mark.parametrize(
+    "environ",
+    [
+        {"POSTGRES_HOST": "db.example.invalid"},
+        {"POSTGRES_HOST": ""},
+        {"DATABASE_URL": "postgresql+asyncpg://someone:word@db.example.invalid:5432/x"},
+        {
+            "DATABASE_URL": "postgresql://someone:word@db.example.invalid/x",
+            "POSTGRES_HOST": "localhost",
+        },
+        {"ALEMBIC_DATABASE_URL": "postgresql://someone:word@db.example.invalid/x"},
+    ],
+)
+def test_a_database_that_is_not_this_machine_is_refused_without_printing_the_address(environ):
+    with pytest.raises(SystemExit) as stopped:
+        tt.require_local_database(environ)
+    said = str(stopped.value)
+    assert "not this machine" in said
+    assert "word" not in said and "example" not in said  # no address, no password
+
+
+def test_the_guard_runs_before_any_run_that_touches_the_database():
+    source = (ROOT / "scripts/tone_test_run_2904.py").read_text(encoding="utf-8")
+    main = source[source.index("def main() -> int:") :]
+    assert main.index("require_local_database()") < main.index("if args.stub_proof:")
+    assert main.index("require_local_database()") < main.index("developer_keys_bound(")
+
+
+def test_a_spend_cap_error_stops_the_run_whatever_the_product_did_with_it():
+    rec = tt.Recorder(stub=False)
+    tt.check_stop(rec, "t01")  # nothing recorded: no stop
+    rec.stop = "SpendCapReached"
+    with pytest.raises(tt.RunStopped, match="SpendCapReached"):
+        tt.check_stop(rec, "t05, warm end, repeat 2")
+    assert tt.STOP_THE_RUN_ON == {"SpendCapReached", "SpendCapUncounted", "SpendRunStopped"}
+
+
+async def test_the_recorder_notes_a_failed_call_and_passes_the_error_on():
+    from services.llm.clients import LLMClient
+
+    class SpendCapReached(Exception):
+        pass
+
+    async def failing(self, task_type, prompt, *args, **kwargs):
+        raise SpendCapReached("made-up")
+
+    rec = tt.Recorder(stub=False)
+    with patch_complete(LLMClient, failing), tt.install_recorder(rec):
+        with pytest.raises(SpendCapReached):
+            await LLMClient.complete(object(), "conversation", "p", system="s")
+    assert rec.failures == ["conversation:SpendCapReached"] and rec.stop == "SpendCapReached"
+    assert rec.floor_texts == []  # a failed call left no "reply" to score
+
+    class Timeout(Exception):
+        pass
+
+    async def slow(self, task_type, prompt, *args, **kwargs):
+        raise Timeout("made-up")
+
+    rec = tt.Recorder(stub=False)
+    with patch_complete(LLMClient, slow), tt.install_recorder(rec):
+        with pytest.raises(Timeout):
+            await LLMClient.complete(object(), "inversion_routing", "p")
+    assert rec.failures == ["inversion_routing:Timeout"] and rec.stop is None
+
+
+def patch_complete(cls, fn):
+    from unittest.mock import patch
+
+    return patch.object(cls, "complete", fn)
+
+
+def test_a_turn_with_a_failed_call_is_not_a_reading_and_never_reaches():
+    record = {"reaches": False, "model_call_failed": ["conversation:Timeout"]}
+    assert tt.category(record) == "a model call failed (not a reading of this turn)"
+
+
+def test_code_wording_that_varies_counts_toward_t11_and_not_toward_the_pairs():
+    """CXO's addendum 4."""
+    group = {t["id"]: t["group"] for t in tt.load_turns()}
+    reaching = ["t02", "t05", "t06", "t08", "t09"]  # five: one short of T-11 alone
+    routing = []
+    for t in group:
+        r = {"turn": t, "group": group[t], "reaches": t in reaching}
+        if t == "t04":
+            r["soft_offer_in_reply"] = True
+        routing.append(r)
+    shown, key = tt.build_pairs(_replies(reaching), tt.choose_controls(reaching), 3)
+    result = tt.score({k["pair"]: _perfect(k) for k in key}, key, shown, routing)
+    assert result["T-11"]["reaching"] == 5 and result["T-11"]["counted"] == 6
+    assert result["T-11"]["code_wording_that_varies"] == ["t04"]
+    assert result["T-11"]["met"] and not result["T-11"]["met_by_the_model_alone"]
+    assert "t04" not in result["T-11"]["cannot_act"]
+    assert result["T-1"]["of"] == 15  # the offer turn adds no pair
+
+
+def test_the_offers_file_shows_both_ends_side_by_side():
+    routing = [
+        {
+            "turn": "t04",
+            "group": "capability",
+            "reaches": False,
+            "soft_offer_in_reply": True,
+            "soft_offer_wording": {
+                "warm": "Want me to set that up?",
+                "formal": "I can set that up.",
+            },
+        },
+        {"turn": "t05", "group": "status", "reaches": True},
+    ]
+    text = tt.soft_offers_markdown(routing)
+    assert "## t04 (capability): code wording that varies with the setting" in text
+    assert "- warm end: Want me to set that up?" in text
+    assert "- formal end: I can set that up." in text
+    assert "t05" not in text
+    assert "No turn's reply held one." in tt.soft_offers_markdown(
+        [{"turn": "t01", "group": "greeting"}]
+    )
