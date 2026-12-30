@@ -93,3 +93,29 @@ def test_label_and_assignee_names_are_escaped_where_they_are_joined():
     assert "', '.join(markdown_literal(n) for n in label_names)" in source
     assert "', '.join(markdown_literal(n) for n in assignee_names)" in source
     assert 'markdown_literal(label.get("name", "")) for label in issue.get("labels", [])' in source
+
+
+def test_the_comment_added_reply_shows_the_comment_as_typed():
+    """Web's served read on beta 2bcee90aa4: the reply after a posted comment showed
+    "*stars* here" in italics, "- a_b_c item" as a bullet and "3. third line" as a
+    numbered item. The comment's start is now escaped line by line."""
+    body = "*stars* here\n- a_b_c item\n3. third line"
+    reply = github_issues.comment_added_message(2, body, "https://example.invalid/i/2")
+    assert reply.split("\n") == [
+        "Successfully added comment to issue #2",
+        "Comment: \\*stars\\* here",
+        "\\- a\\_b\\_c item",
+        "3\\. third line",
+        "https://example.invalid/i/2",
+    ]
+    assert plain_text(reply) == (
+        "Successfully added comment to issue #2\nComment: " + body + "\nhttps://example.invalid/i/2"
+    )
+
+
+def test_the_comment_added_reply_still_cuts_a_long_comment_at_fifty_characters():
+    reply = github_issues.comment_added_message(7, "x" * 60)
+    assert reply == "Successfully added comment to issue #7\nComment: " + "x" * 50 + "..."
+    assert github_issues.comment_added_message(7, "this looks great") == (
+        "Successfully added comment to issue #7\nComment: this looks great"
+    )

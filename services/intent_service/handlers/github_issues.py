@@ -53,7 +53,11 @@ from services.intent_service.issue_write_gate import (
 )
 from services.intent_service.list_remainder import compose_capped_list
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed, mark_said_instead
-from services.intent_service.reminder_copy import markdown_literal, plain_text
+from services.intent_service.reminder_copy import (
+    markdown_literal,
+    markdown_literal_lines,
+    plain_text,
+)
 from services.intent_service.shown_issue import (
     LEDGER_UNREADABLE,
     REFERENT_READ_FAILED_LINE,
@@ -71,6 +75,21 @@ from services.utils.utterance_log import utterance_preview
 
 if TYPE_CHECKING:
     from services.intent.intent_service import IntentService
+
+
+def comment_added_message(issue_number: Any, comment_body: str, url: Optional[str] = None) -> str:
+    """The reply after a comment is posted: the issue, the start of the comment, its
+    address. Issue 2894 (Web's served read on beta 2bcee90aa4): the comment is the
+    person's text and was written bare, so a line starting with a dash became a
+    bullet and stars became emphasis. Each line is escaped; the words are unchanged."""
+    preview = comment_body[:50] + "..." if len(comment_body) > 50 else comment_body
+    lines = [
+        f"Successfully added comment to issue #{issue_number}",
+        f"Comment: {markdown_literal_lines(preview)}",
+    ]
+    if url:
+        lines.append(f"{url}")
+    return "\n".join(lines)
 
 
 def _router_list_issue_args(intent) -> Dict[str, Any]:
@@ -1756,18 +1775,9 @@ async def handle_comment_issue_query(
                 workflow_id=workflow_id,
             )
 
-        # Format confirmation message
-        comment_preview = comment_body[:50] + "..." if len(comment_body) > 50 else comment_body
-
-        message_lines = [
-            f"Successfully added comment to issue #{issue_number}",
-            f"Comment: {comment_preview}",
-        ]
-
-        if comment_result and comment_result.get("html_url"):
-            message_lines.append(f"{comment_result.get('html_url')}")
-
-        message = "\n".join(message_lines)
+        message = comment_added_message(
+            issue_number, comment_body, (comment_result or {}).get("html_url")
+        )
 
         return IntentProcessingResult(
             success=True,
