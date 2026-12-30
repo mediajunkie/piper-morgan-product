@@ -28,3 +28,4 @@
 - HOST told the 2891 beta count is in three public logs (01MB3E4MDP5C9GACQR2DYWFTEV). Their call.
 - Mail 0 unacknowledged, main CI 14 of 14 green, no publish row due, no unsyndicated row. Issue 2901 still open.
 - Host restart (Pard): resume `dev/2026/12/30/2026-12-30-0412-docs-code-log.md`.
+- 12-30 07:50: user guide (Comms leads, outline to Exec 01-04). Docs input sent (01MB3TDJRNB359EZWBBAQZSZPD): publishing and upkeep are mine once Comms and Web settle it. Issue 2897 item 2 waits on Web's served read.
