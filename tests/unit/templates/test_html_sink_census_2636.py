@@ -94,7 +94,7 @@ SINKS: dict[str, tuple[int, str]] = {
     ),
     "web/static/js/loading.js": (2, "escaped at the build site"),
     "web/static/js/nav.js": (2, "clears"),
-    "web/static/js/preferences.js": (1, "an enum's words, a number and a server-made id"),
+    "web/static/js/preferences.js": (1, "an enum's words and a server-made id"),
     "web/static/js/session-timeout.js": (1, "a fixed line"),
     "web/static/js/setup.js": (5, "escapeText at the build site; fixed markup"),
 }
