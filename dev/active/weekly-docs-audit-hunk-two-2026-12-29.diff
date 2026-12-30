@@ -1,0 +1,58 @@
+diff --git a/.github/workflows/weekly-docs-audit.yml b/.github/workflows/weekly-docs-audit.yml
+index 3aef580531..de609c11b7 100644
+--- a/.github/workflows/weekly-docs-audit.yml
++++ b/.github/workflows/weekly-docs-audit.yml
+@@ -136,7 +136,7 @@ jobs:
+ 
+               - [ ] Review \`docs/omnibus-logs/\` — is there an omnibus for each day with 2+ agent sessions in the past week?
+               - [ ] Verify no stranded session logs outside \`dev/\` directory structure (spot-check \`dev/active/\`)
+-              - [ ] Note: Infrastructure verification, dev/active cleanup, and metrics are in the **Monthly Housekeeping Audit** (FLY-AUDIT Monthly — separate issue, first Monday of month)
++              - Note: Infrastructure verification, dev/active cleanup, and metrics are in the **Monthly Housekeeping Audit** (FLY-AUDIT Monthly — separate issue, first Monday of month)
+ 
+               ### 🕰️ Doc Currency Check (added 2026-07-31)
+ 
+@@ -172,8 +172,8 @@ jobs:
+                 - Check last update: \`git log -1 --format="%ai" -- docs/internal/planning/roadmap/roadmap.md\`
+                 - If not found, consult docs/NAVIGATION.md before reporting as missing
+               - [ ] **Check roadmap.md staleness** (>14d since last touch: REPORT to PPM, do not edit. Sprint-content edits are PPM's lane per standing cohort convention, so Docs' item here is the report. Changed 2026-10-05, #1937: the old "Update roadmap.md" wording was un-doable for Docs and forced an N/A note on every audit, 3+ recurrences in Sept-Oct.)
+-              - [ ] **Note**: backlog.md deprecated (moved to trash) - GitHub is source of truth
+-              - [ ] **Note**: completed.md deprecated - GitHub is source of truth
++              - **Note**: backlog.md deprecated (moved to trash) - GitHub is source of truth
++              - **Note**: completed.md deprecated - GitHub is source of truth
+               - [ ] Check for open issues without milestone assignment
+               - [ ] Update sprint goals in config/PIPER.user.md if new sprint started
+                 - **Note**: \`config/PIPER.md\` = generic system config (always exists)
+@@ -182,11 +182,11 @@ jobs:
+ 
+               ### 📊 GitHub Issues Sync
+ 
+-              - [ ] **Note**: the pm-issues-status.json regeneration step was dropped 2026-11-02 (xian, #2253): GitHub is the source of truth
++              - **Note**: the pm-issues-status.json regeneration step was dropped 2026-11-02 (xian, #2253): GitHub is the source of truth
+               - [ ] Verify open issues have milestone assignment (TRACK-EPIC convention retired Apr 7, 2026)
+-              - [ ] **Note**: backlog.md deprecated - use GitHub Projects for planning
++              - **Note**: backlog.md deprecated - use GitHub Projects for planning
+               - [ ] Identify stale issues (no activity >30 days)
+-              - [ ] **Note**: CSV generation deprecated - GitHub is source of truth
++              - **Note**: CSV generation deprecated - GitHub is source of truth
+ 
+               ### 📚 Pattern & Knowledge Capture
+ 
+@@ -206,17 +206,13 @@ jobs:
+                 - Investigate discrepancy if counts don't match
+                 - Update README.md to document any undocumented patterns
+                 - Common cause: Recent pattern sweep work may add patterns without updating README
+-              - [ ] Review session logs for patterns to document
+-              - [ ] Check for methodology improvements to capture
+               - [ ] **Review CITATIONS.md (docs/references/CITATIONS.md) for completeness**:
+                 - [ ] Verify all architectural patterns have proper attribution (DDD, MCP, spatial intelligence)
+                 - [ ] Verify all tooling decisions are attributed (Serena workflow, etc.)
+-                - [ ] Only credit unique additions as our own
++                - [ ] List credit candidates for CIO: run \`python3 scripts/citation-candidates.py\` and put its output in the findings. The credit call is CIO's, not Docs'.
+                 - [ ] Note any unclear attributions to ask PM
+               - [ ] Verify template directories are current and organized:
+-                - [ ] \`docs/internal/development/tools/session-log-templates/\`
+                 - [ ] \`docs/internal/planning/comms/blog-post-template.md\` (blog post template; the old \`docs/internal/planning/current/templates/\` path referenced here previously does not exist)
+-                - [ ] \`docs/internal/development/methodology-core/\` (multi-agent templates)
+ 
+               ### 🎯 Quality Checks
+ 
