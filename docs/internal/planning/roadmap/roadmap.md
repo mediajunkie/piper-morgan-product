@@ -125,7 +125,8 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
 - **Documents beyond create and edit** (PDR-102): post-back confirmation, connector address and version, synthesis, replies naming the document. In D9 (2916). Connector documents indexed: in D3 (2555).
 - **Public-beta lines** (PDR-009): 2918 (failure alert, beta's name) and 2919 (public known-issues line), in Production.
 - **Memory boundaries** (PDR-002): continuity across devices; retention bounds (1634, Enterprise). Later, PROD-TRUST.
-- **With xian:** the practice sandbox (PDR-001, "lower priority"), and PDR-101's several-people Piper (dormant): keep as later, or drop.
+- **Several people, one Piper** (PDR-101): dormant by xian's ruling of 10-23 ("yes, PDR-101 dormant", decisions.log line 2779, item 3). One dormant line, later.
+- **With xian:** the practice sandbox (PDR-001, "lower priority"): keep as later, or drop (asked by Exec 12-30).
 
 **Unchanged:** PDR-009 gates the public beta (G1 to G7), and the hosted connector's completion (G6) is part of it. PDR-102 binds new document work.
 
