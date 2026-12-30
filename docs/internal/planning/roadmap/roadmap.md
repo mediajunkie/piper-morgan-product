@@ -1,4 +1,4 @@
-# Piper Morgan Roadmap v19.6
+# Piper Morgan Roadmap v19.7
 
 **Date**: December 28, 2026 (v19.5: Current Position refreshed for sprint 4's close, sprint 5 as approved and scaled, v0.9.0.1 and the conversation work; Docs' weekly audit 2895 found this file 19 days untouched (issue 2897). v19.4 of December 6 is in git history. v19.4: Current Position re-folded to the 1.0 spine xian ratified 12-05 (the epics, sprint 4 with V1 first, the self-hosted beta) and the lifted invite hold; v19.3 of November 26 is in git history. v19.3: Current Position re-folded for the Production sprints, the invite hold under PDR-008 and the public-beta gate PDR-009; v19.2 of November 6 is in git history at `9e393a1bd5`. v19.2: Current Position re-folded after the gate passed, the beta letters and the invite hold; v19.1 of October 26 is in git history at `2791603254`. v19.1: the Current Position re-fold after the Production map rulings, ESSENCE v1.1 and the ratified promise register; v19.0 of October 10 is archived whole at `../historical/roadmap-v19.0-2026-10-26.md`)
 **Author**: PPM. Section owners as in v18: PA (BYOC / skunkworks), CIO (Methodology), CXO (Differentiator stack), Architect (architectural commitments), Lead Dev (build), Comms (external language).
@@ -6,6 +6,8 @@
 **Supersedes**: v19.0 (October 10, 2026); the v18 line (v18.0 through v18.10); v17.0 (May 30, 2026); v16.0 (May 10, 2026).
 
 **How to read this document.** The **gate, the dates and the audience model** are current as of 2026-10-26 and live in *Current Position*, *Sprint Summary* and *Timeline* below. They are **pointers to canonical sources**, not copies: the gate rules are `../beta-gate-standard.md`, the audience model is `../release-model.md`, live counts are `scripts/sprint-truth.py`, orientation is `docs/briefing/BRIEFING-CURRENT-STATE.md`. Where this document and one of those disagree, **that source wins**. Sections marked `[HISTORICAL]` are frozen at the date in their banner (May 30 or July 16) and are retained for provenance only.
+
+**v19.7 changelog** (December 30, 2026 `09:59`, PPM). Adds *Planned, after 1.0 (no date)* to Current Position. It gives a place to what the PDRs promise with no epic, issue or roadmap line (xian 12-30 via Exec 01MB3VHPHY; the pass is `../planned-not-placed-pdr-pass-2026-12-30.md`). Two questions are with xian through Exec. Verified how: the pass's draft and its re-checks; 2916 and 2555 bodies edited and read back.
 
 **v19.6 changelog** (December 30, 2026 `08:00`, PPM). Two lines in *Current Position*. Creating and editing documents gets a named place: epic D9 (#2916), Dot Releases, no date (xian's word via Exec 01MB3TS6WW). The router line is corrected: #2809 and #2810 were not started (Lead 01MB3TK4N6), and they now go first for goal 1. Verified how: `gh issue view` of 2809, 2810 and 2916 (2916 read back on the board); PDR-102 lines 20–27 and 69 read.
 
@@ -110,6 +112,20 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
 **The conversation work beside the sprint.** Most of the room since 12-11 went to faults the cohort and the seats found in conversation (epic PROD-CONVO): 148 Production issues filed 12-11 to 12-24, 88 closed by 12-24. It continues. On 12-28 alone the seats placed and closed over a dozen, among them 2885 and 2886, which escape a person's Markdown in titles quoted back. 2896 is the readers' half of that escape (Arch's shape (2), 12-28).
 
 **Size:** 431 open in Production on 12-28 (`gh`, equal to the plan's section sum). Every issue is in a section of `../production-sprint-proposal-2026-10-23.md`. The map is `../production-map.html` (artifact v590).
+
+**Planned, after 1.0 (no date).** What the PDRs promise and no epic carries yet. Each line is a place, not a date. It opens for scoping only when named into a sprint.
+- **Conversation quality, second tier** (PDR-002): confidence-tiered replies, a repair order, an anti-parrot pass, varied acknowledgments, tools surfaced by context. Later, PROD-CONVO.
+- **Being told less, on my terms** (PDR-001, PDR-002): "don't show me this again" per capability, and throttled capability hints. These join 1174's discovery (when Piper nudges).
+- **First meeting and return** (PDR-001, PDR-004): saying what changed on return goes with V3 (2551). Several entry points, and noticing abandonment for a fresh start: later, PROD-CONVO.
+- **Personalising Piper** (PDR-001): a person can rename Piper. Dot Releases.
+- **Radar, later phases** (PDR-002 appendix, the Radar entity spec): filters, drill-down, lifecycle actions, decisions surfaced, locked features explained. Later, one Radar epic.
+- **Products over projects** (PDR-003): a product settings page and selector, Piper suggesting groupings, the onboarding question. With 2628 (Fast Follow).
+- **Any client, one Piper** (PDR-005): a persona registry with adapters per client, `host_id` in the audit envelope, a portable context package, "welcome back" on a new client, capability claims by host, the same ethics line everywhere. Later, one cross-client epic. Arch says which are already true.
+- **MCP and plugin follow-ons** (PDR-006): situation-named tools with a selection test, plugin hooks, ChatGPT skill files, a Notion tool, a setup check with testers. With 1462 and Fast Follow.
+- **Documents beyond create and edit** (PDR-102): post-back confirmation, connector address and version, synthesis, replies naming the document. In D9 (2916). Connector documents indexed: in D3 (2555).
+- **Public-beta lines** (PDR-009): 2918 (failure alert, beta's name) and 2919 (public known-issues line), in Production.
+- **Memory boundaries** (PDR-002): continuity across devices; retention bounds (1634, Enterprise). Later, PROD-TRUST.
+- **With xian:** the practice sandbox (PDR-001, "lower priority"), and PDR-101's several-people Piper (dormant): keep as later, or drop.
 
 **Unchanged:** PDR-009 gates the public beta (G1 to G7), and the hosted connector's completion (G6) is part of it. PDR-102 binds new document work.
 

@@ -9,6 +9,8 @@
 
 ## 1. Stale PDR text (PPM fixes, no ruling needed)
 
+**Done 12-30:** PDR-009's G6 carries the 12-19 narrowing note, and PDR-008's table marks 2261, 2282 and 2292 closed. PDR-004 also gains CXO's reading of the throttle (below).
+
 - **PDR-009, G6** still names increments 2 to 7 (1701 to 1706) as the public-beta gate. xian narrowed G6 to 1701 on 12-19 (decisions.log 12-19 17:01), and 1702 to 1706 moved to Fast Follow. The PDR needs an amendment note.
 - **PDR-008, section 2:** its table shows 2261, 2282 and 2292 open. All three are closed.
 
@@ -19,7 +21,7 @@ Grouped so the roadmap gains one section, not forty issues. Each group names its
 | Group | What the PDRs promise (PDR and line) | Nearest carrier today | Proposed place |
 |---|---|---|---|
 | **Conversation quality, second tier** | confidence-tiered replies, a repair order, an anti-parrot pass, varied acknowledgments, context-aware tool surfacing (002: 426–437) | none by title; 2236 for the capability answer | later, under PROD-CONVO, as one scoping issue |
-| **Being told less, on my terms** | "don't show me this again" per capability (002: 115); integration nudges limited to one per session, stopping after three declines (004: 54, *binding*); throttled capability hints (001: 194) | 1174 (when Piper nudges, Production), **but 1174 is discovery only** (CXO's 08-01 scope note: no delivery capability, not funded pre-beta) | **Split:** the hints and "don't show again" join 1174's discovery. PDR-004's *binding* throttle applies to nudges that exist today: `degrade_nudge` (`degradation_copy.py` 49) is added to replies at three call sites in `canonical_handlers.py`. **Lead traces once whether those honour one per session and stop after three declines**; if not, it's a Production issue now, PROD-HONESTY. *(Bodies read 12-30 `09:38`.)* |
+| **Being told less, on my terms** | "don't show me this again" per capability (002: 115); integration nudges limited to one per session, stopping after three declines (004: 54, *binding*); throttled capability hints (001: 194) | 1174 (when Piper nudges, Production), **but 1174 is discovery only** (CXO's 08-01 scope note: no delivery capability, not funded pre-beta) | **Split:** the hints and "don't show again" join 1174's discovery. PDR-004's *binding* throttle applies to nudges that exist today: `degrade_nudge` (`degradation_copy.py` 49) is added to replies at three call sites in `canonical_handlers.py`. **Settled 12-30:** Lead's trace (01MB40Y1CA) found they honour neither, but CXO ruled (01MB418BTG) that the throttle covers unprompted suggestions, not the reason a reply is short (1231 says it every time). Nothing to file. PDR-004 now carries that reading. *(Bodies read 12-30 `09:38`.)* |
 | **First meeting and return** | several entry points (001: 64); greeting by recency (001: 262); noticing abandonment or frustration, then a fresh start (001: 276); on return, saying what changed (004: 71) | 2551 (V3), 1538 | the return half into V3 (2551); abandonment later, PROD-CONVO |
 | **Personalising Piper** | the person can rename Piper (001: 103) | none | Dot Releases, one issue |
 | **Practice space** | a sandbox with sample data (001: 288, "lower priority") | none | later, or drop: **asked of xian** |
@@ -45,5 +47,5 @@ Grouped so the roadmap gains one section, not forty issues. Each group names its
 
 ## Next (PPM)
 
-- Done 12-30: the carrier bodies were read (`09:38`), and the two Production issues were filed (2918, 2919). Left before sending: Lead's trace of the existing nudges against PDR-004's throttle (asked 01MB40GM16).
+- Done 12-30: the carrier bodies were read (`09:38`), and the two Production issues were filed (2918, 2919). Lead's trace is answered and the PDR text is fixed. **Ready to send to Exec.**
 - After xian answers: write the roadmap section, amend PDR-008 and PDR-009, and add the scope lines.

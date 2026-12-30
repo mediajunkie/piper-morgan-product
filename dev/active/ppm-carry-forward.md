@@ -24,7 +24,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 ## Now (12-29 `21:33` STOP; sprint 5 runs 12-25 to Thu 01-07)
 
 - **Sprint opening (xian 12-30, Exec 01MB3VHPHY):** run `docs/internal/planning/sprint-opening-steps.md` on Fri 01-08 for sprint 6. OWED[key: sprint6-opening-mails; to: exec; by: 2027-01-08]: one task mail per sprint 6 goal, acked, ids on the sprint page. Filed 2026-12-30.
-- **Planned but not on the roadmap (xian 12-30, Exec 01MB3VHPHY):** list what xian or a ratified doc says Piper will do with no epic, issue or roadmap line; give each a place, or send the drops to Exec as one list. OWED[key: planned-not-placed-pdr-pass; to: exec; by: 2027-01-04]: the PDR pass. Filed 2026-12-30.
+- **Planned but not on the roadmap (xian 12-30, Exec 01MB3VHPHY):** list what xian or a ratified doc says Piper will do with no epic, issue or roadmap line; give each a place, or send the drops to Exec as one list. OWED-CLOSED[key: planned-not-placed-pdr-pass]: sent 12-30 as 01MB41R02A (roadmap v19.7; two keep-or-drop questions with xian via Exec). The other sources follow in sprint 6's first week: OWED[key: planned-not-placed-rest; to: exec; by: 2027-01-15]. Filed 2026-12-30.
 - **12-30 day state (09:37):**
   - Goal 2 met (2553, 2554, 2465 closed and marked).
   - Goal 3: 2611 closed; the seat inventory is done; 2920, 2921 and 2922 are placed (M; 2922 first); xian's phone checklist went to Exec.
