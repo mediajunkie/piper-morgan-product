@@ -243,12 +243,24 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="count rows and calls; call no model")
     ap.add_argument("--provider", choices=("anthropic", "openai"), default=None)
     ap.add_argument("--repeats", type=int, default=6)
+    ap.add_argument(
+        "--groups",
+        default=None,
+        help="comma-separated groups to run (answer, command, non_answer, grey); default all. "
+        "The ledger check before the full run uses --groups grey, the rows that are not scored.",
+    )
     ap.add_argument("--out", type=Path, default=None, help="a scratch folder outside the repo")
     ap.add_argument("--max-usd", type=float, default=None)
     ap.add_argument("--approved-by", default=None)
     args = ap.parse_args()
 
     rows = load_rows()
+    if args.groups:
+        wanted = [g.strip() for g in args.groups.split(",") if g.strip()]
+        unknown = [g for g in wanted if g not in rows]
+        if unknown or not wanted:
+            raise SystemExit(f"--groups: unknown group(s) {unknown}; known: {sorted(rows)}")
+        rows = {group: pairs for group, pairs in rows.items() if group in wanted}
     plan = planned(rows, args.repeats)
     print("ROWS: " + ", ".join(f"{group} {len(pairs)}" for group, pairs in rows.items()))
     print("PLAN: " + json.dumps(plan))
