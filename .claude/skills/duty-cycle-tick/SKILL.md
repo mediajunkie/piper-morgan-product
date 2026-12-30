@@ -2,10 +2,10 @@
 name: duty-cycle-tick
 description: Execute one autonomous duty-cycle fire (START / WATCH / WORK / STOP) for a cycling agent. Invoked by the thin cron prompt on each fire. Use when a "DUTY CYCLE TICK" prompt fires, or to run a cycle fire manually. Holds the durable procedure so the cron prompt stays one-line.
 scope: cross-role
-version: 1.71
+version: 1.72
 created: 2026-06-06
 concept: "Concept: docs/internal/operations/liveness-current-state.md (the wake, heartbeat and alert chain this procedure runs inside); history: docs/internal/operations/duty-cycle-tick-changelog.log"
-changelog: "Full history: docs/internal/operations/duty-cycle-tick-changelog.log (v1.0-present). Most recent: v1.70 (2026-12-11) — 2606: cut to the procedure; v1.69's full text, with every incident and ruling behind each step, is docs/internal/operations/duty-cycle-tick-rationale.md. Adds the START state-file size line."
+changelog: "Full history: docs/internal/operations/duty-cycle-tick-changelog.log (v1.0-present)."
 ---
 
 # duty-cycle-tick
@@ -81,6 +81,7 @@ Run `date "+%H:%M %Z (%A %Y-%m-%d)"` (Pacific). If you think a session cron of y
 - **1i (Exec, every fire):** `scripts/ship-kickoff.sh --if-due` before the heartbeat.
 - **1j (all, every fire):** `python3 scripts/browser_keychain_check.py`. On `FAIL`, put the output in the entry and mail HOST and Exec the pid and program path this fire. Don't stop a process you didn't start, and never look in the keychain.
 - **1k (all, every START):** `python3 scripts/owner-label-check.py --role <slug>`. For each `MISSING`, add a standing-items row (trigger and Filed date) this fire, or say why it isn't yours and move the `owner:` label. The seat handing on a next step moves the label in the same call as the handoff mail. For PPM it also lists unlabelled Production issues; PPM labels unscheduled backlog `owner:ppm`, so PPM reads its list against its standing items plus the Production plan and sprint files (`docs/internal/planning/production-sprint-*.md`). A seat that picks up an `owner:ppm` item moves the label to itself. Exit 1 means something is listed. Exit 3 is not measured: never read it as clear.
+- **1l (PPM, Exec, every START):** `python3 scripts/sprint-goal-handoffs.py`. PPM acts on each `MISSING` this fire (sends or chases the task mail); Exec runs each `DUE` goal check. Exit 3 is unread, never clear.
 
 ### Step 2 — Sync
 
