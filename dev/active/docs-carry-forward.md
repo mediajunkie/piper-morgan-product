@@ -8,7 +8,6 @@
 - **Memory-only rules review: closed for Docs.** CIO owns it. My first pass is `dev/active/memory-rules-review-2026-12-28-docs.md`. No round two, no count to Janus.
 - **Ship 075 "Set the Bar First": PUBLISHED Tue 12-29** (website commit 6792c07, live at https://pipermorgan.ai/shipping-news/weekly-ship-075-set-the-bar-first/, Comms' served check 16 of 16 new, 0 of 10 old). Calendar row `published`. LinkedIn URL recorded and row `distributed` 12-29.
 - **"Tested on the Boss" (insight) publishes Wed 01-06** (Exec and Comms moved it; no publish on 12-30). Pre-flight 3 will STOP on the Wednesday: pass category `insight`, log it as xian's one-off move, remind Medium and LinkedIn. Waits on a Comms PUBLISH-READY.
-- **Issue 2883** (config docs): patch `dev/active/issue-2883-config-docs-2026-12-29.diff` sent to Arch 12-29 19:12 (not landed). On the pass: git apply, push, then close-issue-properly.
 - **Briefing:** BRIEFING-ESSENTIAL-DOCS and ROLE-PORTFOLIO-DOCS re-verified 12-28. BRIEFING-CURRENT-STATE "Engineering focus" line is mine (refreshed 12-28 from the 12-27 omnibus). The Position block is PPM's (issue 2897).
 - **CIO numbers trial (week three) closed at 12-28 START.** Mail that carries counts takes them from a file with --evidence FILE.
 - **Weekly-audit lesson:** the audit's own checklist says "Walk this audit in its own fire". Do it, and run the mechanical checks as scripts, not subagents, unless the parent will verify.

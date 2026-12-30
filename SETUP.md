@@ -93,9 +93,9 @@ cp .env.example .env
 ```
 
 > ⚠️ **Corrected 2026-08-31** — this step previously said `cp config/PIPER.example.md config/PIPER.md`.
-> `config/PIPER.example.md` doesn't exist and never has (verified against the current tree); the
-> generic config template is `config/PIPER.defaults.md`, and it's read automatically — you don't
-> copy it. The actual per-developer file to create is `.env` from `.env.example`.
+> `config/PIPER.example.md` doesn't exist and never has (verified against the current tree).
+> `config/PIPER.defaults.md` is a reference document for people to read. The app takes no settings
+> from it, so you don't copy or edit it. The file to create is `.env`, from `.env.example`.
 
 Key settings to configure in `.env`:
 - `PIPER_PORT`: Default 8001 (non-default only if you need to run multiple instances)
