@@ -87,6 +87,41 @@ def test_the_warmth_title_no_longer_carries_sample_replies(page_text):
     assert "help-tooltip" not in title
 
 
+def test_the_live_preview_and_its_sample_replies_are_gone(page_text):
+    """CXO (mail 01MB2JV8X57ZKCPZDPN3ZTJFJP): nine sample replies that move with a
+    slider are a promise the product does not keep. Checked on the whole response,
+    script included, since the script wrote them."""
+    assert "Live Preview" not in page_text
+    assert "preview" not in page_text.lower()
+    for sample in WARMTH_SAMPLES + (
+        "Great question! I've dug into this",
+        "Analysis complete. Results available.",
+        "Oops, hit a small bump",
+        "Error encountered. Retrying with alternative method.",
+    ):
+        assert sample not in html.unescape(page_text)
+
+
+def test_no_confidence_number_and_no_confidence_tooltip(page_text):
+    """No confidence number may appear anywhere until issue 2907 reports."""
+    body = _body_without_script(page_text)
+    assert "87%" not in body and "% confident" not in body
+    title = body.split("Confidence Display Style", 1)[1].split(
+        '<div class="preference-description">', 1
+    )[0]
+    assert "help-tooltip" not in title
+
+
+def test_the_two_remaining_tooltips_open_by_saying_not_used_yet(page_text):
+    words = _words(_body_without_script(page_text))
+    opening = "Not used in replies yet. This is what the choices are meant to do:"
+    assert words.count(opening) == 2
+    assert opening + " High: Every response includes suggested next steps." in words
+    assert opening + " Detailed: Full technical explanations" in words
+    body = _body_without_script(page_text)
+    assert body.count('class="help-tooltip"') == 2
+
+
 def test_no_control_was_removed(page_text):
     for control in (
         'id="warmth-slider"',
