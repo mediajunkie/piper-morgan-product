@@ -17,6 +17,24 @@ The retro found that a goal can be placed on the sprint page and the board while
 4. **A goal is not open until its ack is in.** If the seat hasn't acked by the end of the opening day, ask once more by mail and tell Exec in one line.
 5. **The seat adds its own standing row** for the step (each seat's START reads the sprint page's goal list for a step named for it; Web's and Arch's additions, 12-30).
 
+## The goal lines (machine-readable; added 12-30 `10:13`, Exec 01MB42ESYR)
+
+Each sprint page carries one line per goal, under a heading `## Goal handoffs`, in exactly this form (one line, fields in this order, separated by ` | `):
+
+```
+GOAL: <n> | issue: <number> | seat: <role slug> | mail: <mail id, or none> | acked: <YYYY-MM-DD, or no>
+```
+
+- `<n>` is the goal's number on the page; `issue` is the goal's lead issue (its epic, if it has one).
+- `mail` is the task mail's id from the send output; `none` until it's sent.
+- `acked` is the date the seat acked it; `no` until then.
+- A goal with two first-step seats gets two lines with the same `<n>`.
+- PPM writes `none` and `no` lines at the page's draft, fills `mail` the hour it sends, and fills `acked` the hour the ack is read.
+
+**The current sprint page** is the `docs/internal/planning/production-sprint-<N>-*.md` with the highest N, excluding a `-close-read-` file. Sprint 6's will be `production-sprint-6-draft-<date>.md`. Sprint 5's page predates this format and carries no lines.
+
+CIO's START check (Exec 01MB42ESYR) reads these lines on the current sprint page. After the opening day it names any goal with `mail: none` or `acked: no`, and it shows Exec's day-4 and day-9 checks as due. A page it can't read, or one with no `## Goal handoffs` heading, is reported as unread, never as clear.
+
 ## During the sprint
 
 - Exec checks every goal on day 4 and day 9: last activity, who holds the next step, and whether that seat has a row (retro, proposal 3).

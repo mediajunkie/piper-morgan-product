@@ -125,6 +125,7 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
 - **Documents beyond create and edit** (PDR-102): post-back confirmation, connector address and version, synthesis, replies naming the document. In D9 (2916). Connector documents indexed: in D3 (2555).
 - **Public-beta lines** (PDR-009): 2918 (failure alert, beta's name) and 2919 (public known-issues line), in Production.
 - **Memory boundaries** (PDR-002): continuity across devices; retention bounds (1634, Enterprise). Later, PROD-TRUST.
+- **The mobile concept** (the 2025 native skunkworks: device-independent, gesture-based, proactive through notifications; on hold since January, its code kept privately by xian 12-12; lessons in `../mobile-skunkworks/what-we-learned-2026-12-12.md`): exploratory, later, after the mobile web design process (xian 12-30). It returns as a skunkworks lane, not a milestone.
 - **Several people, one Piper** (PDR-101): dormant by xian's ruling of 10-23 ("yes, PDR-101 dormant", decisions.log line 2779, item 3). One dormant line, later.
 - **With xian:** the practice sandbox (PDR-001, "lower priority"): keep as later, or drop (asked by Exec 12-30).
 
