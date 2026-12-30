@@ -14,6 +14,8 @@ xian agreed to scope (b) with a caveat: chat needs shared, higher-level template
 ### 2809 and 2810 (router choices 2 and 4): seams ruled 12-24; review Lead's builds (owner:lead since 12-30)
 **Filed**: 2026-12-25
 
+**12-30 12:30:** 2809 is stopped after two candidates, both NO-GO, and parked under owner:ppm with the trigger "2810's result" (PPM 01MB45YDS1). 2810 has my Arch-Review on 17d50b1c70; its run is Thu 12-31 on HOST's GO. What's left for me: 2810's landing check after a PASS. asked: 01MB43RM6V.
+
 **12-30:** label moved to owner:lead (it sat on me from 12-24; Lead had no row; mini-retro, Exec 01MB3TS6WW). Lead has both queued, goal 1 first, 2809 then 2810 (Lead 01MB3TK4N6; PPM 01MB3TMH1H). asked: 01MB3TPRG1. **Rule for my rows from now:** a row waiting on another seat's build names the mail where that seat said it has it (`asked:`).
 
 Seams ruled 12-24 (mail 01MAN19KVB; `docs/internal/architecture/current/router-choices-2-and-4-seams-2026-12.md`). Choice 2 (2809) first, then choice 4 (2810). Next: review Lead's build of 2809 when it's sent, against the seam doc (a separate call, four labels, fixed question words only, its own task type and spend line, no retry, no store); then 2810. Trigger: Lead's review mail. Both stay owner:arch until I've reviewed the builds.

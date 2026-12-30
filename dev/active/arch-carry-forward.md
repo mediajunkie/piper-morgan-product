@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30 09:30
+last_updated: 2026-12-30 12:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -41,12 +41,14 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 ## Lesson 12-29
 - **A trace for one question can find a bigger one:** CXO asked whether a card was reachable; the same trace showed a code write on a substring (2909). Follow the data to its write before answering the narrow question.
 
-## 12-30 state (as of 09:30)
-- Beta serves 4ddef50bc7 (2891's migration, plus 2819, 2902 and 2909a); CXO accepted the served rows. Sprint 5 goal 2 is met (2465, 2554, 2553 closed); ADR-087 is on main.
-- **2809 (goal 1):** my Arch-Review carries to lead/2809 b4ddc2175e (01MB3YVQTH). HOST's GO for run 2 (Anthropic, 438 calls) is given; run 3 (OpenAI) follows. CXO judges against the bar. Landing check: against the tip that ran. 2810 follows (owner:lead); Lead's checkpoint is Mon 01-04.
-- **2912:** Rule 0 ruled (decisions.log); the card family plus the /execute and /feedback routes go, if the sweep is clean. I review Lead's branch (it rides 2909b).
-- **2909b:** I review Lead's branch (write removal plus the Rule 0 cuts); it must land before 2905.
-- **find_decisions:** Rule 0 cut ruled; PPM agreed. It rides a later documents change.
-- **2534 question half:** ruled; it builds on D3 retrieval (a D3b follow-on).
-- **2161:** I review the notice-table migration when Lead builds it (sprint 6).
-- Lessons 12-30: a number I cite gets its unit (36 and 42 were calls, not answers); grep a prompt for its sample's rows; a waiting row names `asked:`; agents are they/them in mail.
+## 12-30 state (as of 12:30)
+- **2809 (choice 2): STOPPED** after two candidates, both NO-GO (CXO's verdict files). Parked under owner:ppm, trigger 2810's result; the parked shape is a yes/no confirm. 5 router-released answer rows are on 2811.
+- **2810 (choice 4):** Arch-Review on 17d50b1c70 (title check tightened); 4-G met, 662 of 662 identical. The run is Thu 12-31 on HOST's GO. Next for me: CXO's verdict, then the landing check.
+- **2909b + 2912:** Arch-Review PASS (01MB492B3T); landing check pending Lead's squash.
+- **2914:** landed 188b771f85; landing check clean.
+- **2925 (services/actions):** HELD for xian via Exec (01MB492KW4). If xian says yes: delete it, amend ADR-057, and move the consequential_sites entry.
+- **2904 tone test:** sample plus addendum on main, R2 ruled. Lead does the stub proof, then the price goes to xian.
+- **2918:** Arch-Review PASS; HOST lands it; then my landing check.
+- **Mobile:** the OWED mobile-template-rulings, due when CXO's outline lands 01-04.
+- **CIO goal-handoff check:** landed dee315cf2e, clean.
+- Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; give a cited number its unit; grep a prompt for its sample's rows.
