@@ -49,6 +49,7 @@ from services.intent.intent_service import (
     IntentProcessingResult,
 )
 from services.intent_service.chat_helpers import _principal_from_intent
+from services.intent_service.reminder_copy import markdown_literal
 from services.security.consequential_sites import (
     CONSEQUENTIAL_EVENT_TYPE,
     action_line,
@@ -204,7 +205,10 @@ def _grouped_activity_lines(items: List[Dict[str, Any]]) -> List[str]:
     counts: Dict[str, int] = {}
     for item in items:
         counts[item["text"]] = counts.get(item["text"], 0) + 1
-    return [f"    - {text}" + (f" (×{n})" if n > 1 else "") for text, n in counts.items()]
+    return [
+        f"    - {markdown_literal(text)}" + (f" (×{n})" if n > 1 else "")
+        for text, n in counts.items()
+    ]
 
 
 async def handle_changes_query(
@@ -444,7 +448,9 @@ async def handle_changes_query(
             if project_activity:
                 lines.append(f"**Projects** ({len(project_activity)}):")
                 for proj in project_activity:  # #2302: no silent cap under the count
-                    lines.append(f"  - {proj['activity'].capitalize()}: {proj['name']}")
+                    lines.append(
+                        f"  - {proj['activity'].capitalize()}: {markdown_literal(proj['name'])}"
+                    )
                 lines.append("")
 
             if audit_activity:

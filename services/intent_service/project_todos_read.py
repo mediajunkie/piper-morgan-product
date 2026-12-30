@@ -63,6 +63,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from services.intent_service import project_status_todos as _pst
 from services.intent_service import todo_project_attach as _attach
+from services.intent_service.reminder_copy import markdown_literal
 
 logger = structlog.get_logger(__name__)
 
@@ -121,7 +122,7 @@ def render_question(names: List[str]) -> str:
 
 def render_several(labels: List[str]) -> str:
     """The numbered question, built from ``ProjectRef.label`` as 2297's is."""
-    listed = " ".join(f"{i}. {n}" for i, n in enumerate(labels, 1))
+    listed = " ".join(f"{i}. {markdown_literal(n)}" for i, n in enumerate(labels, 1))
     return SEVERAL_QUESTION.format(listed=listed)
 
 
