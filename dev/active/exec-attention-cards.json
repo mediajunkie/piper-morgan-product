@@ -1,9 +1,47 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 18:42 PST",
+ "as_of": "2026-12-30 06:51 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-2891-beta-snapshot",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Lead",
+   "type": "write",
+   "essence": "Take the beta database snapshot (2891)",
+   "hover": "Three pastes, a couple of minutes, any time between 7 AM and about 8:30 PM.",
+   "why": {
+    "reason": "blocking",
+    "calm": true,
+    "text": "Lead is ready; other beta updates wait for this one"
+   },
+   "briefing": "You said yes to removing the old personality table from beta after a snapshot. Lead is ready. In a terminal on Amber, any time after 7:00: 1. FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db and check that the volume is still vol_vdendmlqy9z1nnx4. If not, stop and tell Exec. 2. FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db 3. After a minute: FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db | head -3 Repeat it until the newest line says 'created'. Paste the last output here or in chat: it holds only ids, sizes and times. Lead has to update beta within 30 minutes of the snapshot, so paste it soon after. Please stay off beta until Exec says it's done.",
+   "brief": "You said yes to removing the old personality table from beta after a snapshot, and Lead is ready. Lead has to update beta within 30 minutes of the snapshot, so paste the output soon after. Please stay off beta until Exec says it's done.",
+   "steps": [
+    {
+     "text": "In a terminal on Amber, after 7:00, check that the volume is still vol_vdendmlqy9z1nnx4. If it isn't, stop and tell Exec.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db"
+    },
+    {
+     "text": "Take the snapshot.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db"
+    },
+    {
+     "text": "Wait a minute, then list it. Repeat until the newest line says 'created'.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db | head -3"
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2891",
+   "ctxlabel": "Issue 2891 (GitHub)",
+   "ask": {
+    "prompt": "The last output (ids, sizes and times only)",
+    "placeholder": "\u2026"
+   },
+   "effort": "minutes",
+   "rank": 1
+  },
   {
    "id": "pm-fly-rules-record",
    "project": "Piper",
@@ -34,7 +72,7 @@
     "done": "Pasted in CIO's session"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2683-chat-turn",
@@ -57,7 +95,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-session-secret-check",
@@ -94,7 +132,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -129,7 +167,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2473-looks-2",
@@ -152,7 +190,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2577-rollback-token",
@@ -189,7 +227,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-vision-talk",
@@ -211,7 +249,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-invitation-sent",
@@ -233,7 +271,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-2439-write",
@@ -255,7 +293,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-openai-sitting",
@@ -277,7 +315,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-2468-sitting",
@@ -299,7 +337,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-2703-hand-counts",
@@ -328,7 +366,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 13
   },
   {
    "id": "pm-posture-paper",
@@ -350,7 +388,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 13
+   "rank": 14
   },
   {
    "id": "pm-seat-test-key",
@@ -391,7 +429,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 14
+   "rank": 15
   }
  ]
 }
