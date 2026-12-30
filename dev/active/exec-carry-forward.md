@@ -46,6 +46,9 @@
 - The rest: 2473 (answer to Lead; xian started it 12-30, card links fixed), 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
+- **User guide (xian, 12-30):** Comms owns a simple guide by area with screenshots, for pipermorgan.ai. Outline, owners, cadence and a first-edition date to me by Mon 01-04; xian reads before publishing.
+- **Goals first (xian, 12-30):** relayed to Lead and PPM. Due 12-31: what is left on 2553, 2554 and 2810; goal 3 status from HOST and CXO. Tell xian.
+- **To-dos and projects:** 2910, 2911, 2913 filed together as sprint 6 candidates; 2683 stays open for the project-list miss.
 - **Banner (2161):** xian wants it in sprint 6 (12-30); it's a named candidate in the sprint 6 list; sized: the planned-update case about 3 units, first in sprint 6; needs a snapshot and yes from xian when built; the whole issue 6 to 7, plus an unreachable page that is xian's hand. If it doesn't fit, PPM says so through me.
 - **Sprint 5** (to Thu 01-07; `docs/internal/planning/production-sprint-5-draft-2026-12-07.md`, first section governs). Goal 1: 2798 and 2794 closed; 2773 waits on 2810. Goal 2 (2813, 2814) served and closed 12-25. Goal 3: 2611's second row (HOST, CIO) and 2591 (CXO, Web): no sign of a start as of 12-30; status asked, due 12-31, then tell xian. 2554 (D2) is still open on GitHub.
 - **To-dos:** 2841 waits for the router work (2810); 2821 is closed. Of the eight follow-ups PPM placed in Sprint 5, seven are closed and only 2841 is open, so the ask to xian is dropped (12-27). 2847 and 2849 filed 12-25. 2846 ruled: delete the module.
