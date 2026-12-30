@@ -6,6 +6,11 @@
 
 ## Open
 
+### Mobile web design (1.0 slice, scope (b)): structural rulings on CXO's outline
+**Filed**: 2026-12-30
+
+xian agreed to scope (b) with a caveat: chat needs shared, higher-level templates (Exec 01MB4352B5, decisions.log). CXO's outline is due Mon 01-04 and the proposal Fri 01-08. It will mark each place that needs a structural ruling: the page frame, the message list, the input area, the card and help patterns, and progressive rendering (CXO 01MB436JX5). OWED[key: mobile-template-rulings; to: cxo; by: trigger: CXO's outline lands (due 01-04)]: rule on each marked structural point from the templates' code (`templates/layouts/app_shell.html` and its includes), not from the outline alone. asked: 01MB436JX5.
+
 ### 2809 and 2810 (router choices 2 and 4): seams ruled 12-24; review Lead's builds (owner:lead since 12-30)
 **Filed**: 2026-12-25
 
