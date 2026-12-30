@@ -33,6 +33,7 @@
 
 ### To ask xian next, one at a time
 1. The iPad's pending entry on xian's own Tailscale network.
+2. One old file in `knowledge/` (workstream-reorganization, line 27) names an alpha tester by first name: change it to a role label? Low priority; ask with something else.
 
 ### Cards open (none dated before 01-15 except the first)
 - (Answered 12-29: grant kept; next review Tue 01-26, CIO's row 10b4.) **1735 personality settings: xian wants a real plan** (drop, in between, or full layer), PPM with CXO and Arch, CIO copied (01MB277EX3VNM1XM9J7R0ZA18T). FINAL on main (`docs/internal/product/personality-settings-plan-1735-2026-12-29.md`, PPM 01MB299ZSV). xian CHOSE OPTION 2 on 12-29 (decisions.log; relayed to PPM). Still to come through me: Lead's price for the floor test, for xian's yes before any run; the use counts (Lead's lines, HOST's read, xian's one run, numbers to HOST only); slices filed: 2902, 2904 (the test), 2905, 2906, 2903. The confidence exploration is 2907 (Dot Releases, no sprint). 2909 (code saves a person's setting on a substring match, no confirm) lands before or with 2905. xian's one counts run covers 1735's use counts and 2909's stored keys together, after 2891 is served: Lead writes, HOST reads the queries first. Issue 2902 (honest page copy) goes ahead now.
