@@ -29,7 +29,9 @@ Two gaps came from that:
 
 ## What the watch must do
 
-- Probe alpha's `/health` about once a minute. Alert on a stall of about three minutes, and stay quiet
+- Probe the app's `/health` about once a minute, on `beta.pipermorgan.ai` (issue 2918, 2026-12-30; the alpha name
+  answers `/health` from the same app and redirects its pages to beta, so the host people use is the one watched).
+  **Who is told:** xian, by the two channels below. No outside person. Alert on a stall of about three minutes, and stay quiet
   on a single missed probe.
 - A probe misses on no 200 within 10 seconds, or on `"status":"degraded"` (the app is up and its
   database check failed, #2083).
