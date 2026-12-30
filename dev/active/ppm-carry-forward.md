@@ -59,4 +59,4 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Read the pins and rulings an earlier issue set before ruling a scope form.
   - A mail id goes into a plan row only from the send output.
   - In zsh, split field pairs with `${pair%%:*}` / `${pair##*:}`.
-- **1735 plan for xian** (key: 1735-page-rec; Filed 2026-12-29): revision 2 is on main at `docs/internal/product/personality-settings-plan-1735-2026-12-29.md`. It has Exec's premise fix (no web tone choice), Arch's store (`upm`), Lead's sizes and option 3 as a voice layer; it recommends option 2, bar first. The final goes to Exec when CXO's illustrations arrive (asked 01MB28M45K). The use counts follow after 2891 is served (Lead writes the lines, HOST reads them, xian runs them). Status mails: 01MB27XZ7E, 01MB28MPXV.
+- **1735 plan for xian** (key: 1735-page-rec; Filed 2026-12-29): FINAL, sent to Exec 01MB299ZSV. It recommends option 2, bar first. Waits on xian's choice through Exec. The use counts follow after 2891 is served (asked 01MB27XCYP); fold them into the plan when they arrive. If xian picks option 2, file and place the S1c (bar and harness), S1a, S1b and S2 issues.
