@@ -13,13 +13,17 @@ goal lines PPM writes on the current sprint page (format: docs/internal/planning
     OPENS: 2027-01-08
     GOAL: 1 | issue: 2810 | seat: lead | mail: 01MB... | acked: 2027-01-08
 
-The current page is docs/internal/planning/production-sprint-<N>-*.md with the highest N, leaving out
-any `-close-read-` file. Days count from OPENS (day 1). Sprints run 14 days.
+Pages are docs/internal/planning/production-sprint-<N>-*.md, leaving out any `-close-read-` file.
+The current page is the one whose OPENS is latest but not after today (Arch 01MB43JX9R: the next
+sprint's draft exists for half of each sprint, so the highest N would hide the running one). If no
+page has opened yet, the highest N is read, and its paths to UNREAD apply. A page that opens later
+is listed as pending, but the running sprint is then unread (exit 3), not clear. Days count from
+OPENS (day 1). Sprints run 14 days.
 
-  - before OPENS: lists the lines as pending, nothing is flagged;
   - day 1 (the opening day): `mail: none` and `acked: no` are pending, not missing;
   - day 2 on: each goal line with `mail: none` or `acked: no` is MISSING;
-  - day 4 and day 9: Exec's goal check is shown as DUE.
+  - days 4-5 and 9-10: Exec's day-4 or day-9 goal check is shown as DUE (two days, so one quiet
+    START can't lose it; Exec 01MB43P7MV).
 
 A page it can't find or read, no `## Goal handoffs` heading, no OPENS line, no goal lines, or a line
 under the heading that starts `GOAL:` but doesn't parse: all are UNREAD (exit 3), never a pass.
@@ -45,7 +49,7 @@ GOAL_RE = re.compile(
     r"\|\s*mail:\s*(?P<mail>none|[0-9A-Z]{26})\s*\|\s*acked:\s*(?P<acked>no|\d{4}-\d{2}-\d{2})\s*$"
 )
 SPRINT_DAYS = 14
-EXEC_CHECK_DAYS = (4, 9)
+EXEC_CHECK_WINDOWS = {4: (4, 5), 9: (9, 10)}
 
 
 def pacific_today():
@@ -57,19 +61,30 @@ def pacific_today():
         return None
 
 
-def current_page(root):
+def sprint_pages(root):
     folder = root / PLANNING
     if not folder.is_dir():
-        return None, None
-    best = None
+        return []
+    pages = []
     for p in folder.iterdir():
         m = PAGE_RE.match(p.name)
-        if not m or "-close-read-" in p.name:
+        if m and "-close-read-" not in p.name:
+            pages.append((int(m.group(1)), p))
+    return sorted(pages, key=lambda np: (np[0], np[1].name))
+
+
+def opened_page(pages, today):
+    """The page with the latest OPENS on or before today, or (None, None)."""
+    best = None
+    for n, p in pages:
+        try:
+            opens, _, _, found = parse_section(p.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
             continue
-        n = int(m.group(1))
-        if best is None or n > best[0] or (n == best[0] and p.name > best[1].name):
-            best = (n, p)
-    return (best[0], best[1]) if best else (None, None)
+        if found and opens is not None and opens <= today:
+            if best is None or (opens, n) > (best[0], best[1]):
+                best = (opens, n, p)
+    return (best[1], best[2]) if best else (None, None)
 
 
 def parse_section(text):
@@ -125,9 +140,12 @@ def main(argv=None):
     if today is None:
         return unread("could not read today's Pacific date")
 
-    n, page = current_page(Path(a.root))
-    if page is None:
+    pages = sprint_pages(Path(a.root))
+    if not pages:
         return unread(f"no production-sprint-<N>-*.md page under {PLANNING}")
+    n, page = opened_page(pages, today)
+    if page is None:
+        n, page = pages[-1]
     try:
         text = page.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
@@ -168,7 +186,7 @@ def main(argv=None):
             state = "pending: " + ", ".join(problems)
         print(f"  goal {g['n']} issue {g['issue']} seat {g['seat']}: {state}")
 
-    due = [d for d in EXEC_CHECK_DAYS if d == day]
+    due = [d for d, window in EXEC_CHECK_WINDOWS.items() if day in window]
     for d in due:
         print(f"DUE: Exec's day-{d} goal check (every goal: last activity, next seat, its row)")
 
@@ -183,6 +201,11 @@ def main(argv=None):
         f"{missing_mail} missing a mail, {missing_ack} missing an ack; "
         f"exec check due: {', '.join(f'day {d}' for d in due) or 'none'}"
     )
+    if day < 1:
+        return unread(
+            f"sprint {n} opens in {1 - day} day(s), and no page with an OPENS line has opened yet, "
+            "so the running sprint is unread"
+        )
     return 1 if (missing_mail or missing_ack or due or day > SPRINT_DAYS) else 0
 
 

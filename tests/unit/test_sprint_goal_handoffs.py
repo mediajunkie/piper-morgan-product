@@ -48,10 +48,12 @@ def test_opening_day_is_pending_not_missing(tmp_path, capsys):
     assert "MISSING" not in out
 
 
-def test_before_opening_is_pending(tmp_path, capsys):
+def test_before_opening_lists_pending_but_reads_unread(tmp_path, capsys):
     rc, out = run(page(tmp_path, handoffs(NO_MAIL)), "2027-01-06", capsys)
-    assert rc == 0
+    assert rc == 3
+    assert "pending: no task mail, not acked" in out
     assert "opens in 2 day(s)" in out
+    assert "the running sprint is unread" in out
 
 
 def test_day_two_names_missing_mail_and_ack(tmp_path, capsys):
@@ -62,12 +64,22 @@ def test_day_two_names_missing_mail_and_ack(tmp_path, capsys):
     assert "1 missing a mail, 2 missing an ack" in out
 
 
-@pytest.mark.parametrize("today,day", [("2027-01-11", 4), ("2027-01-16", 9)])
-def test_exec_checks_due_on_day_4_and_9(tmp_path, capsys, today, day):
+@pytest.mark.parametrize(
+    "today,check",
+    [("2027-01-11", 4), ("2027-01-12", 4), ("2027-01-16", 9), ("2027-01-17", 9)],
+)
+def test_exec_checks_due_for_two_days(tmp_path, capsys, today, check):
     rc, out = run(page(tmp_path, handoffs(DONE)), today, capsys)
     assert rc == 1
-    assert f"DUE: Exec's day-{day} goal check" in out
-    assert f"exec check due: day {day}" in out
+    assert f"DUE: Exec's day-{check} goal check" in out
+    assert f"exec check due: day {check}" in out
+
+
+@pytest.mark.parametrize("today", ["2027-01-10", "2027-01-13", "2027-01-15", "2027-01-18"])
+def test_exec_checks_not_due_outside_their_windows(tmp_path, capsys, today):
+    rc, out = run(page(tmp_path, handoffs(DONE)), today, capsys)
+    assert rc == 0
+    assert "DUE" not in out
 
 
 def test_past_fourteen_days_is_listed(tmp_path, capsys):
@@ -115,8 +127,42 @@ def test_no_page_is_unread(tmp_path, capsys):
     assert rc == 3
 
 
-def test_highest_sprint_wins_and_close_read_is_skipped(tmp_path, capsys):
+def test_running_sprint_wins_over_next_sprints_draft(tmp_path, capsys):
+    """Arch's pin (01MB43JX9R): sprint N opened 5 days ago with an ack missing; N+1's draft opens in 9."""
+    page(tmp_path, handoffs(DONE, NO_ACK), name="production-sprint-6-draft-2027-01-05.md")
+    page(
+        tmp_path,
+        handoffs(NO_MAIL, opens="OPENS: 2027-01-22"),
+        name="production-sprint-7-draft-2027-01-12.md",
+    )
+    rc, out = run(tmp_path, "2027-01-13", capsys)
+    assert rc == 1
+    assert "production-sprint-6-draft-2027-01-05.md" in out
+    assert "goal 3 issue 2917 seat exec: MISSING: not acked" in out
+    assert "sprint 7" not in out
+
+
+def test_next_sprint_takes_over_on_its_opening_day(tmp_path, capsys):
+    page(tmp_path, handoffs(DONE), name="production-sprint-6-draft-2027-01-05.md")
+    page(
+        tmp_path,
+        handoffs(DONE, opens="OPENS: 2027-01-22"),
+        name="production-sprint-7-draft-2027-01-12.md",
+    )
+    rc, out = run(tmp_path, "2027-01-22", capsys)
+    assert rc == 0
+    assert "sprint 7, day 1 of 14" in out
+
+
+def test_no_page_opened_falls_back_to_highest_n_unread(tmp_path, capsys):
     page(tmp_path, "# Sprint 5, no lines\n", name="production-sprint-5-draft-2026-12-07.md")
+    page(tmp_path, "# Sprint 6, no lines yet\n", name="production-sprint-6-draft-2027-01-05.md")
+    rc, out = run(tmp_path, "2026-12-30", capsys)
+    assert rc == 3
+    assert "sprint 6 page production-sprint-6-draft-2027-01-05.md has no '## Goal handoffs'" in out
+
+
+def test_close_read_and_non_numbered_pages_are_skipped(tmp_path, capsys):
     page(tmp_path, handoffs(DONE), name="production-sprint-6-draft-2027-01-05.md")
     page(tmp_path, "# close read\n", name="production-sprint-6-close-read-2027-01-21.md")
     page(tmp_path, "# options\n", name="production-sprint-length-options-2026-11-06.md")
