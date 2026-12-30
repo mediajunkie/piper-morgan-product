@@ -91,3 +91,50 @@ def test_the_summary_counts_each_bar_row_and_writes_no_row_text():
     assert "median 150 ms; worst 200 ms" in summary
     for text in ("call the dentist", "show my to-dos", "yes"):
         assert text not in summary
+
+
+# --- HOST's condition: a call that meets the spend cap ends the run -------------------
+
+
+class _Client:
+    """A stand-in model client: replies with a label until told to raise."""
+
+    def __init__(self, raise_on_call, error):
+        self.calls = 0
+        self._raise_on_call = raise_on_call
+        self._error = error
+
+    async def complete(self, **_kwargs):
+        self.calls += 1
+        if self.calls == self._raise_on_call:
+            raise self._error
+        return '{"label": "OTHER"}'
+
+
+@pytest.mark.parametrize("name", ["SpendCapReached", "SpendCapUncounted", "SpendRunStopped"])
+def test_a_call_that_meets_the_spend_cap_stops_the_run_at_once(tmp_path, name):
+    import asyncio
+
+    from services.llm import spend_cap
+
+    client = _Client(raise_on_call=2, error=getattr(spend_cap, name)("at the cap"))
+    rows = {"grey": run.load_rows()["grey"]}
+
+    with pytest.raises(run.RunStopped, match=f"RUN STOPPED after 2 call.*{name}"):
+        asyncio.run(run._run(rows, 2, "anthropic", tmp_path, client=client))
+
+    assert client.calls == 2  # the third call was never made
+    written = (tmp_path / "calls.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(written) == 2 and f'"error_class": "{name}"' in written[1]
+
+
+def test_an_ordinary_failure_does_not_stop_the_run(tmp_path):
+    import asyncio
+
+    client = _Client(raise_on_call=2, error=RuntimeError("provider hiccup"))
+    rows = {"grey": run.load_rows()["grey"]}
+
+    records = asyncio.run(run._run(rows, 2, "anthropic", tmp_path, client=client))
+
+    assert client.calls == 6 and len(records) == 6
+    assert [r["label"] for r in records].count(None) == 1

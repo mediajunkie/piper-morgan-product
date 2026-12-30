@@ -50,6 +50,16 @@ ANSWER_ROWS_FILE = DOCS / "router-choice-2-answer-rows-cxo-2026-12-30.md"
 BARS_FILE = DOCS / "router-choices-bars-and-follow-ups-cxo-2026-12.md"
 
 EXPECTED = {"answer": 38, "command": 24, "non_answer": 8, "grey": 3}
+# HOST's condition (mail 01MB3XZJCJ6FFV36XBDAACD9VK): the answer check itself turns any
+# failure into "no label", the spend cap's errors included. A measured run must not go
+# on past either, so the script stops at the first call that reports one of these.
+STOP_THE_RUN_ON = frozenset({"SpendCapReached", "SpendCapUncounted", "SpendRunStopped"})
+
+
+class RunStopped(SystemExit):
+    """A call met the spend cap; nothing further was sent."""
+
+
 _TICKED = re.compile(r"`([^`]+)`")
 
 
@@ -111,13 +121,15 @@ def planned(rows: Dict[str, List[Tuple[str, str]]], repeats: int) -> Dict[str, i
     }
 
 
-async def _run(rows, repeats: int, provider: str, out: Path) -> List[dict]:
+async def _run(rows, repeats: int, provider: str, out: Path, client=None) -> List[dict]:
     from services.intent_service import reminder_answer_check as check
     from services.intent_service.todo_handlers import REMINDER_TASK_ASK
-    from services.llm.clients import LLMClient
 
-    client = LLMClient()
-    client._config_service.get_default_provider = lambda user_id=None: provider  # type: ignore[method-assign]
+    if client is None:
+        from services.llm.clients import LLMClient
+
+        client = LLMClient()
+        client._config_service.get_default_provider = lambda user_id=None: provider  # type: ignore[method-assign]
     real_complete = client.complete
     last: dict = {}
 
@@ -157,6 +169,12 @@ async def _run(rows, repeats: int, provider: str, out: Path) -> List[dict]:
                     records.append(record)
                     handle.write(json.dumps(record) + "\n")
                     handle.flush()
+                    if reading.error_class in STOP_THE_RUN_ON:
+                        raise RunStopped(
+                            f"RUN STOPPED after {len(records)} call(s): {row_id} repeat "
+                            f"{repeat} reported {reading.error_class}. Nothing further was "
+                            "sent, and these rows are not a result."
+                        )
     return records
 
 
