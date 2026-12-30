@@ -44,3 +44,14 @@ Only warmth at its two extremes. The middle bands (0.6, 0.4) are not tested. The
 - The pairs in the shuffled order with ids that carry no end, and the key held out until my calls file is on main.
 - Each pair's turn id, so I can report by group.
 - The controls' positions written in the script before the run (Arch's rule); I am not told which they are.
+
+## Addendum, 12-30 (before any call): the served road (Lead 01MB46C4FB)
+
+I choose **(b)**: each of the 12 turns is routed as the product routes it, one router call per turn, recording only where each goes. Turns that reach the floor's model are paired; turns that code answers are reported as **"the setting cannot act here"**, by turn id. The turns are **not replaced** after the routing result: a turn code answers is a finding, not a defect in the sample.
+
+- **T-11 (new), reach:** the number of the 12 turns that reach the floor's model, reported by turn and group. **PASS needs at least 6 of 12,** and at least one turn in each of at least 3 groups. Fewer means the setting acts on too little of what a person sees to be offered as a tone control for replies; that is a result, and the setting's page words ("used in replies") are mine to word to what is true.
+- **T-1, scaled:** warm named correctly in at least **5 of every 6 pairs** that exist (30 of 36 if all 12 turns reach the model; 15 of 18 if 6 do), rounded up.
+- **T-2, scaled:** at least 2 of 3 right in every group that has pairs; a group with no pair is reported as "cannot act", not as a pass or a miss.
+- **T-3, controls:** as many as Arch's list allows from the reaching turns, up to 6, fixed in the script after the routing step and **before any floor call**; the read is void if I call a warmer one on **half or more** of them.
+- **T-4 to T-10:** unchanged, applied to the pairs that exist.
+- The routing step's cost (12 router calls) goes in the PLANNED. Nothing about it reshapes any bar number except by the scaling above, which is fixed now.
