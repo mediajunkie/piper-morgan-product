@@ -1,45 +1,59 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 10:39 PST",
+ "as_of": "2026-12-30 10:50 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-session-secret-length",
+   "id": "pm-test-key-console-look",
    "project": "Piper",
    "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "How long is each server's session secret?",
-   "hover": "Two pastes in your own terminal. Each prints only a number.",
+   "owner": "Lead",
+   "type": "pick",
+   "essence": "Does the new test key show any use yet?",
+   "hover": "One look at the Anthropic Console. Nothing to paste.",
    "why": {
-    "reason": "waiting",
+    "reason": "blocking",
     "calm": true,
-    "text": "HOST needs it to settle whether the secrets can stay; no date"
+    "text": "The other two test accounts wait on this; the old key works until Fri 01-15"
    },
-   "briefing": "This morning's paste included the first six characters of each server's session secret, so they're now in a private transcript on Amber. HOST says both secrets can stay as they are if they're long, and needs only their lengths to be sure. In a terminal on Amber, run these two lines one at a time. Each prints one number. Beta: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"' Staging: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"' If a number is under 33, HOST looks again and tells you what to do.",
-   "brief": "This morning's paste included the first six characters of each server's session secret, so they're now in a private transcript on Amber. HOST says both secrets can stay as they are if they're long, and needs only their lengths to be sure.",
-   "steps": [
-    {
-     "text": "In your own terminal on Amber, run this for beta. It prints one number:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"'"
-    },
-    {
-     "text": "Then this for staging:",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"'"
-    },
-    {
-     "text": "Send the two numbers."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/services/auth/jwt_service.py",
-   "ctxlabel": "The code that reads the secret",
+   "briefing": "You saved the new test key on web-seed-1386 and saw 'Key saved for Anthropic.' in green, but nothing on the page changed. The page has a fault: its table never shows that a key was replaced. That's now issue 2924. The green message does mean something: Piper shows it only after Anthropic accepts a tiny real call with the key you pasted. So the new key should show a use in the Console. Open platform.claude.com/keys/api-keys, refresh it, and look at 'Last used' for web-alpha-test-accounts-2027-01b.\n\nIf it shows today, the new key is saved, and you can do the other two accounts the same way. If it's still blank, the key you pasted was probably not the new one. Leave the other two accounts alone, and Exec will send you the next step.",
+   "context": "https://platform.claude.com/keys/api-keys",
+   "ctxlabel": "The Console's keys page",
    "ask": {
-    "prompt": "Beta, then staging",
-    "placeholder": "beta number, staging number"
+    "options": [
+     {
+      "label": "It shows a use today"
+     },
+     {
+      "label": "Still blank"
+     }
+    ]
    },
    "effort": "minutes",
    "rank": 1
+  },
+  {
+   "id": "pm-2703-counts-run",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "misc",
+   "essence": "Run HOST's five counts (2703, 2716)",
+   "hover": "Seven pastes from one private page. It only counts rows.",
+   "why": {
+    "reason": "chosen",
+    "calm": true,
+    "text": "You said you'd run them; no date"
+   },
+   "briefing": "You said yes to HOST's counts. They're now all on one private page instead of four: connect, five counts, then leave. They only count rows, and nothing is written. Send Exec only the rows they print, in chat. Leave out the connection banner at the top, because it has an address. If one prints an error, send that one line and go on to the next.",
+   "context": "https://github.com/mediajunkie/designinproduct/blob/main/docs/mail/memo-exec-to-janus-cc-xian-private-counts-in-one-page-2026-12-30.md",
+   "ctxlabel": "The private page (GitHub)",
+   "ask": {
+    "done": "Done; the rows are in chat"
+   },
+   "effort": "minutes",
+   "rank": 2
   },
   {
    "id": "pm-2591-device-read",
@@ -81,43 +95,6 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 2
-  },
-  {
-   "id": "pm-2577-rollback-token",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "Make the rollback token: one paste, two minutes (2577)",
-   "hover": "HOST has said go. The token itself never shows on screen.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "No date; it finishes the rollback setup"
-   },
-   "briefing": "HOST checked your three settings and says go. One paste in a terminal on Amber makes a one-year deploy token for beta's app only and stores it straight in the beta-rollback environment on GitHub. The paste is on Exec's own card page and board. It prints a tick line, then only the token's first and last four characters. Send those eight characters and nothing else. If anything longer appears, or an error, stop and tell Exec.",
-   "brief": "HOST checked your three settings and says go. This one paste makes a one-year deploy token for beta's app only and stores it straight in the beta-rollback environment on GitHub. The token itself never shows on screen.",
-   "steps": [
-    {
-     "text": "In a terminal on Amber, paste this whole line:",
-     "copy": "T=\"$(FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h)\" && [ -n \"$T\" ] && printf %s \"$T\" | gh secret set FLY_API_TOKEN_BETA_ROLLBACK --env beta-rollback -R mediajunkie/piper-morgan-product && echo \"${T:0:4}...${T: -4}\"; unset T"
-    },
-    {
-     "text": "You should see a tick beside 'Set Actions secret FLY_API_TOKEN_BETA_ROLLBACK', then four characters, three dots and four characters."
-    },
-    {
-     "text": "Paste only that short last line below. If you see an error, or anything longer that looks like a token, stop and tell Exec without pasting it."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2577",
-   "ctxlabel": "The issue (GitHub)",
-   "ask": {
-    "prompt": "The first and last four characters",
-    "placeholder": "ABCD...WXYZ"
-   },
-   "effort": "minutes",
-   "sprint": 5,
    "rank": 3
   },
   {
@@ -231,35 +208,6 @@
    "rank": 8
   },
   {
-   "id": "pm-2703-hand-counts",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "pick",
-   "essence": "HOST's four short count files (2703, 2716): run or skip?",
-   "hover": "Read only, by hand, from private files. You may decline.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; asked Fri 12-18"
-   },
-   "briefing": "The counts tell HOST how urgent a review is. If you skip them, HOST treats it as unmeasured and carries on. If you'll run them, the four private files are linked on Exec's board, and you send Exec only the rows they print.",
-   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
-   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
-   "ask": {
-    "options": [
-     {
-      "label": "I'll run them"
-     },
-     {
-      "label": "Skip them"
-     }
-    ]
-   },
-   "effort": "sitting",
-   "rank": 9
-  },
-  {
    "id": "pm-posture-paper",
    "project": "Piper",
    "poc": "Exec",
@@ -279,48 +227,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 10
-  },
-  {
-   "id": "pm-seat-test-key",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Web",
-   "type": "misc",
-   "essence": "Put the new Anthropic test key into three test accounts",
-   "hover": "About 10 minutes on beta. The old key works until Fri 01-15.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No rush; needed before the old key stops on Fri 01-15"
-   },
-   "briefing": "The test accounts web-seed-1386, seat-tester-1 and seat-github-1 use a key that stops working on 01-15. HOST wants the new one to go in by your hand, never through an agent. For each account: sign in to beta with the name and password in its file in ~/.piper-shared, open beta.pipermorgan.ai/settings/llm-keys, paste the new key under 'Add or replace a key', save, and sign out. Saving replaces the old key. If the page says anything but 'Key saved' and 'validated', stop and tell Exec which account. Never paste the key or a password here or in chat.",
-   "brief": "These accounts use a key that stops working on 01-15. HOST wants the new one to go in by your hand, never through an agent. Saving replaces the old key, so there is nothing to remove first. Never paste the key or a password here or in chat.",
-   "steps": [
-    {
-     "text": "In your ~/.piper-shared folder, open the new key file you made on 12-24 (web-credential-anthropic-test-2026-12-24.txt)."
-    },
-    {
-     "text": "Sign in to beta as web-seed-1386. Its name and password are in web-seed-1386-credentials-2026-10-20.txt, in the same folder."
-    },
-    {
-     "text": "Open the keys page. Under 'Add or replace a key', leave the provider on Anthropic (Claude), paste the key and press Save key.",
-     "url": "https://beta.pipermorgan.ai/settings/llm-keys"
-    },
-    {
-     "text": "Check for 'Key saved for Anthropic.' and a green 'validated' badge. If you see anything else, stop and tell Exec which account. Then sign out."
-    },
-    {
-     "text": "Do the same for seat-tester-1 (seat-tester-1-credentials.txt) and seat-github-1 (seat-github-1-credentials.txt)."
-    }
-   ],
-   "context": "https://beta.pipermorgan.ai/settings/llm-keys",
-   "ctxlabel": "Beta's keys page (sign in)",
-   "ask": {
-    "done": "All three saved and validated"
-   },
-   "effort": "sitting",
-   "rank": 11
+   "rank": 9
   }
  ]
 }

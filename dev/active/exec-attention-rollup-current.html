@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Wednesday 30 December</h1>
-<p class="meta">Exec · v1810, rebuilt 10:39 PST Wed 12-30 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1812, rebuilt 10:50 PST Wed 12-30 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <p><a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">The same asks as cards</a>, which you can answer with a tap.</p>
 <h2>Your queue</h2>
@@ -83,8 +83,8 @@
 <p class="why">These feed CXO&rsquo;s proposal for a proper mobile design (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2591">2591</a>). It isn&rsquo;t a pass or fail. Send them from <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">the card</a>.</p>
 </section>
 <section class="task">
-<h3><span class="num">3</span> The length of two session secrets <span class="chip">two pastes &middot; no rush</span></h3>
-<p class="why">Each prints only a number. HOST needs them to confirm the secrets can stay as they are. The commands are on <a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">the card</a>.</p>
+<h3><span class="num">3</span> Does the new test key show any use yet? <span class="chip">one look</span></h3>
+<p class="why">In the <a href="https://platform.claude.com/keys/api-keys">Console</a>, refresh and look at &ldquo;Last used&rdquo; for the new test key. A date of today means it&rsquo;s saved, and the other two accounts can go ahead. Blank means the pasted key was probably not the new one. The keys page does have a fault: its table never shows that a key was replaced (<a href="https://github.com/mediajunkie/piper-morgan-product/issues/2924">2924</a>).</p>
 </section>
 <section class="task">
 <h3><span class="num">4</span> Let outage alerts through your Gmail filter <span class="chip">a minute</span></h3>
@@ -137,16 +137,8 @@
 <div class="card act">
 <ol>
 <li><b>The two people evaluating Piper for team adoption (HOST keeps a private list, as you asked through Comms):</b> three quick answers when you pass by. (1) Does either have a beta account, and from which invite? (2) Was either among the six you invited on 12-07? (3) Does &ldquo;team adoption&rdquo; mean several seats in one organisation, for each? Nothing waits on it. Their names are only in the private repo.</li>
-<li><b>Read-only counts for HOST (2703 and 2716), a short sitting, no date.</b> It sets how urgent a review HOST opened is. It only counts rows and writes nothing. The exact commands are in a private file, since the security detail stays out of this public page until the fix is served.
-<ol class="steps"><li>Open the steps (three paste blocks: connect, one counting line, <code>\q</code>):<span class="url">https://github.com/mediajunkie/designinproduct/blob/main/docs/mail/memo-exec-to-janus-cc-xian-private-2703-counts-read-for-xians-card-2026-12-18.md</span></li>
-<li>One more count, same sitting, before <code>\q</code>: its line is in a second private file, <span class="mono">https://github.com/mediajunkie/designinproduct/blob/main/docs/mail/memo-exec-to-janus-cc-xian-private-2703-one-more-count-2026-12-18.md</span></li>
-<li>Two more counts, last of all, before <code>\q</code>: their lines are in a third private file, <span class="mono">https://github.com/mediajunkie/designinproduct/blob/main/docs/mail/memo-exec-to-janus-cc-xian-private-2703-two-more-counts-2026-12-18.md</span></li>
-<li>One more count (2716), same sitting, before <code>\q</code>: a fourth private file, <span class="mono">https://github.com/mediajunkie/designinproduct/blob/main/docs/mail/memo-exec-to-janus-cc-xian-private-2716-one-count-2026-12-18.md</span></li>
-<li>Then <code>\q</code>. Send me only the rows they print. Don&rsquo;t paste the connection banner above them, because it has an address. If you&rsquo;d rather not run it, say so, and HOST treats it as unmeasured.</li></ol>
-Issue: <span class="url">https://github.com/mediajunkie/piper-morgan-product/issues/2703</span></li>
-<li><b>The rollback button&rsquo;s approval step (2577): your three settings are done.</b> Only your click can let a real rollback through now. <b>HOST says go on the token.</b> One paste in a terminal on Amber, whenever you like; the token never shows on screen:
-<pre>T="$(FLY_NO_UPDATE_CHECK=1 fly tokens create deploy -a piper-morgan -n beta-rollback -x 8760h)" &amp;&amp; [ -n "$T" ] &amp;&amp; printf %s "$T" | gh secret set FLY_API_TOKEN_BETA_ROLLBACK --env beta-rollback -R mediajunkie/piper-morgan-product &amp;&amp; echo "${T:0:4}...${T: -4}"; unset T</pre>
-You should see a tick line, then four characters, three dots and four characters. Send me only that short last line. If you see an error, or anything longer, stop and tell me without pasting it.<br>When a real rollback ever asks you to approve: the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it, since it holds promotions. The lasting fix is a separate seat login without admin rights (issue 2136); HOST says it's worth moving up, and that's for you and PPM to place.</li>
+<li><b>Read-only counts for HOST (2703 and 2716), no date; you said you&rsquo;ll run them.</b> All five are now on <a href="https://github.com/mediajunkie/designinproduct/blob/main/docs/mail/memo-exec-to-janus-cc-xian-private-counts-in-one-page-2026-12-30.md">one private page</a>: connect, five counts, leave. Send me only the rows they print, without the connection banner above them.</li>
+<li><b>The rollback button (2577): your part of the setup is done.</b> The token is in place as of 12-30, and only your click can let a rollback through. When one asks you to approve, remember the quiet check ran before the wait, so your approval also covers any activity on beta since. A rollback left unapproved for 2 hours gets cancelled by whoever started it. The lasting fix is a separate login without admin rights (issue 2136), for you and PPM to place.</li>
 <li><b>The OpenAI test for the Terms (about 15 minutes, a sitting with Web; HOST&rsquo;s route of 12-13, the same shape as PZ&rsquo;s Q8 account).</b> One chat on beta answered by OpenAI lets the Terms name &ldquo;Anthropic or OpenAI&rdquo;. The key never goes to a seat, a file, a mail, a log or this page.
 <ol class="steps">
 <li><b>Ready now:</b> the 12-24 evening update put the test account&rsquo;s name (<code>web-openai-1213</code>) on the Usage page&rsquo;s test list, so it never counts as a person. Tell me a time, so Web has the seat browser open on beta&rsquo;s Create Account page.</li>
