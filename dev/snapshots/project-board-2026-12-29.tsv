@@ -2652,7 +2652,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2880	CLOSED	Production	PROD-CONVO - Conversation Reliability	'clear all my to-dos' verb question names every title in one sentence; bullet them above five	UX,owner:lead		COMPLETED
 2881	CLOSED	Production	PROD-CONVO - Conversation Reliability	Reminder 'in 2-3 hours' saves 9 AM tomorrow instead of the range or an ask	UX,owner:lead		COMPLETED
 2882	CLOSED	Production	PROD-CONVO - Conversation Reliability	Failure replies: Docker, file system and config lines, and promises the code may not keep	UX,owner:lead		COMPLETED
-2883	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	SETUP.md and config/README.md say PIPER.defaults.md is read as fallback values; nothing in it is read today	owner:docs		
+2883	CLOSED	Production	PROD-DOCS - Documents/Files/Artifacts	SETUP.md and config/README.md say PIPER.defaults.md is read as fallback values; nothing in it is read today	owner:docs		COMPLETED
 2884	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Proposal to delete: uninstalled ErrorHandlingMiddleware, never-raised LowConfidenceIntentError, and an error-message table that feeds only a log field	owner:lead		COMPLETED
 2885	CLOSED	Production	PROD-CONVO - Conversation Reliability	Bulleted replies run together on the chat page: single newlines collapse (2880's question, the complete confirm above five)	UX,owner:lead		COMPLETED
 2886	CLOSED	Production	PROD-CONVO - Conversation Reliability	A title holding Markdown renders as emphasis or a link in the sentence and numbered-list replies (escape is in the 2885 list helper only)	owner:lead		COMPLETED
@@ -2674,3 +2674,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2906	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1b: fold formality_label's code-side wording choices into one neutral wording (CXO: keep each message's 'balanced' wording)	owner:lead		
 2903	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S2: next steps and technical depth as floor instruction lines, each shipped only if it passes the 1735-S1c bar	owner:lead		
 2907	OPEN	Dot Releases (Post-MVP)	PROD-TRUST - Trust + Learning Continuation	Exploration: could Piper have a measured, trackable notion of confidence (not a model-invented number)? For a dot release, if feasible and worth it	owner:ppm		
+2909	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Preference auto-apply writes a person's setting on a substring match, and the suggestion card shows a code-made confidence %	owner:lead		
