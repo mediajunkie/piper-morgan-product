@@ -48,7 +48,7 @@ Each chapter answers three questions: what you can ask or click, what you get ba
 3. **Projects.**
    - Covers: the Projects page, a project's own page, naming a project in a request ("Show me the todos in the Launch project", served per Ship 075).
 4. **Documents.**
-   - Covers: the Files page, adding a document, asking Piper about it.
+   - Covers: the Documents page (address /files), adding a document, asking Piper about it.
    - The current note is `docs/public/user-guides/features/document-memory.md`, last edited 12-12. It is a starting point only: the chapter is written from what beta serves the week it is written.
 5. **GitHub.**
    - Covers: connecting it in Settings, and what you can ask (create an issue, and anything else the check confirms).
