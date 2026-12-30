@@ -53,6 +53,7 @@
 - D3a (local embeddings). Its leaving also takes his beta memory reading off this sprint.
 - Stretch 5 to 9 (D3b, V3's build, 1701, P3, D5 step 2).
 - 2532, 2533 and 2158, as before.
+- **To-do faults from xian's 12-30 session, considered together (Exec 01MB3SVKTS):** 2910 ("to that project"), 2911 (to-do requests land on GitHub issues), 2913 (no project shown on to-dos). Candidates, unsized. *(PPM `07:43`.)*
 - **2161, the planned-update and outage banner: a named sprint 6 candidate on xian's aim** (12-30: "let's shoot for sprint 6 for that"; Exec 01MB3QVDTT). It's an aim, not a commitment. If it doesn't fit, PPM tells xian through Exec at planning, with what it would displace. If only part fits, the planned-update case is the part he asked for. **Lead's size (01MB3S9ZP4):** the planned-update case is about 3 units in three landings (a notice record with an admin route, which needs an additive migration, Arch and HOST; the banner in the one shared layout, with CXO's words; served rows and a runbook line). The whole issue is about 6 to 7 units, plus the static unreachable page (xian's hand, in front of the app) and the status page (a separate decision). Sprint 6 order: the three planned-update landings first. *(PPM `07:33`.)*
 
 ### What starts 12-25 if he hasn't answered
