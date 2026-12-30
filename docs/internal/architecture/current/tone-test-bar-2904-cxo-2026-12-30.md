@@ -55,3 +55,7 @@ I choose **(b)**: each of the 12 turns is routed as the product routes it, one r
 - **T-3, controls:** as many as Arch's list allows from the reaching turns, up to 6, fixed in the script after the routing step and **before any floor call**; the read is void if I call a warmer one on **half or more** of them.
 - **T-4 to T-10:** unchanged, applied to the pairs that exist.
 - The routing step's cost (12 router calls) goes in the PLANNED. Nothing about it reshapes any bar number except by the scaling above, which is fixed now.
+
+## Addendum 2, 12-30 (before any call): what "reaches the model" means under R2
+
+Lead asked (01MB48GWS4) and Arch ruled (01MB4936MM) for R2, the whole turn through the product's own entry. For T-11 a turn **reaches the model** only if the floor's model was called **and its text is the reply the person would get**. A turn where the floor's model is called but code replaces its text (the capability block, the closed-question sentence, the write-verb guard) is "the setting cannot act here". The two ends are set through the stored profile, as Arch conditions it, and nothing else in the profile differs between them. The stub proof comes first and is reported before any price. No bar number changes.
