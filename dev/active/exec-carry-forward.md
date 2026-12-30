@@ -61,7 +61,8 @@
 - **Combined counts run** (1735, 2905, 2909): the lines are on main (b2b05d44d6); runnable once a promotion serves it, and Lead says when. Then one card for xian, with 2473's two reads in the same sitting. Numbers go to HOST by private mail only; Lead hears "count in hand".
 - **Before a promotion** Lead mails me first (12-30); answer at once whether xian is mid-check on beta.
 - **2925 (unused learned-action code):** card `pm-2925-learned-actions`. The answer goes to Arch, Lead, HOST and PPM (roadmap line) the same hour. Nothing is removed before it.
-- **2904 tone test:** shape settled (the served road, 12 turns, CXO's bar). Lead's price comes to me, then to xian before any run.
+- **2904 tone test:** whole turns through the product, CXO's bar. Lead found that no stored setting reaches the warm or formal wording today (01MB4B1W6G); Arch and CXO choose how to set the ends. Lead's price comes to me, then to xian before any run.
+- **Waiting for the next promotion** (Lead mails me first): 2914 (188b771f85, Documents page words), 2909 second half with 2912 (85ba352958), the count lines (b2b05d44d6). After it: Web's two served reads, then xian's counts card.
 - **PPM's sweep:** PDR pass closed 12-30, no drops: xian keeps the practice sandbox for later (card, 10:36); PDR-101 stays dormant (10-23). Other sources in sprint 6's first week.
 - **Documents:** create and edit are D9 (2916), after 1.0, no date. The four-page limit for questions stays until D3b (search index); 2914 says it up front (CXO's words; Lead confirms the numbers).
 - **To-dos and projects:** 2910, 2911, 2913 filed together as sprint 6 candidates; 2683 stays open for the project-list miss.
