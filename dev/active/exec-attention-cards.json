@@ -1,9 +1,39 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 12:18 PST",
+ "as_of": "2026-12-30 12:59 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-2904-tone-price",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Lead",
+   "type": "pick",
+   "essence": "Run the personality test for about $2.60? (2904)",
+   "hover": "One click. The run stops itself at $5.",
+   "why": {
+    "reason": "blocking",
+    "calm": true,
+    "text": "You asked to see the price first; the new settings wait on this test"
+   },
+   "briefing": "You chose three real personality settings, tested first. This is that test. Piper answers the same 12 messages with its tone set warm, then formal. CXO then reads the replies in pairs, without knowing which is which. If CXO can't tell them apart, the setting wouldn't be worth building as planned, and PPM would bring you a changed plan.\n\nThe price: about $2.60 expected, and the run stops itself at $5. It's one run on Anthropic. A second run on OpenAI would come only if this one passes, with its own price for you to see first.\n\nIt runs on a test database on Amber. No real person's data is used, and nothing on beta changes. HOST still has to approve the script before it runs.\n\nExec recommends yes.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2904",
+   "ctxlabel": "Issue 2904 (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes, run it, up to $5",
+      "rec": true
+     },
+     {
+      "label": "Not now"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 1
+  },
   {
    "id": "pm-2925-learned-actions",
    "project": "Piper",
@@ -35,7 +65,7 @@
     ]
    },
    "effort": "click",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-test-key-file-check",
@@ -72,7 +102,7 @@
     "placeholder": "200, shows today"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2683-log-read",
@@ -119,7 +149,7 @@
     "placeholder": "Reply 1: \u2026\nFirst result: \u2026\nReply 2: \u2026\nReply 3: \u2026\nSecond result: \u2026"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2703-counts-run",
@@ -141,7 +171,7 @@
     "done": "Done; the rows are in chat"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2591-device-read",
@@ -183,7 +213,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-vision-talk",
@@ -205,7 +235,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-invitation-sent",
@@ -227,7 +257,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-2439-write",
@@ -249,7 +279,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-openai-sitting",
@@ -271,7 +301,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 10
   }
  ]
 }
