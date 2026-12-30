@@ -41,7 +41,7 @@ Grouped so the roadmap gains one section, not forty issues. Each group names its
 
 ## 4. Found in passing
 
-- PDR-001 near line 102 names an outside person. Under CLAUDE.md hard rule 8, it's reported to Exec, not removed.
+- PDR-001 near line 102 names a person. Exec (01MB3W72X3): it's xian's Piper Morgan advisor, the one person rule 8 allows. It stays. Renaming Piper stays in this pass (the Personalising Piper row).
 
 ## Next (PPM)
 
