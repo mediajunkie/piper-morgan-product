@@ -179,4 +179,4 @@ marked accordingly rather than silently dropped.*
 *This file is task-list-as-standing-items per v0.6 architectural decision 1. Append/edit during
 cycle fires; durable across sessions; never deleted — refresh instead of letting it drift, per
 the 2026-08-19 rewrite that prompted this note.*
-- When the user guide first edition is live: move BETA_FEATURE_GUIDE body to docs/public/user-guides/legacy-user-guides/, leave a one-line pointer, repoint docs/user-guide.md and the release runbook (ruled 12-30, Comms plan).
+- When the user guide first edition is live: move BETA_FEATURE_GUIDE body to docs/public/user-guides/legacy-user-guides/, leave a one-line pointer, repoint docs/user-guide.md and the release runbook (ruled 12-30, Comms plan). **Filed**: 2026-12-30
