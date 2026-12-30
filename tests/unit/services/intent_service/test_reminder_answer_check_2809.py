@@ -41,9 +41,14 @@ from services.intent_service.todo_handlers import (
 )
 from services.llm.config import MODEL_CONFIGS
 from services.llm.request_key import LLMKeyRequiredError
+from services.llm.spend_cap import SpendCapReached, SpendCapUncounted
 
 USER = "3f7b8a52-2809-4b00-9e00-000000002809"
 QUESTION = REMINDER_TASK_ASK
+
+
+class _UnnamedFailure(Exception):
+    """A failure no list names: the contract is that any failure gives no label."""
 
 
 def _reply(label):
@@ -121,6 +126,28 @@ async def test_the_call_is_given_the_question_and_the_message_and_nothing_else()
     assert kwargs["response_format"] == {"type": "json_object"}
 
 
+def test_the_system_prompt_holds_no_row_of_the_measured_sample():
+    """The prompt's examples must not be the test's own rows (they once were: two of the
+    first draft's three examples were rows of CXO's answer set)."""
+    import importlib.util
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[4]
+    spec = importlib.util.spec_from_file_location(
+        "reminder_answer_check_run_2809", repo / "scripts/reminder_answer_check_run_2809.py"
+    )
+    run = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(run)
+    rows = [text for pairs in run.load_rows().values() for _id, text in pairs]
+    assert len(rows) == 73  # control: the sample was read
+    prompt = rar.REMINDER_ANSWER_SYSTEM_PROMPT.lower()
+    quoted = [text for text in rows if f'"{text.lower()}"' in prompt]
+    assert quoted == []
+    for text in rows:
+        if len(text.split()) >= 2:  # one-word rows ("no", "taxes") are ordinary words
+            assert text.lower() not in prompt, text
+
+
 def test_the_system_prompt_names_the_four_labels_and_no_ability():
     prompt = rar.REMINDER_ANSWER_SYSTEM_PROMPT
     for label in rar.LABELS:
@@ -156,6 +183,11 @@ async def test_no_client_makes_no_call_and_no_label():
         (RuntimeError("all providers failed"), "RuntimeError"),
         (asyncio.TimeoutError(), "TimeoutError"),
         (TypeError("bad"), "TypeError"),
+        # Arch's condition (mail 01MB3XSYD29JD9HZ272CBN04P7): the spend cap's errors are
+        # plain Exceptions the client re-raises as they are, and so is anything unnamed.
+        (SpendCapReached("at the cap"), "SpendCapReached"),
+        (SpendCapUncounted("not counted"), "SpendCapUncounted"),
+        (_UnnamedFailure("anything else"), "_UnnamedFailure"),
     ],
 )
 async def test_a_failed_call_gives_no_label_and_is_not_retried(raises, error_class):
@@ -164,6 +196,14 @@ async def test_a_failed_call_gives_no_label_and_is_not_retried(raises, error_cla
     assert reading.label is None
     assert reading.error_class == error_class
     assert llm.complete.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_cancellation_is_not_swallowed():
+    """A cancelled turn must stay cancelled: the catch is of Exception, never BaseException."""
+    llm = _llm(raises=asyncio.CancelledError())
+    with pytest.raises(asyncio.CancelledError):
+        await rar.read_reminder_answer(QUESTION, "buy milk", llm_service=llm, user_id=USER)
 
 
 @pytest.mark.asyncio

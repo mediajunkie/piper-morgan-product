@@ -18,9 +18,9 @@ CXO set (``router-choices-bars-and-follow-ups-cxo-2026-12.md``, rows 2-A to 2-I)
 the result has come back through Exec. Dropping the idea is deleting this file and the
 one call in ``todo_handlers.handle_reminder_task_turn``.
 
-Every failure (no key, no quota, a provider error, a timeout, a reply that is not
-exactly one of the four labels) gives ``label None``, and the carrier runs today's
-path unchanged. There is no retry. The log lines name an error class and counts,
+Every failure (no key, no quota, the spend cap, a provider error, a timeout, a reply
+that is not exactly one of the four labels, or anything else that raises) gives
+``label None``, and the carrier runs today's path unchanged. There is no retry. The log lines name an error class and counts,
 never the message, the question or the reply.
 """
 
@@ -34,7 +34,6 @@ from typing import Any, Dict, Optional
 
 import structlog
 
-from services.llm.request_key import LLMKeyRequiredError
 from services.utils.model_json import without_code_fence
 
 logger = structlog.get_logger()
@@ -55,10 +54,10 @@ REMINDER_ANSWER_SYSTEM_PROMPT = (
     "An assistant asked a person what they want to be reminded about. You are given "
     "the assistant's question and the person's next message. Decide what the message "
     "is. Reply with STRICT JSON only, no prose, exactly one of these objects:\n"
-    '{"label": "ANSWER"} when the whole message is the thing the person wants to be '
+    '{"label": "ANSWER"} when the message is the thing the person wants to be '
     "reminded about: something they will do or think about later, however it is "
-    'phrased ("call the dentist", "the budget review", "to pick up the dry '
-    'cleaning");\n'
+    'phrased ("feed the cat", "the insurance form", "to return the library '
+    'books"). A hesitation or a polite lead-in before it does not change that;\n'
     '{"label": "OTHER"} when the message is anything else: a question, a request for '
     "the assistant itself to do or show something now, a greeting, thanks, a yes or "
     "no, or a change of mind;\n"
@@ -132,14 +131,7 @@ async def read_reminder_answer(
             timeout=READ_TIMEOUT_SECONDS,
         )
         reading.label = parse_label(reply)
-    except (
-        LLMKeyRequiredError,
-        json.JSONDecodeError,
-        ValueError,
-        TypeError,
-        asyncio.TimeoutError,
-        RuntimeError,  # AllProvidersFailed and "no providers configured" are RuntimeErrors
-    ) as e:
+    except Exception as e:  # silent-ok: issue 2809 (Arch, mail 01MB3XSYD29JD9HZ272CBN04P7): the seam's contract is that ANY failure gives no label and the carrier runs today's path; that includes the spend cap's own errors, which are plain Exceptions. Cancellation is a BaseException and still passes. The class is logged at WARNING.
         reading.error_class = type(e).__name__
         logger.warning("reminder_answer_check_failed", error_class=reading.error_class)
     reading.latency_ms = int((time.monotonic() - started) * 1000)
