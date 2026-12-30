@@ -3,12 +3,12 @@
   "silent_death_core": 164,
   "unescaped_quoted_values": 64,
   "unescaped_list_item_values": 74,
-  "bare_person_named_values": 122,
+  "bare_person_named_values": 121,
   "unscoped_reads": 30,
   "notimplementederror": 7,
   "todo_markers": 35,
   "unscoped_repo_reads": 36,
-  "mypy_arg_type": 318,
+  "mypy_arg_type": 311,
   "mypy_assignment": 150,
   "mypy_attr_defined": 56,
   "mypy_await_not_async": 0,
@@ -43,5 +43,5 @@
   "dark_templates": 10,
   "dark_assets": 7,
   "principal_blind_suites": 0,
-  "session_scope_fresh_calls": 39
+  "session_scope_fresh_calls": 37
 }

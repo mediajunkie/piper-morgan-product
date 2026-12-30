@@ -161,26 +161,3 @@ async def resolve_user_llm_binding(
                 return {"openai": openai_key}
         raise
     return await expand_llm_key_binding(resolved, user_id)
-
-
-async def resolve_user_openai_key(user_id: Optional[str]) -> str:
-    """Resolve the per-request OPENAI key for a route whose spend is an OpenAI
-    credential (#1819 — today: the KG embedding search surface).
-
-    Same rungs as ``resolve_user_llm_key``, same refusal semantics (#1807/#1320),
-    different provider row: the user's own stored OpenAI key, else refuse. There is
-    no header rung — ``X-User-Api-Key`` is an Anthropic key by construction
-    (``REQUEST_KEY_PROVIDER``).
-
-    Returns the key — always the acting user's own. Feed it to
-    ``request_api_key({"openai": key})`` at the call site.
-
-    Raises:
-        UserLLMKeyRequiredError: authenticated, no OpenAI key of their own.
-        AnonymousLLMKeyRequiredError: no authenticated user (#1320).
-    """
-
-    async def _fetch_stored(uid: str) -> Optional[str]:
-        return await _fetch_stored_provider_key(uid, "openai")
-
-    return await resolve_request_api_key(None, user_id, _fetch_stored)

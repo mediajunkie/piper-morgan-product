@@ -9,9 +9,9 @@ exception's text stays in the log. The Chief Architect ruled this as the first s
 LAYER: each route's function, called with the one failure patched in, inside a small app
 that carries the app's REAL ``HTTPException`` handler, so the assertion is on what a
 client receives; and an ``ast`` read of ``web/`` and ``services/``.
-DENOMINATOR: the six ``str(e)`` sites the 4xx sweep found (five the CXO worded and the
-document search's 403), plus the four other 404 sites in the documents routes that shared
-the first one's shape; and every ``HTTPException``-family raise under both folders.
+DENOMINATOR: the ``str(e)`` sites the 4xx sweep found that still exist (the document
+search's 403 and the documents routes' 404 sites went with those routes, issue 2819);
+and every ``HTTPException``-family raise under both folders.
 NOT COVERED: the rendered page; the 34 other 4xx details that are not fixed lines (the
 issue's later rows).
 """
@@ -174,55 +174,6 @@ class TestTheTimeZoneRoute:
             reply, 400, "That isn't a time zone I recognise. Use a name like America/Los_Angeles."
         )
         assert "Mars" not in reply.text
-
-
-class TestTheDocumentRoutes:
-    def test_the_search_key_refusal_says_the_routes_vetted_line(self):
-        """The refusal's own text is developer wording that cites issue numbers."""
-        from services.llm.request_key import UserLLMKeyRequiredError
-        from web.api.routes import documents
-
-        async def refusing(**_kwargs):
-            raise UserLLMKeyRequiredError(
-                "Authenticated caller has no LLM key of their own (#1807/#1812). " + POISON
-            )
-
-        async def call():
-            with (
-                patch.object(documents, "resolve_user_openai_key", AsyncMock(return_value="k")),
-                patch.object(documents, "handle_search_documents", refusing),
-            ):
-                return await documents.search_documents(q="pricing", current_user=USER)
-
-        reply = _through_the_real_handler(call)
-        _assert_line(reply, 403, documents.SEARCH_KEY_REQUIRED_DETAIL)
-        assert documents.SEARCH_KEY_REQUIRED_DETAIL == (
-            "Document search needs an OpenAI API key of your own. "
-            "Add one in Settings → LLM API Keys, then try again. Nothing was charged."
-        )
-        assert "#1807" not in reply.text
-
-    def test_a_missing_document_never_sends_the_exceptions_text(self):
-        """The handler gives every 404 its own fixed line, so the route's line is the belt:
-        if that handler branch ever changed, a file path still could not reach the page."""
-        from web.api.routes import documents
-
-        assert documents.DOCUMENT_NOT_FOUND_MESSAGE == "I couldn't find that document."
-        src = (ROOT / "web/api/routes/documents.py").read_text(encoding="utf-8")
-        assert src.count("detail=DOCUMENT_NOT_FOUND_MESSAGE") == 5
-
-        app = FastAPI()
-        from web.app import app as real_app
-
-        app.add_exception_handler(HTTPException, real_app.exception_handlers[HTTPException])
-
-        @app.get("/call")
-        async def _call():
-            raise HTTPException(status_code=404, detail=documents.DOCUMENT_NOT_FOUND_MESSAGE)
-
-        reply = TestClient(app).get("/call")
-        assert reply.status_code == 404
-        assert reply.json() == {"message": NOT_FOUND_LINE, "detail": NOT_FOUND_LINE}
 
 
 class TestNoRaiseSendsAnExceptionsText:

@@ -15,8 +15,8 @@ convention (the product stops answering "what key do I need?" two different ways
 LAYER (m-43): resolver unit tests + the real /api/v1/intent route through a real ASGI
 client with a real JWT and a PROVIDER-AWARE stored-key world (the #1822 test double —
 `_stored_key`'s single-value mock can't distinguish rows and would mask exactly this
-fix). DENOMINATOR: openai-only, anthropic-only, both, neither, anonymous; /intent and
-the /documents analyze representative.
+fix). DENOMINATOR: openai-only, anthropic-only, both, neither, anonymous; /intent.
+(The /documents analyze representative went with its routes, issue 2819.)
 """
 
 import contextlib
@@ -246,27 +246,3 @@ class TestIntentGateAnyProvider:
 
         assert body["error_type"] == "anonymous_key_required"
         assert observer.calls == 0
-
-
-class TestDocumentsGateAnyProvider:
-    @pytest.mark.asyncio
-    async def test_analyze_serves_an_openai_only_user(self):
-        """The /documents family shares the widened gate (Arch's corrected
-        census: 2 of 3 call sites were affected; this is the representative)."""
-        from web.api.routes import documents
-
-        seen = {}
-
-        async def _spy(**kwargs):
-            seen["openai"] = get_request_api_key("openai")
-            seen["anthropic"] = get_request_api_key("anthropic")
-            return {"summary": "s", "key_findings": []}
-
-        user = SimpleNamespace(sub="u-oai", user_id="uuid-oai")
-        with _stored_keys(anthropic=None, openai=OPENAI_KEY):
-            with patch.object(documents, "handle_analyze_document", _spy):
-                result = await documents.analyze_document(file_id="f", current_user=user)
-
-        assert result["summary"] == "s"
-        assert seen["openai"] == OPENAI_KEY
-        assert seen["anthropic"] is None

@@ -179,7 +179,8 @@ async function dismissPreference(hintId, event) {
 /**
  * Render preference suggestions into the chat after a bot response
  *
- * Called from chat.js when the intent API returns preferences
+ * Not called since issue 2909: chat.js holds the card until its wording and what
+ * "Apply" writes are ruled. The card shows no confidence number or bar.
  * @param {Object} preferences - The preferences object from API response
  * @param {HTMLElement} afterElement - The bot message element to insert after
  */
@@ -219,7 +220,6 @@ function createSuggestionElement(hint) {
   const dimension = (hint.dimension || "").replace(/_/g, " ");
   const dimensionTitle =
     dimension.charAt(0).toUpperCase() + dimension.slice(1);
-  const confidencePct = Math.round((hint.confidence_score || 0) * 100);
   const detectionMethod = (hint.detection_method || "conversation analysis")
     .replace(/_/g, " ")
     .toLowerCase();
@@ -239,15 +239,6 @@ function createSuggestionElement(hint) {
       </div>
       <div class="suggestion-content">
         <p class="suggestion-text">${hint.explanation || "We detected a preference in your conversation style."}</p>
-      </div>
-      <div class="suggestion-meta">
-        <div class="confidence-badge">
-          <span class="confidence-label">Confidence:</span>
-          <span class="confidence-value">${confidencePct}%</span>
-        </div>
-        <div class="confidence-bar">
-          <div class="confidence-fill" style="width: ${confidencePct}%"></div>
-        </div>
       </div>
       <div class="suggestion-actions">
         <button class="btn btn-accept" onclick="acceptPreference('${hint.id}', event)"
@@ -370,25 +361,6 @@ function logPreferenceEvent(eventName, data) {
       margin: 0; font-size: 13px; color: #374151; line-height: 1.5;
     }
 
-    .suggestion-meta { margin-bottom: 12px; }
-
-    .confidence-badge {
-      display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
-    }
-
-    .confidence-label { font-size: 12px; color: #6b7280; font-weight: 500; }
-    .confidence-value { font-size: 12px; color: #667eea; font-weight: 600; }
-
-    .confidence-bar {
-      height: 6px; background: #e5e7eb; border-radius: 3px;
-      overflow: hidden; position: relative;
-    }
-
-    .confidence-fill {
-      height: 100%; background: linear-gradient(90deg, #667eea, #764ba2);
-      border-radius: 3px; transition: width 0.3s ease;
-    }
-
     .suggestion-actions { display: flex; gap: 8px; margin-bottom: 8px; }
 
     .suggestion-actions .btn {
@@ -450,7 +422,6 @@ function logPreferenceEvent(eventName, data) {
       .suggestion-text { color: #d1d5db; }
       .suggestion-icon { background: #374151; color: #818cf8; }
       .suggestion-dimension { color: #818cf8; }
-      .confidence-bar { background: #374151; }
       .suggestion-actions .btn-dismiss {
         background: #374151; color: #d1d5db; border-color: #4b5563;
       }
