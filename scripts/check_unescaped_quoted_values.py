@@ -301,6 +301,9 @@ ESCAPED_AT_FORMAT: Dict[str, Dict[str, int]] = {
     "services/intent_service/repo_clarification.py::ANALYZE_REPOSITORY_NOT_FOUND_LEAD": {
         "services/intent_service/repo_clarification.py": 1
     },
+    "services/intent_service/repo_clarification.py::COMMENT_AFTER_REPOSITORY_QUESTION": {
+        "services/intent_service/repo_clarification.py": 1
+    },
     "services/intent_service/repo_clarification.py::ANALYSIS_REASK_LEAD": {
         "services/intent_service/repo_clarification.py": 1
     },
@@ -409,8 +412,12 @@ def _bindings(tree: ast.AST, rel: str, module: str, name: str) -> Tuple[set, set
     return names, aliases
 
 
+#: The line-by-line form of the escape (a comment shown with its line breaks kept).
+ESCAPE_LINES = "markdown_literal_lines("
+
+
 def _is_escaped(value: ast.AST) -> bool:
-    return ast.unparse(value).startswith(ESCAPE)
+    return ast.unparse(value).startswith((ESCAPE, ESCAPE_LINES))
 
 
 def _missing_fields(call: ast.Call, fields: set) -> List[str]:
@@ -548,11 +555,33 @@ _LIST_LEAD = re.compile(r"[\s*#]*")
 _BULLET_LEAD = re.compile(r"[\s*#]*[-•*] ")
 _NUMBER_JOIN = re.compile(r"[.)] ")
 
-#: ``path::expression`` -> (sites, why) for a list-item value that is code's own words.
-#: Empty at the start (Arch, mail 01MB16G1B9THKCZJ9E63YJCPJA): an entry is added only by
-#: a commit that shows the value is not a person's text, one reason each, and HOST
-#: reads that commit as a guard change.
-NOT_A_PERSONS_LIST_ITEM: Dict[str, Tuple[int, str]] = {}
+#: ``path::expression`` -> (sites, why) for a list-item value that needs no escape.
+#: It started empty (Arch, mail 01MB16G1B9THKCZJ9E63YJCPJA): an entry is added only by
+#: a commit that shows why, one reason each, and HOST reads that commit as a guard
+#: change.
+NOT_A_PERSONS_LIST_ITEM: Dict[str, Tuple[int, str]] = {
+    # Issue 2894: list lines written for a model, in five prompt builders. The model
+    # must get each title as typed (issue 2896), so these are never escaped.
+    # tests/unit/services/intent_service/test_list_items_2894.py pins that every site
+    # listed here sits inside one of those builders and that none of them calls the
+    # escape.
+    "services/intent_service/conversational_floor.py::heading": (2, _PROMPT),
+    "services/intent_service/conversational_floor.py::title": (2, _PROMPT),
+    "services/intent_service/conversational_floor.py::where": (1, _PROMPT),
+    "services/intent_service/conversational_floor.py::r": (1, _PROMPT),
+    "services/intent_service/conversational_floor.py::conn['line']": (1, _PROMPT),
+    "services/intent_service/conversational_floor.py::t.get('text', '(untitled)')": (1, _PROMPT),
+    "services/intent_service/conversational_floor.py::cap": (1, _PROMPT),
+    "services/intent_service/conversational_floor.py::_disp(i.get('name'))": (1, _PROMPT),
+    "services/intent_service/conversational_floor.py::_disp(key)": (1, _PROMPT),
+    "services/intent_service/floor_shown_list.py::line['text']": (1, _PROMPT),
+    "services/intent_service/floor_shown_list.py::title": (2, _PROMPT),
+    "services/intent_service/floor_shown_list.py::row['text']": (1, _PROMPT),
+    "services/intent_service/inversion_router.py::op.name": (1, _PROMPT),
+    "services/intent_service/inversion_router.py::NONE_ROUTE": (1, _PROMPT),
+    "services/intent_service/inversion_router.py::CLARIFY_ROUTE": (1, _PROMPT),
+    "services/slot_filling/slot_extractor.py::name": (1, _PROMPT),
+}
 
 
 def list_item_sites_in(source: str) -> List[Tuple[int, str]]:

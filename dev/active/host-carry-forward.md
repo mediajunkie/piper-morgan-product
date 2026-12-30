@@ -48,3 +48,8 @@ max_age_days: 1
 - 12-29: row 123 written (beta 4b15832944: 2893). Open: Web's rows 1-6.
 - 12-29: 2894-c Custody-Read PASS 01MB1P6338 (66/125/122, key bare_person_named_values 122). Issue 2 in piper-test: Web closes by chat (my word 01MB1P478Q). Landing check owed as an issue comment; row 124 carries 2898 and 2894-c.
 - 12-29: 2891 step one (count query) Custody-Read PASS 01MB1SVVG0. When served on beta: mail Exec (their ask) with that id; the number comes only by private mail to me. Step two (migration drops only an empty table) comes for my delete-path read. Link checker Custody-Read PASS 01MB1S9ST3; condition: ceiling 45 only down; first push run's lychee args quoted at landing.
+- 12-29: row 124 written (beta c6ab26d7fa). 2891 step two: Custody-Read PASS 01MB1XYRV6, four gates (Tests rc 0 on PR 2899, count in hand via private mail, xian's yes, docs-links failure explained). Count above zero => I read the data decision, no promotion.
+- 12-29: 2894-d Custody-Read PASS 01MB20Z7Y4 (64/125/122). Landing comment owed. Row 125 carries 2894-d and the link-checker removal 96c35ab724.
+- 12-29 16:xx: 2894-e Custody-Read PASS 01MB24DAMZ (allow-list conditions: two pins stay). 2819 point 3 read 01MB24DJQC, Custody-Read owed on the branch. Comment on issue 2 ruled leave.
+- 12-29: Docs hunk two + script Custody-Read PASS 01MB25W39C (first of three duplicate sends; never loop a send). 2819 resolve_user_openai_key rides (01MB25X1SF). Owed: 2819 branch read, 2901 enforcement-entry read, row 126.
+- 12-29 17:xx: 2891 beta count zero in hand (private, Exec 01MB26P39T); xian yes relayed 01MB2775TM; sent 01MB27DBK2. Owed: landing check for step two (only 'count in hand'), promotion row with snapshot, rows for 2894-e/f.

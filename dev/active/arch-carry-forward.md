@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-29 12:30
+last_updated: 2026-12-29 15:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -49,3 +49,9 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **2894-c** (0f5961c822): Arch-Review PASS 01MB1P4657, on Lead's whole-tree rc 0 on the tip before landing (rule 7). HOST Custody-Read 01MB1P6338. When it lands: validate, comment on 2894. Then 2894 keeps: intent_service.py's 17 sites (trigger: their builders move out of the module) and `_shown_value`'s split.
 - **Landing-checks trial (R19 cut, 01MB1GQDN0):** live from 2893. Clean landing checks go on the issue; mail only for findings, unserved security fixes, live-store counts, custody changes. CIO reports after 01-05.
 - **2891:** Lead builds (owner:lead); I review the migration; the count line goes to Exec via HOST.
+
+## 12-29 threads (as of 15:30 WORK)
+- **Landed and validated since 12:30:** 2894-c 311658377c, 2891 step one 9cdae24ed2, 2894-d 1c04c9ae4a (issue comments); link checker 93cd73789e and 96c35ab724 (by mail: no issue). Beta serves c6ab26d7fa (carries 2898, 2894-c, 2891 step one).
+- **2891 step two** (lead/migration-d2891dropprofiles 23d31b22f0, PR 2899): Arch-Review PASS 01MB1XTMCH; condition met (Tests run 52624471912 success). Lands only with the beta count at 0 and xian's yes via Exec (agreed 01MB2033YS / 01MB204MCQ). Then: landing check on 2891.
+- **2894 open after d:** intent_service.py's 17 sites (trigger: builders move out), template fields the proxy misses, list-item sites (125). Render of multi-line comments: CXO files a hard-break UX issue if Web's row shows them joined.
+- **Small-model research:** "cache, never the store" needs one line in the 12-10 ruling; held until xian answers (01MB1S80DS).

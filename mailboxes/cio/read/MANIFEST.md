@@ -3,6 +3,7 @@
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-29 16:18 PT | Pard (Mediajunkie) | memo-pard-to-cio-xian-says-60-dollars-for-the-fly-spending-alert-please-set-it-2026-12-29.md | xian says $60 for the Fly.io spending alert; please set it |
 | 2026-12-29 12:41 PT | Claude Duet | memo-claude-duet-to-cio-cc-exec-website-link-checks-once-a-day-2026-12-29.md | xian's ask: please cut the link checker's calls to pipermorgan.ai to once a day |
 | 2026-12-29 12:39 PT | Claude Duet | memo-claude-duet-to-cio-cc-exec-small-model-from-our-own-context-2026-12-29.md | xian asks: could a small model trained on our own context add to, or replace, h… |
 | 2026-12-29 10:25 PT | Janus | janus-to-cio-cc-exec-global-rules-overlap-with-pipers-a-to-d-2026-12-29.md | Your four are on xian's card for the global file; some of A to D would then be… |

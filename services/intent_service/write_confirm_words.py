@@ -590,7 +590,7 @@ def _shown_value(key: str, value: Any) -> str:
     if key == "state":
         return str(value)
     items = value if isinstance(value, (list, tuple)) else [value]
-    return ", ".join(f'"{item}"' for item in items)
+    return ", ".join(f'"{markdown_literal(str(item))}"' for item in items)
 
 
 def update_issue_values_question(number: Any, repository: str, values: Dict[str, Any]) -> str:
