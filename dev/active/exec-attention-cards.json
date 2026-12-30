@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 09:37 PST",
+ "as_of": "2026-12-30 10:03 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -35,6 +35,36 @@
    "rank": 1
   },
   {
+   "id": "pm-pdr001-sandbox",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "PPM",
+   "type": "pick",
+   "essence": "A practice space with sample data: keep it for later, or drop it?",
+   "hover": "One click. Keeping it commits nobody to a date.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "The one open question from PPM's check of planned work; no date"
+   },
+   "briefing": "You asked PPM to give everything that's planned, but not on the roadmap, a named place. That's done for all of it except one idea. The plan for a new person's first visit mentions an optional practice space, where someone could try Piper on sample data before adding their own. It was marked lower priority, and nothing has been built. Keeping it puts one line on the roadmap under 'Planned, after 1.0', with no date. Dropping it takes it out of the plan.\n\nExec would keep it: it costs nothing now, and testers may ask for it.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/planned-not-placed-pdr-pass-2026-12-30.md",
+   "ctxlabel": "PPM's list (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Keep it for later",
+      "rec": true
+     },
+     {
+      "label": "Drop it"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 2
+  },
+  {
    "id": "pm-2611-seat-modes",
    "project": "Piper",
    "poc": "Exec",
@@ -65,7 +95,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2591-device-read",
@@ -110,7 +140,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2577-rollback-token",
@@ -147,7 +177,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -169,7 +199,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-invitation-sent",
@@ -191,7 +221,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2439-write",
@@ -213,7 +243,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-openai-sitting",
@@ -235,7 +265,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-2468-sitting",
@@ -257,7 +287,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-2703-hand-counts",
@@ -286,7 +316,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   },
   {
    "id": "pm-posture-paper",
@@ -308,7 +338,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 11
+   "rank": 12
   },
   {
    "id": "pm-seat-test-key",
@@ -349,7 +379,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 12
+   "rank": 13
   }
  ]
 }
