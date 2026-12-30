@@ -44,7 +44,7 @@
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
 - **2533 is finished (12-27 evening):** passed, cleanup done, its card dropped. Pard has the real all-clear (mediajunkie 5e074451d0); xian installs macOS 27.3.1 next and Amber restarts. HOST told: the only run key is deleted (01MAXCG8RF5EQQ6NXHPABGKXZE). The issue itself stays open; Docs quotes the run on 2474 and the guide. One small thing is xian's: the iPad may still show as awaiting approval on xian's own Tailscale network.
 - **2683:** xian's turn went to Lead and PPM 12-30; PPM filed the other faults as 2910 and 2911. I corrected Lead: 2426 is closed (xian's yes was 12-18), so the miss needs one open issue; PPM and CXO choose which.
-- **2473:** xian's looks went to Lead 12-30 (01MB3VXHNJ6NKNKD760HCDP6YT); Lead says what still uses the two old clients.
+- **2473:** Lead's trace: some running copy still uses each old Google client (likely local copies and staging). HOST approves the form of a first-12-characters read, due 01-04; then ask xian in the same sitting as the combined counts run.
 - The rest: 2439, OpenAI sitting (2506), 2468, 2703 counts, posture paper.
 
 ### Waiting on the team
