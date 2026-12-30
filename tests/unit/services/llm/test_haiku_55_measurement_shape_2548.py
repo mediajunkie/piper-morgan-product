@@ -64,7 +64,17 @@ def _config(model, temperature=0.3, max_tokens=300):
 # that NO tier, alias or task name resolved to claude-haiku-5-5. The light tier on
 # Anthropic now names it, so the pins say exactly who reaches it.
 
-LIGHT_TASKS = {"document_map", "document_mode", "milestone_resolution", "todo_selection"}
+# Issue 2809 (2026-12-30): ``reminder_answer_check`` joins as a fifth name. Unlike the four,
+# it has no measurement behind it yet and is NOT SERVED (the carrier does not make the call
+# while ``reminder_answer_check.SERVED`` is False). Its evidence is issue 2809's measured run
+# against CXO's bar, which must pass before that switch is turned on.
+LIGHT_TASKS = {
+    "document_map",
+    "document_mode",
+    "milestone_resolution",
+    "reminder_answer_check",
+    "todo_selection",
+}
 
 
 def test_only_anthropics_light_tier_names_haiku_55_and_no_alias_does():
@@ -80,7 +90,7 @@ def test_only_anthropics_light_tier_names_haiku_55_and_no_alias_does():
     assert HAIKU_55 not in MODEL_ALIASES
 
 
-def test_exactly_the_four_light_tasks_resolve_to_haiku_55_on_anthropic():
+def test_exactly_the_light_tasks_resolve_to_haiku_55_on_anthropic():
     names = list(MODEL_CONFIGS) + ["a-name-nobody-listed-2548"]
     reach = {n for n in names if resolve_model(LLMProvider.ANTHROPIC, n).value == HAIKU_55}
     assert reach == LIGHT_TASKS

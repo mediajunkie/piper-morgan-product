@@ -333,6 +333,15 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
         "temperature": 0.1,
         "max_tokens": 30,
     },
+    # Issue 2809 (Arch's seam, 2026-12-24): the op-local call that reads whether a reply
+    # is the answer to the reminder's task question; its reply is a one-key JSON object
+    # (one of four labels). Its own task type, so its spend is its own line. Not served:
+    # ``reminder_answer_check.SERVED`` is False.
+    "reminder_answer_check": {
+        "model_tier": "light",
+        "temperature": 0.1,
+        "max_tokens": 30,
+    },
 }
 
 

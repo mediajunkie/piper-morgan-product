@@ -93,13 +93,21 @@ def test_only_anthropics_light_tier_names_a_fallback_and_it_is_haiku_45():
     assert LLMModel.CLAUDE_HAIKU.value == HAIKU_45
 
 
-def test_the_four_light_tasks_have_the_fallback_and_nothing_else_does():
+def test_the_light_tasks_have_the_fallback_and_nothing_else_does():
     have = {
         name
         for name in list(MODEL_CONFIGS) + ["a-name-nobody-listed-2548"]
         if fallback_model_for(LLMProvider.ANTHROPIC, name) is not None
     }
-    assert have == {"document_map", "document_mode", "milestone_resolution", "todo_selection"}
+    # Issue 2809: ``reminder_answer_check`` is on the light tier, so it has the fallback too.
+    # It is built and tested only; nothing calls it while its ``SERVED`` switch is False.
+    assert have == {
+        "document_map",
+        "document_mode",
+        "milestone_resolution",
+        "reminder_answer_check",
+        "todo_selection",
+    }
     for provider in (LLMProvider.OPENAI, LLMProvider.GEMINI):
         for name in MODEL_CONFIGS:
             assert fallback_model_for(provider, name) is None

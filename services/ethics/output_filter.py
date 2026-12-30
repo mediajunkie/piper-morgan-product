@@ -148,6 +148,11 @@ class Profile:
 #     the person reads, and it passes the USER_VISIBLE filter in full, so the semantic
 #     check runs once on the shown text and not once per piece on intermediates. A
 #     digest quoted inside the reduce output is checked there.
+#
+# Issue 2809 (Arch's seam ruling, 2026-12-24): one more name, ``reminder_answer_check``.
+# It fits the promise as written: a validated one-key JSON object whose value is one of
+# four fixed labels, which code uses only to choose which existing path runs; never
+# shown, never stored. Tier 2 could only turn it into a parse failure.
 #   - ``document_reduce`` is deliberately NOT in this set and must not be added to make
 #     it faster: its output is shown, so it is USER_VISIBLE (unknown names fail closed).
 # A NEW task type joins STRUCTURED only by editing this list, the
@@ -172,6 +177,7 @@ _PROFILE_REGISTRY: Dict[str, str] = {
     "todo_selection": Profile.STRUCTURED,
     "milestone_resolution": Profile.STRUCTURED,
     "document_mode": Profile.STRUCTURED,  # issue 2541: one-key JSON, code-bound
+    "reminder_answer_check": Profile.STRUCTURED,  # issue 2809: one-key JSON, one of four labels
     "document_map": Profile.STRUCTURED,  # issue 2541: prose digests, never shown (see above)
     # Mixed: depends on caller; default to user_visible (fail-closed).
     "general": Profile.MIXED,

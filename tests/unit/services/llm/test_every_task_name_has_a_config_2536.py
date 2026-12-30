@@ -281,6 +281,12 @@ def test_moving_the_light_tier_does_not_move_the_router(monkeypatch):
     assert resolve_model(LLMProvider.ANTHROPIC, "document_map") != before
 
 
-def test_the_light_tier_holds_the_four_sub_step_tasks():
+def test_the_light_tier_holds_the_five_sub_step_tasks():
     on_light = sorted(n for n, c in MODEL_CONFIGS.items() if c.get("model_tier") == "light")
-    assert on_light == ["document_map", "document_mode", "milestone_resolution", "todo_selection"]
+    assert on_light == [
+        "document_map",
+        "document_mode",
+        "milestone_resolution",
+        "reminder_answer_check",  # issue 2809; built and tested, not served
+        "todo_selection",
+    ]
