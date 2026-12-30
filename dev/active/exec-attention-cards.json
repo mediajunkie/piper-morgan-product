@@ -1,34 +1,52 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 10:50 PST",
+ "as_of": "2026-12-30 10:58 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-test-key-console-look",
+   "id": "pm-2683-log-read",
    "project": "Piper",
    "poc": "Exec",
    "owner": "Lead",
-   "type": "pick",
-   "essence": "Does the new test key show any use yet?",
-   "hover": "One look at the Anthropic Console. Nothing to paste.",
+   "type": "write",
+   "essence": "Why did Piper miss your project's to-dos? Three messages and two pastes (2683)",
+   "hover": "About five minutes on beta, with a terminal beside it.",
    "why": {
-    "reason": "blocking",
+    "reason": "waiting",
     "calm": true,
-    "text": "The other two test accounts wait on this; the old key works until Fri 01-15"
+    "text": "Lead can't choose a fix without it; no date"
    },
-   "briefing": "You saved the new test key on web-seed-1386 and saw 'Key saved for Anthropic.' in green, but nothing on the page changed. The page has a fault: its table never shows that a key was replaced. That's now issue 2924. The green message does mean something: Piper shows it only after Anthropic accepts a tiny real call with the key you pasted. So the new key should show a use in the Console. Open platform.claude.com/keys/api-keys, refresh it, and look at 'Last used' for web-alpha-test-accounts-2027-01b.\n\nIf it shows today, the new key is saved, and you can do the other two accounts the same way. If it's still blank, the key you pasted was probably not the new one. Leave the other two accounts alone, and Exec will send you the next step.",
-   "context": "https://platform.claude.com/keys/api-keys",
-   "ctxlabel": "The Console's keys page",
+   "briefing": "This morning Piper listed all your to-dos when you asked for one project's. Lead's best guess: an earlier numbered list in the same chat turns the project lookup off. Asking the same thing before and after a list tests that. On beta as mvp-tester, start a new chat and send: 'Show me the todos in the One Job project, please.' Right away, run this in a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep -E 'inversion_live_(project_consult|decision)' | grep -oE '^[0-9T:.Z-]+|inversion_live_[a-z_]+|(route|reason|outcome|second_outcome|operation|project_count|project_arg_present|llm_calls|repair_attempted|elapsed_ms)[=\": ]+[A-Za-z0-9_:.]+' | tail -n 40 Then, in the same chat, send 'show my to-dos', send the first message again, and run the line again. The line prints only times, event names and coded results, never your words. If anything it prints looks like words a person typed, stop and tell Exec. If it prints nothing, say so; that counts as an answer.",
+   "brief": "This morning Piper listed all your to-dos when you asked for one project's. Lead's best guess: an earlier numbered list in the same chat turns the project lookup off. Asking the same thing before and after a list tests that. The log line prints only times, event names and coded results. If anything it prints looks like words a person typed, stop and tell Exec.",
+   "steps": [
+    {
+     "text": "On beta as mvp-tester, start a new chat and send:",
+     "url": "https://beta.pipermorgan.ai/",
+     "copy": "Show me the todos in the One Job project, please."
+    },
+    {
+     "text": "Right after Piper answers, run this in a terminal on Amber. Keep what it prints. If it prints nothing, that counts too.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep -E 'inversion_live_(project_consult|decision)' | grep -oE '^[0-9T:.Z-]+|inversion_live_[a-z_]+|(route|reason|outcome|second_outcome|operation|project_count|project_arg_present|llm_calls|repair_attempted|elapsed_ms)[=\": ]+[A-Za-z0-9_:.]+' | tail -n 40"
+    },
+    {
+     "text": "Back in the same chat, send:",
+     "copy": "show my to-dos"
+    },
+    {
+     "text": "Then send the first message again:",
+     "copy": "Show me the todos in the One Job project, please."
+    },
+    {
+     "text": "Run the terminal line again, right after Piper answers. Paste both results below, and say whether each reply showed only the One Job to-dos.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep -E 'inversion_live_(project_consult|decision)' | grep -oE '^[0-9T:.Z-]+|inversion_live_[a-z_]+|(route|reason|outcome|second_outcome|operation|project_count|project_arg_present|llm_calls|repair_attempted|elapsed_ms)[=\": ]+[A-Za-z0-9_:.]+' | tail -n 40"
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2683",
+   "ctxlabel": "Issue 2683 (GitHub)",
    "ask": {
-    "options": [
-     {
-      "label": "It shows a use today"
-     },
-     {
-      "label": "Still blank"
-     }
-    ]
+    "prompt": "First result, then second result",
+    "placeholder": "First: \u2026\nSecond: \u2026"
    },
    "effort": "minutes",
    "rank": 1
@@ -184,50 +202,6 @@
    },
    "effort": "sitting",
    "rank": 7
-  },
-  {
-   "id": "pm-2468-sitting",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PZ",
-   "type": "misc",
-   "essence": "Claude connector check, with PZ (2468)",
-   "hover": "About 10 minutes: add a test account, wait, remove it.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; tell Exec a time"
-   },
-   "briefing": "It checks what a new person sees when they add the Claude connector before GitHub is connected. You add the test account to the allowlist, PZ signs in and does two reads, and you remove it. Nothing touches a password or key. The steps are on Exec's board.",
-   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
-   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
-   "ask": {
-    "done": "Told Exec a time"
-   },
-   "effort": "sitting",
-   "rank": 8
-  },
-  {
-   "id": "pm-posture-paper",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PPM",
-   "type": "read",
-   "essence": "Piper's judgment calls: ten lines to read",
-   "hover": "Which lines to keep, and the order of the first three versions.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Ready since about Thu 12-10; nothing waits on it"
-   },
-   "briefing": "Piper would act inside a boundary you can see and move. It writes each call down with its success test, and you can read and delete what it keeps. Today it makes no call on its own. Two questions for you: which lines to keep, and the order (V1, then V2, then V4).",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/product/judgment-call-posture-2026-12.md",
-   "ctxlabel": "The paper (GitHub)",
-   "ask": {
-    "discuss": "Exec"
-   },
-   "effort": "minutes",
-   "rank": 9
   }
  ]
 }
