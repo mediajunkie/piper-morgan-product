@@ -49,14 +49,14 @@ Rule by rule, nothing is lost:
 
 ## 3. Checks instead of prose (no `CLAUDE.md` bytes)
 
-Checked this turn against `.claude/hooks/` and `scripts/push-main.sh`: the first four don't exist today. **Correction (12-29, Lead 01MB1RZW80):** the fifth already exists, in `scripts/git-hooks/pre-push`, which I didn't grep. Hooks are CIO's lane. Each one is a guard change, so HOST reviews it under the Review rule.
+Checked this turn against `.claude/hooks/` and `scripts/push-main.sh`: the first four don't exist today. **Correction (12-29, Lead 01MB1RZW80):** the fifth already exists, in `scripts/git-hooks/pre-push`, which I didn't grep. Hooks are CIO's lane. Each one is a guard change, so HOST reviews it under the Review rule. **Built 12-29 evening:** the first three, on `cio/memory-checks` `7cafe1a7b6`, out for HOST's Custody-Read and Arch's review (01MB2SB9DMVPKBVK9RBQGXV59K).
 
 | Check | Memory | Today | Owner |
 |---|---|---|---|
 | Refuse `gh issue edit --body-file F` when F is empty or missing | `issue_body_edit_guard_the_fetched_file` | `guard_issue_say.py` covers comment and close only | CIO |
 | Pre-commit: a staged session log may not lose lines against HEAD | `log_edits_append_only_never_whole_file_replace` | no check | CIO |
 | Refuse `git stash -u` or `--include-untracked` without `-m <tag>` in any worktree | `stash_u_captures_untracked_files_and_removes_from_disk` | refused only in PM's checkout (`guard_pm_checkout.py`) | CIO |
-| Heartbeat skips its push when HEAD carries a `HOLD` subject | `heartbeat_pushes_head_hold_commits_on_a_side_branch` | no check | CIO (heartbeat script) |
+| Heartbeat skips its push when HEAD carries a `HOLD` subject | `heartbeat_pushes_head_hold_commits_on_a_side_branch` | **moot (corrected 12-29 evening):** `scripts/duty-cycle-heartbeat.sh` no longer commits or pushes; it writes to the non-git heartbeat store (its header, lines 6 to 8), so a HOLD commit can't ride it | **Nothing to build** |
 | Refuse a code push to main while a promotion runs, unless it is the red-main fix | `no_code_push_while_promotion_runs` | **exists:** the code-push hold in `scripts/git-hooks/pre-push`. A seat pushes `ops/code-push-hold.md`; code pushes to main are refused while it is on main. It has an override with a logged reason and its own test, and `whats-armed.sh` flags a hold over 3 hours old | **Nothing to build.** The memory gets a line naming the hold file (Lead 01MB1RZW80, option 1; this replaces Lead's offer of 01MB1G3S8C) |
 
 ## 4. For Janus (every project; xian decides)
