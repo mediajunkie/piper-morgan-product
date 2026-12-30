@@ -2666,3 +2666,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2896	CLOSED	Production	PROD-CONVO - Conversation Reliability	Readers that do not render Markdown get the title escape as text: saved replies show backslashes; model prompts read them	owner:lead		COMPLETED
 2897	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Docs: beta guides pinned to 0.9.0.0, README capability list, briefing position block	documentation,owner:ppm		
 2898	CLOSED	Production	PROD-CONVO - Conversation Reliability	A conversation's sidebar title drops underscores and stars inside words (a_b_c becomes abc)	owner:lead		COMPLETED
+2901	OPEN	Production	PROD-INFRA - Infra & Security Hardening	PM-number CLI commands read a CSV that was dropped; the JSON beside it has no code reader	owner:lead		
