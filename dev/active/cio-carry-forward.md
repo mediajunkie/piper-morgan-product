@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -10,7 +10,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Owed (12-28, overnight):** key: flyctl-sitting-3-rules; to: pard; **Filed**: 2026-12-28. Go sent 03:12 (mediajunkie `5855c86b94`). Pard done 03:15 (0.5.42, pinned). **Blocked 03:24:** auto mode refused `flyctl version` here, and the generator runs fly, so it was not run. xian's call asked via Exec, 01MAY6BMM4MKARRAZCCTV07FZY (a: xian runs it with `!` in this pane; b: another hand; c: leave it until the next sitting).
+**Now (12-30, early START at 07:17, xian present).** 12-29 marker ok. Tests on 4025f1e3e1 SUCCESS. Daily link checker ran on schedule (`09:04Z`, 7h late, success). Link red 52777779663 was web.archive.org weather; the next run is green at 42. Fly rules: xian ran option (a); OWED flyctl-sitting-3-rules closed (dbfe8bdf6d; Pard c0afd04b9f; HOST and Exec 01MB3RFNJZ). PP-006 named (pre-run hooks). The 10:07 fire is WORK, not START.
 
 **Now (12-29, at the STOP).** Mail 0; owed 0 over 24h. No nightly restart any more (2608 ended), so the session carries into 12-30's START.
 - **Done today (detail in the 12-29 log):**
@@ -27,7 +27,6 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 - **First thing at 12-30 START:** read the first scheduled daily link-checker run. It hadn't run by 22:14 PT (06:14 UTC); the old weekly 02:00 UTC run started 6 to 14 hours late (12-13 15:44, 12-20 07:46, 12-27 08:29 UTC). If none exists by START, dispatch one by hand and say the scheduler skipped it.
 - **Waiting on xian, via Exec:**
   - small-model recommendation 3;
-  - the fly rules paste (01MAY6BMM4);
   - the four audit lines.
 - **Waiting on PPM:** the plan-row gate marker, and F28.
 - **R19 landing-check trial:** LIVE; read at Wed 01-06 START.

@@ -4,7 +4,7 @@ number: "N/A"
 title: "Proto-Pattern Tracking"
 status: "Index"
 valid_from: "2026-02-06"
-last_updated: "2026-12-09"
+last_updated: "2026-12-30"
 ---
 
 # Proto-Pattern Tracking
@@ -94,6 +94,30 @@ Elevated to **[Pattern-075: Load-Bearing Work Crowded Out by Commodity Work](pat
 - Pattern-068 (silent state mutation): nothing changes silently here; the gate refuses loudly, and the question is what counts as answering it
 
 **Related**: Q4 (gates after the commit is on main; CIO's 12-08 measure, 2.0% of hours red); the "never work around a gate" rule in CLAUDE.md's review section
+
+### PP-006: A Pre-Run Hook Judges the World Before the Command Changes It
+
+**Observed**: December 29, 2026 (Arch's HOLD on the edit-body guard, the same day CIO's own combined stage-and-commit hit a stale index)
+**Source**: Arch Review 01MB2SKXVK (v4, 12-29); CIO log 2026-12-29 (slips); claude-md-history.log, the 2026-07-25 Amber hooks finding
+**CIO Decision**: Proto-pattern (CIO, 2026-12-30)
+**Elevation Criteria**: 2+ further instances by the 2027-02-23 methodology audit, at least one outside CIO's own hooks
+
+**Description**: A PreToolUse hook runs before the shell does. It sees the command as text and the world as it was before the command. It cannot see anything the command itself will create: a variable's value, a file written earlier in the same command, or the index after a `git add` in the same line. The error runs in both directions. The hook can **pass what it can't see**: it finds nothing staged and lets an ungated commit through. Or it can **refuse what it can't judge**: it reads `$F` as a literal path, finds no such file and blocks a correct command. Both come from treating the text as if the shell had already run it. The design rule: a pre-run hook decides only what the text settles. Where the text depends on the shell (`$`, a backtick, a same-command write), the hook passes, and its registry row names that as a limit. The user's side of the rule is to split the calls (write or stage in one call, act in the next), so that the state the hook reads is the state the command uses.
+
+**Known Instances**:
+1. 2026-07-25, Amber hooks: `check-branch.sh` read `git diff --cached` at hook time, so `git add X && git commit` was ungated for mailbox paths (passing what it couldn't see). This gave CLAUDE.md its "stage in one call, commit in the next" rule.
+2. 2026-12-29, CIO: staged and committed a log fix in one command, and the stamp check judged the stale index, then refused it. The same mechanism as instance 1, with the refusal coming from the old state instead of a pass.
+3. 2026-12-29, the edit-body guard (built by CIO): it refused `gh issue edit --body-file "$F"` because it checked for a file literally named `$F` (refusing what it couldn't judge). Arch held it; the fix passes any path holding `$` or a backtick, and the registry row names "literal paths only" as the reach (`4025f1e3e1`).
+
+**What Would Make This a Pattern**:
+- Another hook (any seat's) that refuses a shell-expanded argument, or one that passes because of a same-command write
+- A positive instance: a new hook whose registry row names its pre-run limit before review asks for it
+
+**Not the same as**:
+- PP-005 (the gate judges the served commit): that gate reads the right object at the wrong version. Here the hook reads the right object, but before the command has changed it.
+- "Hooks are advisory" (CLAUDE.md, gotchas page): that is about bypass on purpose. This is about a hook that is wrong when no one is bypassing anything.
+
+**Related**: `docs/internal/operations/hooks-registry.md` (the reach column); `docs/internal/operations/amber-hooks-investigation-2026-07.md`; memory `issue_body_edit_guard_the_fetched_file`
 
 ### PP-001: Design Archaeology
 
