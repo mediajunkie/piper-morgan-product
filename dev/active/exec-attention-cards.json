@@ -1,9 +1,42 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 11:12 PST",
+ "as_of": "2026-12-30 12:18 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-2925-learned-actions",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Arch",
+   "type": "pick",
+   "essence": "Remove the unused code for running learned actions? (2925)",
+   "hover": "One click. Nothing a person can use today changes.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "You ask to know why something is unused before it goes; no date"
+   },
+   "briefing": "You've asked to know why something is unused before it's removed, so here are the answers.\n\nWhat it was for: in November 2025, code was built so Piper could learn a pattern and then carry it out. It only ever held one action, creating a GitHub issue. A design paper also planned it as the one place for every change Piper makes.\n\nWhat does that job now: creating a GitHub issue from chat works another way. Running a learned pattern has no home. Its only way in was a button that no page ever showed, and that is being removed in a change now under review. The one place for every change was never built.\n\nDropped on purpose, or forgotten: the button was dropped on purpose today. The rest was neglected.\n\nArch and HOST would remove the code. It can create GitHub issues but nothing uses it, and Arch says a future version should be designed fresh under today's permission rules. Exec agrees, and would keep the idea on the roadmap so it isn't lost.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2925",
+   "ctxlabel": "Issue 2925 (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Remove the code, keep the idea on the roadmap",
+      "rec": true
+     },
+     {
+      "label": "Remove both"
+     },
+     {
+      "label": "Keep the code"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 1
+  },
   {
    "id": "pm-test-key-file-check",
    "project": "Piper",
@@ -39,7 +72,7 @@
     "placeholder": "200, shows today"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2683-log-read",
@@ -86,7 +119,7 @@
     "placeholder": "Reply 1: \u2026\nFirst result: \u2026\nReply 2: \u2026\nReply 3: \u2026\nSecond result: \u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2703-counts-run",
@@ -108,7 +141,7 @@
     "done": "Done; the rows are in chat"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2591-device-read",
@@ -150,7 +183,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -172,7 +205,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-invitation-sent",
@@ -194,7 +227,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2439-write",
@@ -216,7 +249,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-openai-sitting",
@@ -238,7 +271,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 9
   }
  ]
 }
