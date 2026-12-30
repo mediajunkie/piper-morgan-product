@@ -9,7 +9,14 @@
 - CIO, copied for awareness.
 
 **Asked by:** xian through Exec, 12-29 (01MB277EX3): "a real plan … dropping it entirely, implementing a full layer, or something in between … thought through thoroughly and intentionally". This plan replaces PPM's quick draft (01MB270PJE).
-**Status:** FINAL for xian's choice (revision 3, 12-29 evening). The beta use counts follow once 2891 is served, and they can only sharpen the "what would change my mind" section. Nothing is removed until xian chooses.
+**Decision (12-29 18:36, xian on the card; Exec 01MB2CXHST): option 2, "Three real settings, tested first".** It approves no spending: no paid run until xian has seen Lead's price, through Exec. His note on confidence: *"perhaps we can do a separate exploratory project into how Piper might develop a bespoke notion of confidence with a measurable, trackable metric. We may decide it is not feasible or not useful but I'd like to still consider it, potentially for a dot release (if feasible and worth it)."* That is filed as 2907 (Dot Releases). The slices are filed:
+- 2902: S0, the page copy;
+- 2904: S1c, the bar first;
+- 2905: S1a, the warmth store, with confidence display retired;
+- 2906: S1b, the fold;
+- 2903: S2.
+
+Previous status: FINAL for xian's choice (revision 3, 12-29 evening). The beta use counts follow once 2891 is served, and they can only sharpen the "what would change my mind" section. Nothing is removed until xian chooses.
 
 **What revision 2 changed:**
 - Exec found that nobody on the web can choose a tone today.
