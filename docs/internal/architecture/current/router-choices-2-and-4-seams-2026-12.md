@@ -48,6 +48,8 @@ Not the list of abilities, no earlier messages, not the person's first message (
 
 The router is unchanged, so the full-corpus table needn't be rerun, but the carrier's existing tests must pass unchanged on the paths this doesn't touch.
 
+**The run's script (added by Lead, 2026-12-30, issue 2809):** `scripts/reminder_answer_check_run_2809.py`. It calls `services/intent_service/reminder_answer_check.py` directly, reads its rows from CXO's two committed files, and writes its output outside the repo.
+
 ## Choice 4: reading a request's details, starting with to-dos
 
 **Where.** In the to-do create entry (`run_create_todo_workflow` in `services/intent_service/workflow_entries.py`):
