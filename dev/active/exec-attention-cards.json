@@ -1,9 +1,46 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 10:58 PST",
+ "as_of": "2026-12-30 11:12 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-test-key-file-check",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "write",
+   "essence": "Is the new test key in your file good? One paste and one look",
+   "hover": "The key never shows on screen. It prints only a number.",
+   "why": {
+    "reason": "blocking",
+    "calm": true,
+    "text": "The other two test accounts wait on this; the old key works until Fri 01-15"
+   },
+   "briefing": "The Console shows no use of the new test key, so the key you pasted on the page may not have been the new one. This line makes one tiny call to Anthropic with the key in your file and prints only a number. HOST has approved it. In your own terminal on Amber, run: printf 'header = \"x-api-key: %s\"\\n' \"$(<$HOME/.piper-shared/web-credential-anthropic-test-2026-12-30.txt)\" | curl -sS -o /dev/null -w '%{http_code}\\n' -K - -H 'anthropic-version: 2023-06-01' -H 'content-type: application/json' -d '{\"model\":\"claude-haiku-4-5-20251001\",\"max_tokens\":1,\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]}' https://api.anthropic.com/v1/messages Then refresh platform.claude.com/keys/api-keys and look at 'Last used' for web-alpha-test-accounts-2027-01b. Send the number, and whether the Console now shows a use. 200 means the file's key is good. 401 or 403 means it isn't. If it prints anything but a number, stop and tell Exec without pasting it. Never paste what's in the file.",
+   "brief": "The Console shows no use of the new test key, so the key you pasted on the page may not have been the new one. This line makes one tiny call to Anthropic with the key in your file and prints only a number. HOST has approved it. 200 means the file's key is good; 401 or 403 means it isn't.",
+   "steps": [
+    {
+     "text": "In your own terminal on Amber, run this. It prints one number. If it prints anything else, stop and tell Exec without pasting it.",
+     "copy": "printf 'header = \"x-api-key: %s\"\\n' \"$(<$HOME/.piper-shared/web-credential-anthropic-test-2026-12-30.txt)\" | curl -sS -o /dev/null -w '%{http_code}\\n' -K - -H 'anthropic-version: 2023-06-01' -H 'content-type: application/json' -d '{\"model\":\"claude-haiku-4-5-20251001\",\"max_tokens\":1,\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}]}' https://api.anthropic.com/v1/messages"
+    },
+    {
+     "text": "Refresh the Console's keys page. Look at 'Last used' for web-alpha-test-accounts-2027-01b.",
+     "url": "https://platform.claude.com/keys/api-keys"
+    },
+    {
+     "text": "Send the number, and whether the Console shows a use now. Never paste what's in the file."
+    }
+   ],
+   "context": "https://platform.claude.com/keys/api-keys",
+   "ctxlabel": "The Console's keys page",
+   "ask": {
+    "prompt": "The number, then what the Console shows",
+    "placeholder": "200, shows today"
+   },
+   "effort": "minutes",
+   "rank": 1
+  },
   {
    "id": "pm-2683-log-read",
    "project": "Piper",
@@ -17,7 +54,7 @@
     "calm": true,
     "text": "Lead can't choose a fix without it; no date"
    },
-   "briefing": "This morning Piper listed all your to-dos when you asked for one project's. Lead's best guess: an earlier numbered list in the same chat turns the project lookup off. Asking the same thing before and after a list tests that. On beta as mvp-tester, start a new chat and send: 'Show me the todos in the One Job project, please.' Right away, run this in a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep -E 'inversion_live_(project_consult|decision)' | grep -oE '^[0-9T:.Z-]+|inversion_live_[a-z_]+|(route|reason|outcome|second_outcome|operation|project_count|project_arg_present|llm_calls|repair_attempted|elapsed_ms)[=\": ]+[A-Za-z0-9_:.]+' | tail -n 40 Then, in the same chat, send 'show my to-dos', send the first message again, and run the line again. The line prints only times, event names and coded results, never your words. If anything it prints looks like words a person typed, stop and tell Exec. If it prints nothing, say so; that counts as an answer.",
+   "briefing": "This morning Piper listed all your to-dos when you asked for one project's. Lead's best guess: an earlier numbered list in the same chat turns the project lookup off. Asking the same thing before and after a list tests that. On beta as mvp-tester, start a new chat and send: 'Show me the todos in the One Job project, please.' Right away, run this in a terminal on Amber: FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep -E 'inversion_live_(project_consult|decision)' | grep -oE '^[0-9T:.Z-]+|inversion_live_[a-z_]+|(route|reason|outcome|second_outcome|operation|project_count|project_arg_present|llm_calls|repair_attempted|elapsed_ms)[=\": ]+[A-Za-z0-9_:.]+' | tail -n 40 Then, in the same chat, send 'show my to-dos', send the first message again, and run the line again. For each of the three replies, note in a few words what Piper did: only the One Job to-dos, all your to-dos, a question back, or something else. The second reply should be a numbered list; if it isn't, stop and tell Exec. The line prints only times, event names and coded results, never your words. If anything it prints looks like words a person typed, stop and tell Exec. If it prints nothing, say so; that counts as an answer.",
    "brief": "This morning Piper listed all your to-dos when you asked for one project's. Lead's best guess: an earlier numbered list in the same chat turns the project lookup off. Asking the same thing before and after a list tests that. The log line prints only times, event names and coded results. If anything it prints looks like words a person typed, stop and tell Exec.",
    "steps": [
     {
@@ -30,7 +67,7 @@
      "copy": "FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep -E 'inversion_live_(project_consult|decision)' | grep -oE '^[0-9T:.Z-]+|inversion_live_[a-z_]+|(route|reason|outcome|second_outcome|operation|project_count|project_arg_present|llm_calls|repair_attempted|elapsed_ms)[=\": ]+[A-Za-z0-9_:.]+' | tail -n 40"
     },
     {
-     "text": "Back in the same chat, send:",
+     "text": "Back in the same chat, send the line below. Piper should answer with a numbered list. If it doesn't, stop and tell Exec.",
      "copy": "show my to-dos"
     },
     {
@@ -38,18 +75,18 @@
      "copy": "Show me the todos in the One Job project, please."
     },
     {
-     "text": "Run the terminal line again, right after Piper answers. Paste both results below, and say whether each reply showed only the One Job to-dos.",
+     "text": "Run the terminal line again, right after Piper answers. Below, paste both results, and say in a few words what each of the three replies did: only the One Job to-dos, all your to-dos, a question back, or something else.",
      "copy": "FLY_NO_UPDATE_CHECK=1 fly logs -a piper-morgan --no-tail | grep -E 'inversion_live_(project_consult|decision)' | grep -oE '^[0-9T:.Z-]+|inversion_live_[a-z_]+|(route|reason|outcome|second_outcome|operation|project_count|project_arg_present|llm_calls|repair_attempted|elapsed_ms)[=\": ]+[A-Za-z0-9_:.]+' | tail -n 40"
     }
    ],
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2683",
    "ctxlabel": "Issue 2683 (GitHub)",
    "ask": {
-    "prompt": "First result, then second result",
-    "placeholder": "First: \u2026\nSecond: \u2026"
+    "prompt": "Both results, and what each reply did",
+    "placeholder": "Reply 1: \u2026\nFirst result: \u2026\nReply 2: \u2026\nReply 3: \u2026\nSecond result: \u2026"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2703-counts-run",
@@ -71,7 +108,7 @@
     "done": "Done; the rows are in chat"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-2591-device-read",
@@ -113,7 +150,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-vision-talk",
@@ -135,7 +172,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-invitation-sent",
@@ -157,7 +194,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2439-write",
@@ -179,7 +216,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-openai-sitting",
@@ -201,7 +238,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 7
+   "rank": 8
   }
  ]
 }
