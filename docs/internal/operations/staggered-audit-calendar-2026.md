@@ -307,3 +307,7 @@ If project phase requires pause (e.g., major release):
 *Calendar proposed by Chief of Staff*
 *January 3, 2026*
 *For implementation via GitHub Actions*
+
+## Citation candidates (weekly docs audit, added 2026-12-29)
+
+The weekly docs audit runs `scripts/citation-candidates.py`, which lists ADR and pattern files added in the last 7 days. Docs surfaces the list and CIO decides what needs a credit in `docs/references/CITATIONS.md` (xian, 2026-12-29).
