@@ -49,7 +49,7 @@ Not in the beta yet? You can follow along at [pipermorgan.ai](https://pipermorga
 ```
 FastAPI server (port 8001)
   ├── Intent dispatch → workflow rail
-  ├── Integration services (GitHub · Notion · Slack · Calendar)
+  ├── Integration services (GitHub · Calendar in the beta; Notion and Slack not yet)
   ├── Radar object layer (WorkItem · Document · Conversation · People)
   └── Trust + skill routing (ADR-072)
 

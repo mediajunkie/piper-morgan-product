@@ -1,3 +1,5 @@
+> 🔴 **DEPRECATED (marked 2026-12-29, xian).** This folder is historical. Live session logs follow the `create-session-log` skill (`.claude/skills/create-session-log/SKILL.md`) and `dev/YYYY/MM/DD/`. Kept for reference only. `INDEX.md` here says the same.
+
 # Session Log Templates
 
 ## Overview
