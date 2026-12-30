@@ -629,7 +629,7 @@ def pairs_markdown(shown: List[Dict[str, Any]]) -> str:
 
 
 def soft_offers_markdown(routing: List[Dict[str, Any]]) -> str:
-    """The code-written offers, both ends side by side, for CXO (her addendum 4)."""
+    """The code-written offers, both ends side by side, for CXO (CXO's addendum 4)."""
     lines = ["# 2904 tone test: code-written offers whose wording the setting picks", ""]
     rows = [r for r in routing if r.get("soft_offer_in_reply")]
     if not rows:
