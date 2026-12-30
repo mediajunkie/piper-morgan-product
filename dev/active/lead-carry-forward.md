@@ -14,7 +14,8 @@ Rewritten 21:00 PST 2026-12-29. The session log is the record: dev/2026/12/29/20
    - then close issue 2891 with skill close-issue-properly (description first).
 3. **Land 2819**, reviewed and ready: branch `lead/2819` at d990eeb7cb on origin (Arch 01MB2A4PNA39WY6NQ2TAPQ4T0Q carried by 01MB2JV5SHKKKBJ6F68CYH9M3Y; HOST Custody-Read 01MB2A6K89ZWCWQ0793747XGKZ carried by 01MB2JXBZ9AD0SNNJPNW3YQ1R5). First check whether main has changed any of its 23 files since d990eeb7cb; if a runtime file changed, the whole tree again. One squash with both trailers, equality check in its own call, landing record on 2819 with the merged-tree run's rc 0 and "30616 passed, 754 skipped, 3 xfailed", wake mail, promote, tell HOST. At close name `DocumentService.find_decisions` as dead on 2819 and on 2554. Served row for Web: a document ask in chat still answers (with no document, the not-found words).
 4. **Land 2902**, reviewed and ready: branch `lead/2902` at 48fc68a9f8 on origin (Arch-Review 01MB2MTFM6PK1X427VS7PVNPPH, CXO-Review 01MB2MTHGRSY4YGT01BB0YQJ3T). Same landing steps; record on 2902. It can ride the same promotion as 2819 if both landing checks are in for each. Web's served read is CXO's list in the 2902 row.
-5. **1735's count lines** for the names-only script (page key present; `communication_style` other than "detailed"): write them, HOST reads the query text first (01MB282DW498P9Y0VA7TH58GGV).
+5. **2909** (after 2902, before 2905; 1 to 2 units; its row has the corrected facts and Arch's scope: the write and three uncalled methods go, the card held, the percentage removed; row 6 is a store-layer pin, not a served row).
+6. **1735's and 2909's count lines** for the names-only script (page key present; `communication_style` other than "detailed"; rows whose `preferences -> 'upm'` holds a key beginning `personality_`): write them, HOST reads the query text first (01MB282DW498P9Y0VA7TH58GGV).
 
 ## State at this rewrite
 
