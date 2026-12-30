@@ -23,6 +23,8 @@
 - **Outside-name scan (changed 12-19):** my scratchpad token files are gone. Use `scripts/roster_name_check.py --against REF PATH` (REF is an older main commit that lacks the file) on every new omnibus and log, exit 0 with no output is clean, "not checked" means no hash file. It misses a bare last name or a first name with no context word, so read by eye too. Keep no list copy. Extra terms (client name) are xian's to give via Exec.
 - **Erase-plan line cites (OWED key erase-plan-line-refs):** blocker: Lead's landing note for 2159. When docs cite the owner inventory module, cite names (PLAN, EXPORT, JSON_NOT_YET_READ, ACTOR_COLUMNS), not line numbers.
 
-## State at 12-29 19:12
-- Mail 0 unacknowledged, main CI 14 of 14 green, no publish row due, no unsyndicated row.
+## State at 12-29 close (22:12)
+- 12-30 START: write the 12-29 omnibus, nudge missing or unclosed logs. No publish on 12-30.
+- Mail 0 unacknowledged, 0 owed, main CI 14 of 14 green, no publish row due, no unsyndicated row. Issue 2901 still open.
+- Issue 2883 closed 12-29.
 - Host restart (Pard): resume `dev/2026/12/29/2026-12-29-0412-docs-code-log.md`.
