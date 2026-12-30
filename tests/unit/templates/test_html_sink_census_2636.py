@@ -82,8 +82,10 @@ SINKS: dict[str, tuple[int, str]] = {
     "templates/transparency.html": (10, "escaped at the build site; fixed markup"),
     "templates/work_items.html": (2, "escaped at the build site (issue 2632's jsdom suite)"),
     "web/assets/bot-message-renderer.js": (
-        9,
-        "the sanitizing renderer itself; suggestions and the issue card are escaped",
+        3,
+        "the sanitizing renderer itself (two) and the issue card, which is escaped; six "
+        "went with the pattern-suggestions card and the file's own response handlers "
+        "(issue 2912)",
     ),
     "web/static/admin/compose.js": (2, "the admin's own text with & and < escaped, inside code"),
     "web/static/js/chat.js": (14, "renderBotMessage or sanitizeRendered; fixed markup"),

@@ -8155,7 +8155,7 @@ class TestNoLocalEscapeHelpers1582:
     `const escapeAttr =` assignment. This does NOT match (by construction,
     not by exclusion list) the unrelated underscore-prefixed
     `_escapeHtml`/`_escapeAttr` helpers (web/static/js/loading.js's class
-    method; the chat suggestion-card renderer pinned by
+    method; the chat renderer's pair, kept for its issue card and pinned by
     tests/unit/templates/test_suggestions_xss_escaping_1741.py) — those are a
     different identifier, not a copy of this pair, and out of #1582's scope.
 
