@@ -2,14 +2,14 @@
 
 **Owner:** PPM.
 **Input:**
-- CXO, on the experience and the words (01MB27AEVQ);
+- CXO, on the experience and the words (01MB27AEVQ) and the illustrations (01MB28V6JC);
 - Arch, on where a setting lives and acts (01MB27HP43) and on export and erase (01MB28BCA6);
 - Lead, on the tone path (01MB26XBTW) and the sizes (01MB289GR8);
 - Exec, a review that corrected this plan's premise (01MB281PGC);
 - CIO, copied for awareness.
 
 **Asked by:** xian through Exec, 12-29 (01MB277EX3): "a real plan … dropping it entirely, implementing a full layer, or something in between … thought through thoroughly and intentionally". This plan replaces PPM's quick draft (01MB270PJE).
-**Status:** DRAFT, revision 2 (12-29 evening). Two things are still to come: CXO's illustrative sample replies, and the beta use counts, which wait on 2891 being served and on xian's sitting. Nothing is removed until xian chooses.
+**Status:** FINAL for xian's choice (revision 3, 12-29 evening). The beta use counts follow once 2891 is served, and they can only sharpen the "what would change my mind" section. Nothing is removed until xian chooses.
 
 **What revision 2 changed:**
 - Exec found that nobody on the web can choose a tone today.
@@ -102,7 +102,25 @@ Exec's point: "a full layer" can mean more than learning. This version is a desi
 
 ## Illustrations
 
-To come from CXO: two or three sample replies to one question, at both ends of each option 2 setting, written as illustrations and labelled so (not run). They let xian judge whether a person would notice.
+**Every sample below was written by CXO as an illustration. None was run, and none is Piper's output** (01MB28V6JC). They show the kind of difference a setting should make, written true to life rather than exaggerated. Whether the real model produces these differences, and no others, is what S1c's harness decides.
+
+The question is the same for all six: *"How should I prioritise these three features?"*
+
+| Setting | One end | Other end |
+|---|---|---|
+| Warmth | **0 (formal):** "Rank them by impact on your goal, then by effort. Send me the goal and the three features and I will score each." | **1 (warm):** "Happy to help you sort these out! A good way is to ask which one moves your goal the most, and which is cheapest to build. If you tell me the goal and the three features, we can score them together." |
+| Next steps | **High:** "Rank them by impact on your goal, then by effort. Next steps: 1. Tell me the goal. 2. Send me the three features and I will score each on impact and effort. 3. Take the top one and write its first task." | **Low:** "Rank them by impact on your goal, then by effort." |
+| Technical depth | **Detailed:** "Score each feature on reach, impact, confidence and effort (the RICE method): reach times impact times confidence, divided by effort. Use the same scale for all three, write down what each number rests on, and re-score if the goal changes. A simple impact and effort grid is the lighter alternative when you have no reach data." | **Simplified:** "Pick the one that helps you most for the least work." |
+
+**What the six show (CXO):**
+- Warmth changes the voice and nothing else, and a person would notice it in one reply.
+- Next steps changes the ending, and is noticed at once.
+- Technical depth changes how much is said and which terms appear. It is noticed at once, and is the one most likely to be wrong in practice: too much, or too little, for the person.
+
+**Option 3's presets (CXO's view):**
+- "Crisp" would read like warmth 0, next steps low and depth simplified.
+- "Teaching" would read like warmth 1, next steps high and depth detailed.
+- So a preset is a shortcut on top of option 2's settings, not a new kind of setting.
 
 ## Fit
 
@@ -128,7 +146,7 @@ A unit is one reviewed landing with its whole-tree run and a promotion, about wh
 |---|---|---|
 | S0 | 2902, the honest page | 1 unit, small |
 | S1a | One store for warmth (the page's `upm` number); stop the "detailed" default; the floor reads warmth from the page | 1 to 2 units |
-| S1b | Fold `formality_label`'s code-side uses into one neutral wording each (CXO's words first) | 1 unit, small to medium |
+| S1b | Fold `formality_label`'s code-side uses into one neutral wording each. CXO has ruled (01MB28V6JC): keep each message's existing "balanced" wording for everyone and delete the "warm" and "professional" variants; that is what everyone hears today | 1 unit, small to medium |
 | S1c | The floor bar and its paid harness: bar written, then priced, then xian's word, then the run; CXO reads the verdict | 2 units, with the most unknowns |
 | S2 | Next steps and technical depth, one line each, through the same harness | 2 units after S1c |
 | Option 3's additions | Each further setting, presets, preview | Not sized; after S2 |
@@ -163,6 +181,7 @@ None in substance.
 - **CXO and Arch** agree on option 2, on retiring numeric confidence, and on one store with the later explicit write winning.
 - **Arch** corrected his own first read: the questionnaire isn't a store of what a person said on the web, so the one store is the page's.
 - **Lead** puts the harness before the store change. PPM adopts that order.
+- **CXO** adds one condition on S1c: the sample is fixed and the bar is written in observable terms before the run, because she reads the verdict and can't judge a run she helped choose after seeing it. She writes the bar when Lead asks. PPM adopts it.
 - **Exec's** review changed this plan's premise. The changes are listed under Status above.
 
 ## Use counts (planned; HOST's route)
