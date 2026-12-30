@@ -143,175 +143,17 @@
         margin-top: 5px;
       }
       /* Issue #566: Old example styles removed - now using .example-prompt in help tooltip */
-      /* Phase 3: Pattern Suggestions UI - Feature-specific brand colors intentionally not tokenized */
-      .suggestions-container {
-        margin-top: var(--space-md);
-      }
-      .suggestions-badge {
-        display: inline-block;
-        background: linear-gradient(135deg, #14b8a6 0%, #0891b2 100%);
-        color: var(--color-neutral-white);
-        padding: 10px var(--space-md);
-        border-radius: var(--border-radius-full);
-        cursor: pointer;
-        font-size: var(--font-size-sm);
-        font-weight: var(--font-weight-medium);
-        transition: all 0.2s;
-        user-select: none;
-      }
-      .suggestions-badge:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
-      }
-      .suggestions-badge.expanded {
-        border-radius: var(--border-radius-full) var(--border-radius-full) 0 0;
-      }
-      .badge-chevron {
-        margin-left: var(--space-sm);
-        font-size: 10px;
-      }
-      .suggestions-panel {
-        background: #f0fdfa;
-        border: 2px solid #14b8a6;
-        border-top: none;
-        border-radius: 0 var(--border-radius-lg) var(--border-radius-lg) var(--border-radius-lg);
-        padding: var(--space-md);
-        margin-top: -2px;
-      }
-      .suggestions-header {
-        margin-bottom: var(--space-sm);
-        padding-bottom: var(--space-sm);
-        border-bottom: 1px solid #99f6e4;
-      }
-      .suggestions-header strong {
-        display: block;
-        color: #0f766e;
-        font-size: var(--font-size-base);
-        margin-bottom: var(--space-xs);
-      }
-      .suggestions-subtitle {
-        color: #0d9488;
-        font-size: var(--font-size-sm);
-      }
-      .suggestion-card {
-        background: var(--color-background-primary);
-        border: 1px solid #99f6e4;
-        border-radius: var(--border-radius-md);
-        padding: var(--space-md);
-        margin-bottom: var(--space-sm);
-        transition: all 0.2s;
-      }
-      .suggestion-card:hover {
-        border-color: #5eead4;
-        box-shadow: 0 2px 8px rgba(20, 184, 166, 0.15);
-      }
-      .suggestion-card:last-child {
-        margin-bottom: 0;
-      }
+      /* Issue 2912: the pattern-suggestions card's styles were removed with the card (58 rules).
+         The four rules below stay: their class names are also used by the preference card
+         (preferences.js) and by the orientation chips further down. */
       .suggestion-content {
         margin-bottom: var(--space-sm);
-      }
-      .suggestion-reasoning {
-        color: #115e59;
-        font-size: var(--font-size-base);
-        margin-bottom: 10px;
-        line-height: var(--line-height-relaxed);
-      }
-      .suggestion-meta {
-        display: flex;
-        gap: var(--space-sm);
-        margin-bottom: var(--space-sm);
-        font-size: var(--font-size-xs);
-      }
-      .suggestion-type {
-        background: #ccfbf1;
-        color: #0f766e;
-        padding: 3px var(--space-sm);
-        border-radius: var(--border-radius-sm);
-        text-transform: capitalize;
-      }
-      .suggestion-usage {
-        color: #0d9488;
-      }
-      .confidence-bar-container {
-        position: relative;
-        background: #e0f2fe;
-        height: 24px;
-        border-radius: var(--border-radius-full);
-        overflow: hidden;
-      }
-      .confidence-bar {
-        background: linear-gradient(90deg, #fb923c 0%, #ea580c 100%);
-        height: 100%;
-        transition: width 0.3s;
-        border-radius: var(--border-radius-full);
-      }
-      .confidence-label {
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: var(--font-size-xs);
-        font-weight: var(--font-weight-semibold);
-        color: #082f49;
       }
       .suggestion-actions {
         display: flex;
         gap: var(--space-sm);
       }
-      .suggestion-btn {
-        flex: 1;
-        padding: var(--space-sm) var(--space-sm);
-        border: none;
-        border-radius: var(--border-radius-md);
-        font-size: var(--font-size-sm);
-        font-weight: var(--font-weight-medium);
-        cursor: pointer;
-        transition: all 0.2s;
-      }
-      /* Semantic action button colors - intentionally not tokenized */
-      .suggestion-btn.accept {
-        background: #10b981;
-        color: var(--color-neutral-white);
-      }
-      .suggestion-btn.accept:hover {
-        background: #059669;
-      }
-      .suggestion-btn.reject {
-        background: #ef4444;
-        color: var(--color-neutral-white);
-      }
-      .suggestion-btn.reject:hover {
-        background: #dc2626;
-      }
-      .suggestion-btn.dismiss {
-        background: var(--color-background-tertiary);
-        color: var(--color-text-secondary);
-      }
-      .suggestion-btn.dismiss:hover {
-        background: var(--color-border-light);
-      }
-      .feedback-toast {
-        position: fixed;
-        top: var(--space-md);
-        right: var(--space-md);
-        background: #1e293b;
-        color: var(--color-neutral-white);
-        padding: var(--space-sm) var(--space-md);
-        border-radius: var(--border-radius-md);
-        font-size: var(--font-size-sm);
-        box-shadow: var(--shadow-lg);
-        opacity: 0;
-        transform: translateY(-20px);
-        transition: all 0.3s;
-        z-index: 1000;
-      }
-      .feedback-toast.show {
-        opacity: 1;
-        transform: translateY(0);
-      }
 
-      /* Phase 4: Auto-Triggered (Proactive) Suggestions */
       .suggestion-header {
         display: flex;
         align-items: center;
@@ -321,135 +163,6 @@
 
       .suggestion-icon {
         font-size: var(--font-size-xl);
-      }
-
-      /* Badge styling - feature-specific colors intentionally not tokenized */
-      .suggestion-badge-style {
-        padding: var(--space-xs) var(--space-sm);
-        border-radius: var(--border-radius-full);
-        font-size: var(--font-size-xs);
-        font-weight: var(--font-weight-semibold);
-      }
-
-      .manual-badge {
-        background: #E0F2F1;
-        color: #00796B;
-      }
-
-      .auto-badge {
-        background: #FF7043;
-        color: var(--color-neutral-white);
-      }
-
-      /* Auto-triggered card highlighting */
-      .suggestion-card.auto-triggered {
-        border-left: 4px solid #FF7043;
-        background: #FFF5F2;
-      }
-
-      .suggestion-card.auto-triggered:hover {
-        box-shadow: 0 2px 8px rgba(255, 112, 67, 0.3);
-      }
-
-      .suggestion-card.auto-triggered .suggestion-icon {
-        color: #FF7043;
-      }
-
-      /* Execute button (prominent) */
-      .suggestion-btn.execute {
-        background: #FF7043;
-        color: var(--color-neutral-white);
-        border-color: #FF7043;
-        font-weight: var(--font-weight-semibold);
-      }
-
-      .suggestion-btn.execute:hover {
-        background: #F4511E;
-      }
-
-      /* Skip button (neutral) */
-      .suggestion-btn.skip {
-        background: var(--color-background-primary);
-        color: var(--color-text-secondary);
-        border: 1px solid var(--color-border-light);
-      }
-
-      .suggestion-btn.skip:hover {
-        background: var(--color-background-tertiary);
-      }
-
-      /* Disable button (warning) */
-      .suggestion-btn.disable {
-        background: var(--color-background-primary);
-        color: var(--color-accent-error);
-        border: 1px solid var(--color-accent-error);
-      }
-
-      .suggestion-btn.disable:hover {
-        background: #FFEBEE;
-      }
-
-      /* Phase 3.3: Onboarding Tooltip - feature-specific colors intentionally not tokenized */
-      .onboarding-tooltip {
-        background: #FFF9E6;
-        border: 2px solid #FFD54F;
-        border-radius: var(--border-radius-md);
-        padding: var(--space-md);
-        margin-bottom: var(--space-sm);
-      }
-
-      .tooltip-header {
-        display: flex;
-        align-items: center;
-        gap: var(--space-sm);
-        margin-bottom: var(--space-sm);
-      }
-
-      .tooltip-icon {
-        font-size: var(--font-size-2xl);
-      }
-
-      .tooltip-header h4 {
-        margin: 0;
-        color: var(--color-text-primary);
-        font-size: var(--font-size-base);
-      }
-
-      .onboarding-tooltip p {
-        margin: 0 0 var(--space-sm) 0;
-        color: var(--color-text-tertiary);
-        font-size: var(--font-size-sm);
-        line-height: var(--line-height-normal);
-      }
-
-      .tooltip-actions {
-        display: flex;
-        gap: var(--space-sm);
-      }
-
-      .tooltip-actions button {
-        padding: var(--space-sm) var(--space-md);
-        border: 1px solid #FFD54F;
-        border-radius: var(--border-radius-sm);
-        background: var(--color-background-primary);
-        color: #F39C12;
-        cursor: pointer;
-        font-size: var(--font-size-sm);
-        transition: all 0.2s ease;
-      }
-
-      .tooltip-actions button:hover {
-        background: #FFF5E6;
-      }
-
-      .tooltip-actions button:first-child {
-        background: #F39C12;
-        color: var(--color-neutral-white);
-        border-color: #F39C12;
-      }
-
-      .tooltip-actions button:first-child:hover {
-        background: #E67E22;
       }
 
       /* Issue #566/#871: Compact greeting line above chat */
@@ -476,71 +189,6 @@
       .greeting-line .greeting-separator {
         margin: 0 var(--space-xs);
         color: var(--color-text-tertiary);
-      }
-
-
-
-      /* Learn More Modal */
-      .learn-more-modal {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-      }
-
-      .learn-more-modal .modal-content {
-        max-width: 500px;
-        background: var(--color-background-primary);
-        border-radius: var(--border-radius-lg);
-        padding: var(--space-lg);
-        box-shadow: var(--shadow-xl);
-      }
-
-      .learn-section {
-        margin-bottom: var(--space-md);
-        padding-bottom: var(--space-md);
-        border-bottom: 1px solid var(--color-border-light);
-      }
-
-      .learn-section:last-of-type {
-        border-bottom: none;
-      }
-
-      .learn-section h4 {
-        margin: 0 0 var(--space-sm) 0;
-        color: var(--color-text-primary);
-        font-size: var(--font-size-base);
-      }
-
-      .learn-section p {
-        margin: 0;
-        color: var(--color-text-secondary);
-        font-size: var(--font-size-sm);
-        line-height: var(--line-height-normal);
-      }
-
-      .learn-more-modal .modal-content button {
-        width: 100%;
-        padding: var(--space-sm);
-        border: none;
-        border-radius: var(--border-radius-sm);
-        background: #0095A8;
-        color: var(--color-neutral-white);
-        cursor: pointer;
-        font-size: var(--font-size-sm);
-        font-weight: var(--font-weight-medium);
-        margin-top: var(--space-sm);
-        transition: var(--transition-background);
-      }
-
-      .learn-more-modal .modal-content button:hover {
-        background: #007A8A;
       }
 
       /* Post-Setup Orientation Modal (Issue #549) */
@@ -848,7 +496,6 @@
         );
         initializeGreeting();
       });
-
 
       // Configuration for file uploads
       const UPLOAD_CONFIG = {
@@ -1266,7 +913,6 @@
       // Initialize sidebar when DOM is ready
       document.addEventListener('DOMContentLoaded', initSidebar);
     </script>
-
 
     <!-- Issue #735: History Sidebar initialization -->
     <script>

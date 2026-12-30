@@ -5,9 +5,11 @@ Tests the complete production learning flow with database-backed patterns:
 1. Capture action → LearningHandler.capture_action()
 2. Detect similar pattern → LearningHandler.find_similar_pattern()
 3. Suggest to user → LearningHandler.get_suggestions()
-4. User feedback → POST /api/v1/learning/patterns/{id}/feedback
-5. Confidence updates → Database confidence adjustment
-6. Proactive application → LearningHandler.get_automation_patterns()
+4. Proactive application → LearningHandler.get_automation_patterns()
+
+The feedback route (POST /api/v1/learning/patterns/{id}/feedback) was removed in issue
+2912 with the suggestions card that was its only caller; the accept and reject steps of
+the cycle test and the auto-disable-on-reject test went with it.
 
 Issue: #300 (Phase 3 + Phase 4)
 Task: Integration testing for production learning system
@@ -251,45 +253,6 @@ class TestLearningCyclePhase3:
         assert suggestion["auto_triggered"] is False  # Regular suggestion
         assert suggestion["confidence"] >= 0.7  # earned the threshold via outcomes
 
-        # Step 4: Submit positive feedback (accept)
-        from web.api.routes.learning import PatternFeedback, provide_pattern_feedback
-
-        feedback = PatternFeedback(action="accept", feedback_text="Perfect!")
-        result = await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-
-        assert result["success"] is True
-        assert result["pattern"]["confidence"] > suggestion["confidence"]
-
-        # Verify confidence increased
-        async with AsyncSessionFactory.session_scope_fresh() as session:
-            result = await session.execute(
-                select(LearnedPattern).where(LearnedPattern.id == pattern_id)
-            )
-            pattern = result.scalar_one_or_none()
-
-            # Accept multiplies by 1.1, capped at 1.0
-            assert pattern.confidence > 0.6
-            assert (
-                pattern.success_count >= 3
-            )  # 2 earned outcomes + accept-feedback path (route may record an additional outcome internally)
-
-        # Step 5: Submit negative feedback (reject) to test decrease
-        feedback = PatternFeedback(action="reject", feedback_text="Not useful")
-        result = await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-
-        assert result["success"] is True
-
-        # Verify confidence decreased
-        async with AsyncSessionFactory.session_scope_fresh() as session:
-            result = await session.execute(
-                select(LearnedPattern).where(LearnedPattern.id == pattern_id)
-            )
-            pattern = result.scalar_one_or_none()
-
-            # Reject multiplies by 0.5
-            assert pattern.confidence < 0.6
-            assert pattern.failure_count == 2  # Reject adds 2
-
     @pytest.mark.asyncio
     async def test_pattern_similarity_detection(self, learning_handler, clean_test_patterns):
         """
@@ -485,43 +448,6 @@ class TestLearningCyclePhase4:
         current_context = {"intent": "EXECUTION"}
 
         assert await context_matcher.matches(pattern_context, current_context) is False
-
-    @pytest.mark.asyncio
-    async def test_feedback_auto_disable_low_confidence(
-        self, learning_handler, clean_test_patterns
-    ):
-        """
-        Test patterns auto-disable when confidence drops below 0.3.
-
-        Verifies:
-        - Reject feedback decreases confidence
-        - Pattern disabled when confidence < 0.3
-        """
-        # Create pattern with moderate confidence
-        async with AsyncSessionFactory.session_scope_fresh() as session:
-            pattern = LearnedPattern(
-                user_id=TEST_USER_ID,
-                pattern_type=PatternType.COMMAND_SEQUENCE,
-                pattern_data={"action_type": "test_action", "action_params": {}},
-                confidence=0.35,  # Just above disable threshold
-                usage_count=5,
-                success_count=2,
-                failure_count=3,
-                enabled=True,
-            )
-            session.add(pattern)
-            await session.commit()
-            pattern_id = pattern.id
-
-        # Submit reject feedback (should drop below 0.3 and auto-disable)
-        from web.api.routes.learning import PatternFeedback, provide_pattern_feedback
-
-        feedback = PatternFeedback(action="reject")
-        result = await provide_pattern_feedback(pattern_id, feedback, current_user=_TEST_CLAIMS)
-
-        assert result["success"] is True
-        assert result["pattern"]["enabled"] is False  # Auto-disabled
-        assert result["pattern"]["confidence"] < 0.3
 
 
 class TestLearningCyclePerformance:

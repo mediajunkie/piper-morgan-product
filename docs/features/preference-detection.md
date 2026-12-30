@@ -255,7 +255,7 @@ class PersonalityProfile:
 
 ### HTML Component
 
-The preference suggestion component is available in `templates/components/preference_suggestion.html`:
+The card is built in `web/static/js/preferences.js`. Since issue 2909 (2026-12-30) the chat page does not draw it, it shows no confidence number, and the unused template `templates/components/preference_suggestion.html` was deleted. The markup below is the old template's, kept as history:
 
 ```html
 <div class="preference-suggestion" id="pref_{{ hint.id }}">
