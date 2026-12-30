@@ -53,6 +53,11 @@
         font-weight: 600;
         margin-bottom: 15px;
       }
+      .not-used-yet {
+        margin-top: 6px;
+        font-style: italic;
+      }
+
       .preference-description {
         color: var(--text-secondary, #7f8c8d);
         margin-bottom: 20px;
@@ -219,8 +224,8 @@
     <div class="header">
       <h1>🎭 Personality Preferences</h1>
       <p>
-        Customize how Piper responds to make interactions feel natural and
-        helpful
+        These settings are saved to your account. Piper does not use them in
+        its replies yet.
       </p>
     </div>
 
@@ -228,12 +233,11 @@
     <div class="preference-section">
       <div class="preference-title">
         Warmth Level
-        {% set help_text = "At 0.0 (Professional): 'Task completed successfully.' At 0.7 (Balanced): 'Perfect! Your task is complete and ready for the next step.' At 1.0 (Friendly): 'Fantastic! Everything's done and looking great—you're all set!'" %}
-        {% include 'components/help-tooltip.html' %}
       </div>
       <div class="preference-description">
         Controls how friendly vs formal Piper's responses feel. Higher values
         add warmth while maintaining professionalism.
+        <div class="not-used-yet">Saved, but not used in replies yet.</div>
       </div>
       <div class="slider-container">
         <div class="slider-label">
@@ -262,6 +266,7 @@
       <div class="preference-description">
         How Piper shows confidence in responses. Choose the style that feels
         most helpful to you.
+        <div class="not-used-yet">Saved, but not used in replies yet.</div>
       </div>
       <div class="radio-group" id="confidence-group">
         <div class="radio-option" data-value="numeric">
@@ -312,6 +317,7 @@
       </div>
       <div class="preference-description">
         How much guidance and next steps Piper provides in responses.
+        <div class="not-used-yet">Saved, but not used in replies yet.</div>
       </div>
       <div class="radio-group" id="action-group">
         <div class="radio-option selected" data-value="high">
@@ -344,6 +350,7 @@
       <div class="preference-description">
         Level of technical detail in responses. Adjust based on your preference
         for technical depth.
+        <div class="not-used-yet">Saved, but not used in replies yet.</div>
       </div>
       <div class="radio-group" id="technical-group">
         <div class="radio-option" data-value="detailed">
