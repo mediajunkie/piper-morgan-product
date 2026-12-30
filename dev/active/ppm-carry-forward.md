@@ -33,7 +33,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 - **2897** (audit 2895): items 1 (beta guides, Docs) and 2 (homepage capability list, CXO) are open; item 3 is done. Asked in 01MAZXD4KT.
 - **Roadmap v19.5** written 12-28. Refresh it by 01-11 (the 14-day line).
 - **2238 (Notion on hosted), key: 2238-xian-staging-read, Filed 2026-12-29:** at sprint 6 start, mail Exec to put the staging served read to xian (seats can't hold a Notion key). CIO R21 asked.
-- **2891** (personality_profiles table drop): step one served 12-29 14:06. Step two reviewed (Arch 01MB1XTMCH, HOST 01MB1XYRV6, Tests run 52624471912 green). It waits on the beta count (xian → Exec → HOST, private) and xian's word for `piper_morgan`, a beta snapshot and the promotion (01MB1ZVMBG). Mark when it closes. Earlier: (personality_profiles table drop): buildable; builder Lead (settled 12-29: Lead 01MB1G2NZ3, label owner:lead; Arch reviews the migration, HOST the delete path). xian has not been asked for the beta row count. When it's built, the builder mails Exec the read-only line, HOST reads it, and Exec asks xian. Builder, then row count: not PPM's to clear.
+- **2891** (personality_profiles table drop): HOLD LIFTED 12-29 16:58 (xian yes; Exec 01MB2775TM). Was ON HOLD 12-29 16:54 (xian wants the history first; Exec traces, 01MB26PBKE). step one served 12-29 14:06. Step two reviewed (Arch 01MB1XTMCH, HOST 01MB1XYRV6, Tests run 52624471912 green). It waits on the beta count (xian → Exec → HOST, private) and xian's word for `piper_morgan`, a beta snapshot and the promotion (01MB1ZVMBG). Mark when it closes. Earlier: (personality_profiles table drop): buildable; builder Lead (settled 12-29: Lead 01MB1G2NZ3, label owner:lead; Arch reviews the migration, HOST the delete path). xian has not been asked for the beta row count. When it's built, the builder mails Exec the read-only line, HOST reads it, and Exec asks xian. Builder, then row count: not PPM's to clear.
 - **Memory-only rules review:** CIO's (Exec 01MAZMT4BB). Do nothing more on it.
 - **Closed and marked 12-28 (15):** 2875, 2879, 2881, 2849, 2852, 2850, 2858, 2885, 2880, 2882, 2889, 2887, 2888, 2884, 2892. Placed 12-28: 2882 to 2889, 2891 to 2894, 2896, 2897.
 - **Lessons 12-28:**
@@ -42,7 +42,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - A served read row names an input that reaches the code on the served road.
   - A product condition can ride a reviewer's gap: say so in the acceptance.
   - Re-run the snapshot if the map comes back unchanged.
-- **Marks owed when each closes:** 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+- **Marks owed when each closes:** 2904, 2905, 2906, 2903, 2900, 2902, 2901, 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
@@ -59,3 +59,4 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Read the pins and rulings an earlier issue set before ruling a scope form.
   - A mail id goes into a plan row only from the send output.
   - In zsh, split field pairs with `${pair%%:*}` / `${pair##*:}`.
+- **1735** (key: 1735-page-rec; Filed 2026-12-29): xian chose option 2 at 18:36 (01MB2CXHST). Recorded on the issue, the plan and the plan row. Children in order: 2902, 2904, 2905, 2906, 2903. The confidence exploration is 2907 (Dot Releases). No paid run without xian's word on Lead's price. The use counts are still to follow after 2891 (01MB27XCYP); fold them in as a note when they arrive.

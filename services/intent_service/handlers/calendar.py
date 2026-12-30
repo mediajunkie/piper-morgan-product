@@ -166,7 +166,7 @@ async def handle_meeting_time_query(
             for meeting in meetings:
                 summary = meeting.get("summary", "Untitled")
                 duration = meeting.get("duration_minutes", 0)
-                message += f"- {summary} ({duration} min)\n"
+                message += f"- {markdown_literal(summary)} ({duration} min)\n"
 
         return IntentProcessingResult(
             success=True,
@@ -277,7 +277,7 @@ async def handle_recurring_meetings_query(
                 summary = meeting["summary"]
                 frequency = meeting["frequency"]
                 duration = meeting["duration_minutes"]
-                message += f"- {summary}\n"
+                message += f"- {markdown_literal(summary)}\n"
                 message += f"  Frequency: {frequency}\n"
                 if duration > 0:
                     message += f"  Duration: {duration} min per occurrence\n"
@@ -425,7 +425,7 @@ async def handle_week_calendar_query(
                 for event in day_events:
                     summary = event.get("summary", "Untitled")
                     if event.get("is_all_day"):
-                        message += f"  - {summary} (All day)\n"
+                        message += f"  - {markdown_literal(summary)} (All day)\n"
                     else:
                         # Format time
                         start_time = datetime.fromisoformat(event["start_time"])

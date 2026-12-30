@@ -564,7 +564,7 @@ PROJECT_NO_REPO_LINE = (
 def listed_repo_question(repos: List[str]) -> str:
     """CXO's armed which-one ask: every repo listed and numbered, never "a couple
     others". The number binds through ``listed_repos`` on the carrier."""
-    lines = "\n".join(f"{i}. {r}" for i, r in enumerate(repos, start=1))
+    lines = "\n".join(f"{i}. {markdown_literal(r)}" for i, r in enumerate(repos, start=1))
     tail = LISTED_REPO_QUESTION_TAIL_ONE if len(repos) == 1 else LISTED_REPO_QUESTION_TAIL
     return f"{LISTED_REPO_QUESTION_HEAD}\n\n{lines}\n\n{tail}"
 

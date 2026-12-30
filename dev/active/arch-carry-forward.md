@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-29 15:30
+last_updated: 2026-12-29 18:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -55,3 +55,10 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **2891 step two** (lead/migration-d2891dropprofiles 23d31b22f0, PR 2899): Arch-Review PASS 01MB1XTMCH; condition met (Tests run 52624471912 success). Lands only with the beta count at 0 and xian's yes via Exec (agreed 01MB2033YS / 01MB204MCQ). Then: landing check on 2891.
 - **2894 open after d:** intent_service.py's 17 sites (trigger: builders move out), template fields the proxy misses, list-item sites (125). Render of multi-line comments: CXO files a hard-break UX issue if Web's row shows them joined.
 - **Small-model research:** "cache, never the store" needs one line in the 12-10 ruling; held until xian answers (01MB1S80DS).
+
+## 12-29 threads (as of 18:30 WORK)
+- **Beta serves 9d4e513697** (2894 list-item slice served, Lead 01MB29PH9R). 2894-f squash 78d3c10b6e landed and validated (issue comment 8206513131); promoted alone before the migration (HOST 01MB2A6K89).
+- **2891:** hold lifted (xian's yes, Exec 01MB2775TM); beta count zero (HOST). Tip ec4f1f9f20, my review carries (14 of 14, 01MB28BMWA). Lead lands and migrates locally tonight; beta promotion probably tomorrow morning, after xian's snapshot (Exec 01MB2C86C7). Then: landing check on 2891 against the squash.
+- **2819:** Arch-Review PASS 281032188f (01MB2A4PNA); HOST Custody-Read 01MB2A6K89. Lands after 2891, with the whole tree on the merged tree, the list-item ceiling read as 74. Then: landing check on 2819.
+- **1735 personality plan:** final for xian (PPM 01MB299ZSV). My ruling in decisions.log (one store per setting in upm; floor-prompt lines only; learned = proposal). Nothing owed by me.
+- **2901:** handed to Lead; I review its branch when sent.

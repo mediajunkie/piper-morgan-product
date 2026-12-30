@@ -111,10 +111,12 @@ def format_projects_conscious(projects: List[Dict[str, Any]]) -> str:
     Args:
         projects: List of project dicts with 'name' and optional 'active' keys
     """
+    from services.intent_service.reminder_copy import markdown_literal
+
     active = [p for p in projects if p.get("active", True)]
     inactive = [p for p in projects if not p.get("active", True)]
-    lines = [f"- {p.get('name', 'Untitled')}" for p in active]
-    lines += [f"- {p.get('name', 'Untitled')} (inactive)" for p in inactive]
+    lines = [f"- {markdown_literal(p.get('name', 'Untitled'))}" for p in active]
+    lines += [f"- {markdown_literal(p.get('name', 'Untitled'))} (inactive)" for p in inactive]
     header = project_count_line(len(active))
     if not lines:
         return header

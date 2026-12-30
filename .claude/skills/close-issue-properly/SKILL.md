@@ -2,9 +2,9 @@
 name: close-issue-properly
 description: Close GitHub issues with proper evidence and audit-ready records. Use when completing work on a tracked issue, when PM says "close the issue", "mark complete", "wrap up #N" or "done with #N", or before ending a session with completed work. Updates description checkboxes and adds closing comment.
 scope: cross-role
-version: 1.4
+version: 1.5
 created: 2026-01-21
-updated: 2026-12-14
+updated: 2026-12-29
 concept: "Concept: docs/agent-protocols/issue-closure-protocol.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
 ---
 
@@ -18,7 +18,7 @@ Use this skill when:
 - You've completed work on a tracked GitHub issue
 - PM asks you to "close the issue" or "mark complete"
 - You're wrapping up a session with open issues
-- A recurring auto-generated audit issue (e.g., FLY-AUDIT weekly docs audit) needs to be closed — completed or superseded; the discipline applies either way (see Example 5)
+- A recurring auto-generated audit issue (e.g., FLY-AUDIT weekly docs audit) needs to be closed — walked, or closed after Exec answers on what was not walked (see Example 5)
 
 ## Pre-Flight Checklist (VERIFY BEFORE STARTING)
 
@@ -71,7 +71,8 @@ For each checkbox, determine its status (the one convention; `close-issue` was m
 | Deferred to a follow-up issue | `[ ]` | `[ ] Item - *Deferred → #N: [reason]*` |
 | Not applicable / out of scope | `[ ]` | `[ ] Item - *N/A: [reason]*` |
 | Won't do | `[ ]` | `[ ] Item - *Won't do: [reason]*` |
-| Superseded (whole issue replaced or its window passed) | `[x]` | `[x] Item - *N/A:superseded*` (see Example 5) |
+| Superseded: the whole issue is replaced by another issue that carries the same work | `[x]` | `[x] Item - *N/A:superseded by #N*` |
+| A recurring audit box that was not walked (its window passed) | **stays `[ ]`** | `[ ] Item - *Not walked, owed: OWED[key]*`. A ticked box means the check ran or someone with the authority decided. Never tick to make an issue look done (see Example 5) |
 
 **Every unchecked box must have an explanation.** No unexplained unchecked boxes.
 
@@ -309,67 +310,29 @@ gh issue create --title "P0: Fix failing tests in feature X" --label blocker --b
 # 3. Report to PM
 ```
 
-### Example 5: Recurring auto-generated audit (close-as-superseded)
+### Example 5: Recurring auto-generated audit that was not fully walked
 
-Some issues are filed automatically each week or month by github-actions (e.g., FLY-AUDIT weekly docs audit). They land with 50–100 checklist items spanning many areas. **Typical outcome**: nobody runs all the items, the issue sits open with all-unchecked boxes, and the next week's audit lands while the previous one is still orphaned.
+Some issues are filed automatically each week or month by github-actions (e.g., FLY-AUDIT weekly docs audit). They land with 50 to 100 boxes across many areas, and a week can pass without every box being walked.
 
-The close-properly discipline still applies — and the natural close-reason for these is **superseded by the next scheduled audit**. Default cadence: close within ~7–14 days of creation, ideally before the next audit lands.
+**The rule: a ticked box means the check ran, or a person with the authority decided it. Never tick a box you did not walk.** Until 2026-12-29 this example told agents to close an unwalked audit with every box ticked `N/A:superseded`. That made a lapse look like a finished audit and hid skipped checks for weeks. Docs' homepage README review sat unwalked through several audits that way, and it surfaced only when the unchecked boxes were counted on a closed issue.
 
-```bash
-# 1. Verify the recurrence + find the successor (the next-week audit)
-gh issue list --label fly-audit --state all --limit 5
+What to do instead:
 
-# 2. Fetch current body
-gh issue view <id> --json body | python3 -c "
-import json, sys
-body = json.load(sys.stdin)['body']
+1. **Walk it.** Run the boxes and tick each with the evidence (Examples 1 to 3).
+2. **If boxes are left, the close waits for an answer.** Send Exec a decision-request that names each unchecked box, why it was not walked, and your proposal for it (do, drop, move to another role). Close after the reply. The audit workflow's own "Closing a partly done audit" section says the same.
+3. **Record each answer on the box.** Dropped by decision: `[x] Item - *N/A (xian, date): reason*`. Moved to another role: `[x] Item - *Moved to <role> (date): where it lives now*`. Carried: it stays `[ ]` with `*Not walked, owed: OWED[key]*` and the closing role's carry-forward holds the OWED row.
+4. **Don't backfill a window that has passed.** Walking an old week's boxes late is sunk cost. If the same box is in the next audit, say so on the box (`*Carried to #N*`) and leave it unchecked.
+5. **Description first, then comment, then close**, as always. Reason `not planned` is right only when the whole audit window is abandoned by that decision.
 
-banner = '''## ⚪ STATUS: Closed as superseded — <date>
+A box that is only a note (it has nothing to run) should not be a box. Fix the template so it is a plain bullet.
 
-This weekly audit was not completed at the time. Subsequent weekly audits #<next-id> (<date>) supersede this audit window.
-
-Per close-issue-properly skill discipline: marking all checklist items as N/A:superseded (boxes checked to signal addressed-via-supersession). Closing reason: not planned (window has passed; no retroactive value).
-
----
-
-'''
-
-new = banner + body.replace('- [ ]', '- [x] *N/A:superseded*')
-open('/tmp/issue-body.md', 'w').write(new)
-"
-
-# 3. Apply description update FIRST
-gh issue edit <id> --body-file /tmp/issue-body.md
-
-# 4. Closing comment
-cat > /tmp/comment.md <<'EOF'
-Closing as superseded per close-issue-properly skill.
-
-Subsequent audits cover this window:
-- #<next-id> (<title>) — closed <date>
-
-Description body updated with status banner + all N checkboxes marked
-`[x] *N/A:superseded*` (addressed-via-supersession). Closing via
-`--reason 'not planned'`.
-EOF
-python3 scripts/issue-say.py comment <id> --body-file /tmp/comment.md
-
-# 5. Close
-python3 scripts/issue-say.py close <id> --reason "not planned"
-```
-
-**Discipline notes**:
-
-- The body update **still happens first** — same Comment-Only-Close anti-pattern applies. A recurring audit closed with 95 unchecked boxes still looks orphan-forever.
-- **Don't backfill old audit content** — the items in the audit have already missed their window; running them retroactively is sunk-cost. Mark `N/A:superseded` rather than executing them out of cycle.
-- **Monday-morning sweep** (optional): a designated agent (Docs lane is natural) can close the previous week's audit before the new one auto-generates, so the recurring series never accumulates orphans. Today's issue and its successor both get processed cleanly.
-- If the audit **is** actively being completed (boxes individually checked with evidence), use Examples 1–3 instead — superseded close is for the no-work-was-done case.
-
-**May 17 evidence**: #1049 (FLY-AUDIT 2026-05-04) was sitting open with 95 unchecked boxes 13 days post-creation; #1076 (FLY-AUDIT 2026-05-11) had been closed similarly orphaned the prior week. This example codifies the close-as-superseded pattern to prevent both classes of orphan.
+**Evidence**: 2026-12-29, issue 2767 (the 12-21 weekly audit) closed with 17 boxes unchecked and unexplained. Counting them led to xian's per-box answers the same day. Earlier audits (2571, 2686) had been closed with the README line ticked N/A, not walked.
 
 ---
 
 ## Changelog
+
+- **v1.5** (2026-12-29): Closed a loophole in Example 5 and the checkbox table. They told agents to tick every box `N/A:superseded` on an unwalked recurring audit, which made lapses look like completed audits. A ticked box now means walked or decided. An unwalked audit's close waits for Exec's reply on each box, and carried boxes stay unchecked with an OWED row. Raised by xian, 12-29, after the 2767 count showed the README review unwalked across audits.
 
 - **v1.3** (2026-10-12): Merged `close-issue` (v1.0, the generalized copy) into this skill on xian's D-D "yes" (R6 defect C17, relayed by Exec 10-12). Brought over its checkbox-status table (Won't do, Verified-another-way, Deferred → #N), the ⚫ CLOSED banner for superseded/won't-fix issues, the parent-epic step and its trigger phrases. Removed the Beads (`bd`, `bd-safe`, `bd sync`) steps: Beads isn't installed on Amber and GitHub is the tracker (CIO ruling 2026-10-05). `close-issue` deleted; its references now point here.
 - **v1.2** (2026-05-17): Added Example 5 (Recurring auto-generated audit — close-as-superseded). Codifies the close-as-superseded pattern for FLY-AUDIT-style recurring issues so they don't accumulate as orphans with 95 unchecked boxes. May 17 trigger: #1049 sat 13 days post-creation; #1076 was previously closed with all-unchecked. Optional Monday-morning sweep noted as preventive practice.
