@@ -42,7 +42,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - A served read row names an input that reaches the code on the served road.
   - A product condition can ride a reviewer's gap: say so in the acceptance.
   - Re-run the snapshot if the map comes back unchanged.
-- **Marks owed when each closes:** 2900, 2902, 2901, 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+- **Marks owed when each closes:** 2904, 2905, 2906, 2903, 2900, 2902, 2901, 2894, 2897, 2891, 2883, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.
@@ -59,4 +59,4 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - Read the pins and rulings an earlier issue set before ruling a scope form.
   - A mail id goes into a plan row only from the send output.
   - In zsh, split field pairs with `${pair%%:*}` / `${pair##*:}`.
-- **1735 plan for xian** (key: 1735-page-rec; Filed 2026-12-29): FINAL, sent to Exec 01MB299ZSV. It recommends option 2, bar first. Waits on xian's choice through Exec. The use counts follow after 2891 is served (asked 01MB27XCYP); fold them into the plan when they arrive. If xian picks option 2, file and place the S1c (bar and harness), S1a, S1b and S2 issues.
+- **1735** (key: 1735-page-rec; Filed 2026-12-29): xian chose option 2 at 18:36 (01MB2CXHST). Recorded on the issue, the plan and the plan row. Children in order: 2902, 2904, 2905, 2906, 2903. The confidence exploration is 2907 (Dot Releases). No paid run without xian's word on Lead's price. The use counts are still to follow after 2891 (01MB27XCYP); fold them in as a note when they arrive.
