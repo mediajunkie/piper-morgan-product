@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 10:12 PST",
+ "as_of": "2026-12-30 10:21 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -33,6 +33,79 @@
    },
    "effort": "click",
    "rank": 1
+  },
+  {
+   "id": "pm-2591-mobile-in-1-0",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "PPM",
+   "type": "pick",
+   "essence": "How much of the new mobile design does 1.0 need?",
+   "hover": "One click. The public beta isn't affected by any choice.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "It tells CXO where to cut the mobile proposal, due Fri 01-08"
+   },
+   "briefing": "On 12-19 you made 'mobile and tablet' one of the nine conditions for 1.0. Today you asked for a proper mobile design process with no rush. Those two pull against each other, so PPM asks which way to go. The public beta doesn't depend on this.\n\n1. The whole redesign: 1.0 waits until every page meets the new bar, so 1.0 comes later.\n2. The first screens only: 1.0 needs your agreement to the new process, plus sign-in, create account and chat rebuilt to it. Settings and the admin pages follow after 1.0.\n3. None of it: 1.0 ships for the desktop first, with phones as they are today.\n4. Decide after you've seen CXO's outline, due Mon 01-04.\n\nPPM recommends 2, and Exec agrees. Someone you invite may well open the link on a phone, so those three screens matter most.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2591",
+   "ctxlabel": "Issue 2591 (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "1. The whole redesign"
+     },
+     {
+      "label": "2. The first screens only",
+      "rec": true
+     },
+     {
+      "label": "3. None of it"
+     },
+     {
+      "label": "4. After CXO's outline"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 2
+  },
+  {
+   "id": "pm-session-secret-length",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "write",
+   "essence": "How long is each server's session secret?",
+   "hover": "Two pastes in your own terminal. Each prints only a number.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "HOST needs it to settle whether the secrets can stay; no date"
+   },
+   "briefing": "This morning's paste included the first six characters of each server's session secret, so they're now in a private transcript on Amber. HOST says both secrets can stay as they are if they're long, and needs only their lengths to be sure. In a terminal on Amber, run these two lines one at a time. Each prints one number. Beta: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"' Staging: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"' If a number is under 33, HOST looks again and tells you what to do.",
+   "brief": "This morning's paste included the first six characters of each server's session secret, so they're now in a private transcript on Amber. HOST says both secrets can stay as they are if they're long, and needs only their lengths to be sure.",
+   "steps": [
+    {
+     "text": "In your own terminal on Amber, run this for beta. It prints one number:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"'"
+    },
+    {
+     "text": "Then this for staging:",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv JWT_SECRET_KEY | wc -c\"'"
+    },
+    {
+     "text": "Send the two numbers."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/services/auth/jwt_service.py",
+   "ctxlabel": "The code that reads the secret",
+   "ask": {
+    "prompt": "Beta, then staging",
+    "placeholder": "beta number, staging number"
+   },
+   "effort": "minutes",
+   "rank": 3
   },
   {
    "id": "pm-2591-device-read",
@@ -74,7 +147,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 2
+   "rank": 4
   },
   {
    "id": "pm-2577-rollback-token",
@@ -111,7 +184,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 3
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -133,7 +206,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 6
   },
   {
    "id": "pm-invitation-sent",
@@ -155,7 +228,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 7
   },
   {
    "id": "pm-2439-write",
@@ -177,7 +250,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 6
+   "rank": 8
   },
   {
    "id": "pm-openai-sitting",
@@ -199,7 +272,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 7
+   "rank": 9
   },
   {
    "id": "pm-2468-sitting",
@@ -221,7 +294,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 8
+   "rank": 10
   },
   {
    "id": "pm-2703-hand-counts",
@@ -250,7 +323,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 9
+   "rank": 11
   },
   {
    "id": "pm-posture-paper",
@@ -272,7 +345,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 12
   },
   {
    "id": "pm-seat-test-key",
@@ -313,7 +386,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 11
+   "rank": 13
   }
  ]
 }
