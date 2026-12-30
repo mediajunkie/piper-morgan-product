@@ -5,6 +5,18 @@
 {# hover + drag/drop overlay fallbacks) is the per-page CSS-tokenization follow-on #}
 {# (CXO), out of scope here. #}
 
+{# Issue 2914 (CXO's words, 12-30). The empty state is drawn in two places, by the server #}
+{# below and by renderFiles() when the list comes back empty: both use this one line. #}
+{# It says only what a person can do on hosted beta today. "connect Notion" returns with #}
+{# the change that serves issue 2238; nothing keeps pasted chat text for a later chat. #}
+{# Both lines are also written into a script template literal below (Arch, 12-30): new #}
+{# words must hold no backtick, no dollar-brace and no quote, or that script breaks. #}
+{% set documents_empty_message = "Upload a document here, then ask me about it in chat, for example to summarize it." %}
+{# How much of a long document is read: PIECE_CHARS (12,000 characters) for a question, #}
+{# MAX_PIECES_READ (8 pieces) for a summary. A test holds these words to those two numbers. #}
+{# The line comes off, or changes, in the change that serves issue 2534's question half. #}
+{% set documents_reading_note = "When you ask a question about a document, I read about its first four pages. For a summary, I read about the first thirty." %}
+
 {% block page_title %}Documents - Piper Morgan{% endblock %}
 
 {% block head_extra %}
@@ -32,6 +44,12 @@
     .page-header h1 {
       color: var(--color-text-primary);
       margin: 0;
+    }
+    /* Issue 2914: one quiet line under the header's upload button, always shown. */
+    .documents-reading-note {
+      margin: calc(-1 * var(--space-sm)) 0 var(--space-lg);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
     }
     .create-resource-btn {
       background: var(--color-primary);
@@ -295,6 +313,7 @@
         + Add a document
       </button>
     </div>
+    <p id="documents-reading-note" class="documents-reading-note">{{ documents_reading_note }}</p>
 
     <!-- #313 G64: file search + type filter (client-side over the loaded list) -->
     <div class="file-filters">
@@ -317,7 +336,7 @@
     <div id="files-container" class="files-grid">
       {% set icon = '📄' %}
       {% set title = 'No documents yet.' %}
-      {% set message = "You can upload documents, connect Notion, or just paste content into our chat—I'll remember it for later." %}
+      {% set message = documents_empty_message %}
       {% include 'components/empty-state.html' %}
     </div>
   </div>
@@ -387,7 +406,7 @@
           <div class="empty-state" role="status" aria-label="Empty state">
             <div class="empty-state-icon" aria-hidden="true">📄</div>
             <h2 class="empty-state-title">No documents yet.</h2>
-            <p class="empty-state-message">You can upload documents, connect Notion, or just paste content into our chat—I'll remember it for later.</p>
+            <p class="empty-state-message">{{ documents_empty_message }}</p>
           </div>
         `;
         return;
