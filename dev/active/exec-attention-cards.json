@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-29 14:52 PST",
+ "as_of": "2026-12-29 16:21 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -193,36 +193,6 @@
    "rank": 6
   },
   {
-   "id": "pm-audit-notes-boxes",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Docs",
-   "type": "pick",
-   "essence": "Trim the weekly docs audit: drop or move 11 checklist lines? (2767)",
-   "hover": "Six are notes with a checkbox on them. Docs has asked twice.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Waiting since Fri 12-25; Docs asked again Mon 12-28"
-   },
-   "briefing": "The 12-21 weekly docs audit was closed with 17 boxes unticked, and Docs may not drop a check without your word. Docs ticked all 17 on this week's audit (Mon 12-28), so nothing is left over to run. Six of them are real checks of the pmorgan.tech homepage, and they stay in the audit.\n\nThe question is whether the other 11 should be there every week:\n- Six are plain notes, such as 'backlog.md is deprecated'. The sentence stays and the checkbox goes.\n- Four are catalog work that suits CIO better: looking for new patterns, looking for methodology improvements, reviewing the multi-agent templates, and judging which ideas are our own. They move to CIO's list; CIO has said yes. You'd still decide any claim that an idea is ours.\n- One checks a folder of old session-log templates marked obsolete. It goes.\n\nExec recommends 'Trim it'. Docs then makes the change after HOST and Arch review it. With 'Keep all 11', Docs runs every line each week.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2767",
-   "ctxlabel": "Issue 2767, the 12-21 audit (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "Trim it",
-      "rec": true
-     },
-     {
-      "label": "Keep all 11"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 7
-  },
-  {
    "id": "pm-2572-usage-look",
    "project": "Piper",
    "poc": "Exec",
@@ -243,7 +213,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 7
   },
   {
    "id": "pm-2683-chat-turn",
@@ -266,7 +236,7 @@
     "placeholder": "\u2026"
    },
    "effort": "minutes",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "pm-session-secret-check",
@@ -303,7 +273,7 @@
     "placeholder": "no match, no match"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "pm-staging-oauth-cleanup",
@@ -338,7 +308,7 @@
     "done": "Both edits saved"
    },
    "effort": "minutes",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "pm-2473-looks-2",
@@ -361,7 +331,7 @@
     "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
    },
    "effort": "minutes",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "pm-2577-rollback-token",
@@ -398,7 +368,7 @@
    },
    "effort": "minutes",
    "sprint": 5,
-   "rank": 13
+   "rank": 12
   },
   {
    "id": "pm-vision-talk",
@@ -420,7 +390,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 14
+   "rank": 13
   },
   {
    "id": "pm-invitation-sent",
@@ -442,7 +412,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 15
+   "rank": 14
   },
   {
    "id": "pm-2439-write",
@@ -464,7 +434,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 16
+   "rank": 15
   },
   {
    "id": "pm-openai-sitting",
@@ -486,7 +456,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 17
+   "rank": 16
   },
   {
    "id": "pm-2468-sitting",
@@ -508,7 +478,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 18
+   "rank": 17
   },
   {
    "id": "pm-2703-hand-counts",
@@ -537,7 +507,7 @@
     ]
    },
    "effort": "sitting",
-   "rank": 19
+   "rank": 18
   },
   {
    "id": "pm-posture-paper",
@@ -559,7 +529,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 20
+   "rank": 19
   },
   {
    "id": "pm-seat-test-key",
@@ -600,7 +570,7 @@
     "done": "All three saved and validated"
    },
    "effort": "sitting",
-   "rank": 21
+   "rank": 20
   }
  ]
 }
