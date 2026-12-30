@@ -74,7 +74,7 @@ Each chapter answers three questions: what you can ask or click, what you get ba
 
 `docs/BETA_FEATURE_GUIDE.md` says in its own banner that it describes the April build and may be behind. It also describes a command-line preferences step that hosted users can't reach. The new guide doesn't build on it.
 
-Docs' ruling (01MB3TDJRN): the new guide replaces it. When the first edition is published, Docs retires the old file with a short pointer, the same way `docs/user-guide.md` was retired, and repoints its live links (`docs/user-guide.md` and the release runbook). Until then it stays, with its banner. 2897, which covers small fixes to the beta guides, stays PPM's.
+Docs' ruling (01MB3TF3AK): the new guide replaces it. When the first edition is live, `docs/BETA_FEATURE_GUIDE.md` keeps a one-line pointer, and Docs moves its body to `docs/public/user-guides/legacy-user-guides/` and repoints `docs/user-guide.md` and the release runbook. Until then it stays, with its banner. 2897, which covers small fixes to the beta guides, stays PPM's.
 
 ## Where the words live (Docs' suggestion, adopted)
 
@@ -84,11 +84,12 @@ Docs' ruling (01MB3TDJRN): the new guide replaces it. When the first edition is 
 
 ## Keeping it current
 
-- **Every Monday, in Docs' audit:** Docs compares each page's "checked on" date with what has been promoted since, and sends Comms the pages a change touches. Docs doesn't rewrite the words.
 - **Once per sprint,** in the week the sprint closes, Comms re-runs every ledger line. Comms runs the lines it can check itself, and Web runs the screenshot and on-screen ones. A line that no longer holds gets fixed, or it moves to "doesn't work yet".
 - **On a promotion** that changes something a person sees, the promotion notes carry one line: "guide: <chapter>". Comms then re-checks that chapter within a day.
 - PPM's "What changed" list (2439) feeds the same check once it is served.
 - A new area joins only when PPM says it works and the beta check passes.
+- Docs' part is publishing, the archive and the docs index. Docs runs no second check (01MB3TF3AK).
+- `docs/known-limits.md` is a draft list of today's limits in Piper's words. CXO read its wording, but it was never checked on a served build. Use it as a list of things to check, not as fact.
 
 ## Timing
 
