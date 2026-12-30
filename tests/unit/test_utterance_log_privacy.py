@@ -168,9 +168,9 @@ class TestSourceSweep:
         )  # stdlib logger: the digest rides the message
 
     def test_search_queries_are_fingerprinted(self):
-        assert 'utterance_fields(query, key="query")' in self._read(
-            "services/intent_service/document_handlers.py"
-        )
+        # Issue 2819: the document search handler, whose one log line this also
+        # checked, was deleted with its route; its file no longer logs a query at all.
+        assert "query=query" not in self._read("services/intent_service/document_handlers.py")
         notion = self._read("services/domain/notion_domain_service.py")
         assert "query=query" not in notion
         assert notion.count('_utterance_fields(query, key="query")') == 3
