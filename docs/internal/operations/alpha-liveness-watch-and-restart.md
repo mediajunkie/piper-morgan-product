@@ -39,6 +39,11 @@ Two gaps came from that:
   settings decide who gets it) and one reused issue, "Alpha health watch: failing", assigned to the repo
   owner. The issue sends mail through a second channel and is visible on the repo whatever the mail
   does.
+- **xian's mail filter keys on the phrase "Alpha Health Watch"** (found by the 12-30 forced-failure drill:
+  both emails arrived but a filter kept them out of the inbox, and xian added an exception on that phrase,
+  which is in both subjects: the workflow's name and the issue's title). **Do not rename the workflow or
+  the issue title without telling Exec first**, or the alerts skip the inbox again. The title keeps
+  "Alpha" for that reason, even though the watch probes beta.
 - **Its acceptance test is the reader, not the probe.** A forced-failure dispatch has to produce the
   email and the issue comment.
 
