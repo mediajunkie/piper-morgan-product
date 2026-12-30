@@ -364,3 +364,23 @@ The gates read the tree on disk, as the smoke does: an untracked file under `scr
 - The staging digest step now names which case refused it (`254cd25cf5`): no started machine (with the states it saw), a missing digest, machines that disagree, flyctl printing nothing, output that is not JSON, or JSON of the wrong shape. It fails closed in every case.
 
 **What happened on 2026-12-21, before the fix:** run 50963460092 failed at the digest read and changed nothing. The failed dispatch counted as a red `Fly deploy`, the precheck read NOT READY on that line, and the pre-push stop refused a ready code landing. A push under `dev/`, `mailboxes/` or `tests/` starts no deploy run (ignored paths in `fly-deploy.yml`), so it cleared nothing. The red cleared when a docs push (this entry's first version) started a staging deploy that went green. The second dispatch, run 50971402850, succeeded.
+
+## A commit that rests on xian's word cites a ruling ID: `Ruling: <id>` (CIO, 2026-12-30, from Exec's note of that afternoon)
+
+**When:** you push a change to a path outside the public-push check's routine list. In this repo that is mainly `alembic/**`, `VERSION`, `pyproject.toml`, `CLAUDE.md`, `README.md`, `.gitignore`, `.dockerignore`, `ops/**` and `docs/operations/**`. CI, hooks and the other guard paths are not in this group: they pass on the `Arch-Review:` and `Custody-Read:` trailers already in use.
+
+**Today the check only warns.** A blocking version is being reviewed (HOST and Arch read it; xian is told before it blocks). When it blocks, it accepts only a ruling ID that exists in the rulings log.
+
+**When xian says yes to such a change:**
+
+1. Before the push, send Exec xian's exact words, with when and where he said them. If Exec heard them, Exec already has them.
+2. Exec mails Janus, who records the ruling and sends back an ID.
+3. The commit message carries `Ruling: <that ID>`. One ID covers every commit in a release.
+
+**IDs that exist (2026-12-30):** `R-2026-12-07-a` covers three named migrations only. `R-2026-12-29-a` covers the `personality_profiles` drop only. Neither covers a new migration: a new one needs its own ID, so tell Exec early.
+
+**Not settled yet:** edits on those paths that need no word from xian, such as a README fix or a `docs/operations` page. HOST has asked that they pass on `Arch-Review:` or `Custody-Read:`, like guard paths; Exec has asked Janus. Until the check blocks they go ahead as now, with a warning.
+
+**Weakness to know:** the check tests that the ID exists, not that it covers your commit. Citing an ID for something it does not cover is a false claim. HOST has asked that the daily report show which ruling each push cited, so a stretched one is visible.
+
+**`ops/code-push-hold.md`:** stays out of the blocking list until the gate can tell an added line (anyone may raise a hold) from a removed or changed one (needs HOST's `Custody-Read:`).
