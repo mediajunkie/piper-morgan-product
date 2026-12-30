@@ -922,7 +922,8 @@ class SlackResponseHandler:
 
           - sender HAS a stored anthropic key → ``expand_llm_key_binding``
             widens it with their stored openai key too, if any — the exact
-            call ``/api/v1/intent`` and ``/api/v1/documents/*`` make (#1819).
+            call ``/api/v1/intent`` makes (#1819; the ``/api/v1/documents`` routes
+            that made it too were deleted by issue 2819).
           - sender has NO anthropic key → fetch their stored openai key
             directly. ``expand_llm_key_binding`` cannot do this: it REQUIRES a
             resolved Anthropic key (and raises on an empty one since #1812

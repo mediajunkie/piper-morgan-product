@@ -1386,10 +1386,11 @@ async def run_summarize_document_workflow(
     guidance doc), the file-reference resolver lost its only live caller when
     main.py was gutted (2025-10-01), and #1187 closed with its `document` branch
     deferred and untracked. This entry is the repair PM ruled on 2026-08-15:
-    chat reaches the SAME code path the working REST endpoint uses —
-    `document_handlers.handle_summarize_document` (the function
-    `POST /api/v1/documents/{file_id}/summarize` calls at
-    web/api/routes/documents.py:198) — no parallel summarize implementation.
+    chat reaches the SAME code path the REST endpoint used —
+    `document_handlers.handle_summarize_document` — no parallel summarize
+    implementation. (That endpoint, `POST /api/v1/documents/{file_id}/summarize`,
+    lost its only page caller and was deleted by issue 2819; chat is now this
+    function's caller.)
 
     Resolution: the orphaned-but-intact `FileResolver` (un-orphaned here; its
     repository has been owner-scoped since #1312 — the `session_id` parameter
