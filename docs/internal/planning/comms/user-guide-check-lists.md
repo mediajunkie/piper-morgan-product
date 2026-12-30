@@ -48,7 +48,7 @@ Comms, 2026-12-30. These lists are for Web's beta reads (Web 01MB3TS1N1 asked fo
 
 | # | Do | Expected (unchecked) | Shot |
 |---|---|---|---|
-| 4.1 | The Files page, empty | Today it offers "Connect Notion" and "I'll remember it". CXO's replacement line, if 2914 has been served: "Upload a document here, then ask me about it in chat, for example to summarize it." Quote what shows. | no |
+| 4.1 | The Documents page (address /files), empty | Today it offers "Connect Notion" and "I'll remember it". CXO's replacement line, if 2914 has been served: "Upload a document here, then ask me about it in chat, for example to summarize it." Quote what shows. | no |
 | 4.2 | Upload a short test document (made up, no real data) | It shows in the list | **yes**, the list with one test file |
 | 4.3 | "Summarize <that document>" in chat | A summary | no |
 | 4.4 | A question about the document's content | An answer. Quote any "I read only the first part" line. | no |

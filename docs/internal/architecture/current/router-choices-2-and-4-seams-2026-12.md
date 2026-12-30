@@ -3,7 +3,7 @@
 Arch, 2026-12-24, on xian's yes to build and test both (Exec mail 01MAN0MW1S, decisions.log). This note says where each new AI call sits in the code, what it is given, what it returns, and what happens when it fails. HOST writes the custody read from it. CXO sets each bar before its run. A yes to build and test is not a yes to serve: a result that passes comes back through Exec before beta.
 
 **Order: choice 2 first, then choice 4.**
-- Choice 2 has one call site, and a test set already exists: the real answers from the two earlier tries (36 and 42).
+- Choice 2 has one call site, and a test set already exists: the task answers from the two earlier tries. *(Corrected 2026-12-30, Arch: 36 and 42 were call counts, not answers. The tries used 6 and then 7 cohort-written task phrasings, each repeated 6 times: `call the dentist`, `mom's birthday`, `buy milk`, `review the beta notes`, `the quarterly report`, `to send the invoice`, plus CXO's re-ask row on 12-23. Listed in Lead's logs, 2026-12-22 and 2026-12-23. No line came from a person's account.)*
 - On a turn that is an answer, it costs no more than today: the new call replaces the router call.
 - Choice 4 needs its own test set of dated requests and adds a call to every to-do it reads, so it goes second.
 
@@ -41,7 +41,7 @@ Not the list of abilities, no earlier messages, not the person's first message (
 **Stores and logs.** Nothing new is stored. No log line carries the message, the question or the reply.
 
 **What the test measures** (CXO sets the bar before the run):
-1. The real answers from the two earlier tries: how many are read as ANSWER.
+1. The task answers from the two earlier tries (7 distinct phrasings, widened before the run; see the correction above): how many are read as ANSWER.
 2. A set of commands said while the question waits: how many are read as ANSWER. This is the serious error, because it would make a command the reminder's text. It needs its own bar, stricter than the first.
 3. How many come back BOTH, to decide whether BOTH earns behaviour.
 4. Time per call.

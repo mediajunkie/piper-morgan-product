@@ -1,6 +1,13 @@
 # Using Piper Morgan: plan for a simple guide (proposal)
 
-Comms, 2026-12-30. Asked by xian through Exec (mail 01MB3T799N, 12-30). Status: **proposal for xian to read**. Nothing is written or published yet.
+Comms, 2026-12-30. Asked by xian through Exec (mail 01MB3T799N, 12-30).
+
+**Status: agreed (xian 12-30, Exec 01MB3VHZ1P).**
+- It lives on pipermorgan.ai, linked from the app later.
+- Voice: plain English, matter-of-fact, at a high-school reading level, in the product's voice. Short sentences, everyday words, no product or AI jargon, nothing that sells.
+- Each chapter goes to CXO with a reading-level score, as a guide and not a gate (`guide-drafts/score.py`).
+- First edition to xian Wed 01-13, with one suggestion for the site address and menu place (Web and CXO).
+- Draft chapters are in `guide-drafts/`, unchecked until Web's reads.
 
 ## What xian settled (12-30, quoted in Exec's mail)
 
@@ -41,7 +48,7 @@ Each chapter answers three questions: what you can ask or click, what you get ba
 3. **Projects.**
    - Covers: the Projects page, a project's own page, naming a project in a request ("Show me the todos in the Launch project", served per Ship 075).
 4. **Documents.**
-   - Covers: the Files page, adding a document, asking Piper about it.
+   - Covers: the Documents page (address /files), adding a document, asking Piper about it.
    - The current note is `docs/public/user-guides/features/document-memory.md`, last edited 12-12. It is a starting point only: the chapter is written from what beta serves the week it is written.
 5. **GitHub.**
    - Covers: connecting it in Settings, and what you can ask (create an issue, and anything else the check confirms).

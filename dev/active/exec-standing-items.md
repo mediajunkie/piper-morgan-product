@@ -14,3 +14,4 @@ A row with no blocker and a `Filed` date 21 or more days old gets flagged, which
 | 186 | 2468 (owner:exec): the Claude connector check before GitHub connects; xian's sitting with PZ. | 2026-12-14 | Blocked on: xian picking a time (rollup card). |
 | 187 | 2473 (owner:exec): two Google Cloud projects. Alpha stays home (xian 12-21). A second card of read-only looks is on the rollup; relay the answer to Lead. | 2026-12-14 | Blocked on: xian (rollup card). |
 | 188 | 2506 (owner:exec): OpenAI router stopgap, only on xian's yes to "a beta account is on OpenAI" (Lead 01M90NZTYS). | 2026-12-14 | Blocked on: the OpenAI sitting with xian. |
+| 189 | 2917 (owner:exec): the seats' local permission files; xian's modes-only listing first, then HOST. | 2026-12-30 | Blocked on: xian (card `pm-2611-seat-modes`). |
