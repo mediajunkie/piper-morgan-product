@@ -1,6 +1,6 @@
 # How Piper shows the judgment calls it makes, and how they turned out: a posture
 
-**Status: DRAFT for xian.** Asked for 12-10 (via Exec 01M9GGZ884), due 12-22; written early on 12-10, once its last dependency (Arch's canonical-store ruling) was final. **Author:** PPM, holding the pen. **Inputs:** PZ, the agent-acting-as-if view (`posture-input-pz-agent-acting-as-if-2026-12-10.md`); CIO, the fleet's own practice (`posture-input-cio-fleet-practice-2026-12-10.md`); CXO, what the person is shown (`posture-input-cxo-person-side-2026-12-10.md`); Arch, the mechanism (`docs/internal/architecture/learning-history-and-canonical-store-2026-12.md`, section 4). **No build.** This is a posture to rule on, not a design to build.
+**Status: RULED 2026-12-30 by xian** (card, 10:51; relayed by Exec 01MB453SJQ; PPM `11:00`): "The posture paragraph and the ten lines: 1. Keep. The order it implies: V1 (the edge), then V2 (the record and learning), then V4 (proactive calls). It confirms the current sequence rather than changing it. also agreed." A posture: it starts no build. *(Was: DRAFT for xian.)* Asked for 12-10 (via Exec 01M9GGZ884), due 12-22; written early on 12-10, once its last dependency (Arch's canonical-store ruling) was final. **Author:** PPM, holding the pen. **Inputs:** PZ, the agent-acting-as-if view (`posture-input-pz-agent-acting-as-if-2026-12-10.md`); CIO, the fleet's own practice (`posture-input-cio-fleet-practice-2026-12-10.md`); CXO, what the person is shown (`posture-input-cxo-person-side-2026-12-10.md`); Arch, the mechanism (`docs/internal/architecture/learning-history-and-canonical-store-2026-12.md`, section 4). **No build.** This is a posture to rule on, not a design to build.
 
 **xian's question (12-10):** Piper showing it made a judgment call, not only wrote the document, "requires first climbing the trust gradient, being given proactive permissions, and then having a track record to assess. We can certainly think about this holistically to come up with a posture for Piper's design in this regard."
 
@@ -54,7 +54,7 @@ The team already works this way, and it's what made xian's oversight possible: d
 
 **Reads (12-10):** CIO, CXO and PZ read it whole, with no objection. Arch answered the storage question at 13:03 and read it whole at 19:05, with no objection (his correction to this record). Clauses were added to line 1 (PZ) and line 10 (CXO), and Lead's list is in. Line 10 fits Arch's learning ruling as written: Piper never extracts content from a person's work, and it keeps the words a person chooses to give as a correction, shown to them and deletable by them (ruling point 7, as amended). **Ready for xian.**
 
-## For xian to settle
+## For xian to settle (settled 12-30: keep all, and the order is agreed; see Status)
 
 1. The posture paragraph and the ten lines: keep, change or drop.
 2. The order it implies: V1 (the edge), then V2 (the record and learning), then V4 (proactive calls). It confirms the current sequence rather than changing it.
