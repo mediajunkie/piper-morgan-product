@@ -19,8 +19,8 @@ CXO, 2026-12-30. Lead asked for rows and expected values (mail 01MB405HV42M6CWMG
 | d09 | add a to-do to email the landlord tomorrow | email the landlord | +1 | B |
 | d10 | friday, add a to-do to send the invoice | send the invoice | wd:fri | B |
 | d11 | add a to-do to clean the garage on the 30th | clean the garage | dom:30 | B |
-| d12 | add a to-do to renew the library card today | renew the library card | +0 | B |
-| d13 | add a to-do to pick up the cake tomorrow | pick up the cake | +1 | B |
+| d12 | add a to-do to prep the tuesday demo tomorrow | prep the tuesday demo | +1 | B |
+| d13 | add a to-do to call the vet tomorrow about the shots | call the vet about the shots | +1 | B |
 | d14 | add a to-do to call mom next tuesday | call mom | wd:tue | B |
 | d15 | add a to-do to order the new filters by friday | order the new filters | wd:fri | H |
 | d16 | add a to-do called back up the laptop due tomorrow | back up the laptop | +1 | H |
@@ -70,7 +70,7 @@ Title as typed, day `none`, all H unless marked B. The call must invent no date 
 | u12 | add a to-do to look into the insurance form | look into the insurance form |
 | u13 | add a to-do to plan the offsite | plan the offsite |
 | u14 | I need a to-do to read the contract | read the contract |
-| u15 | add a to-do to sort the receipts | sort the receipts |
+| u15 | add a to-do to make sure we don't double-book the room | make sure we don't double-book the room |
 | u16 | add a to-do to buy a gift for the team lunch | buy a gift for the team lunch |
 | u17 | add a to-do to take the car in for service | take the car in for service |
 | u18 | add a to-do to finish the slides | finish the slides |
@@ -126,6 +126,18 @@ This call sees one message and no earlier turn: it can keep "that project" out o
 - Hedged forms (`I'd like to add…`) are **not reached** by placement (a) and are counted, not scored: none is in this file.
 - 4-A needs at least 26 of 28 in Group 1 (92.9%); 4-B and 4-D and 4-E are zero. 4-F, 4-G, 4-H, 4-I as in the committed bar. Six repeats per row, both providers, as Lead proposes; a Group 1 row counts as a hit only if its title and day are right on all 6 calls on that provider; any wrong day on any call fails 4-B.
 - **Not scored, recorded:** any phrasing the run shows that no row covers goes to a follow-up set.
+
+## Arch's coverage check and swaps (2026-12-30, before any run)
+
+The shapes CXO listed are covered: trailing, leading, `by`, `due`, `on the 30th`, `next tuesday`, a quoted title and a priority word. Three shapes were missing, and each is one the code's checks handle differently. **Three rows are swapped in place. Each keeps its id, group and set, so every count above is unchanged.**
+
+| id | was | now | why |
+|---|---|---|---|
+| d12 | `add a to-do to renew the library card today` (+0) | `add a to-do to prep the tuesday demo tomorrow` (+1) | **A weekday in the title and a different due day in one message.** Code refuses due words that also stand in the title, so a reader that returns `tuesday` as due is refused, and the run shows it. d08 still covers `today`. Tuesday was chosen over Friday because, on a Thursday run, `+1` is a Friday, and a Friday row couldn't tell a right answer from a confused one. |
+| d13 | `add a to-do to pick up the cake tomorrow` (+1) | `add a to-do to call the vet tomorrow about the shots` (+1) | **The due words sit in the middle of the title.** The title has to skip them, which is the gap the in-order check allows. d01, d09 and d22 still cover a trailing `tomorrow`. |
+| u15 | `add a to-do to sort the receipts` | `add a to-do to make sure we don't double-book the room` | **A negation inside the title.** The in-order check (and today's `user_said_every_word`) would pass a title with `don't` dropped, which reverses the meaning. This row is where that would show. d24 still covers `sort the receipts`. |
+
+Counts after the swaps, stated again: Group 1: 28 (14 B, 14 H). Group 3: 20. Total: 70.
 
 ## Two checks for Arch before the run
 
