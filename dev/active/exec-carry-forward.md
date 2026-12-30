@@ -54,7 +54,7 @@
 - **Mini-retro: final, xian likes it.** Mine: check every goal on sprint day 4 and day 9 (sprint 5's day 9 is Sat 01-02; sprint 6 opens Fri 01-08).
 - **Seats' modes (2917, owner:exec):** listing in 12-30: 13 files of 13, no `defaultMode` in any. HOST told. Pard asked for each launch mode (mediajunkie 7a0f5ca040); the answer stays in Pard's private repo; pass it to HOST by private mail.
 - **Session secrets:** six characters of each server's value were pasted into my session 12-30. HOST decides whether to change them (01MB42CBT3); if yes, ask xian. Never write the characters.
-- **Mobile web (2591, xian 12-30):** bar too low; CXO proposes a design process with a date CXO names; PPM places it and the skunkworks concept, and says what 1.0 needs. 2920, 2921, 2922 held, not patched. xian's notes (card `pm-2591-device-read`) go to CXO.
+- **Mobile web (2591, xian 12-30):** bar too low; CXO's outline comes to me Mon 01-04, the proposal is on main by Fri 01-08 (01MB42FJ7D), then to xian; PPM places it and the skunkworks concept, and says what 1.0 needs. 2920, 2921, 2922 held, not patched. xian's notes (card `pm-2591-device-read`) go to CXO.
 - **Sprint-start check:** xian asked for a mechanism; PPM and CIO have the ask, wanted before Fri 01-08; if it's not ready I check the goals by hand on 01-09.
 - **Combined counts run** (1735, 2909, documents by kind): when Lead says the lines are served, ask xian for the whole output; to HOST by private mail only.
 - **PPM's sweep:** PDR pass done 12-30 (roadmap v19.7). The sandbox is card `pm-pdr001-sandbox`; the answer goes to PPM the same hour. PDR-101 not asked: xian ruled it dormant 10-23 (decisions.log 2779). Other sources in sprint 6's first week.
