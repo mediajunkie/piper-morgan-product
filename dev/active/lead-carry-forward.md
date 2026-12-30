@@ -2,7 +2,7 @@
 
 Rewritten 21:00 PST 2026-12-29. The session log is the record: dev/2026/12/29/2026-12-29-0646-lead-code-log.md. Standing items: dev/active/lead-standing-items.md (rows keyed 2891, 2819, 2902, 2894 are current as of this rewrite).
 
-## Do first, in this order (rewritten 07:50 PST 2026-12-30)
+## Do first, in this order (rewritten 2026-12-30 in the morning; time corrected at 07:36 PST: I had typed a time, not read it)
 
 1. **Promote 2819, 2902 and 2909 (a)**, all on main since this morning (884fb00f34, 42a539d95d, 99a4d2c05d). Gate: main's Tests green on the tip; Arch's and HOST's landing-check comments on each of the three issues read whole and their URLs logged (trial rule); `scripts/promote_precheck.sh` READY read whole; inbox; dispatch in its own call; tell HOST. No migration in it. Then Web's rows: 2819 (a document ask in chat still answers), 2902 (CXO's list, in the 2902 standing row), 2909 row 7 ("explain more please", nothing clicked, no card). None writes outside Piper.
 2. **2909 (b)** on `lead/2909b` in lead-2696 (local only): fix the new pin file's seed (the `upm` store's item format), run the files that name the cut code, whole tree with the bar set first, then Arch's review and HOST's read. The standing row lists what to name for Arch and not cut.
