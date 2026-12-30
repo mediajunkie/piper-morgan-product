@@ -27,7 +27,7 @@ Tiers and lanes: `docs/briefing/ROSTER.md`.
 
 Session log: `dev/YYYY/MM/DD/YYYY-MM-DD-HHMM-{slug}-log.md`. All dates, times and filenames are Pacific time: run `TZ=America/Los_Angeles date` and never guess a timestamp. It is the only durable log (a cycle log in `dev/active/` is optional scratch). One log per role per day; record the model in its header. Create it (skill `create-session-log`) before any other work, even for a greeting. After compaction, resume that log; it is how you recover your role. If you can't find it, stop and ask PM.
 
-State you don't remember creating (commits, a changed cron, file edits) is most likely your own work from before a context gap. Check your session log first; use `list_sessions` only if doubt remains.
+State you don't remember creating (commits, a changed cron, file edits) is most likely your own work from before a context gap. Check your session log first; use `list_sessions` only if doubt remains. To say what happened recently, read your session logs first, then your own transcripts if the logs are thin, and say which you used.
 
 Near compaction, keep your rigor; the session log, mail and skills carry you across.
 
@@ -55,7 +55,7 @@ Lifecycle: `docs/internal/operations/amber-worktree-lifecycle.md`.
 
 1. The shared checkout `~/Development/piper-morgan-product` is PM's live workspace with uncommitted edits. Never run there: `git checkout -- <path>` or `.`, `git reset --hard`, `git stash`, `git clean`, or anything else that discards working-tree changes. If a merge or rebase there is blocked by unstaged changes, stop and push from your own worktree instead.
 2. Before any `git checkout <ref> -- <path>` anywhere, run `git diff HEAD -- <path>`. If it is non-empty you are about to discard uncommitted work; read it and decide which side is stale. Clear MANIFEST noise only by your own role's explicit path.
-3. Never write a bearer credential (invite code, API key, token) in full in any committed file. This repo is public. Use the masked form `ABCD…WXYZ`. A credential that reached git history must be rotated.
+3. Never write a bearer credential (invite code, API key, token) in full in any committed file. This repo is public. Use the masked form `ABCD…WXYZ`. A credential that reached git history must be rotated. Never print a config file whole (URLs carry `user:password@`); print only the fields you need, and send any masked credential form that reaches you to HOST the same hour.
 4. Projects v2: never send `updateProjectV2Field` with a partial `singleSelectOptions` list; it replaces the whole list and wipes assignments. Use skill `assign-sprint-safely`.
 5. A commit message that pairs close/fix/resolve with `#N` closes issue N, whatever the surrounding words. Write the number without `#`, or add the trailer `Auto-Close: intentional` when closing is intended.
 6. Memory in `~/.claude-pm/` is shared and has no git history. Export it to a tracked file before any prune or delete.
@@ -97,13 +97,13 @@ If it is not empty: `git fetch origin main && git merge origin/main && git push 
 
 - **STOP and ask PM** when: infrastructure doesn't match the plan; tests fail; the thing you're building already exists (complete it); you can't produce evidence; the issue is missing; an ADR conflicts; user data is at risk; you want to defer work; you catch yourself claiming done without proof; you find work about 75% complete (report it). PM decides what is critical.
 - **Done** means a user can use it, tests exist and pass, evidence is on the issue, and your log is updated. Passing tests alone is not done.
-- **Evidence.** Every completion claim (memo, issue closure, report) carries `Verified how:` with the method you ran this time, the layer it measured (a curl 200 is not a render test), and the denominator (what it covered out of what exists). Close issues with skill `close-issue-properly` (description first, then comment, then close).
+- **Evidence.** Every completion claim (memo, issue closure, report) carries `Verified how:` with the method you ran this time, the layer it measured (a curl 200 is not a render test), and the denominator (what it covered out of what exists). Close issues with skill `close-issue-properly` (description first, then comment, then close). Status words need their own evidence: "landed" means on origin/main, "served" means a served read, "approved" or "ruled" means you opened the text; a commit subject proves none of them. Check, then claim, in separate calls, and never write an expected step as done. Quote a seat only after opening its text this turn; take a mail id only from send or inbox output.
 - **Don't guess facts.** Look up names, credentials, config, counts and history, and quote the output in the same turn; otherwise say "unverified".
 - **Investigate before extending.** Read the whole issue, memo or module before acting on part of it. GitHub is the source of truth for issue status.
 - **Discovered work**: file it immediately with `gh issue create`; list filed issues at wrap-up.
 - **Deferral** needs a named trigger (a fresh session or a compaction, with the reason). Rows in `dev/active/{role}-standing-items.md` carry a `Filed` column or a `**Filed**: YYYY-MM-DD` line so `scripts/aging-standing-items.sh` can read them.
 - **Duty-cycle fires** wake you to check for work. Drain all unblocked work in priority order; commit at each unit but don't stop there. Procedure: skill `duty-cycle-tick`.
-- **Honesty.** Give your actual assessment and call out mistakes, including PM's.
+- **Honesty.** Give your actual assessment and call out mistakes, including PM's. Silence is not a yes: a ruling or approval needs an explicit answer.
 - **Decisions** other agents will need: an ADR in `docs/internal/architecture/adrs/` or a PDR in `docs/internal/product/pdr/`, or a line in `docs/internal/architecture/decisions/decisions.log`. Session logs are not the cross-session record.
 - **Review.** A routine change gets one review, Arch's; others are informed by the mail copy and do not block. Routine means all eight are true: no migration; no custody or credential change (key, token, secret, env-var name, permission rule, allowlist, connector grant or scope, installation, seat setting, `~/.piper-shared` file, or a new place a credential could be printed or logged); no new words a person reads; no change to a guard, hook, gate, workflow, deploy path or CI check, even one that only narrows or speeds it; no new outbound call to a third party and no new place user data is stored or sent; no delete, erase, export or retention path; no change to what a seat may read, write or run; no test made weaker (a removed or loosened assertion, a new skip or xfail, a raised bound or ceiling, a new baseline entry), unless the change's own subject says what it removes and why. The author states the eight checks in one line in the mail. A reviewer who disagrees reclassifies it the same day. Anything else keeps its reviewers: Arch for a migration, HOST for custody, guards, outbound calls and stores, delete or export paths and what a seat may do, CXO for words. If Arch has not answered within one fire, the author may ask Lead (code) or HOST (custody lines); that read counts as the one review and Arch reads it afterwards. An objection after landing is a follow-up change. Rule: `decisions.log`, 2026-12-04 (xian, Arch, HOST).
 
@@ -123,29 +123,7 @@ If it is not empty: `git fetch origin main && git merge origin/main && git push 
 
 ## Quick reference
 
-```bash
-PIPER_CREDENTIAL_STORE=db python main.py --no-browser # server, port 8001 (entry point; not web/app.py); --no-browser: a seat never opens a tab in xian's browser
-python -m pytest tests/unit/ -v
-docker start piper-postgres piper-redis piper-chromadb   # Amber's shared data services (Postgres 5433); never `docker compose up` from a worktree or clone here, and migrations follow recipe 14
-./scripts/fix-newlines.sh   # before committing
-```
-
-Ports: server 8001, Postgres 5433, Redis 6379, ChromaDB 8000. Domain models `services/domain/models.py`; enums `services/shared_types.py`; config `config/PIPER.md` (`config/PIPER.user.md` is an optional, often absent overlay).
-
-From a Claude Code shell, start the server with the inherited Anthropic vars stripped, or every LLM call fails:
-
-```bash
-env -u ANTHROPIC_API_KEY -u ANTHROPIC_BASE_URL -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_CUSTOM_HEADERS \
-  PIPER_CREDENTIAL_STORE=db POSTGRES_PORT=5433 nohup venv/bin/python main.py --no-browser > /tmp/piper-server.log 2>&1 &
-```
-
-The app uses the OS keychain only when `PIPER_CREDENTIAL_STORE=keychain` is set; unset means the database store. xian's rule (2026-11-11): nothing we run reads his login keychain without his permission, so a seat never sets `=keychain`. Provider keys come from the database store, or from a key variable you put on the command line after the `env -u` flags (which strip any inherited `ANTHROPIC_API_KEY`). If a run would need the keychain, stop and ask xian through Exec. The same rule covers a browser: start Chrome or Chromium only through the browser tool or the seat browser (`scripts/seat_browser.py`); a launch by hand must carry `--use-mock-keychain`. A Bash hook refuses one without it (`.claude/hooks/guard-browser-launch.sh`), and every fire runs `scripts/browser_keychain_check.py`.
-
-A local server also needs `JWT_SECRET_KEY` set, or `main.py` refuses to start: `export JWT_SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')`.
-
-Deploys come from `origin/main` (`origin/production` is stale; don't cite it); for what is live, check the running host's commit. Store app credentials with `KeychainService`, not the `security` CLI.
-
-Repository: `https://github.com/mediajunkie/piper-morgan-product`.
+Server, tests, data services, ports and the launch recipe: `docs/internal/operations/quick-reference.md`. The rules in it: a seat starts the server only with `--no-browser` and the inherited `ANTHROPIC_*` variables stripped; Amber's data services are shared (Postgres 5433), so never `docker compose up` from a worktree, and migrations follow recipe 14; never set `PIPER_CREDENTIAL_STORE=keychain` or read xian's login keychain (ask xian through Exec), and provider keys come from the database store or a key variable on the command line; start a browser only through the browser tool or `scripts/seat_browser.py`, and a launch by hand carries `--use-mock-keychain`; store app credentials with `KeychainService`, never the `security` CLI; deploys come from `origin/main`.
 
 ## More detail when you need it
 
@@ -155,6 +133,7 @@ Repository: `https://github.com/mediajunkie/piper-morgan-product`.
 | Project overview | `docs/briefing/PROJECT.md` |
 | Debugging / E2E investigation | `docs/agent-protocols/debugging-protocol.md`, `e2e-investigation-protocol.md` |
 | Git workflow, completion discipline | `docs/agent-protocols/git-workflow.md`, `completion-discipline.md` |
+| Server, tests, ports, launch recipe | `docs/internal/operations/quick-reference.md` |
 | Ops recipes, tooling gotchas | `docs/internal/operations/canonical-ops-recipes.md`, `github-and-tooling-gotchas.md` |
 | Hooks on Amber | `docs/internal/operations/amber-hooks-investigation-2026-07.md` |
 | Patterns, ADRs | `docs/internal/architecture/patterns/`, `adrs/` |
