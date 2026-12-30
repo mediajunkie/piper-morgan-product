@@ -95,22 +95,25 @@ def test_label_and_assignee_names_are_escaped_where_they_are_joined():
     assert 'markdown_literal(label.get("name", "")) for label in issue.get("labels", [])' in source
 
 
-def test_the_comment_added_reply_shows_the_comment_as_typed():
+def test_the_comment_added_reply_shows_the_comment_on_one_line_as_typed():
     """Web's served read on beta 2bcee90aa4: the reply after a posted comment showed
     "*stars* here" in italics, "- a_b_c item" as a bullet and "3. third line" as a
-    numbered item. The comment's start is now escaped line by line."""
+    numbered item. CXO's ruling: the echo is a one-line preview, escaped."""
     body = "*stars* here\n- a_b_c item\n3. third line"
     reply = github_issues.comment_added_message(2, body, "https://example.invalid/i/2")
     assert reply.split("\n") == [
         "Successfully added comment to issue #2",
-        "Comment: \\*stars\\* here",
-        "\\- a\\_b\\_c item",
-        "3\\. third line",
+        "Comment: \\*stars\\* here - a\\_b\\_c item 3. third line",
         "https://example.invalid/i/2",
     ]
-    assert plain_text(reply) == (
-        "Successfully added comment to issue #2\nComment: " + body + "\nhttps://example.invalid/i/2"
-    )
+    assert plain_text(reply.split("\n")[1]) == "Comment: *stars* here - a_b_c item 3. third line"
+
+
+def test_the_cut_comes_before_the_escape_so_no_backslash_is_left_alone():
+    body = "x" * 49 + "*" + "tail that is cut off"
+    line = github_issues.comment_added_message(2, body).split("\n")[1]
+    assert line == "Comment: " + "x" * 49 + "\\*..."
+    assert plain_text(line) == "Comment: " + "x" * 49 + "*..."
 
 
 def test_the_comment_added_reply_still_cuts_a_long_comment_at_fifty_characters():

@@ -53,11 +53,7 @@ from services.intent_service.issue_write_gate import (
 )
 from services.intent_service.list_remainder import compose_capped_list
 from services.intent_service.not_performed import NOT_PERFORMED_KEY, NotPerformed, mark_said_instead
-from services.intent_service.reminder_copy import (
-    markdown_literal,
-    markdown_literal_lines,
-    plain_text,
-)
+from services.intent_service.reminder_copy import markdown_literal, plain_text
 from services.intent_service.shown_issue import (
     LEDGER_UNREADABLE,
     REFERENT_READ_FAILED_LINE,
@@ -81,11 +77,14 @@ def comment_added_message(issue_number: Any, comment_body: str, url: Optional[st
     """The reply after a comment is posted: the issue, the start of the comment, its
     address. Issue 2894 (Web's served read on beta 2bcee90aa4): the comment is the
     person's text and was written bare, so a line starting with a dash became a
-    bullet and stars became emphasis. Each line is escaped; the words are unchanged."""
+    bullet and stars became emphasis. CXO's ruling (mail 01MB244TPV2ZRWJ64T3TCGX94V):
+    the echo is a one-line preview, so it is written as one line, escaped. The cut
+    to fifty characters comes before the escape, so no mark is cut from its
+    backslash. The words are unchanged."""
     preview = comment_body[:50] + "..." if len(comment_body) > 50 else comment_body
     lines = [
         f"Successfully added comment to issue #{issue_number}",
-        f"Comment: {markdown_literal_lines(preview)}",
+        f"Comment: {markdown_literal(preview)}",
     ]
     if url:
         lines.append(f"{url}")
