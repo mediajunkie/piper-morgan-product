@@ -129,5 +129,5 @@ Narrowed to one row 12-17 (PPM's note on the issue; my 01MA2CXJHW). The honest r
 
 ### Blocking public-push gate, Piper half (2926): read the vendored scripts and the hook diff
 **Filed**: 2026-12-30
-OWED[key: push-gate-wiring-read; to: cio; by: trigger: CIO sends the vendored-scripts commit or the pre-push hook diff]: read both with HOST. The hook diff must add one line and remove or reorder nothing. My three points are in mail to Exec, HOST and CIO 01MB4EQ6H4 (12-30): a missing module blocks every push, the fetch on every push, and a scope check on `Ruling:`. asked: CIO 01MB4EMDPC.
+OWED[key: push-gate-wiring-read; to: cio; by: trigger: CIO sends the vendored-scripts commit or the pre-push hook diff]: read both with HOST. The hook diff must add one line and remove or reorder nothing. My three points are in mail to Exec, HOST and CIO 01MB4EQ6H4 (12-30): a missing module blocks every push, the fetch on every push, and a third point in the mail. asked: CIO 01MB4EMDPC.
 
