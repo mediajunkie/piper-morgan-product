@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 13:17 PST",
+ "as_of": "2026-12-30 14:04 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -152,6 +152,47 @@
    "rank": 4
   },
   {
+   "id": "pm-2905-counts-and-2473-reads",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "write",
+   "essence": "Three pastes: a count from beta, and two Google sign-in checks (2905, 2473)",
+   "hover": "About three minutes in your own terminal. All three only read.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "Today's beta update made the count possible; no date"
+   },
+   "briefing": "All three only read, and nothing is changed. Run them in your own terminal on Amber, one at a time.\n\n1. The count shows how many people have saved personality settings, so the team knows whether the fix has old settings to clean up. It prints names and numbers, never anyone's words. Run: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\"\n\n2 and 3. These show which Google project each server uses for calendar sign-in, so the old ones can be retired. Each prints only the first 12 characters of a public id, never a secret. Run: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv GOOGLE_CLIENT_ID | cut -c1-12\"' Then: FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv GOOGLE_CLIENT_ID | cut -c1-12\"'\n\nPaste everything they print. It goes only to HOST and Exec, never on an issue. If staging says there's no such app, or prints nothing, say so.",
+   "brief": "All three only read, and nothing is changed. The first counts how many people have saved personality settings, so the team knows whether there are old settings to clean up. The other two show which Google project each server uses for calendar sign-in. What they print goes only to HOST and Exec, never on an issue.",
+   "steps": [
+    {
+     "text": "In your own terminal on Amber, run the count. It prints names and numbers, never anyone's words.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C \"python -m scripts.beta_counts_names_only\""
+    },
+    {
+     "text": "Then the Google check for beta. It prints the first 12 characters of a public id, never a secret.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C 'sh -c \"printenv GOOGLE_CLIENT_ID | cut -c1-12\"'"
+    },
+    {
+     "text": "Then the same for staging. If it says there's no such app, or prints nothing, that's an answer too.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan-staging -C 'sh -c \"printenv GOOGLE_CLIENT_ID | cut -c1-12\"'"
+    },
+    {
+     "text": "Paste everything the three printed below."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2905",
+   "ctxlabel": "Issue 2905 (GitHub)",
+   "ask": {
+    "prompt": "What the three printed",
+    "placeholder": "1: \u2026\n2: \u2026\n3: \u2026"
+   },
+   "effort": "minutes",
+   "rank": 5
+  },
+  {
    "id": "pm-2703-counts-run",
    "project": "Piper",
    "poc": "Exec",
@@ -171,7 +212,7 @@
     "done": "Done; the rows are in chat"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-2591-device-read",
@@ -213,7 +254,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-vision-talk",
@@ -235,7 +276,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-invitation-sent",
@@ -257,7 +298,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 8
+   "rank": 9
   },
   {
    "id": "pm-2439-write",
@@ -279,7 +320,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 9
+   "rank": 10
   },
   {
    "id": "pm-openai-sitting",
@@ -301,7 +342,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 10
+   "rank": 11
   }
  ]
 }
