@@ -11,7 +11,7 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select
 
-from services.database.models import FeedbackDB, PersonalityProfileModel, TokenBlacklist, User
+from services.database.models import FeedbackDB, TokenBlacklist, User
 from services.database.session_factory import AsyncSessionFactory
 
 # Import test UUIDs from conftest
@@ -48,61 +48,6 @@ async def test_create_user():
 
         # Cleanup
         await session.delete(retrieved_user)
-        await session.commit()
-
-
-@pytest.mark.asyncio
-async def test_user_personality_profile_relationship():
-    """Test User <-> PersonalityProfile relationship
-
-    Note: Uses unique identifiers to avoid duplicate key errors from multiple test runs.
-    """
-    async with AsyncSessionFactory.session_scope_fresh() as session:
-        # Create user with unique identifiers
-        unique_id = uuid4()
-        user = User(
-            id=unique_id,
-            username=f"profileuser_{unique_id.hex[:8]}",
-            email=f"profile_{unique_id.hex[:8]}@example.com",
-        )
-        session.add(user)
-        await session.flush()  # Get user.id assigned
-
-        # Create personality profile linked to user
-        profile = PersonalityProfileModel(
-            id=uuid4(),
-            user_id=user.id,
-            warmth_level=0.7,
-            confidence_style="confident",
-            action_orientation="high",
-            technical_depth="deep",
-        )
-        session.add(profile)
-        await session.commit()
-
-        # Test relationship from User -> PersonalityProfile
-        result = await session.execute(select(User).where(User.id == unique_id))
-        retrieved_user = result.scalar_one_or_none()
-
-        # Load relationship
-        await session.refresh(retrieved_user, ["personality_profiles"])
-
-        assert len(retrieved_user.personality_profiles) == 1
-        assert retrieved_user.personality_profiles[0].warmth_level == 0.7
-
-        # Test relationship from PersonalityProfile -> User
-        result = await session.execute(
-            select(PersonalityProfileModel).where(PersonalityProfileModel.user_id == unique_id)
-        )
-        retrieved_profile = result.scalar_one_or_none()
-
-        await session.refresh(retrieved_profile, ["user"])
-
-        assert retrieved_profile.user.username == f"profileuser_{unique_id.hex[:8]}"
-
-        # Cleanup
-        await session.delete(profile)
-        await session.delete(user)
         await session.commit()
 
 

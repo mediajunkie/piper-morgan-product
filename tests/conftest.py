@@ -935,7 +935,6 @@ async def fresh_database(db_session):
         "DELETE FROM account_spend_split",
         "DELETE FROM account_spend",
         "DELETE FROM people",
-        "DELETE FROM personality_profiles",
         "DELETE FROM personalization_contexts",
         "DELETE FROM feedback",
         "DELETE FROM invite_tokens",
@@ -1214,7 +1213,6 @@ async def delete_test_user_fully(session, user_id: str) -> None:
         "DELETE FROM account_spend_split WHERE user_id = CAST(:u AS uuid)",
         "DELETE FROM account_spend WHERE user_id = CAST(:u AS uuid)",
         "DELETE FROM people WHERE user_id = CAST(:u AS uuid)",
-        "DELETE FROM personality_profiles WHERE user_id = :u OR owner_id = CAST(:u AS uuid)",
         "DELETE FROM personalization_contexts WHERE owner_id = CAST(:u AS uuid)",
         "DELETE FROM feedback WHERE user_id = CAST(:u AS uuid) OR owner_id = CAST(:u AS uuid)",
         # slack_link_attempts: no user FK (rate-limit ledger keyed by Slack ids) — blanket-cleared in fresh_database only

@@ -52,7 +52,7 @@ fi
 # Test 3: Verify Tables Exist
 echo ""
 echo "Test 3: Verify core tables exist..."
-TABLES=("users" "token_blacklist" "feedback" "personality_profiles" "user_api_keys")
+TABLES=("users" "token_blacklist" "feedback" "user_api_keys")
 for table in "${TABLES[@]}"; do
     TABLE_CHECK=$(docker exec piper-postgres psql -U piper -d piper_morgan -c "\d $table" 2>&1 | grep "Table")
     if [ $? -eq 0 ]; then
