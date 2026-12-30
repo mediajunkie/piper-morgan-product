@@ -585,7 +585,7 @@ def only_the_tone_line_differs(a: Dict[str, str], b: Dict[str, str]) -> bool:
 
 
 def choose_controls(reaching: List[str]) -> List[Dict[str, str]]:
-    """Arch's rule: his six turns where they reach, then other reaching turns in turn
+    """Arch's rule: Arch's six turns where they reach, then other reaching turns in turn
     order, up to six; ends alternate, warm first. Two repeats of one end make a pair."""
     order = [t for t in CONTROL_TURNS if t in reaching]
     order += [t for t in reaching if t not in order]
