@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 12:59 PST",
+ "as_of": "2026-12-30 13:17 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -17,7 +17,7 @@
     "calm": true,
     "text": "You asked to see the price first; the new settings wait on this test"
    },
-   "briefing": "You chose three real personality settings, tested first. This is that test. Piper answers the same 12 messages with its tone set warm, then formal. CXO then reads the replies in pairs, without knowing which is which. If CXO can't tell them apart, the setting wouldn't be worth building as planned, and PPM would bring you a changed plan.\n\nThe price: about $2.60 expected, and the run stops itself at $5. It's one run on Anthropic. A second run on OpenAI would come only if this one passes, with its own price for you to see first.\n\nIt runs on a test database on Amber. No real person's data is used, and nothing on beta changes. HOST still has to approve the script before it runs.\n\nExec recommends yes.",
+   "briefing": "You chose three real personality settings, tested first. This is that test. Piper answers the same 12 messages with its tone set warm, then formal. CXO then reads the replies in pairs, without knowing which is which. If CXO can't tell them apart, the setting wouldn't be worth building as planned, and PPM would bring you a changed plan.\n\nThe price: about $2.60 expected, and the run stops itself at $5. It's one run on Anthropic. A second run on OpenAI would come only if this one passes, with its own price for you to see first.\n\nIt runs on a test database on Amber. No real person's data is used, and nothing on beta changes. HOST has read and passed the script, so your word is the last thing it needs.\n\nExec recommends yes.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2904",
    "ctxlabel": "Issue 2904 (GitHub)",
    "ask": {
