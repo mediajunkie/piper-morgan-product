@@ -8,7 +8,9 @@ issue_body_edit_guard_the_fetched_file.
 
 That edit replaces the whole issue description with nothing. A file written earlier in the same
 command doesn't exist yet when this runs, so the fix is to fetch the body in one call, look at it,
-and edit in the next. `-` (stdin) is let through. It only stats the file (size), never reads it.
+and edit in the next. `-` (stdin) is let through. A path holding `$` or a backtick (a variable or a
+command substitution) can't be judged before the shell runs, so it passes too (Arch 01MB2SKXVK): the
+guard's reach is literal paths, and a same-command fetch into a variable path isn't caught. It only stats the file (size), never reads it.
 Kept apart from guard-issue-say, whose test pins it to no I/O. Fails open on input it can't parse.
 """
 
@@ -65,7 +67,7 @@ def main():
         if args is None:
             continue
         for f in body_files(args):
-            if f == "-":
+            if f == "-" or "$" in f or "`" in f:
                 continue
             try:
                 if os.path.getsize(os.path.join(cwd, os.path.expanduser(f))) > 0:

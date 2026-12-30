@@ -53,6 +53,11 @@ def test_edit_with_missing_or_empty_body_is_refused(bodies, cmd):
         "gh issue comment 1 --body-file empty.md",
         "echo 'gh issue edit 1 --body-file empty.md'",
         "cat > n.md <<'EOF'\ngh issue edit 1 --body-file empty.md\nEOF",
+        "gh issue edit 1 --body-file $S/missing.md",  # can't be judged before the shell runs (Arch)
+        "gh issue edit 1 --body-file ${S}/missing.md",
+        'gh issue edit 1 --body-file "$(mktemp)"',
+        "gh issue edit 1 -F $(mktemp)",
+        "gh issue edit 1 --body-file `mktemp`",
     ],
 )
 def test_other_calls_pass(bodies, cmd):
