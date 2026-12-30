@@ -5,10 +5,11 @@ Rewritten 21:00 PST 2026-12-29. The session log is the record: dev/2026/12/29/20
 ## Do first, in this order (rewritten 2026-12-30 in the morning; time corrected at 07:36 PST: I had typed a time, not read it)
 
 1. **Promote 2819, 2902 and 2909 (a)**, all on main since this morning (884fb00f34, 42a539d95d, 99a4d2c05d). Gate: main's Tests green on the tip; Arch's and HOST's landing-check comments on each of the three issues read whole and their URLs logged (trial rule); `scripts/promote_precheck.sh` READY read whole; inbox; dispatch in its own call; tell HOST. No migration in it. Then Web's rows: 2819 (a document ask in chat still answers), 2902 (CXO's list, in the 2902 standing row), 2909 row 7 ("explain more please", nothing clicked, no card). None writes outside Piper.
-2. **2909 (b)** on `lead/2909b` in lead-2696 (local only): fix the new pin file's seed (the `upm` store's item format), run the files that name the cut code, whole tree with the bar set first, then Arch's review and HOST's read. The standing row lists what to name for Arch and not cut.
-3. **The second card's hold**, if CXO says "hold it" (trace 01MB3SF0Y2A97JKBKNFDDEA852): one call in `web/assets/bot-message-renderer.js`; a small change of its own ahead of (b).
-4. **Count lines** for `scripts/beta_counts_names_only.py`: two lines, passed by Arch (01MB3QK8PYM88PDEE0FRHNV7Y8) and HOST (01MB3QXA49DNAGB0DRQ64Z1TB3, the Custody-Read id). Build with a seeded row and control rows (one holding a null style), local test database only.
-5. Then PPM's order: 2904 (not ahead of sprint 5's goals; CXO writes the bar when asked), 2905, 2906, 2903; 2910 and 2911 when placed.
+2. **Goal work first (xian 12-30, PPM's order 01MB3TGT18NMDVEEV19NS683ZW): 2809, then 2810.** Not started. Read the seams doc, write the PLANNED, ask HOST for the custody read and CXO for the bar, price the paid steps for xian through Exec. Standing row key 2809-2810.
+3. **2683's free trace** (standing row key 2683-miss). No model call without a price.
+4. **2909 (b) with 2912 riding it:** `lead/2909b` on origin at 657515eed7, tests and gates green; owes the 2912 cuts (Arch's Rule 0, standing row key 2912), then the whole tree with the bar set first, Arch's review and HOST's read.
+5. **Count lines** for `scripts/beta_counts_names_only.py`: two lines, passed by Arch (01MB3QK8PYM88PDEE0FRHNV7Y8) and HOST (01MB3QXA49DNAGB0DRQ64Z1TB3, the Custody-Read id); the fourth line is dropped. Local test database only.
+6. Then 2904, 2905, 2906, 2903; sprint 6 candidates 2161, 2913, 2910, 2911 as planned.
 
 ## State at this rewrite
 
