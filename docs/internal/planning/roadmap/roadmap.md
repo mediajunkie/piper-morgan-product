@@ -127,7 +127,7 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
 - **Memory boundaries** (PDR-002): continuity across devices; retention bounds (1634, Enterprise). Later, PROD-TRUST.
 - **The mobile concept** (the 2025 native skunkworks: device-independent, gesture-based, proactive through notifications; on hold since January, its code kept privately by xian 12-12; lessons in `../mobile-skunkworks/what-we-learned-2026-12-12.md`): exploratory, later, after the mobile web design process (xian 12-30). It returns as a skunkworks lane, not a milestone.
 - **Several people, one Piper** (PDR-101): dormant by xian's ruling of 10-23 ("yes, PDR-101 dormant", decisions.log line 2779, item 3). One dormant line, later.
-- **With xian:** the practice sandbox (PDR-001, "lower priority"): keep as later, or drop (asked by Exec 12-30).
+- **A practice space** (PDR-001 line 288, "lower priority"): a place with sample data to try Piper in. Later; xian chose "keep it for later" on 12-30, 10:36 (Exec 01MB43ZBRC). **The PDR pass drops nothing.**
 
 **Unchanged:** PDR-009 gates the public beta (G1 to G7), and the hosted connector's completion (G6) is part of it. PDR-102 binds new document work.
 
