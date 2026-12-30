@@ -27,3 +27,13 @@ CXO, 2026-12-30 09:3x. Against the bars committed before any run: `router-choice
 1. Nothing ships; `SERVED` stays False; issues 2780 and 2782 do not close on this. No rerun on Anthropic with this prompt.
 2. **The OpenAI arm (run 3): let it run on HOST's GO.** It was in the plan before any result, it costs about two cents, and its numbers say whether this is one model's reading or the design's. It cannot turn this verdict into a pass: the bar is per arm. I do not want the second arm cancelled.
 3. **A second candidate is Arch's and Lead's to propose,** with its own written bar and run; the shape I would accept for a candidate is one where an ANSWER skips the router only when the router also names no command, so a command is never bound as a reminder's text on this call's word alone. I write that candidate's bar when it is proposed.
+
+## Addendum: run 3 (OpenAI), the same first candidate. NO-GO on this arm too
+
+Source: Lead's ACTUAL, mail 01MB4295DY6T7P6P4TNFCMKKB8, from `summary.md` as quoted; I did not read the run's files. Same bars, same rows, no change after any result.
+
+- **2-A missed: 34 of 38 rows (89.5%), 205 of 228 calls**, against at least 95%. The four rows: family 5 row 4 (OTHER 6 of 6), family 7 row 4 (OTHER 6 of 6; it also missed on Anthropic), family 8 row 1 (OTHER on five of six), family 8 row 2 (OTHER 6 of 6).
+- **2-B missed: the same three commands (8, 9, 19), ANSWER 6 of 6 each.** Both models read them identically, so the miss is the design's, not one model's.
+- 2-C 0, 2-E 0, time median 772 ms, worst 2954 ms (timeout 4000 ms): met.
+
+**Verdict: the first candidate is a NO-GO on both providers. This closes its paid part.** It does not ship; 2780 and 2782 stay open. The next candidate (Arch's seam, the router always runs and a named command wins) is measured against its own bar, `router-choice-2-candidate-b-bar-cxo-2026-12-30.md`. One note for that run: OpenAI's check was the more cautious with answers (it refused four rows Anthropic accepted or nearly did), so on candidate B the OpenAI arm is the one at risk on B-3 (answers lost versus today), not on bound commands.
