@@ -126,3 +126,8 @@ Narrowed to one row 12-17 (PPM's note on the issue; my 01MA2CXJHW). The honest r
 
 - **2891** personality_profiles drop (migration, model, two inventory entries in one change; beta count first via Exec; HOST delete-path read). Trigger: 2887 lands (FIRED 12-28, 9f35dae2c2; Lead builds, agreed 12-29 01MB1G2NZ3, label owner:lead; my part: the migration review; beta count via Exec at build, HOST reads the line first). 12-29: step two Arch-Review PASS 01MB1XTMCH; ON HOLD by xian (Exec 01MB26PBKE): he wants the table's history first; my records sent 01MB26RKMD. Hold LIFTED 12-29 (xian's yes, Exec 01MB2775TM; beta count zero, HOST 01MB27DBK2). Landing check when it lands. key: 2891-drop. **Filed**: 2026-12-28
 - **2901** PM-number CLI commands (`issues verify`/`sync`) and PMNumberManager read a CSV dropped from main; pm-issues-status.json has no code reader. RULED 12-29 (delete; issue comment 8204575678, decisions.log); handed to Lead (owner:lead, mail 01MB255FTE), PPM places. My part left: review the branch. key: 2901-pm-numbers. **Filed**: 2026-12-29
+
+### Blocking public-push gate, Piper half (2926): read the vendored scripts and the hook diff
+**Filed**: 2026-12-30
+OWED[key: push-gate-wiring-read; to: cio; by: trigger: CIO sends the vendored-scripts commit or the pre-push hook diff]: read both with HOST. The hook diff must add one line and remove or reorder nothing. My three points are in mail to Exec, HOST and CIO 01MB4EQ6H4 (12-30): a missing module blocks every push, the fetch on every push, and a scope check on `Ruling:`. asked: CIO 01MB4EMDPC.
+
