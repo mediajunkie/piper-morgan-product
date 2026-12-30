@@ -170,7 +170,11 @@ def _variant_lines(records: List[dict], key: str, name: str) -> List[str]:
     for row, repeats_lost in sorted(lost.items()):
         lines.append(f"  - {row}: " + "; ".join(repeats_lost))
     lines.append(f"- **B-4, rows gained against today (reported): {len(gained)}**")
-    lines += [f"  - {row}" for row in gained]
+    todays = decisions("answer", "todays_decision")
+    lines += [
+        f"  - {row}: today's path binds {todays[row].count('bind')} of {len(todays[row])}"
+        for row in gained
+    ]
     lines.append("- rows not bound on every repeat (row id: its decisions in order):")
     lines += [f"  - {row}: {d}" for row, d in sorted(answers.items()) if set(d) != {"bind"}] or [
         "  - none"

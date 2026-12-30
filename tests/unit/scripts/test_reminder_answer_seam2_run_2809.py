@@ -102,7 +102,10 @@ def test_an_answer_the_router_was_unsure_of_is_bound_and_todays_path_is_shown_be
     assert "rows bound on every repeat: 1 of 1" in summary
     assert "the same rows on today's path (the router alone), for comparison: 0 of 1" in summary
     assert "**B-3, rows lost against today (bar: at most 2): 0**" in summary
-    assert "**B-4, rows gained against today (reported): 1**\n  - answer.1" in summary
+    assert (
+        "**B-4, rows gained against today (reported): 1**\n"
+        "  - answer.1: today's path binds 0 of 2" in summary
+    )
 
 
 def test_the_added_time_is_how_far_the_check_ran_past_the_router(tmp_path):
