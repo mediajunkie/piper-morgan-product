@@ -7,10 +7,10 @@ This directory contains the configuration system for Piper Morgan AI Assistant.
 ```
 config/
 ├── README.md                 # This documentation
-├── PIPER.defaults.md         # Product defaults (versioned)
+├── PIPER.defaults.md         # Reference document (versioned)
 ├── PIPER.user.md.example     # User template (versioned)
 ├── PIPER.user.md             # Your personal config (gitignored)
-└── PIPER.md                  # Legacy config (to be removed)
+└── PIPER.md                  # Prompt base for the PM's account (versioned)
 ```
 
 ## 🚀 **Quick Setup**
@@ -38,8 +38,11 @@ config/
 
 ### Configuration Priority
 1. **User Configuration** (`PIPER.user.md`) - Your personal settings
-2. **Product Defaults** (`PIPER.defaults.md`) - Fallback values
+2. **PM Prompt Base** (`PIPER.md`) - Read when there is no `PIPER.user.md`. It is used only for the PM's own account and for calls with no signed-in person. Other accounts get their own stored context, or a neutral default.
 3. **System Defaults** - Hard-coded minimums
+
+`PIPER.defaults.md` is not in this order. It is a document for people to read, and the app takes
+no values from it.
 
 ### Separation of Concerns
 - **Product Configuration**: System behavior, templates, technical specs
@@ -49,7 +52,7 @@ config/
 ## 📝 **Configuration Files**
 
 ### PIPER.defaults.md
-- **Purpose**: Product defaults and system configuration
+- **Purpose**: A reference document describing product defaults (the app takes no values from it)
 - **Maintenance**: Maintained by development team
 - **Version Control**: Tracked in git, versioned with releases
 - **Content**: System templates, performance specs, default patterns
@@ -125,7 +128,7 @@ config/
 
 ### Getting Help
 - Review `PIPER.user.md.example` for complete template
-- Check `PIPER.defaults.md` for system configuration
+- Read `PIPER.defaults.md` for background on product defaults (editing it changes nothing)
 - Create GitHub issue for configuration problems
 
 ## 📊 **Configuration Validation**

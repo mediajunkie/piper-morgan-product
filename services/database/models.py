@@ -181,12 +181,6 @@ class User(Base):
     last_login_at = Column(DateTime(timezone=True), nullable=True)
 
     # Relationships (Issue #262/#291 - FK constraints restored with UUID)
-    personality_profiles = relationship(
-        "PersonalityProfileModel",
-        back_populates="user",
-        lazy="select",
-        foreign_keys="PersonalityProfileModel.user_id",  # #1312: owner_id FK added; join stays on user_id
-    )
     api_keys = relationship(
         "UserAPIKey", back_populates="user", cascade="all, delete-orphan", lazy="select"
     )
@@ -753,10 +747,9 @@ class PersonalizationContext(Base, TimestampMixin):
     pattern from content rows to configuration, mirroring ConnectorConfig's shape
     one layer up.
 
-    Distinct from `PersonalityProfileModel` (personality_profiles table): that
-    table holds HOW Piper talks (warmth/confidence-style/action-orientation/
-    technical-depth — tone traits); this table holds WHAT Piper knows about the
-    user (system-prompt content). Different concerns, deliberately not merged.
+    The former `personality_profiles` table held HOW Piper talks (tone traits) and
+    was dropped by issue 2891 once nothing read it; this table holds WHAT Piper
+    knows about the user (system-prompt content).
 
     One row per owner (unique). `context` is a flexible JSONB blob mirroring the
     free-text sections `PiperConfigLoader._format_system_prompt()` already parses
@@ -2717,109 +2710,6 @@ class FeedbackDB(Base, TimestampMixin):
             tags=feedback.tags,
             created_at=feedback.created_at,
             updated_at=feedback.updated_at,
-        )
-
-
-class PersonalityProfileModel(Base, TimestampMixin):
-    """Database model for personality profiles
-
-    Issue #262 - UUID migration complete
-    """
-
-    __tablename__ = "personality_profiles"
-
-    # #1312 unify-Base: default carried over from the deleted stale duplicate
-    # (services/personality/models.py) — its create path relied on it.
-    id = Column(postgresql.UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    # #1312: uniqueness lives in the declared UNIQUE INDEX idx_personality_profiles_user_id
-    # below (matching the DB); a column-level unique=True made autogenerate want an
-    # additional unnamed UniqueConstraint every run.
-    user_id = Column(postgresql.UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
-    warmth_level = Column(Float, nullable=False, default=0.6)
-    confidence_style = Column(String(50), nullable=False, default="contextual")
-    action_orientation = Column(String(50), nullable=False, default="medium")
-    technical_depth = Column(String(50), nullable=False, default="balanced")
-    is_active = Column(Boolean, nullable=False, default=True)
-
-    # #1312: the DB columns are NOT NULL — override TimestampMixin's nullable
-    # versions for THIS table only (other mixin users' DB columns are nullable).
-    created_at = Column(
-        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
-    )
-    # #1312: SEC-RBAC owner_id shipped DB-side (fk_personality_profiles_owner_id,
-    # CASCADE); model finally declares it — park-with-model, DB is truth.
-    owner_id = Column(
-        postgresql.UUID(as_uuid=False),
-        ForeignKey("users.id", name="fk_personality_profiles_owner_id", ondelete="CASCADE"),
-        nullable=True,
-    )
-    updated_at = Column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-        nullable=False,
-    )
-
-    # Relationships
-    user = relationship("User", back_populates="personality_profiles", foreign_keys=[user_id])
-
-    # Indexes are defined in the migration
-    __table_args__ = (
-        Index("idx_personality_profiles_user_id", "user_id", unique=True),
-        Index("idx_personality_profiles_active", "is_active"),
-        Index("idx_personality_profiles_user_active", "user_id", "is_active"),
-        Index("idx_personality_profiles_warmth", "warmth_level"),
-        Index("idx_personality_profiles_confidence", "confidence_style"),
-        Index("idx_personality_profiles_action", "action_orientation"),
-        Index("idx_personality_profiles_technical", "technical_depth"),
-    )
-
-    def to_domain(
-        self,
-    ) -> (
-        "PersonalityProfile"
-    ):  # #1436: was "domain.PersonalityProfile" — not in services.domain.models
-        """Convert to domain model"""
-        # Import here to avoid circular imports
-        from services.personality.personality_profile import (
-            ActionLevel,
-            ConfidenceDisplayStyle,
-            PersonalityProfile,
-            TechnicalPreference,
-        )
-
-        # #1436 F6: the domain dataclass requires id/user_id/created_at/
-        # updated_at — omitting them TypeError'd on every call (cold today;
-        # latent crash the moment anyone reads a stored profile row).
-        return PersonalityProfile(
-            id=str(self.id),
-            user_id=str(self.user_id),
-            warmth_level=self.warmth_level,
-            confidence_style=ConfidenceDisplayStyle(self.confidence_style),
-            action_orientation=ActionLevel(self.action_orientation),
-            technical_depth=TechnicalPreference(self.technical_depth),
-            created_at=self.created_at,
-            updated_at=self.updated_at,
-            is_active=self.is_active,
-        )
-
-    @classmethod
-    def from_domain(
-        cls,
-        profile: "PersonalityProfile",
-        user_id: uuid.UUID,  # #1436: same dangling-module fix as to_domain
-    ) -> "PersonalityProfileModel":
-        """Create from domain model"""
-        import uuid
-
-        return cls(
-            id=uuid.uuid4(),
-            user_id=user_id,
-            warmth_level=profile.warmth_level,
-            confidence_style=profile.confidence_style.value,
-            action_orientation=profile.action_orientation.value,
-            technical_depth=profile.technical_depth.value,
-            is_active=True,
         )
 
 
