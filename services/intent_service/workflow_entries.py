@@ -786,7 +786,6 @@ async def _read_details_into_router_args(
         handlers.ROUTER_TODO_TEXT_KEYS,
         handlers.ROUTER_TODO_DUE_KEYS,
         router_title=router_title,
-        project_given=project_name is not None,
     )
     if words_lost:
         logger.info(

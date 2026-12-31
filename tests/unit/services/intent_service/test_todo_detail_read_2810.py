@@ -831,8 +831,8 @@ async def test_switch_off_no_call_is_made_on_any_of_these_turns(monkeypatch):
 # its checked due words.
 
 
-def _details(title, due=None):
-    return tdr.TodoDetails(title=title, due=due)
+def _details(title, due=None, project_given=False):
+    return tdr.TodoDetails(title=title, due=due, project_given=project_given)
 
 
 @pytest.mark.parametrize(
@@ -863,7 +863,6 @@ def test_with_no_project_told_a_lost_word_refuses_the_readers_pieces():
         TEXT_KEYS,
         DUE_KEYS,
         router_title="email Sam about One Job",
-        project_given=False,
     )
     assert args is router_args  # the router's arguments stand, untouched
     assert lost == 3
@@ -876,7 +875,6 @@ def test_with_no_project_told_moving_only_the_due_words_is_kept():
         TEXT_KEYS,
         DUE_KEYS,
         router_title="review prs today",
-        project_given=False,
     )
     assert (args, lost) == ({"text": "review prs", "due": "today", "priority": "high"}, 0)
 
@@ -885,11 +883,10 @@ def test_with_a_project_told_there_is_no_such_check():
     """The prompt carries that case; code does not pick out the project's words."""
     args, lost = tdr.apply_details(
         {"text": "buy filters to the Aquarium project", "project": "Aquarium"},
-        _details("buy filters"),
+        _details("buy filters", project_given=True),
         TEXT_KEYS,
         DUE_KEYS,
         router_title="buy filters to the Aquarium project",
-        project_given=True,
     )
     assert (args, lost) == ({"text": "buy filters", "project": "Aquarium"}, 0)
 
@@ -897,7 +894,7 @@ def test_with_a_project_told_there_is_no_such_check():
 def test_unusable_details_are_not_a_refusal_of_this_kind():
     router_args = {"text": "email Sam about One Job"}
     args, lost = tdr.apply_details(
-        router_args, tdr.TodoDetails(), TEXT_KEYS, DUE_KEYS, router_title="x", project_given=False
+        router_args, tdr.TodoDetails(), TEXT_KEYS, DUE_KEYS, router_title="x"
     )
     assert args is router_args and lost == 0
 
@@ -943,3 +940,54 @@ async def test_a_reader_that_keeps_every_word_is_used_on_the_same_turn(monkeypat
     )
     assert [c["text"] for c in calls] == ["email Sam about One Job"]
     assert calls[0]["due_date"] == datetime(2026, 12, 31, tzinfo=timezone.utc)
+
+
+# --- Arch's fix on review (mail 01MB6H5BCGCK6BBKAH3C5V3B5N): one predicate -------------
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "project,given",
+    [("Aquarium", True), (None, False), ("", False), ("  \n\t ", False), ("\x00\u200b", False)],
+)
+async def test_the_call_records_whether_it_carried_the_project_lines(project, given):
+    """``project_given`` is set by the call from the same cleaned name that decides
+    whether the lines are sent, so the prompt and the check cannot disagree."""
+    llm = _llm(_reply("buy filters", None))
+    message = "add a to-do to buy filters to the Aquarium project"
+    details = await tdr.read_todo_details(message, llm_service=llm, user_id=USER, project=project)
+    sent = llm.complete.await_args.kwargs["prompt"]
+    assert details.project_given is given
+    assert ("Project:" in sent) is given
+    assert ("project above" in sent) is given
+
+
+@pytest.mark.asyncio
+async def test_a_failed_call_still_records_whether_the_lines_were_sent():
+    failed = await tdr.read_todo_details(
+        "add a to-do to x", llm_service=_llm(raises=RuntimeError("down")), user_id=USER, project="A"
+    )
+    assert (failed.usable, failed.project_given) == (False, True)
+
+
+@pytest.mark.asyncio
+async def test_a_stored_name_that_cleans_to_nothing_sends_no_lines_and_the_check_runs(
+    monkeypatch,
+):
+    """The edge Arch named: the turn would store the to-do in a project whose name is
+    only white space or control characters. No project lines go out, so the reader was
+    told nothing about projects, and the router-title check must run. Here the reader
+    drops the last two words and is refused: what is stored is the router's title."""
+    message = "add a to-do to buy filters for Ada"
+    blank = "\u200b \x00"
+    h, calls = _handlers(monkeypatch)
+    monkeypatch.setattr(tdr, "SERVED", True)
+    llm = _llm(_reply("buy filters", None))
+    intent = _intent(message, {"text": "buy filters for Ada"})
+    with structlog.testing.capture_logs() as logs:
+        await workflow_entries._read_details_into_router_args(
+            _service(h, llm), intent, USER, project_name=blank
+        )
+    assert llm.complete.await_args.kwargs["prompt"] == f"Message: {message}"
+    assert intent.context["inversion_args"] == {"text": "buy filters for Ada"}
+    assert [e["words_lost"] for e in logs if e["event"] == "todo_detail_read_refused"] == [2]

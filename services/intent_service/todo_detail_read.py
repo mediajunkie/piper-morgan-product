@@ -80,6 +80,10 @@ class TodoDetails:
 
     title: Optional[str] = None
     due: Optional[str] = None
+    #: True when the call carried the project lines: the ONE fact both the prompt and
+    #: the router-title check go by (Arch, mail 01MB6H5BCGCK6BBKAH3C5V3B5N). A stored
+    #: name that cleans to nothing sends no lines, so this is False and the check runs.
+    project_given: bool = False
     error_class: Optional[str] = None
     refused_pieces: int = 0
     input_tokens: Optional[int] = None
@@ -268,6 +272,9 @@ async def read_todo_details(
     except Exception as e:  # silent-ok: issue 2810 (the seam's contract, as for issue 2809): ANY failure gives no details and the create path runs on the router's arguments; that includes the spend cap's own errors, which are plain Exceptions. Cancellation is a BaseException and still passes. The class is logged at WARNING.
         details = TodoDetails(error_class=type(e).__name__)
         logger.warning("todo_detail_read_failed", error_class=details.error_class)
+    # Set after the call, on whichever details object came back, from the same cleaned
+    # name ``build_prompt`` used.
+    details.project_given = bool(_one_line(project or ""))
     details.latency_ms = int((time.monotonic() - started) * 1000)
     usage = _usage(served)
     details.input_tokens = usage["input_tokens"]
@@ -276,7 +283,7 @@ async def read_todo_details(
         "todo_detail_read_call",
         usable=details.usable,
         has_due=details.due is not None,
-        project_given=bool(_one_line(project or "")),
+        project_given=details.project_given,
         refused_pieces=details.refused_pieces,
         failed=details.error_class is not None,
         latency_ms=details.latency_ms,
@@ -321,7 +328,6 @@ def apply_details(
     due_keys,
     *,
     router_title: Optional[str],
-    project_given: bool,
 ) -> Tuple[Any, int]:
     """The arguments the create path goes on with, and how many words the check below
     found lost (0 when it passed or did not apply).
@@ -336,10 +342,12 @@ def apply_details(
 
     A refusal leaves the router's arguments as they are, as a refused piece does, so
     it can only return a turn to today's behaviour. On a turn where the reader IS told
-    a project there is no such check: the prompt carries that case."""
+    a project there is no such check: the prompt carries that case. "Told a project"
+    is ``details.project_given``, set by the call itself from the same cleaned name
+    that decides whether the project lines are sent, so the two cannot disagree."""
     if not details.usable or not isinstance(router_args, dict):
         return router_args, 0
-    if not project_given:
+    if not details.project_given:
         lost = router_title_words_lost(router_title, details)
         if lost:
             return router_args, lost

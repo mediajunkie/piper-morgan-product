@@ -367,10 +367,11 @@ async def measure_row(
     )
     if record["reader_applies"]:
         project_name = await stored_project_for(row, message, router_args)
-        record["project_given"] = project_name is not None
         details = await detail.read_todo_details(
             message, llm_service=client, user_id=None, project=project_name
         )
+        # The call's own record of whether it carried the project lines.
+        record["project_given"] = details.project_given
         record.update(
             reader_usable=details.usable,
             reader_error_class=details.error_class,
@@ -391,7 +392,6 @@ async def measure_row(
             handlers.ROUTER_TODO_TEXT_KEYS,
             handlers.ROUTER_TODO_DUE_KEYS,
             router_title=router_title,
-            project_given=project_name is not None,
         )
         record["check_refused"] = bool(words_lost)
         record["words_lost"] = words_lost
@@ -401,7 +401,7 @@ async def measure_row(
             "router_title": router_title,
             "reader_title": details.title,
             "reader_due": details.due,
-            "project_given": project_name is not None,
+            "project_given": details.project_given,
             "check_refused": bool(words_lost),
         }
         record["project_kept"] = (new_args or {}).get("project") == router_args.get("project")
