@@ -20,7 +20,7 @@
 
 ## Resume here (Thu 12-31)
 1. **2468: closed 12-31** (not read served; PZ reads the line when a seat connector is next up).
-2. **Goal 1 is at risk.** 2810's run 1 was NO-GO (15 of 25 dated rows, needs 90%; $1.5415). **Candidate 2** (42c1ca23fc) has both reviews; its run may go today on HOST's GO (about $1.59, cap $3.00; free gate 32 of 33). 2928, the date fix, lands alone and is waiting for beta. On a Friday, "on friday" will mean today: tell xian when it's served. Lead's yes or no on the goal by Mon 01-04.
+2. **Goal 1 is at risk.** 2810's run 1 was NO-GO (15 of 25 dated rows, needs 90%; $1.5415). **Candidate 2** (42c1ca23fc) has both reviews; HOST gave its GO at 08:21 (01MB6EFR68; about $1.59, cap $3.00; free gate 32 of 33). 2928, the date fix, lands alone and is waiting for beta. On a Friday, "on friday" will mean today: tell xian when it's served. Lead's yes or no on the goal by Mon 01-04.
 3. **Promoted 12-31 07:05:** beta serves 8873a09f56 (2906, 2905); Web's read of the Personality page is right, CXO judges. If xian starts anything on beta, mail Lead and Web at once.
 4. **xian today:** the OpenAI test with Web, after the morning call; the talk with PZ any time; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
