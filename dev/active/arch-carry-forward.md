@@ -61,3 +61,5 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - 2928 landed 109ffc81a7, landing check CLEAN (OWED closed). Served read by Web after promotion, CXO judges.
 - 2683 NO-GO; diagnosis order ruled (01MB6CEREZ); project-namer approved in shape, build waits on the 12-17 screen re-run.
 - 2931: the enhance route goes with the button (01MB6C8BT4); review when built.
+- 2810 candidate 2: Arch-Review PASS 42c1ca23fc (01MB6DVBSZ); run on HOST's GO; read the result against CXO's bar.
+- 2934: namer ruled at the hidden entry (01MB6E00MZ); build behind goal 1; review when built.
