@@ -488,12 +488,22 @@ services/commands/
 
 ---
 
+## Amendment, 2026-12-30: ActionRegistry removed (2925)
+
+`services/actions/` (ActionRegistry, BaseCommand, GithubIssueCommand) is removed. It was built for issue 300, running a learned pattern's steps, and this ADR named it as the place a command would send a change. Nothing was ever routed through it. Its one caller, the pattern Execute Now route, went in 2912. What remained was a GitHub issue write with no caller.
+
+- The table row "ActionRegistry | Mutation execution" and the line "Dispatch to `ActionRegistry.execute()` for mutations" no longer describe anything. A command that changes something goes through that domain's own handler, under ADR-080's grants (code decides permission).
+- Creating a GitHub issue has its own home already. Running a learned pattern has none today. xian kept it on the roadmap as an idea, to be designed fresh under ADR-080 and the grants, not by restoring this module (card, 12-30 18:16 PT).
+- Ruling: https://github.com/mediajunkie/piper-morgan-product/issues/2925#issuecomment-8233153197. Record: decisions.log, 2026-12-30.
+
+---
+
 ## References
 
 - Issue #551: ARCH-COMMANDS - Command Parity Across Interfaces
 - `docs/internal/architecture/current/command-inventory.md`: Phase 1 inventory
 - `services/plugins/plugin_registry.py`: Existing registry pattern
-- `services/actions/action_registry.py`: Existing action pattern
+- `services/actions/action_registry.py`: Existing action pattern (removed 2925, 2026-12-30)
 - `services/container/service_container.py`: Service lifecycle pattern
 
 ---

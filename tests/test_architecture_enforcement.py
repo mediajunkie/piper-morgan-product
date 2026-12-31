@@ -588,7 +588,9 @@ class TestConsequentialSiteCensusRatchet:
     # 2026-11-02 landing B: all 16 instrumented -> 0 (HOST's rollout trigger).
     MAX_UNINSTRUMENTED_SITES = 0
     # 2026-11-05 #2262: the four Notion writes registered and instrumented -> 20.
-    HEADLINE = "21 of 21 sites instrumented"
+    # 2026-12-30 2925: github.command.create_issue removed with services/actions -> 20
+    # (21 since 2547's Slack sender-only send).
+    HEADLINE = "20 of 20 sites instrumented"
 
     CLIENT_METHODS = frozenset(
         {
@@ -790,7 +792,7 @@ class TestConsequentialSiteCensusRatchet:
     # CXO's 16 pairs 21:48, slots and count form 22:01). ──────────────────────────────
 
     def test_every_site_has_cxos_phrase_and_done_forms(self):
-        """21 of 21, beside the instrumented assertion: a new site cannot land without
+        """20 of 20, beside the instrumented assertion: a new site cannot land without
         CXO's imperative ``phrase`` (after "I tried to") and past-tense ``done``. A
         slotted form carries exactly ``{resource}`` (issue rows ``#{resource}``, create
         rows ``in {resource}``) and a whole-sentence form for a row with no resource;
@@ -865,12 +867,12 @@ class TestConsequentialSiteCensusRatchet:
             "notion.publish.create_database_item",
             "slack.response.sender_only",
         }
-        assert len(CONSEQUENTIAL_SITES) == 21
+        assert len(CONSEQUENTIAL_SITES) == 20
 
     def test_writers_store_a_bare_issue_number_never_a_hash_prefixed_one(self):
         """Arch 21:58: the issue rows' phrase carries the "#", so the writer stores the
         bare number (``str(issue_number)``); nothing is stripped at the render. Every
-        registered site's ``log_consequential_action`` kwargs dict is found (21 of 21)
+        registered site's ``log_consequential_action`` kwargs dict is found (20 of 20)
         and its ``resource_id`` is a value passed through, never an f-string, a string
         literal or a concatenation; a ``github_issue`` row's is ``str(<number>)``."""
         from services.security.consequential_sites import CONSEQUENTIAL_SITES

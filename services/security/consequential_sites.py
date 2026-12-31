@@ -329,25 +329,6 @@ _SITES: Tuple[ConsequentialSite, ...] = (
         ),
     ),
     ConsequentialSite(
-        key="github.command.create_issue",
-        phrase="create an issue in {resource}",
-        done="Created an issue in {resource}",
-        phrase_no_resource="create an issue",
-        done_no_resource="Created an issue",
-        module="services/actions/commands/github_issue_command.py",
-        function="GithubIssueCommand.execute",
-        client_method="create_issue",
-        family=GITHUB,
-        proactive=False,
-        hard_to_reverse=True,
-        instrumented=True,
-        wraps=("github.domain.create_issue",),
-        credits_note=(
-            "False: reads params/context and calls GitHubDomainService.create_issue; no LLM "
-            "call (the learned pattern was approved upstream). Checked 2026-11-02."
-        ),
-    ),
-    ConsequentialSite(
         key="github.domain.create_issue",
         phrase="create an issue in {resource}",
         done="Created an issue in {resource}",
