@@ -92,12 +92,17 @@ def test_an_iso_date_is_taken_as_written_even_when_past():
     assert _day("2026-02-30") is None
 
 
-@pytest.mark.parametrize("phrase", ["friday", "Friday", "by friday", "due friday", "monday"])
+@pytest.mark.parametrize("phrase", ["friday", "Friday", "monday"])
 def test_a_bare_weekday_is_still_not_read(phrase):
     """Out of this issue's scope (PPM, issue comment 8080363367): issue 2524 pins a
-    bare weekday as staying in the title ("add a todo: friday call mom")."""
+    bare weekday as staying in the title ("add a todo: friday call mom"). Issue 2928
+    keeps that, and takes "by friday" and "due friday" out of this list: with a marker
+    the weekday reads. The clock here is a Friday, so "on friday" is today (CXO's
+    ruling for 2928); it was a week out, 2027-01-01."""
     assert _day(phrase) is None
-    assert _day("on friday") == date(2027, 1, 1)  # the form that already reads
+    assert _day("on friday") == date(2026, 12, 25)
+    assert _day("by friday") == date(2026, 12, 25)
+    assert _day("due friday") == date(2026, 12, 25)
 
 
 # --- what stays unread --------------------------------------------------------------
@@ -108,7 +113,7 @@ def test_a_bare_weekday_is_still_not_read(phrase):
     [
         "12/28",  # which number is the month depends on where the person is
         "28/12",
-        "the 28th",
+        "the 28",  # issue 2928 reads "the 28th"; without the ending it stays unread
         "28th",
         "Dec 28thh",
         "Dec th",
@@ -210,12 +215,26 @@ AGAIN = (
 )
 
 
-@pytest.mark.parametrize("words", ["12/28", "the 28th", "28/12", "sometime"])
+@pytest.mark.parametrize("words", ["12/28", "the 28", "28/12", "sometime"])
 def test_words_nothing_reads_get_the_line_that_names_the_forms(words):
     assert todo_no_title.no_title_line(words) == UNREAD.format(w=words)
 
 
-@pytest.mark.parametrize("words", ["tomorrow", "Dec 28", "on friday", "by 5", "tomorrow at 3pm"])
+@pytest.mark.parametrize(
+    "words",
+    [
+        "tomorrow",
+        "Dec 28",
+        "on friday",
+        "by 5",
+        "tomorrow at 3pm",
+        # Issue 2928: these three read now, so they get this line. "the 28th" had the
+        # could-not-read line; "by friday" and "due Monday" had the weekday line.
+        "the 28th",
+        "by friday",
+        "due Monday",
+    ],
+)
 def test_words_a_reader_takes_keep_the_say_it_again_line(words):
     assert todo_no_title.no_title_line(words) == AGAIN.format(w=words)
 
@@ -249,8 +268,6 @@ WEEKDAY = (
     "words,typed",
     [
         ("friday", "friday"),
-        ("by friday", "friday"),
-        ("due Monday", "Monday"),
         ("Friday.", "Friday"),
     ],
 )
@@ -283,10 +300,17 @@ def test_the_written_step_runs_ahead_of_the_core_and_takes_nothing_the_core_read
         "in 3 days",
         "next week",
         "next friday",
-        "on monday",
     ):
         words = phrase.split()
         assert tu._read_written_due(words, None) is None, phrase
+    # Issue 2928 (Arch and CXO): "on <weekday>" is the one form this step now takes
+    # from the core, so "on", "by" and "due" share one meaning. It was in the list
+    # above. On any other day of the week the two readings are the same day; they
+    # differ only when today is that weekday (today here, a week out in the core).
+    assert tu._read_written_due(["on", "monday"], None) == date(2026, 12, 28)
+    assert tu._read_relative_due(["on", "monday"], None) == date(2026, 12, 28)
+    assert tu._read_written_due(["on", "friday"], None) == date(2026, 12, 25)
+    assert tu._read_relative_due(["on", "friday"], None) == date(2027, 1, 1)
 
 
 @pytest.mark.asyncio
