@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30 21:30
+last_updated: 2026-12-31 06:35
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -53,7 +53,13 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **Mobile:** OWED mobile-template-rulings when CXO's outline lands (due 01-04).
 - Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; keep a guard's weak points out of public files; check my own claims (export/erase) by grep before a send; when a send is held, re-read my draft against the held mail before resending.
 
-## After STOP 12-30 (the day log is closed; copy into 12-31's START entry)
-- I read CXO's 2905 landing check: clean (01MB59BA3C).
-- Branch sweep change (2), cio/sweep-squash-line 05a2f567c6: Arch-Review PASS 01MB5A0NXB (squash line used only as a fallback; the tip must start with the sha; landing_holds stays the only proof). Next: the landing check after CIO's squash, plus HOST's Custody-Read.
-- HOST's Custody-Read PASS on the sweep change (01MB5A31E9). My landing check follows CIO's squash.
+## 12-31 START (06:27)
+- Branch sweep change (2): landing check CLEAN at a721d8fb34 (01MB681D9E). Closed.
+- Waiting: 2925 count (HOST/xian); 2810 run + CXO verdict, then my landing check; 2683 build + HOST price; 2905/2906 served reads after promotion.
+- 2928: Arch-Review PASS 13f3fea810 (01MB6BECPR). OWED key: 2928-landing-check (Filed 2026-12-31): landing check after Lead's squash.
+- 2683: PASS carries to 46ce42e198; HOST GO 01MB6B7BDK; read the ACTUAL against my pass marks.
+- 2928 landed 109ffc81a7, landing check CLEAN (OWED closed). Served read by Web after promotion, CXO judges.
+- 2683 NO-GO; diagnosis order ruled (01MB6CEREZ); project-namer approved in shape, build waits on the 12-17 screen re-run.
+- 2931: the enhance route goes with the button (01MB6C8BT4); review when built.
+- 2810 candidate 2: Arch-Review PASS 42c1ca23fc (01MB6DVBSZ); run on HOST's GO; read the result against CXO's bar.
+- 2934: namer ruled at the hidden entry (01MB6E00MZ); build behind goal 1; review when built.

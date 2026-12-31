@@ -109,9 +109,17 @@ def test_a_field_the_create_path_consumes_means_the_guard_stands_down(message, a
         # when no date is stored, no word the person typed is lost, so a two-word due
         # the reader does not take stays, with the words typed after the colon.
         (
+            "add a todo: by eod friday call mom",
+            {"text": "call mom", "due": "by eod friday"},
+            "by eod friday call mom",
+        ),
+        # Issue 2928 (Arch, mail 01MB693SZ0HSB478X4G4QMG4XB): "by friday" reads as a date
+        # now, so the field is consumed and the router's title stands. This row was the
+        # one above, with "by friday call mom" stored.
+        (
             "add a todo: by friday call mom",
             {"text": "call mom", "due": "by friday"},
-            "by friday call mom",
+            "call mom",
         ),
     ],
 )
