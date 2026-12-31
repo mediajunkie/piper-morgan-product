@@ -19,7 +19,7 @@
 
 
 ## Resume here (Thu 12-31)
-1. **Is PZ running?** xian answered No in PZ's session (told me at 23:00 on 12-30, after my log closed; copy this into Thursday's START entry). Confirm PZ has a new commit or log entry. PZ is needed for 2468 today.
+1. **Is PZ running?** xian answered No in PZ's session (told me at 23:00 on 12-30, after my log closed; copy this into Thursday's START entry). Pard's 23:02 memo (read and filed after my log closed): the dialog cleared at 23:00 and PZ is idle at its prompt. Confirm PZ has a new commit or log entry. If there's none at 06:01, mail PZ, which wakes it. PZ is needed for 2468 today.
 2. **2810's paid run:** HOST's GO this morning on Lead's "ready". Goal 1 rests on it.
 3. **Promotion (2906, 2905):** Lead asks me first; fit it around xian's sittings.
 4. **xian's sittings, any order:** the OpenAI test with Web after the morning call; 2468 with PZ, plus their talk; the test key card; the website push card.
