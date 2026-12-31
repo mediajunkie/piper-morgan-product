@@ -10,15 +10,18 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-30, at the 16:07 WORK fire).** Mail 0. Main CI was 14 of 14 green at START. The 12-29 block is in the 12-29 log.
-- **2926, blocking public-push gate (key: push-gate-land):** built on `cio/2926-push-gate-pin` `890ced31b4` (runner pins mediajunkie gate commit `0b1cccb8`, no copy, per HOST 01MB4GS377). Arch-Review 01MB4HS5SJNVQSWYKQ7R4GNYBJ PASS; HOST Custody-Read 01MB4HGPR9TNMYSA7N9RGQ92EB PASS (carried to 890ced31b4 by 01MB4J8G7E). **Held until Exec mails that xian has seen the card** (Exec 01MB4HDKMY). Then: hold-file check, squash onto main with both trailers, verify on origin, mail HOST, Arch and Exec (HOST landing check against 890ced31b4), ask xian or Pard via Exec to delete the branch, update 2926 (pin-not-copy), close the standing row, remove scratch worktree `wt2926`. A pin move later is a reviewed commit with a Custody-Read.
-- Gotchas page section on `Ruling:` IDs rewritten at `c1b1f63891` (rule only, no check weakness; my slip at 192c5282a4 named in the log).
-- 2611 CLOSED; local files split to 2917 (owner:exec). Mini-retro done; sprint 6 opens Fri 01-08 with task mails per goal (step 1l's first real run).
+**Now (12-30, at the STOP).** Mail 0; owed 0 over 24h. Main CI 14 of 14 green at 20:46 after the Link Checker weather re-run.
+- **Landed today:** 2926 public-push check `69d5be332d` (live; 2926 CLOSED); seat-denial-scan narrowed `a5f49bb683`; reads-fields-only headers `8b705deaff`; mail-send-external sender identity `864b3c0dc1`; archive links as inline code `9a7a793b67`; branch sweep reads `Squash of` lines `a721d8fb34`.
+- **Rules from xian today:** R-2026-12-30-a (no reading another agent's saved conversations; scripts may enumerate); R-2026-12-30-b (no shared repo-local identity in checkouts others commit to).
+- **Branch card with xian (Exec 01MB5ASYP1):** yes to a sweep ceiling of 100, and one paste deleting 5 of the 6 tagged leftovers (`archive/*` tags, 6 of 6 at tips). When xian says yes: one-line workflow change, HOST and Arch review, ceiling the only diff.
+- **Mon 01-04:** read the first sweep run's deleted list against `git cherry` and send it to HOST (key sweep-monday-read). Also the harness run and claims count.
+- **Open:** the designinproduct live send of `mail-send-external.sh` (Exec will send the landed line). Lead's 5 held branches (Lead tags or deletes them when their issues close).
+- 2611 CLOSED; 2917 is Exec's. Sprint 6 opens Fri 01-08 with task mails per goal (step 1l's first real run).
 - **Waiting on xian, via Exec:** small-model recommendation 3 (01MB1S3X89); the four audit lines (01MB1GG28E).
 - **Waiting on PPM:** the plan-row gate marker, and F28.
 - **R19 landing-check trial:** LIVE; read at Wed 01-06 START and mail Exec.
-- **Own practice (R22):** stage, commit and push each in its own call; read mail plainly, never through a pipe. On a public page, write a check's rule as what it requires, never what it fails to check.
-- **Next dated:** harness run and claims count, Mon 01-04; grant review 01-26; next audit 2027-02-23.
+- **Own practice (R22):** stage, commit and push each in its own call; read mail plainly. On a public page, write a check's rule as what it requires. **Land every squash with `scripts/push-main.sh --landed <branch>`.** Mail ids only from send output (slipped once today, caught before commit). zsh: `${var}:` before a colon.
+- **Next dated:** 01-04 (sweep read, harness); 01-06 R19; grant review 01-26; next audit 2027-02-23.
 
 **Waiting on others (kept from the older block; the rest is in the 12-14 to 12-28 logs and closed):**
 - **2393 → xian batch (Arch's 2680 ruling 01M9X3F5B0, 12-15):** once 2393 (a database per seat, ADR-084 D5) is built, its seat-settings `env` line (`POSTGRES_DB=piper_<seat>`) goes through CIO's batch for xian.
