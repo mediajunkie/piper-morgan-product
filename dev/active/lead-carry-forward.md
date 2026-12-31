@@ -19,6 +19,7 @@ Rewritten 11:15 PST 2026-12-31. The session log is the record: dev/2026/12/31/20
 - Sprint 5 goal 1 is AT RISK (told Exec 01MB68KY2WGCSW8MVREMMZXPRY); goal 2 is met.
 - Anthropic spend today by HOST's ledger after the namer: 7.71983 of 15.00; then the p05 diagnosis $0.0227 (ACTUAL sent, match not yet read). Every further paid run needs a PLANNED and HOST's GO.
 - The public push gate asks for `Ruling:` on anything under `docs/public` as well as the listed files. Check a landing's file list for that path before pushing.
+- **A landing that adds or changes a file under `scripts/` runs `tests/unit/scripts` on the merged tree too** (the 2934 landing turned main's Tests red on the binder-user list; fixed in e32265f0b3 on 12-31). Before any promotion precheck, read `scripts/main-ci-status.sh`: the Tests run on the fix must be green.
 - Write no estimated time anywhere (the stamp check refuses a commit). Read each mail plain, never through a pipe.
 
 ## Side trees (all under ~/Development/piper-morgan-worktrees)
