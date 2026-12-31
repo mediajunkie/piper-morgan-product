@@ -307,6 +307,71 @@ def render_attached(titles: List[str], project_name: str, priority: Optional[str
     )
 
 
+# Issue 2939 (CXO's words, mail 01MB75T229RMJJNWKY5XF56PP9; her file
+# project-name-as-task-word-2939-words-and-bar-cxo-2026-12-31.md): a to-do saved in no
+# project whose title holds one of the person's stored project names. Measured
+# 2026-12-31: "add a to-do to Launch to order the banner" comes back from the router
+# with no project and "Launch to order the banner" as its title. The reply said only
+# that it was added. This sentence is put after the create's own line. A statement and
+# an offer: it arms nothing and stores nothing differently.
+NOT_IN_PROJECT_LINE = (
+    " It isn't in a project. If you meant the {project} project, " 'say "to the {project} project".'
+)
+# A stored name that already ends with the word says "project" once.
+NOT_IN_PROJECT_NAMED_PROJECT_LINE = (
+    " It isn't in a project. If you meant the {project}, " 'say "to the {project}".'
+)
+
+
+def stored_name_in_title(projects: List[Any], title: str) -> Optional[str]:
+    """The stored name of the first project whose whole name stands in ``title`` as
+    whole words, ignoring case (the comparison ``exact_matches`` uses, word by word), or
+    ``None``. "First" is first in the title; of two names starting at the same word,
+    the longer. It reads no meaning: it only finds whether a stored name is there
+    (Arch's gate, mail 01MB75H3AAW2BZ3Q18HG5RDGYT)."""
+    words = [w.strip(string.punctuation).casefold() for w in (title or "").split()]
+    words = [w for w in words if w]
+    best: Optional[Tuple[int, int, str]] = None
+    for project in projects or []:
+        name = " ".join(str(getattr(project, "name", "") or "").split())
+        parts = [w.strip(string.punctuation).casefold() for w in name.split()]
+        parts = [w for w in parts if w]
+        if not parts:
+            continue
+        for start in range(len(words) - len(parts) + 1):
+            if words[start : start + len(parts)] == parts:
+                found = (start, -len(parts), name)
+                if best is None or found[:2] < best[:2]:
+                    best = found
+                break
+    return best[2] if best else None
+
+
+def not_in_project_line(projects: List[Any], title: str) -> str:
+    """The sentence to put after a create that stored no project, or "" when no stored
+    project name stands in the saved title."""
+    name = stored_name_in_title(projects, title)
+    if not name:
+        return ""
+    shown = markdown_literal(name)
+    if name.split()[-1].casefold() == TRAILING_WORD:
+        return NOT_IN_PROJECT_NAMED_PROJECT_LINE.format(project=shown)
+    return NOT_IN_PROJECT_LINE.format(project=shown)
+
+
+async def not_in_project_note(user_id: Any, title: str) -> str:
+    """``not_in_project_line`` for this person's active projects. A failed project read
+    gives "" (the to-do is already saved, and its own line stands)."""
+    from sqlalchemy.exc import SQLAlchemyError
+
+    try:
+        projects = await _active_projects(str(user_id))
+    except (SQLAlchemyError, OSError) as e:
+        logger.warning("not_in_project_note_read_failed", error_class=type(e).__name__)
+        return ""
+    return not_in_project_line(projects, title)
+
+
 def render_without_project(titles: List[str]) -> str:
     if len(titles) == 1:
         return ADDED_WITHOUT_PROJECT_LINE.format(text=markdown_literal(titles[0]))

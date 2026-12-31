@@ -3349,12 +3349,17 @@ class TodoIntentHandlers:
                     attached, due_date, this_year, await self._person_today(user_id, due_date)
                 )
             # Format response with consciousness
-            return format_todo_created_conscious(
+            created_line = format_todo_created_conscious(
                 todo,
                 due_date=due_date,
                 this_year=this_year,
                 today=await self._person_today(user_id, due_date),
             )
+            # Issue 2939 (CXO): saved in no project with a stored project's name in
+            # the title: say so, and say how to put it in that project.
+            from services.intent_service.todo_project_attach import not_in_project_note
+
+            return created_line + await not_in_project_note(user_id, todo.text or "")
 
         except ValueError as e:
             logger.warning("Todo creation validation failed", error=str(e), user_id=user_id)
