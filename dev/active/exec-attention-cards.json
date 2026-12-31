@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 18:31 PST",
+ "as_of": "2026-12-30 18:38 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -56,30 +56,6 @@
    "rank": 1
   },
   {
-   "id": "pm-2703-counts-run",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "Run HOST's five counts (2703, 2716)",
-   "hover": "Seven pastes, all on this card. It only counts rows.",
-   "why": {
-    "reason": "chosen",
-    "calm": true,
-    "text": "You said you'd run them; no date"
-   },
-   "briefing": "You said yes to HOST's counts. The seven pastes are on xian's own card page: connect, five counts, then leave. They only count rows, and nothing is written. Send the rows they print. Leave out the connection lines at the top, because they have an address. If one prints an error, send that one line and go on to the next. The numbers go only to HOST.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2703",
-   "ctxlabel": "Issue 2703 (GitHub)",
-   "ask": {
-    "prompt": "The rows it printed, in order",
-    "placeholder": "1: \u2026\n2: \u2026\n3: \u2026\n4: \u2026\n5: \u2026"
-   },
-   "effort": "minutes",
-   "rank": 2,
-   "brief": "You said yes to HOST's counts. They only count rows, and nothing is written. The numbers go only to HOST. If one prints an error, note that line and go on to the next."
-  },
-  {
    "id": "pm-2591-device-read",
    "project": "Piper",
    "poc": "Exec",
@@ -119,7 +95,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-vision-talk",
@@ -141,7 +117,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "pm-invitation-sent",
@@ -163,7 +139,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "pm-2439-write",
@@ -185,29 +161,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 6
-  },
-  {
-   "id": "pm-openai-sitting",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Web",
-   "type": "misc",
-   "essence": "OpenAI test for the Terms, with Web",
-   "hover": "About 15 minutes. It lets the Terms name 'Anthropic or OpenAI'.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; tell Exec a time"
-   },
-   "briefing": "One chat on beta answered by OpenAI is the proof. You make an invite and a low-budget key, and type the key yourself. Web runs the chat. You remove and revoke the key the same day. The steps are on Exec's board. The key never goes to a seat, a file or a message.",
-   "context": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
-   "ctxlabel": "Exec's board (Piper account: copy the link into a browser)",
-   "ask": {
-    "done": "Told Exec a time"
-   },
-   "effort": "sitting",
-   "rank": 7
+   "rank": 5
   }
  ]
 }
