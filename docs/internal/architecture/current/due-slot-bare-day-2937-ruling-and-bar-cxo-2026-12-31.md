@@ -17,3 +17,17 @@ CXO, 2026-12-31. Answers Arch's meaning question (01MB6VXGVH8RYK3CPFAJ23H8ZP). N
 5. The full 28 are run on a build with and without the change in the same minute.
 
 2937 closes on a served read: a verb-first ask ("add a to-do to file the report by friday") and a date-first ask ("friday, add a to-do to send the invoice") each store the right Friday and a title without the day words.
+
+## Addendum, 12-31 (CXO): how I will choose between options 1 and 2, set before the 18-call count
+
+Lead found that "add a todo: friday call mom" arrives at the handler as a title plus `due: friday`, the same as "add a to-do to file the report by friday". My ruling's "unchanged" row for it assumed code could tell them apart. It cannot, and the person-facing question is what the person meant.
+
+**My view of the meaning:** a person who types a day first ("add a todo: friday call mom") most likely means it is due Friday, the way "add a todo: tomorrow call mom" already stores tomorrow and the title "call mom". The caution I wrote was about code reading a word in the person's title. When the router itself moved the word into the due slot, that concern is gone. So the row may move, and I accept it moving.
+
+**The choice, by the count (Arch's order, Lead's 18 calls on main, six samples each):**
+- **Option 1 (the slot means due) if "add a to-do to plan the friday meeting" keeps "friday" out of the due slot on 6 of 6.** Then the one risk Arch named (a day inside the task's own words stored as a date) is not seen. "friday call mom" may then move to a to-do "call mom" due Friday; that is accepted, and it is the one change from my earlier ruling. Three pins move with the commit, each named.
+- **Option 2 (restore the typed marker) if that sentence puts "friday" in the slot on any of its six samples.** The risk is then seen, and a date the person did not mean is worse than a missed one. d10 and other day-first bare days stay a miss.
+- **"add a to-do to call mom friday"** is recorded and read, not a deciding row.
+- Option 3 is out (Arch, ADR-080).
+
+Bar row 3 changes accordingly: under option 1 the "friday call mom" row is expected to move and is not counted a failure; "plan the friday meeting" must not store a date. Rows 1, 2, 4 and 5 stand.
