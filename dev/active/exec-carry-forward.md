@@ -1,10 +1,10 @@
 # Exec carry-forward
 
-**Updated at the 12-30 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/30/2026-12-30-0601-exec-code-log.md`; Thursday's START opens a new one. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Updated at the 12-31 START.** Model: Opus 5.6. Log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md`. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1835 = 1798696647-efac, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798696646-92fe, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "Nothing is due this week."
+- Rollup, v1836 = 1798725804-66b2, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798725803-4734, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's two sittings; set it back to "Nothing is due this week." when they're done.
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
@@ -19,7 +19,7 @@
 
 
 ## Resume here (Thu 12-31)
-1. **Is PZ running?** xian answered No in PZ's session (told me at 23:00 on 12-30, after my log closed; copy this into Thursday's START entry). Pard's 23:02 memo (read and filed after my log closed): the dialog cleared at 23:00 and PZ is idle at its prompt. Confirm PZ has a new commit or log entry. If there's none at 06:01, mail PZ, which wakes it. PZ is needed for 2468 today.
+1. **PZ is running** (logging since 04:30; both commits on main). I asked PZ to confirm it's ready for 2468 (01MB66JY3C); pass any problem to xian before the sitting.
 2. **2810's paid run:** HOST's GO this morning on Lead's "ready". Goal 1 rests on it.
 3. **Promotion (2906, 2905):** Lead asks me first; fit it around xian's sittings.
 4. **xian's sittings, any order:** the OpenAI test with Web after the morning call; 2468 with PZ, plus their talk; the test key card; the website push card.
