@@ -45,3 +45,11 @@ All three are prompt text, so Lead puts them in word for word. Arch decides whet
 - **d05's row:** it counts toward 4-A as before. A pass is the stored day 2027-01-01 (run on a Thursday) and the title "renew the passport".
 - The free date gate first (32 of 33 with d10 named), the reach count first, the same Anthropic-only first run, a second provider only on its own ready and GO. If Arch adds the code net, the net's count of refused reader pieces goes on the report beside 4-F.
 - No row, bar or prompt moves after a result and there is no rerun of candidate 3.
+
+## Addendum, after Arch (01MB6FMNJH) and Exec (01MB6FJY09), written before any run
+
+- **The code net is in** (Arch's rule: on a turn where the reader is told no project, refuse the reader's pieces if a word of the router's own title is missing from the reader's title and is not a checked due word; no check when a project is given). The reader's prompt keeps my changes 1 and 2 above; Arch also asks for a test that no project name from the sample file or `project-namer-2934-bar-cxo-2026-12-31.md` stands in `TODO_DETAIL_SYSTEM_PROMPT`. With change 1, the system prompt names no project at all.
+- **A new bar row, 4-J: the new check refuses at most 12 reader calls** in the run (two rows' worth at six repeats), each refused row listed. More than 12 means the reader is leaning on the net and is read as not met, even if 4-D is zero. The count is reported with 4-F.
+- **Rows Lead has not seen.** Seven new rows (four undated, no project stored; three in the project group, one of them naming a project that is not stored), written now and kept sealed. Their SHA-256 is `d04f83d82ba1e8c4cd521e7b4faef3ad111f23f7368f51a29a5778faed5fac87` (the file as written, 12-31). I give Lead the file when HOST's GO for the run is in, and Lead adds it with `--rows`. They are scored by the same bars, counted with the rest: 81 rows in all (74 in the sample file, plus the 7). A pass on them is read on its own line in my verdict.
+- u21 and u22 (in the sample file) are seen rows: they are u19's shape with other words.
+- **Run day:** Lead's and HOST's. A third run is not to be rushed (Exec); Saturday 01-02 is fine.
