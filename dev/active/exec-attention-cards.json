@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-31 11:32 PST",
+ "as_of": "2026-12-31 12:41 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -54,7 +54,7 @@
     "calm": true,
     "text": "By Mon 01-04 leaves time to finish it this sprint"
    },
-   "briefing": "What it does: an extra, small AI step reads a new to-do and separates the title from the date. \"Send the report by Friday\" becomes \"send the report\", due Friday.\n\nThe test: of 28 to-dos with dates, it got 23 right. Beta gets 10 right today. We had set the bar at 26, so CXO's verdict is that it missed. It also missed three smaller checks, on one or two sentences each; none of those came out worse than today. You asked for results before anything goes live, so this is yours to decide.\n\nFor it: nothing tested came out worse than today. Across three tests it never saved a wrong date. In the last one it lost nobody's words. When its answer looks off, code throws it away and Piper does what it does now. It can be turned off with one small update.\n\nAgainst it: it missed our own bar. Each time we improved one kind of sentence, another slipped. To-dos that start with the date (\"tomorrow, add a to-do to buy milk\") are still taken as reminders; a separate fix is being built. When a to-do names a project, no code stops the AI trimming an extra word, though it got all 60 of those right. It adds about half a second to a new to-do, and one more small AI call on that person's own key.\n\nIf yes: only for accounts using an Anthropic key at first, because it hasn't been tested on OpenAI. Lead expects it to take about a working day, including reviews and an update to beta. Goal 1 is met once beta shows your original problem is fixed.\n\nIf you wait: the simpler fix takes three to five work sessions, so goal 1 probably carries into sprint 6. If no: goal 1 is missed this sprint.\n\nA simpler fix might take beta from 10 to about 17. That's a guess, not a test. It can also be added after a yes.\n\nCXO and Arch are both comfortable with a yes. Exec would say yes too.",
+   "briefing": "What it does: an extra, small AI step reads a new to-do and separates the title from the date. \"Send the report by Friday\" becomes \"send the report\", due Friday.\n\nThe test: of 28 to-dos with dates, it got 23 right. Beta gets 10 right today. We had set the bar at 26, so CXO's verdict is that it missed. It also missed three smaller checks, on one or two sentences each; none of those came out worse than today. You asked for results before anything goes live, so this is yours to decide.\n\nFor it: nothing tested came out worse than today. Across three tests it never saved a wrong date. In the last one it lost nobody's words. When its answer looks off, code throws it away and Piper does what it does now. It can be turned off with one small update.\n\nAgainst it: it missed our own bar. Each time we improved one kind of sentence, another slipped. To-dos that start with the date (\"tomorrow, add a to-do to buy milk\") are still taken as reminders. A separate fix for those passed its first test today. When a to-do names a project, no code stops the AI trimming an extra word, though it got all 60 of those right. It adds about half a second to a new to-do, and one more small AI call on that person's own key.\n\nIf yes: only for accounts using an Anthropic key at first, because it hasn't been tested on OpenAI. Lead expects it to take about a working day, including reviews and an update to beta. Goal 1 is met once beta shows your original problem is fixed.\n\nIf you wait: you'd see how far the simpler fixes get first. They'd reach people over the next several work sessions, so goal 1 probably carries into sprint 6. If no: goal 1 is missed this sprint.\n\nNew today: two simpler fixes, with no extra AI step. Together they should take beta from 10 to about 20 of 28. That comes from counting what Piper's first step sends, and it still needs a full test. They're going ahead whatever you choose. With a yes as well, Lead and Arch expect about 25.\n\nWhat only the new step fixes is the everyday kind: \"today\" or \"tomorrow\" at the end of a longer to-do. In the test, the five sentences like that all failed on beta's current path, and the new step got all five right.\n\nCXO and Arch are both comfortable with a yes. Exec would say yes too.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/architecture/current/router-choice-4-run3-verdict-cxo-2026-12-31.md",
    "ctxlabel": "CXO's verdict (GitHub)",
    "ask": {
@@ -64,7 +64,7 @@
       "rec": true
      },
      {
-      "label": "Wait, and try the simpler fix first"
+      "label": "Wait, and see how far the simpler fixes get"
      },
      {
       "label": "No, leave it out"
