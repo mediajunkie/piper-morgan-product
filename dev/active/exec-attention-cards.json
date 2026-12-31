@@ -1,59 +1,89 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 18:38 PST",
+ "as_of": "2026-12-30 18:59 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-seat-key-three-accounts",
+   "id": "pm-seat-key-one-account",
    "project": "Piper",
    "poc": "Exec",
    "owner": "HOST",
    "type": "write",
-   "essence": "Put the new test key into the three test accounts",
-   "hover": "About ten minutes, Thu 12-31 or later. The key never shows on screen.",
+   "essence": "Put the new test key into one test account",
+   "hover": "About three minutes, Thu 12-31 or later. Down from three accounts to one.",
    "why": {
     "reason": "waiting",
     "calm": true,
     "text": "Best on Thu 12-31 or later; the old key stops on Fri 01-15"
    },
-   "briefing": "The key in your file is good, so this copies it straight from the file, without showing it. Please wait until Thu 12-31 or later: the Console already shows a use on 12/30, so a later date will prove the new key arrived. HOST has approved these steps.\n\nFirst, for these few minutes, turn off Handoff and any clipboard history, so the key isn't kept or sent to another device. Then, for web-seed-1386, seat-tester-1 and seat-github-1 in turn: sign in to beta with the name and password in the account's file in ~/.piper-shared. In a terminal on Amber, run: pbcopy < ~/.piper-shared/web-credential-anthropic-test-2026-12-30.txt On beta's keys page (/settings/llm-keys), leave the provider on Anthropic, paste under 'Add or replace a key' and save. Look for 'Key saved for Anthropic.' in green; the table below won't change, which is a known fault. Then run: pbcopy < /dev/null and sign out.\n\nSend which accounts went green, and the date the Console shows under 'Last used' for web-alpha-test-accounts-2027-01b. Never paste the key or a password here.",
-   "brief": "The key in your file is good, so this copies it straight from the file, without showing it. Please wait until Thu 12-31 or later: the Console already shows a use on 12/30, so a later date will prove the new key arrived. HOST has approved these steps. Never paste the key or a password here.",
+   "briefing": "This used to be three accounts. Web needs only seat-github-1, so it's now one. HOST has approved these steps. Please wait until Thu 12-31 or later, so the Console's date proves it worked.\n\nTurn off Handoff and any clipboard history for a few minutes, so the key isn't kept or sent to another device. Sign in to beta as seat-github-1; its name and password are in seat-github-1-credentials.txt in ~/.piper-shared. In a terminal on Amber, run: pbcopy < ~/.piper-shared/web-credential-anthropic-test-2026-12-30.txt On beta's keys page (/settings/llm-keys), leave the provider on Anthropic, paste under 'Add or replace a key' and save. Look for 'Key saved for Anthropic.' in green; the table below won't change, which is a known fault. Then run: pbcopy < /dev/null Send 'green', and the date the Console shows under 'Last used' for web-alpha-test-accounts-2027-01b. Never paste the key or a password here.",
+   "brief": "This used to be three accounts. Web needs only seat-github-1, so it's now one. HOST has approved these steps. Please wait until Thu 12-31 or later, so the Console's date proves it worked. Never paste the key or a password here.",
    "steps": [
     {
-     "text": "For these few minutes, turn off Handoff (System Settings, General, AirDrop & Handoff) and any clipboard history you use, so the key isn't kept or sent to another device."
+     "text": "Turn off Handoff (System Settings, General, AirDrop & Handoff) and any clipboard history you use, just for these few minutes."
     },
     {
-     "text": "Sign in to beta as web-seed-1386. Its name and password are in web-seed-1386-credentials-2026-10-20.txt, in your ~/.piper-shared folder."
+     "text": "Sign in to beta as seat-github-1. Its name and password are in seat-github-1-credentials.txt, in your ~/.piper-shared folder. Then open the keys page.",
+     "url": "https://beta.pipermorgan.ai/settings/llm-keys"
     },
     {
      "text": "In a terminal on Amber, copy the key from its file. It prints nothing.",
      "copy": "pbcopy < ~/.piper-shared/web-credential-anthropic-test-2026-12-30.txt"
     },
     {
-     "text": "On the keys page, leave the provider on Anthropic, paste under 'Add or replace a key' and save. Look for 'Key saved for Anthropic.' in green. The table below won't change; that's a known fault. If you see anything else, stop and tell Exec.",
-     "url": "https://beta.pipermorgan.ai/settings/llm-keys"
+     "text": "On the keys page, leave the provider on Anthropic, paste under 'Add or replace a key' and save. Look for 'Key saved for Anthropic.' in green. The table below won't change; that's a known fault."
     },
     {
-     "text": "Clear the clipboard, then sign out.",
+     "text": "Clear the clipboard. Then you can turn Handoff back on.",
      "copy": "pbcopy < /dev/null"
     },
     {
-     "text": "Do steps 2 to 5 again for seat-tester-1 (seat-tester-1-credentials.txt), then seat-github-1 (seat-github-1-credentials.txt)."
-    },
-    {
-     "text": "Look at 'Last used' for web-alpha-test-accounts-2027-01b. It should show the day you did this. Then turn Handoff and clipboard history back on.",
+     "text": "Look at 'Last used' for web-alpha-test-accounts-2027-01b. It should show the day you did this.",
      "url": "https://platform.claude.com/keys/api-keys"
     }
    ],
    "context": "https://beta.pipermorgan.ai/settings/llm-keys",
    "ctxlabel": "Beta's keys page (sign in)",
    "ask": {
-    "prompt": "Which accounts went green, and the date in the Console",
-    "placeholder": "All three green. Last used: \u2026"
+    "prompt": "Green or not, and the date in the Console",
+    "placeholder": "Green. Last used: \u2026"
    },
-   "effort": "sitting",
+   "effort": "minutes",
    "rank": 1
+  },
+  {
+   "id": "pm-2473-local-copies",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Lead",
+   "type": "write",
+   "essence": "Is a copy on Amber still using an old Google sign-in? (2473)",
+   "hover": "One paste. It prints folder names and six characters of a public id.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "No date; it settles whether the two old Google apps can be deleted"
+   },
+   "briefing": "Beta uses the Google project you chose to keep, and staging has none. But both old Google apps showed a use today, so something still has one. This checks the copies of Piper on Amber. In your own terminal, run: for d in ~/Development/piper-morgan-product ~/Development/piper-morgan-worktrees/*; do [ -f \"$d/.env\" ] && printf '%s %s\\n' \"$d\" \"$(grep -m1 '^GOOGLE_CLIENT_ID=' \"$d/.env\" | cut -d= -f2 | tr -d \"\\\"'\" | cut -c1-6)\"; ls \"$d/credentials.json\" 2>/dev/null; done It prints each folder that has a settings file, with the first six characters of its Google client id if it has one, and the path of any credentials file. It never prints a secret. HOST approved it. Paste everything it prints. Exec does the comparing, and it goes on no issue. If it prints nothing, say so.",
+   "brief": "Beta uses the Google project you chose to keep, and staging has none. But both old Google apps showed a use today, so something still has one. This checks the copies of Piper on Amber. It never prints a secret, and HOST approved it. Exec does the comparing.",
+   "steps": [
+    {
+     "text": "In your own terminal on Amber, paste this one line. It prints folder names, and six characters of a public id where there is one.",
+     "copy": "for d in ~/Development/piper-morgan-product ~/Development/piper-morgan-worktrees/*; do [ -f \"$d/.env\" ] && printf '%s %s\\n' \"$d\" \"$(grep -m1 '^GOOGLE_CLIENT_ID=' \"$d/.env\" | cut -d= -f2 | tr -d \"\\\"'\" | cut -c1-6)\"; ls \"$d/credentials.json\" 2>/dev/null; done"
+    },
+    {
+     "text": "Paste everything it prints below. If it prints nothing, say so."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2473",
+   "ctxlabel": "Issue 2473 (GitHub)",
+   "ask": {
+    "prompt": "What it printed",
+    "placeholder": "/Users/xian/\u2026 123456"
+   },
+   "effort": "minutes",
+   "rank": 2
   },
   {
    "id": "pm-2591-device-read",
@@ -95,7 +125,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-vision-talk",
@@ -117,7 +147,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-invitation-sent",
@@ -139,7 +169,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2439-write",
@@ -161,7 +191,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 5
+   "rank": 6
   }
  ]
 }
