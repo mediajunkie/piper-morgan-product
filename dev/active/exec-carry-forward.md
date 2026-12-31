@@ -63,7 +63,7 @@
 - **Before a promotion** Lead mails me first (12-30); answer at once whether xian is mid-check on beta.
 - **2925:** xian: remove the code, keep the idea on the roadmap (01MB4YKB8D). Lead builds behind goal work; PPM adds the line.
 - **Website update, private:** Web prepares it and HOST reads it (mail of 12-30 evening); then one push by xian, Thu 12-31 if ready. Details stay out of public places until it's live; the memo is in designinproduct `docs/mail/`. When live, tell Janus and xian.
-- **New rule (R-2026-12-30-a):** never read another agent's saved conversation without xian's explicit permission. CIO tells all seats and checks our rules against the changed global file (R-2026-12-30-b).
+- **Rule (R-2026-12-30-a):** never read another agent's saved conversations without xian's explicit permission. All Piper seats told. Four of our scripts that read across transcripts are paused (fire-cost, usage-audit, served-model-by-seat, seat-denial-scan); Janus asks xian once for every repo whether counts are fine. Skip step 3 of the rollup procedure until then.
 - **2904 tone test: run 12-30** ($0.3664; reach 5 of 12, bar 6). CXO's verdict next (Lead 01MB4Z9AMP); if the setting reaches too little, PPM reshapes 2905, 2906 and 2903 and brings xian a changed plan. No OpenAI run asked for.
 - **Promoted 12-30 about 14:00** (run 52848400871, success; `/health` serves 85ba352958): 2914, 2909 second half with 2912, the count lines. Web's two served reads match (01MB4FPQR0); 2909 stays open for the held card.
 - **PPM's sweep:** PDR pass closed 12-30, no drops: xian keeps the practice sandbox for later (card, 10:36); PDR-101 stays dormant (10-23). Other sources in sprint 6's first week.
