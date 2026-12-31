@@ -10,4 +10,6 @@ Then update the artifact, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, with `pub
 
 **Every fire and every wake:** `db_list` on `answers` and `notes`. Act on or relay each one in full, check that a "done" is true, tell Janus the same hour, then set a note's `relayed` text. An answered card comes off the feed; its id is never reused.
 
+**Every STOP (xian, 2026-12-30):** clear the handled answers from the page, and any time xian asks. xian's condition is that what happened is logged first. So for each answer: check that it was acted on and that its substance is in the session log (or, for a private count, that the log says where it went). Check that the card is off the published feed. Then `db_write` a `delete` on `answers/<id>` with its `ifVersion`. Leave an answer that isn't handled yet. Notes stay.
+
 **What differs from the kit:** a `sprint` field and tile; `steps` (`text`, `url`, `copy`) with Copy buttons and an optional `brief` shown in place of `briefing` when a card has steps (Janus's page ignores all three, so `briefing` must stand alone); `--below` for the sprint state; the open card, the filter and typed text survive a page update.
