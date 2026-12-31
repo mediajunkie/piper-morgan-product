@@ -1056,70 +1056,6 @@ def _routing_decision_from_release(release: Any) -> Any:
     )
 
 
-def main_call_block(snapshot: Any) -> str:
-    """The main router call's session block for this snapshot, or "" when it cannot be
-    serialized. One function so a later consult on the same turn (issue 2683's hidden
-    landing) builds its block the way the main call did."""
-    from services.intent_service.list_consult import without_list_fact
-    from services.intent_service.session_snapshot import serialize_for_prompt
-
-    try:
-        # ADR-083 D5: the main call never carries the list fact (its block is main's).
-        return serialize_for_prompt(without_list_fact(snapshot))
-    except Exception as e:  # silent-ok: a cap breach degrades THIS consult to no-session-state, error-logged — never fails the turn
-        logger.error("inversion_live_snapshot_serialize_failed", error=str(e))
-        return ""
-
-
-async def consult_hidden_project_landing(
-    message: str,
-    *,
-    session_id: Optional[str],
-    user_id: Optional[str],
-    intent_service: Any,
-    stored_projects: Any,
-) -> Optional[str]:
-    """Issue 2683 (Arch's ruling, 2026-12-30): the one extra router call for a turn the
-    router answered NONE and the legacy chain landed on a hidden project-to-do entry.
-    Returns the STORED name of the one project the call named for a to-do list read, or
-    ``None`` (the entry then asks its question unchanged). The rule, the scope and the
-    acceptance are ``project_consult.consult_projects_on_hidden_landing``'s; this function
-    only hands it what the main call was built from (the block, the grammar, the model
-    service), so the router is still called from this module alone. It dispatches
-    nothing and builds no Intent: the answer is a name, and the entry's own read shows
-    the to-dos. ``stored_projects`` is the entry's own read, so the projects are read
-    once. Never writes."""
-    from services.intent_service import project_consult
-
-    if not message or not stored_projects or not project_consult.hidden_landing_in_scope():
-        return None
-    from services.intent_service.inversion_router import (
-        SessionSnapshot as RouterSnapshot,
-    )
-    from services.intent_service.inversion_router import (
-        derive_routing_grammar,
-        route,
-    )
-    from services.intent_service.snapshot_assembly import assemble_session_snapshot
-
-    snapshot = await assemble_session_snapshot(session_id, user_id, intent_service)
-
-    async def _already_read(_user_id: str) -> Any:
-        return stored_projects
-
-    return await project_consult.consult_projects_on_hidden_landing(
-        message,
-        main_call_block(snapshot),
-        route=route,
-        router_snapshot=RouterSnapshot,
-        llm_service=getattr(getattr(intent_service, "intent_classifier", None), "_llm", None),
-        grammar=derive_routing_grammar(),
-        user_id=user_id,
-        session_id=session_id,
-        read_projects=_already_read,
-    )
-
-
 async def consult_inversion_live(
     message: str,
     *,
@@ -1277,9 +1213,15 @@ async def consult_inversion_live(
         derive_routing_grammar,
         route,
     )
-    from services.intent_service.list_consult import consult_on_clarify
+    from services.intent_service.list_consult import consult_on_clarify, without_list_fact
+    from services.intent_service.session_snapshot import serialize_for_prompt
 
-    block = main_call_block(snapshot)
+    try:
+        # ADR-083 D5: the main call never carries the list fact (its block is main's).
+        block = serialize_for_prompt(without_list_fact(snapshot))
+    except Exception as e:  # silent-ok: a cap breach degrades THIS consult to no-session-state, error-logged — never fails the turn
+        logger.error("inversion_live_snapshot_serialize_failed", error=str(e))
+        block = ""
 
     grammar = derive_routing_grammar()
     _llm = getattr(getattr(intent_service, "intent_classifier", None), "_llm", None)

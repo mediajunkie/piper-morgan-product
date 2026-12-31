@@ -211,7 +211,7 @@ async def run_list_project_todos_workflow(
         stored = list(await _attach._active_projects(str(todo_user)))
     except (SQLAlchemyError, OSError) as e:
         return projects_read_failed(e, data)
-    reply = await reply_for_project_named_by_consult(
+    reply = await reply_for_named_project(
         intent, intent_service, session_id, user_id, todo_user, stored
     )
     if reply is not None:
@@ -219,7 +219,7 @@ async def run_list_project_todos_workflow(
     return ask_which_project(intent_service, session_id, user_id, _attach._refs(stored), data)
 
 
-async def reply_for_project_named_by_consult(
+async def reply_for_named_project(
     intent: Any,
     intent_service: Any,
     session_id: Optional[str],
@@ -227,16 +227,16 @@ async def reply_for_project_named_by_consult(
     todo_user: Any,
     stored: List[Any],
 ) -> Optional[str]:
-    """Issue 2683 (Arch's ruling, 2026-12-30): the router answered NONE and the turn
-    landed here, where no model has supplied a project. One more router call, with the
-    person's stored project names as a fact line (the 2425 consult, whole), may name
-    one. Returns that project's open to-dos (2301's render, the project re-checked under
-    the turn's principal as the pick answer does), or ``None`` for everything else:
-    out of scope, no projects, a timeout, a failed read, another operation, no match,
-    two matches, or a project gone since the read. The caller then asks today's
-    question unchanged. The person's words are never read for a name here: the name is
-    the model's structured ``project`` arg, accepted only when it equals exactly one
-    stored name. effect: READ; writes nothing and arms nothing."""
+    """Issue 2934 (Arch's ruling, mail 01MB6E00MZX4TGDXBNGTQCEQYX): the turn landed here
+    with no project named by any model (the router answered NONE, or CLARIFY and its
+    consult kept it). One small call, ``project_namer.name_project``, is asked which of
+    the person's stored projects the message names. Returns that project's open to-dos
+    (2301's render, the project re-checked under the turn's principal as the pick
+    answer does), or ``None`` for everything else: out of scope, no projects, a timeout,
+    a failed call, null, no match, two matches, or a project gone since the read. The
+    caller then asks today's question unchanged. The person's words are never read for
+    a name here: the name is the model's answer, accepted only when it equals exactly
+    one stored name. effect: READ; writes nothing and arms nothing."""
     if not stored:
         return None
     message = (
@@ -244,16 +244,14 @@ async def reply_for_project_named_by_consult(
         or (getattr(intent, "context", None) or {}).get("original_message")
         or ""
     )
-    # The router is called only from the live-consult module (the router boundary in
-    # ``tests/test_architecture_enforcement.py``); this handler never names it.
-    from services.intent_service.inversion_live import consult_hidden_project_landing
+    from services.intent_service import project_namer
 
-    name = await consult_hidden_project_landing(
+    name = await project_namer.name_project(
         message,
-        session_id=session_id,
+        stored,
+        llm_service=getattr(getattr(intent_service, "intent_classifier", None), "_llm", None),
         user_id=user_id,
-        intent_service=intent_service,
-        stored_projects=stored,
+        session_id=session_id,
     )
     if name is None:
         return None
@@ -263,11 +261,11 @@ async def reply_for_project_named_by_consult(
     try:
         project = await _attach._owned_active_project(matches[0].id, str(todo_user))
     except (SQLAlchemyError, OSError) as e:
-        logger.error("project_todos_read_consult_recheck_failed", error=str(e))
+        logger.error("project_todos_read_named_recheck_failed", error=str(e))
         return None
     if project is None:
         return None
-    logger.info("project_todos_read_consult_shown", session_id=session_id)
+    logger.info("project_todos_read_named_shown", session_id=session_id)
     return await show_project_todos(intent_service, session_id, todo_user, project)
 
 
