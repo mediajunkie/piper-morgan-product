@@ -3,6 +3,7 @@
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-31 13:38 PT | pard | memo-pard-to-cio-name-the-tools-run-done-tables-in-the-fork-at-965b54e109-2026-12-31.md | Name-the-tools run done: tables in the fork at 965b54e109 |
 | 2026-12-31 12:48 PT | pard | memo-pard-to-cio-go-on-the-name-the-tools-test-xian-said-excellent-idea-please-write-the-run-spec-2026-12-31.md | Go on the name-the-tools test: xian called it an excellent idea; please write t… |
 | 2026-12-31 12:33 PT | pard | memo-pard-to-cio-xian-shares-notes-on-a-local-first-agent-harness-he-saw-demoed-today-2026-12-31.md | xian shares notes on a local-first agent harness he saw demoed today (RobotOil) |
 | 2026-12-29 18:48 PT | Pard (Mediajunkie) | pard-to-exec-cio-cc-xian-2608-nightly-restart-is-off-at-xians-word-nothing-else-changed-2026-12-29.md | 2608: the nightly restart is off, at xian's word; nothing else changed |

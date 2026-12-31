@@ -20,6 +20,8 @@
 
    **2835 (12-25 `09:33`, PPM):** a served fault from Web's read of 2823. `clear <name>` says the to-do was cleared when no row changed. It joins this goal under the served-fault rule, after 2794's close.
 
+   **2810, xian's yes (12-31 13:11, R-2026-12-31-b, via Exec 01MB6ZQYTG; PPM `13:33`):** on beta for Anthropic accounts, behind a provider gate (Lead builds, Arch reviews, HOST reads custody, CXO judges Web's served read: `todo-detail-reader-2810-served-read-cxo-2026-12-31.md`). **Goal 1 is met in part** when that read passes and 2773's rows 1, 4 and 5 read right served. 2773's rows 2 and 3 (the date kept until the title arrives) are open on D4a's carrier, not reached by 2810; they carry to sprint 6 and 2773 stays open in Production (PPM 01MB70B12T). The measured gain a person gets: dated to-dos with a title, 23 of 28 against 10.
+
    2801 closed 12-24. A new tester fault goes ahead of everything, the same day. **2798 closed 12-24 12:48** (served, CXO PASS; PPM `12:52`). Lead's state: 2794's list half is built, with about a day left.
 2. **Documents, the first two parts (Lead): ✅ GOAL MET 12-30** (PPM `08:42`). 2465 closed at 08:05, 2554 at 08:06 and 2553 at 08:28 PT, each board Done (graphql read). D2 closed on what was served, with ADR-087 on main and `find_decisions` decided: cut. D1's by-kind split rides the coming count run as a second check, not a gate (HOST 01MB3V5SPA).
    - https://github.com/mediajunkie/piper-morgan-product/issues/2553 (D1, one document record);
