@@ -129,5 +129,9 @@ Narrowed to one row 12-17 (PPM's note on the issue; my 01MA2CXJHW). The honest r
 
 ### Blocking public-push gate, Piper half (2926): read the vendored scripts and the hook diff
 **Filed**: 2026-12-30
-OWED-CLOSED[key: push-gate-wiring-read]: Arch-Review PASS at 890ced31b4, 01MB4HS5SJ (12-30). Remaining: the landing check after the squash (blocker: Exec's card to xian; asked: Exec 01MB4HDKMY). Was: OWED[key: push-gate-wiring-read; to: cio; by: trigger: CIO sends the vendored-scripts commit or the pre-push hook diff]: read both with HOST. The hook diff must add one line and remove or reorder nothing. My three points are in mail to Exec, HOST and CIO 01MB4EQ6H4 (12-30): a missing module blocks every push, the fetch on every push, and a third point in the mail. asked: CIO 01MB4EMDPC.
+OWED-CLOSED[key: push-gate-wiring-read]: Arch-Review PASS at 890ced31b4, 01MB4HS5SJ (12-30). Remaining: the landing check after the squash (blocker: CIO's squash of 890ced31b4; xian said "Turn it on" 12-30 18:16, Exec 01MB4YK34K asked CIO to land). Was: OWED[key: push-gate-wiring-read; to: cio; by: trigger: CIO sends the vendored-scripts commit or the pre-push hook diff]: read both with HOST. The hook diff must add one line and remove or reorder nothing. My three points are in mail to Exec, HOST and CIO 01MB4EQ6H4 (12-30): a missing module blocks every push, the fetch on every push, and a third point in the mail. asked: CIO 01MB4EMDPC.
 
+
+### services/actions delete (2925): check the landed ADR-057 amendment
+**Filed**: 2026-12-30
+OWED[key: 2925-amendment-check; to: lead; by: trigger: Lead's 2925 delete lands on origin/main]: compare the landed ADR-057 amendment with the text in my mail 01MB4YX971, and confirm the consequential_sites entry left in the same commit. HOST does the landing check for the delete itself.

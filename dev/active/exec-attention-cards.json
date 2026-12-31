@@ -1,9 +1,60 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 18:25 PST",
+ "as_of": "2026-12-30 18:29 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-seat-key-three-accounts",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "write",
+   "essence": "Put the new test key into the three test accounts",
+   "hover": "About ten minutes, Thu 12-31 or later. The key never shows on screen.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "Best on Thu 12-31 or later; the old key stops on Fri 01-15"
+   },
+   "briefing": "The key in your file is good, so this copies it straight from the file, without showing it. Please wait until Thu 12-31 or later: the Console already shows a use on 12/30, so a later date will prove the new key arrived. HOST has approved these steps.\n\nFirst, for these few minutes, turn off Handoff and any clipboard history, so the key isn't kept or sent to another device. Then, for web-seed-1386, seat-tester-1 and seat-github-1 in turn: sign in to beta with the name and password in the account's file in ~/.piper-shared. In a terminal on Amber, run: pbcopy < ~/.piper-shared/web-credential-anthropic-test-2026-12-30.txt On beta's keys page (/settings/llm-keys), leave the provider on Anthropic, paste under 'Add or replace a key' and save. Look for 'Key saved for Anthropic.' in green; the table below won't change, which is a known fault. Then run: pbcopy < /dev/null and sign out.\n\nSend which accounts went green, and the date the Console shows under 'Last used' for web-alpha-test-accounts-2027-01b. Never paste the key or a password here.",
+   "brief": "The key in your file is good, so this copies it straight from the file, without showing it. Please wait until Thu 12-31 or later: the Console already shows a use on 12/30, so a later date will prove the new key arrived. HOST has approved these steps. Never paste the key or a password here.",
+   "steps": [
+    {
+     "text": "For these few minutes, turn off Handoff (System Settings, General, AirDrop & Handoff) and any clipboard history you use, so the key isn't kept or sent to another device."
+    },
+    {
+     "text": "Sign in to beta as web-seed-1386. Its name and password are in web-seed-1386-credentials-2026-10-20.txt, in your ~/.piper-shared folder."
+    },
+    {
+     "text": "In a terminal on Amber, copy the key from its file. It prints nothing.",
+     "copy": "pbcopy < ~/.piper-shared/web-credential-anthropic-test-2026-12-30.txt"
+    },
+    {
+     "text": "On the keys page, leave the provider on Anthropic, paste under 'Add or replace a key' and save. Look for 'Key saved for Anthropic.' in green. The table below won't change; that's a known fault. If you see anything else, stop and tell Exec.",
+     "url": "https://beta.pipermorgan.ai/settings/llm-keys"
+    },
+    {
+     "text": "Clear the clipboard, then sign out.",
+     "copy": "pbcopy < /dev/null"
+    },
+    {
+     "text": "Do steps 2 to 5 again for seat-tester-1 (seat-tester-1-credentials.txt), then seat-github-1 (seat-github-1-credentials.txt)."
+    },
+    {
+     "text": "Look at 'Last used' for web-alpha-test-accounts-2027-01b. It should show the day you did this. Then turn Handoff and clipboard history back on.",
+     "url": "https://platform.claude.com/keys/api-keys"
+    }
+   ],
+   "context": "https://beta.pipermorgan.ai/settings/llm-keys",
+   "ctxlabel": "Beta's keys page (sign in)",
+   "ask": {
+    "prompt": "Which accounts went green, and the date in the Console",
+    "placeholder": "All three green. Last used: \u2026"
+   },
+   "effort": "sitting",
+   "rank": 1
+  },
   {
    "id": "pm-2703-counts-run",
    "project": "Piper",
@@ -24,7 +75,7 @@
     "done": "Done; the rows are in chat"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2591-device-read",
@@ -66,7 +117,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-vision-talk",
@@ -88,7 +139,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-invitation-sent",
@@ -110,7 +161,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2439-write",
@@ -132,7 +183,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-openai-sitting",
@@ -154,7 +205,7 @@
     "done": "Told Exec a time"
    },
    "effort": "sitting",
-   "rank": 6
+   "rank": 7
   }
  ]
 }
