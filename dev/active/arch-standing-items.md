@@ -135,3 +135,4 @@ OWED-CLOSED[key: push-gate-wiring-read]: Arch-Review PASS at 890ced31b4, 01MB4HS
 ### services/actions delete (2925): check the landed ADR-057 amendment
 **Filed**: 2026-12-30
 OWED[key: 2925-amendment-check; to: lead; by: trigger: Lead's 2925 squash lands on origin/main]: Arch-Review PASS at e3b972042c (01MB52NRNA, 12-30): the amendment matches line for line and the entry is gone. Remaining: the squash equals e3b972042c file by file. Landing waits on HOST's names-only count of github.command.create_issue rows (CXO 01MB52JJTR): 0 lands as built; more than 0 adds a render-only record, which comes back to me. HOST does the landing check for the delete itself.
+- **2773 rows 2-3 (date kept across turns until the title arrives)**: D4a carrier measured NO-GO 12-22; nobody is building it. A new lever proposal is Arch's when sprint 6 candidates are drawn (PPM places; Exec 01MB70HNX9). Trigger: sprint 6 planning. **Filed**: 2026-12-31
