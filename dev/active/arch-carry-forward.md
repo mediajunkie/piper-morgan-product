@@ -58,3 +58,6 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - Waiting: 2925 count (HOST/xian); 2810 run + CXO verdict, then my landing check; 2683 build + HOST price; 2905/2906 served reads after promotion.
 - 2928: Arch-Review PASS 13f3fea810 (01MB6BECPR). OWED key: 2928-landing-check (Filed 2026-12-31): landing check after Lead's squash.
 - 2683: PASS carries to 46ce42e198; HOST GO 01MB6B7BDK; read the ACTUAL against my pass marks.
+- 2928 landed 109ffc81a7, landing check CLEAN (OWED closed). Served read by Web after promotion, CXO judges.
+- 2683 NO-GO; diagnosis order ruled (01MB6CEREZ); project-namer approved in shape, build waits on the 12-17 screen re-run.
+- 2931: the enhance route goes with the button (01MB6C8BT4); review when built.
