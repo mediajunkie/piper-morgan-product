@@ -230,6 +230,20 @@ def date_gate(rows: List[Dict[str, Any]], today: date) -> Dict[str, Any]:
     return {"rows_with_a_day": len(dated), "can_pass": len(dated) - len(cannot), "cannot": cannot}
 
 
+def only_rows(rows: List[Dict[str, Any]], spec: str) -> List[Dict[str, Any]]:
+    """The rows whose ids ``spec`` names (comma-separated), in the file's order; all rows
+    when it names none. An id no row has stops the run: a diagnosis of the wrong row is
+    worse than none."""
+    wanted = [part.strip() for part in (spec or "").split(",") if part.strip()]
+    if not wanted:
+        return rows
+    known = {row["id"] for row in rows}
+    unknown = [row_id for row_id in wanted if row_id not in known]
+    if unknown:
+        raise SystemExit(f"--only-rows: no such row(s): {unknown}")
+    return [row for row in rows if row["id"] in wanted]
+
+
 def gate_unnamed(gate: Dict[str, Any], expected_to_miss: str) -> List[str]:
     """The rows the gate says cannot pass that the PLANNED did not name
     (``--expected-to-miss``, comma-separated ids). A paid run starts only when empty."""
@@ -367,9 +381,23 @@ async def measure_row(
     )
     if record["reader_applies"]:
         project_name = await stored_project_for(row, message, router_args)
-        details = await detail.read_todo_details(
-            message, llm_service=client, user_id=None, project=project_name
-        )
+        # A reply the word-for-word check refuses leaves no pieces on ``details``. The
+        # check's own arguments are kept here, for the scratch titles file only, so a
+        # refusal can be read afterwards (run 3 could not say why one row was refused).
+        raw: Dict[str, Any] = {}
+        original_checked = detail.checked
+
+        def _checked_keeping_raw(msg: str, title: Any, due: Any) -> Any:
+            raw.update(title=title, due=due)
+            return original_checked(msg, title, due)
+
+        detail.checked = _checked_keeping_raw  # type: ignore[assignment]
+        try:
+            details = await detail.read_todo_details(
+                message, llm_service=client, user_id=None, project=project_name
+            )
+        finally:
+            detail.checked = original_checked  # type: ignore[assignment]
         # The call's own record of whether it carried the project lines.
         record["project_given"] = details.project_given
         record.update(
@@ -403,6 +431,9 @@ async def measure_row(
             "reader_due": details.due,
             "project_given": details.project_given,
             "check_refused": bool(words_lost),
+            "refused_pieces": details.refused_pieces,
+            "raw_title": raw.get("title"),
+            "raw_due": raw.get("due"),
         }
         record["project_kept"] = (new_args or {}).get("project") == router_args.get("project")
         reader = await _stored_by_todays_handler(handlers, stored, message, new_args)
@@ -642,6 +673,11 @@ def main() -> int:
     ap.add_argument("--provider", choices=("anthropic", "openai"), default=None)
     ap.add_argument("--repeats", type=int, default=6)
     ap.add_argument("--groups", default=None, help="comma-separated groups to run; default all")
+    ap.add_argument(
+        "--only-rows",
+        default="",
+        help="comma-separated row ids: a diagnosis of those rows alone, not a run of the bar",
+    )
     ap.add_argument("--out", type=Path, default=None, help="a scratch folder outside the repo")
     ap.add_argument("--max-usd", type=float, default=None)
     ap.add_argument("--approved-by", default=None)
@@ -683,6 +719,7 @@ def main() -> int:
         if unknown or not wanted:
             raise SystemExit(f"--groups: unknown group(s) {unknown}; known: {list(GROUPS)}")
         rows = [row for row in rows if row["group"] in wanted]
+    rows = only_rows(rows, args.only_rows)
     counts = {group: sum(1 for row in rows if row["group"] == group) for group in GROUPS}
     row_calls = len(rows) * args.repeats
     print("ROWS: " + ", ".join(f"{group} {n}" for group, n in counts.items()))

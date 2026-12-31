@@ -571,3 +571,36 @@ def test_the_readers_prompt_names_no_project_from_the_sample_or_the_namers_bar()
     ).lower()
     for name in sorted(names):
         assert name.lower() not in texts, name
+
+
+def test_a_refused_replys_pieces_are_kept_in_the_scratch_titles_file(rows_file, tmp_path):
+    """Run 3 could not say why one row was refused: a refused reply left no record. The
+    check's own arguments now go to the scratch titles file, and never to the call
+    records the summary is counted from."""
+    from services.intent_service import todo_detail_read as detail
+
+    before = detail.checked
+    bad = dict(GOOD)
+    bad["add a to-do to feed the heron tomorrow"] = {"title": "feed the bird", "due": "tomorrow"}
+    records, out = _records(rows_file, tmp_path, _Reader(bad))
+    assert detail.checked is before  # the wrapper is taken off after every call
+    titles = [json.loads(line) for line in (out / "titles.jsonl").read_text().splitlines()]
+    refused = [t for t in titles if t["refused_pieces"]]
+    assert [(t["row"], t["raw_title"], t["raw_due"]) for t in refused] == [
+        ("d1", "feed the bird", "tomorrow")
+    ]
+    kept = [t for t in titles if not t["refused_pieces"]]
+    assert kept and all(t["raw_title"] == t["reader_title"] for t in kept)
+    assert not any("raw_title" in r or "raw_due" in r for r in records)
+
+
+def test_only_rows_keeps_the_named_rows_and_refuses_an_unknown_id(rows_file):
+    rows = run.load_rows(rows_file)
+    ids = [row["id"] for row in rows]
+    assert run.only_rows(rows, "") == rows
+    assert [row["id"] for row in run.only_rows(rows, f" {ids[-1]} , {ids[0]} ")] == [
+        ids[0],
+        ids[-1],
+    ]
+    with pytest.raises(SystemExit, match="no such row"):
+        run.only_rows(rows, "zz99")
