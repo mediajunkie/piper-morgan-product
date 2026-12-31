@@ -2475,8 +2475,6 @@ Ask me how project context works any time. Are you ready to set up your first pr
         N>0 projects: Acknowledge existing + offer to add more (CXO Option C)
         No user_id: Fall back to static guidance
         """
-        from services.personality.formality import DEFAULT_WARMTH, formality_label
-
         # If no user_id, fall back to static guidance
         if not user_id:
             return self._format_project_setup_guidance()
@@ -2498,7 +2496,6 @@ Ask me how project context works any time. Are you ready to set up your first pr
             return self._format_project_setup_guidance()
 
         # Case 2: N>0 projects — state-aware response (CXO Option C)
-        label = formality_label(DEFAULT_WARMTH)
 
         # #2024 (Arch ruling + CXO copy, 2026-10-15): an armed offer is ONE
         # yes/no question, stored as rendered. The warm/balanced either/or
@@ -2509,17 +2506,11 @@ Ask me how project context works any time. Are you ready to set up your first pr
         # question arms the #846 store with the offer_add_project landing
         # (via "write_offer", armed by IntentService._arm_write_offer),
         # never the #852 contextual hint it was.
+        # Issue 2906 (CXO 01MB28V6JC): one wording for everyone, the former "balanced"
+        # one (this site always read the default warmth, so it is what was served).
         offer_text: Optional[str] = "Want to add another?"
-        if label == "warm":
-            intro = f"You've already got {project_count} project{'s' if project_count != 1 else ''} set up"
-            outro = "Say 'list my projects' to review what you have. Want to add another?"
-        elif label == "professional":
-            intro = f"You currently have {project_count} active project{'s' if project_count != 1 else ''}"
-            outro = "I can help you add a new project or review your existing portfolio."
-            offer_text = None
-        else:  # balanced
-            intro = f"You have {project_count} project{'s' if project_count != 1 else ''} in your portfolio"
-            outro = "Say 'list my projects' to review what you have. Want to add another?"
+        intro = f"You have {project_count} project{'s' if project_count != 1 else ''} in your portfolio"
+        outro = "Say 'list my projects' to review what you have. Want to add another?"
 
         # #1762: the intro above states project_count; the list must match it.
         # Bounded user-owned set (PIPER.md), render == data (GatherOutcome §5b).

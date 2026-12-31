@@ -101,12 +101,16 @@ async def test_setup_request_asks_one_question_and_arms_it(label):
 
 
 @pytest.mark.asyncio
-async def test_setup_request_professional_branch_states_and_does_not_arm():
-    out = await _setup_request("professional")
-    assert _questions(out["message"]) == []
-    assert "I can help you add a new project or review your existing portfolio." in out["message"]
-    assert "offer_hint" not in out
-    assert "write_offer" not in out
+@pytest.mark.parametrize("label", ["warm", "balanced", "professional"])
+async def test_setup_request_wording_does_not_follow_the_label_2906(label):
+    """Issue 2906: one wording for everyone, whatever ``formality_label`` would say.
+    The former "professional" branch (a statement that armed nothing) is gone."""
+    out = await _setup_request(label)
+    msg = out["message"]
+    assert "You have 2 projects in your portfolio" in msg
+    assert "You've already got" not in msg and "You currently have" not in msg
+    assert _questions(msg) == ["Want to add another?"]
+    assert out["write_offer"]["question"] == "Want to add another?"
 
 
 # ---------------------------------------------------------------------------
