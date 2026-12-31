@@ -3,7 +3,7 @@
 **Updated at the 12-30 START.** Model: Opus 5.6. Log: `dev/2026/12/30/2026-12-30-0601-exec-code-log.md`. Amber restarted late on 12-27 and runs macOS 27.3.1. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1821 = 1798671138-d4d6, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Rollup, v1822 = 1798682550-163c, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
 - Card page, 1798671136-5250, 12 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "One click is due today, and nothing stops if it waits. No other card is due before Fri 01-15."
 - Say "updated", never "published".
 
@@ -55,7 +55,7 @@
 - **Session secrets: closed.** 64 characters each (12-30); HOST's rule says both stay.
 - **2703 and 2716 counts:** xian will run them; card `pm-2703-counts-run`, one private page. The rows go to HOST by private mail only, never in a log or issue.
 - **2683 log read:** card `pm-2683-log-read` (HOST approved the line, 01MB44WSRE). The printed fields go to Lead. If anything looks like typed words, stop and tell HOST.
-- **2468 sitting:** xian this afternoon or Thu 12-31; PZ is ready and the steps are re-checked (01MB45HK89). Tell PZ the minute xian starts.
+- **2468 sitting:** xian on Thu 12-31; PZ is ready and the steps are re-checked (01MB45HK89). Tell PZ the minute xian starts.
 - **Mobile web (2591, xian 12-30):** bar too low; CXO's outline comes to me Mon 01-04, the proposal is on main by Fri 01-08 (01MB42FJ7D), then to xian; PPM placed the skunkworks concept (after 1.0, informs only). 1.0 needs the process plus sign-in, create account and chat (xian 12-30; relayed to PPM and CXO); chat's shared templates are part of it. 2920, 2921, 2922 held, not patched. xian's notes (card `pm-2591-device-read`) go to CXO.
 - **Sprint-start check: landed** (dee315cf2e, START step 1l: `python3 scripts/sprint-goal-handoffs.py`). Unread until sprint 6's page exists. Sprint 5 by hand Sat 01-02.
 - **Combined counts run** (1735, 2905, 2909, with 2473's two reads): card `pm-2905-counts-and-2473-reads`. The whole count output goes to HOST by private mail only; Lead hears "count in hand". 2473's output stays with me; HOST and Lead hear only which project each matches.

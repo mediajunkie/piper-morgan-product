@@ -64,7 +64,7 @@
 </style>
 <div class="wrap">
 <h1>Attention rollup — Wednesday 30 December</h1>
-<p class="meta">Exec · v1821, rebuilt 14:52 PST Wed 12-30 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
+<p class="meta">Exec · v1822, rebuilt 18:02 PST Wed 12-30 (<code>dev/active/exec-attention-rollup-current.html</code>), one published page (claude.ai/artifact/719UZ4h1NELjEwWZbDCceT). If the version number here differs from the one in my reply, you are reading a stale copy.</p>
 
 <p><a href="https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9">The same asks as cards</a>, which you can answer with a tap.</p>
 <h2>Your queue</h2>
@@ -167,7 +167,7 @@
 <li>Make a key at https://platform.openai.com/api-keys and give it a low budget (a few dollars) at https://platform.openai.com/settings/organization/limits.</li>
 <li>Type the key yourself into that account&rsquo;s keys page, provider OpenAI. Web runs one chat and quotes the reply.</li>
 <li>Same day: click Remove on that row, then revoke the key at OpenAI, and tell me &ldquo;removed and revoked&rdquo; with the masked form (first four and last four, as ABCD&hellip;WXYZ). Web reads the table empty; HOST writes the row.</li></ol></li>
-<li><b>The 2468 sitting with PZ (about 10 minutes): this afternoon or Thu 12-31, as you said. Tell me when you start.</b> <b>2468, the Claude connector before GitHub is connected.</b> (1) Add the test account to the connector allowlist. Replace ADDRESS with seat-tester-1&rsquo;s email from its own file, and don&rsquo;t send me the address:
+<li><b>The 2468 sitting with PZ (about 10 minutes): Thu 12-31, as you said. PZ is ready. Tell me when you start.</b> <b>2468, the Claude connector before GitHub is connected.</b> (1) Add the test account to the connector allowlist. Replace ADDRESS with seat-tester-1&rsquo;s email from its own file, and don&rsquo;t send me the address:
 <pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py add --user-email ADDRESS --apply"</pre>
 Tell me the two &ldquo;listed&rdquo; numbers, before and after, like &ldquo;listed 2 before, 3 after, seat-tester-1 added&rdquo;. (2) Wait while PZ signs in as that account in its own browser, connects, and does its two reads. (3) Remove it again, and quote the numbers the same way:
 <pre>FLY_NO_UPDATE_CHECK=1 fly ssh console -a piper-morgan -C "python /app/scripts/mcp_allow.py remove --user-email ADDRESS --apply"</pre>
