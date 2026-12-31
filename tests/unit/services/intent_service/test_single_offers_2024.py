@@ -78,7 +78,6 @@ async def _setup_request(label: str):
             new_callable=AsyncMock,
             return_value=ctx,
         ),
-        patch("services.personality.formality.formality_label", return_value=label),
     ):
         return await CanonicalHandlers()._handle_project_setup_request(
             _intent("set up my projects", IntentCategory.GUIDANCE, "setup_projects"),
@@ -103,8 +102,10 @@ async def test_setup_request_asks_one_question_and_arms_it(label):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("label", ["warm", "balanced", "professional"])
 async def test_setup_request_wording_does_not_follow_the_label_2906(label):
-    """Issue 2906: one wording for everyone, whatever ``formality_label`` would say.
-    The former "professional" branch (a statement that armed nothing) is gone."""
+    """Issue 2906: one wording for everyone. The label is no longer patched in (issue
+    2905 removed the function that produced it), so the three cases run the same
+    code; they stay to show the reply has no variant left. The former "professional"
+    branch (a statement that armed nothing) is gone."""
     out = await _setup_request(label)
     msg = out["message"]
     assert "You have 2 projects in your portfolio" in msg
