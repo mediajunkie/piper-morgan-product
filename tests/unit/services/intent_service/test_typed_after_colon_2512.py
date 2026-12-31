@@ -83,11 +83,12 @@ def test_a_field_the_create_path_consumes_means_the_guard_stands_down(message, a
         # read it, so the word was lost everywhere. Since 2026-12-18 a ``due`` that
         # reads as a date is stored as one (tests in test_todo_due_date_2524.py). One
         # that does not read is still thrown away, so the word stays in the title as
-        # typed. "friday" alone is a form the reader does not take.
+        # typed. Issue 2937: "friday" alone was the form in this row; as the router's
+        # whole due phrase it reads now, so the row uses a phrase that still does not.
         (
-            "add a todo: friday call mom",
-            {"text": "call mom", "due": "friday"},
-            "friday call mom",
+            "add a todo: this friday call mom",
+            {"text": "call mom", "due": "this friday"},
+            "this friday call mom",
         ),
         # A ``due`` holding a word the person did not say is not consumed either.
         (
