@@ -30,3 +30,4 @@
 - Host restart (Pard): resume `dev/2026/12/30/2026-12-30-0412-docs-code-log.md`.
 - 12-30 07:50: user guide (Comms leads, outline to Exec 01-04). Docs input sent (01MB3TDJRNB359EZWBBAQZSZPD): publishing and upkeep are mine once Comms and Web settle it. Issue 2897 item 2 waits on Web's served read.
 - Public-push check is LIVE 12-30 (CIO 01MB4YZC9MRQ8FC3Q7X434BPZT; gotchas page last section). CLAUDE.md, .gitignore, .dockerignore, VERSION, pyproject.toml, alembic/**: send Exec xian's exact words first, commit with `Ruling: <ID>`. README.md and docs/operations/**: `Arch-Review:` or `Custody-Read:` with a resolving mail id (not a Ruling).
+- R-2026-12-30-a (decisions.log, CIO 01MB4ZQZEWWAN5P7N57M62KS42): never read another agent's transcripts without xian's explicit permission; session logs and my own transcripts are fine. Don't run fire-cost.py, usage-audit.py, served-model-by-seat.py or seat-denial-scan.py until ruled.
