@@ -1,46 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-31 13:23 PST",
+ "as_of": "2026-12-31 13:41 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-seat-key-one-account",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "Put the new test key into one test account: one click, one paste",
-   "hover": "About two minutes, any time. No copying the key.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Any time; the old key stops on Fri 01-15"
-   },
-   "briefing": "Much shorter now. A tool the team already had puts the key in for you, so you never copy it, and there's nothing to turn off first. HOST has approved this.\n\nSign in to beta as seat-github-1; its name and password are in seat-github-1-credentials.txt in ~/.piper-shared. On the keys page (/settings/llm-keys), click Remove beside Anthropic, then Delete. Then, in your own terminal on Amber, run: cd ~/Development/piper-morgan-product && python3 -I scripts/seat_session.py --account seat-github-1 --save-key anthropic --key-file web-credential-anthropic-test-2026-12-30.txt It prints one line, and never the key. Send that line. 'validated: yes' means it worked. If it says anything else, stop there and send it anyway.",
-   "brief": "Much shorter now. A tool the team already had puts the key in for you, so you never copy it, and there's nothing to turn off first. HOST has approved this.",
-   "steps": [
-    {
-     "text": "Sign in to beta as seat-github-1. Its name and password are in seat-github-1-credentials.txt, in your ~/.piper-shared folder. On the keys page, click Remove beside Anthropic, then Delete.",
-     "url": "https://beta.pipermorgan.ai/settings/llm-keys"
-    },
-    {
-     "text": "In your own terminal on Amber, run this. It prints one line, and never the key.",
-     "copy": "cd ~/Development/piper-morgan-product && python3 -I scripts/seat_session.py --account seat-github-1 --save-key anthropic --key-file web-credential-anthropic-test-2026-12-30.txt"
-    },
-    {
-     "text": "Send that line. 'validated: yes' means it worked. If it says anything else, stop there and send it anyway."
-    }
-   ],
-   "context": "https://beta.pipermorgan.ai/settings/llm-keys",
-   "ctxlabel": "Beta's keys page (sign in)",
-   "ask": {
-    "prompt": "The line it printed",
-    "placeholder": "seat-github-1: key saved; \u2026"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
   {
    "id": "pm-website-second-push",
    "project": "Piper",
@@ -76,7 +39,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 1
   },
   {
    "id": "pm-2591-device-read",
@@ -118,7 +81,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-vision-talk",
@@ -140,7 +103,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "pm-invitation-sent",
@@ -162,7 +125,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "pm-2439-write",
@@ -184,7 +147,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 6
+   "rank": 5
   },
   {
    "id": "pm-branch-cleanup",
@@ -217,7 +180,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 6
   }
  ]
 }
