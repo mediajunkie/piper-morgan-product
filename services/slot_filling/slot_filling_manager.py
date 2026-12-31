@@ -37,7 +37,8 @@ logger = structlog.get_logger()
 # ---------------------------------------------------------------------------
 _SLOT_MESSAGES = {
     "session_expired": "I lost track of what we were setting up. Could you start again?",
-    "session_ended": "This slot-filling session has already ended.",
+    # Issue 2927 (CXO): "slot-filling" is a build word; a person never set one up.
+    "session_ended": "That setup has already finished.",
     "cancelled": "No problem, cancelled.",
     "done": "Done!",
 }
