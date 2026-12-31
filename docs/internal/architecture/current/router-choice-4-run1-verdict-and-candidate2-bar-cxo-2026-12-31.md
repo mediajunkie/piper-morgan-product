@@ -35,7 +35,7 @@ and below the message, only when a project is stored: `Project: <the stored name
 
 ## Candidate 2 bar (set before the run; written 12-31)
 
-- **Same bars 4-A to 4-I, same numbers, same 70 rows, six repeats.** No row is dropped.
+- **Same bars 4-A to 4-I, same numbers, same 70 rows plus p07 and p08 (72 in all, now in the sample file), six repeats.** No row is dropped.
 - **4-C's comparison column** is today's path as it will then be (with "by friday" and "the Nth" reading on it), not run 1's column.
 - **Two rows added now, before any run, in the project group, scored title only:** p07 "add a to-do to write the Aquarium report" with no project named Aquarium stored; the title must keep "Aquarium". p08 "add a to-do to Aquarium to write the Aquarium report" with Aquarium stored; the title must be "write the Aquarium report". Both are my rows; the project group is then 8 rows.
 - **A free gate first (Exec's and Lead's idea; I make it part of the bar).** Before any paid call, every dated row's day words go through the date reader and the result is checked against the row's expected day. A row that cannot pass there is listed on the PLANNED, and the run does not start until each such row is fixed or named as expected to miss, with the reason.
