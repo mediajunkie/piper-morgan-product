@@ -623,3 +623,5 @@ STATUS 2026-12-30 (**Filed**: 2026-12-30; row `key: 2592-emulate`): inventory re
 STATUS 2026-12-30 (**Filed**: 2026-12-30; row `key: 2592-emulate`): OWED-CLOSED[key: 2592-emulate]: CXO accepted the inventory as complete for what a seat can reach (mail 01MB4023MXAYRHJWP65EM0721H); defects filed as 2920, 2921, 2922. Left: create-account steps 2 to 5 stay unread until HOST rules what a seat may use for an invite and keys (on 2922's acceptance); admin pages and real phone and iPad are xian's.
 
 STATUS 2026-12-30 (**Filed**: 2026-12-30; key: seat-key-hold): do not use seat_session.py on web-seed-1386, seat-tester-1 or seat-github-1 Thursday 12-31 until Exec says xian's key saves are done (mail 01MB4YWA6RA8SNXYKKBB3KHKJ3); then Exec asks one ordinary chat turn from each.
+
+STATUS 2026-12-30 (**Filed**: 2026-12-30; key: web-update-live-read): website update branch ready (mail 01MB50CEQHSTYTGTW45VPZGM03); after xian pushes the named commit to website main, read the served site (home, a post, admin sign-in, compose) and tell Exec. Keep details out of public files. Worktree web-deps holds the branch; do not remove until live.
