@@ -245,6 +245,10 @@ def ask_which_project(
 
 # Issue 2424: the one router action whose ``project`` arg this module reads.
 LIST_TODOS_ACTION = "list_todos_query"
+# Issue 2936 (CXO's ruling, 2026-12-31): set in ``intent_data`` when the reply shows ONE
+# project's to-dos under the to-do list operation. The due-reminder line (issue 2233)
+# stays off such a reply, and a reminder it would have named is not counted as shown.
+ONE_PROJECT_VIEW_FLAG = "one_project_view"
 
 
 async def list_todos_for_router_project(
@@ -285,7 +289,9 @@ async def list_todos_for_router_project(
         return ask_which_project(intent_service, session_id, user_id, resolution.projects, data)
     logger.info("list_todos_router_project_one")
     reply = await show_project_todos(intent_service, session_id, todo_user, project)
-    return _result(reply, data)
+    # Issue 2936 (CXO): this reply is one project's list, a scoped view. The flag is
+    # set by code here, where the scope is known, and read by the due-reminder line.
+    return _result(reply, {**data, ONE_PROJECT_VIEW_FLAG: True})
 
 
 async def show_project_todos(
