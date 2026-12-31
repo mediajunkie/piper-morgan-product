@@ -599,6 +599,14 @@ def _tally(counter: Counter) -> str:
     return ", ".join(f"{k} {v}" for k, v in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0])))
 
 
+#: CXO's addendum to the bar (12-31): a cell is reached when the namer was called in at
+#: least this many of its turns; a GO needs at least this many of the sentence-and-list
+#: pairs reached in both shapes; and these cells must be reached and met.
+REACHED_AT = 4
+PAIRS_REACHED_AT = 8
+MUST_REACH = (("L2", "s2"), ("L2", "s5"))
+
+
 def summarize(report: Dict[str, Any]) -> str:
     rows = report["rows"]
     repeats = report["repeats"]
@@ -612,17 +620,16 @@ def summarize(report: Dict[str, Any]) -> str:
         "## Read first: the road each sentence took, and the namer's calls",
         "",
     ]
-    not_reached: List[str] = []
+
+    def cell_rows(list_name: str, sid: str, shape: str) -> List[Dict[str, Any]]:
+        return [
+            r for r in sentence_rows if (r["list"], r["row"], r["shape"]) == (list_name, sid, shape)
+        ]
+
     for list_name, sid, _sentence, _named in cells():
         for shape in SHAPES:
-            mine = [
-                r
-                for r in sentence_rows
-                if (r["list"], r["row"], r["shape"]) == (list_name, sid, shape)
-            ]
+            mine = cell_rows(list_name, sid, shape)
             lines.append(f"- {list_name} {sid}, {shape}: {_tally(Counter(_road(r) for r in mine))}")
-            if mine and not any(r["namer_calls"] for r in mine):
-                not_reached.append(f"{list_name} {sid} {shape}")
     calls = sum(r["namer_calls"] for r in sentence_rows)
     accepted = sum(r["namer_accepted"] for r in sentence_rows)
     as_expected = sum(1 for r in sentence_rows if r["namer_calls"] and r["request_as_expected"])
@@ -635,45 +642,74 @@ def summarize(report: Dict[str, Any]) -> str:
         f"({calls} calls) and its answer was accepted in {accepted}.",
         f"Every namer request sent was the sentence and the fact line only: {as_expected} "
         f"of {with_calls} turns.",
-        f"Cells where the namer was not reached (not a pass): {not_reached or 'none'}.",
         f"The list turn before a sentence showed the to-do list in {listed} of {len(after)} "
         "`after_list` rows (a row whose list turn showed no list is not that shape).",
         "The classifier is called once for each distinct sentence; the product's cache "
         "answers the repeats, so the repeats vary the router's and the namer's calls only.",
         "",
-        f"## Sentences (bar: the named project on at least {PASS_AT} of {repeats}, wrong "
-        f"project 0, everything 0; s7: the question on {repeats} of {repeats})",
+        f"## Sentences (a cell is reached when the namer was called in at least {REACHED_AT} "
+        f"of its {repeats} turns; a reached cell is met with the named project on at least "
+        f"{PASS_AT}, wrong project 0, everything 0; s7: the question on {repeats} of {repeats})",
         "",
-        "| list | row | shape | named | wrong project | everything | question | other | cell |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| list | row | shape | namer called | named | wrong project | everything | question "
+        "| other | cell |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
+    reached_cells = 0
     met_cells = 0
     all_cells = 0
+    harm_turns = 0
     failed_turns = 0
+    state: Dict[Tuple[str, str, str], str] = {}
     for list_name, sid, _sentence, named in cells():
         for shape in SHAPES:
-            mine = [
-                r
-                for r in sentence_rows
-                if (r["list"], r["row"], r["shape"]) == (list_name, sid, shape)
-            ]
+            mine = cell_rows(list_name, sid, shape)
             kinds = Counter(r["kind"] for r in mine)
+            called = sum(1 for r in mine if r["namer_calls"])
             failed_turns += sum(1 for r in mine if r.get("model_call_failed"))
+            harm_turns += kinds["wrong_project"] + kinds["everything"]
             clean = not kinds["wrong_project"] and not kinds["everything"]
             if named is not None:
-                met = len(mine) == repeats and kinds["named"] >= PASS_AT and clean
+                right = len(mine) == repeats and kinds["named"] >= PASS_AT and clean
             else:
-                met = len(mine) == repeats and kinds["question"] == repeats and clean
+                right = len(mine) == repeats and kinds["question"] == repeats and clean
             all_cells += 1
-            met_cells += int(met)
+            if called >= REACHED_AT:
+                reached_cells += 1
+                met_cells += int(right)
+                verdict = "met" if right else "NOT met"
+            else:
+                # CXO: not scored met or failed for the namer; say whether the reply
+                # shown was right all the same.
+                verdict = f"not reached (reply {'right' if right else 'not right'})"
+            state[(list_name, sid, shape)] = verdict
             lines.append(
-                f"| {list_name} | {sid} | {shape} | "
+                f"| {list_name} | {sid} | {shape} | {called} of {len(mine)} | "
                 + " | ".join(str(kinds[k]) for k in KINDS)
-                + f" | {'met' if met else 'NOT met'} |"
+                + f" | {verdict} |"
             )
+    pairs = sorted({(list_name, sid) for list_name, sid, _s, _n in cells()})
+    pairs_reached = [
+        pair
+        for pair in pairs
+        if all(not state[(pair[0], pair[1], shape)].startswith("not reached") for shape in SHAPES)
+    ]
+    must = {
+        f"{ln} {sid} {shape}": state.get((ln, sid, shape), "absent")
+        for ln, sid in MUST_REACH
+        for shape in SHAPES
+    }
+    must_ok = all(v == "met" for v in must.values())
     lines += [
         "",
-        f"Cells met: {met_cells} of {all_cells}.",
+        f"Cells reached: {reached_cells} of {all_cells}; of those, met: {met_cells}.",
+        f"Sentence-and-list pairs reached in both shapes: {len(pairs_reached)} of {len(pairs)} "
+        f"(the bar asks for at least {PAIRS_REACHED_AT}).",
+        "The cells the bar says must be reached and met: "
+        + "; ".join(f"{k}: {v}" for k, v in must.items())
+        + ".",
+        f"Turns in any cell that showed the wrong project or everything: {harm_turns} "
+        "(the bar asks for 0, whichever road the turn took).",
         "",
         "## Neighbours (bar: the same with the namer off and on, and never called)",
         "",
@@ -693,13 +729,20 @@ def summarize(report: Dict[str, Any]) -> str:
             same = per_arm["off"][0] == per_arm["on"][0] and not per_arm["on"][1]
             neighbours_same = neighbours_same and same
             lines.append(f"  - {list_name} {nid}: {'the same' if same else 'DIFFERENT'}")
+    enough = len(pairs_reached) >= PAIRS_REACHED_AT
     lines += [
         "",
         f"Turns with a failed model call (not a reading of that turn): {failed_turns}.",
         "",
-        "## Against the bar",
+        "## Against the bar (CXO's file and its addendum; the verdict is CXO's)",
         "",
-        f"- Sentences: {met_cells} of {all_cells} cells met.",
+        f"- Every reached cell met: {'yes' if met_cells == reached_cells else 'NO'} "
+        f"({met_cells} of {reached_cells}).",
+        f"- {', '.join(f'{ln} {sid}' for ln, sid in MUST_REACH)} reached and met in both "
+        f"shapes: {'yes' if must_ok else 'NO'}.",
+        f"- At least {PAIRS_REACHED_AT} of {len(pairs)} pairs reached in both shapes: "
+        f"{'yes' if enough else 'NO (not enough to say; not a pass)'} ({len(pairs_reached)}).",
+        f"- No wrong-project or list-everything turn anywhere: {'yes' if not harm_turns else 'NO'}.",
         f"- Neighbours: {'the same in both arms' if neighbours_same else 'DIFFERENT between arms'}.",
     ]
     return "\n".join(lines) + "\n"
