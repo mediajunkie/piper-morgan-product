@@ -56,7 +56,12 @@ const TOAST_MESSAGES = {
   // Settings
   settings_saved: { title: 'Saved', body: 'Settings updated' },
   preferences_saved: { title: 'Saved', body: 'Preferences updated' },
-  preferences_reset: { title: 'Reset', body: 'Using default settings' },
+  // Issue 2930 (CXO, mail 01MB6J81H343FD678Q4J6SPPN6): Reset changes the form only;
+  // nothing is stored until Save, and the old body read as if it were.
+  preferences_reset: {
+    title: 'Reset',
+    body: 'Back to the default settings. Press Save Preferences to keep them.',
+  },
 
   // Session
   session_extended: { title: 'Extended', body: 'Session continues' },

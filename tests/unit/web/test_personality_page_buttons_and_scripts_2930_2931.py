@@ -124,3 +124,40 @@ def test_the_served_page_shows_two_buttons_and_no_test_button(page_text):
     assert "Save Preferences" in seen and "Reset to Defaults" in seen
     assert "Test Enhancement" not in seen
     assert len(re.findall(r"<button\b[^>]*onclick=", _body_without_script(page_text))) >= 2
+
+
+# --- CXO's two wordings (mail 01MB6J81H343FD678Q4J6SPPN6), pinned as literals -------------
+
+
+def test_the_reset_toast_says_the_form_changed_and_save_keeps_it():
+    """Reset changes the form only. The old body, "Using default settings", read as if
+    the defaults were already in effect."""
+    toasts = (REPO / "web/static/js/toast-messages.js").read_text(encoding="utf-8")
+    assert "title: 'Reset'," in toasts
+    assert "body: 'Back to the default settings. Press Save Preferences to keep them.'," in toasts
+    assert "Using default settings" not in toasts
+    # The one caller is this page's reset.
+    callers = [
+        path.name
+        for path in sorted((REPO / "templates").rglob("*.html"))
+        if "preferences_reset" in path.read_text(encoding="utf-8")
+    ]
+    assert callers == ["personality-preferences.html"]
+
+
+def test_the_radio_message_is_one_fixed_sentence_with_no_group_name_in_it():
+    """It became reachable when the form validation started running (Arch's note). The
+    old text built a noun from the group's name: "Please select a action"."""
+    validation = (REPO / "web/static/js/form-validation.js").read_text(encoding="utf-8")
+    radio = validation.split("requiredRadio:", 1)[1].split("},", 1)[0]
+    assert "return group ? null : 'Please choose one of the options.';" in radio
+    # No text is built from the group's name any more (a comment still quotes the old one).
+    assert "${groupName" not in radio.replace('`input[name="${groupName}"]:checked`', "")
+    assert "groupName.replace" not in radio
+    # The one caller is this page.
+    callers = [
+        path.name
+        for path in sorted((REPO / "templates").rglob("*.html"))
+        if "requiredRadio(" in path.read_text(encoding="utf-8")
+    ]
+    assert callers == ["personality-preferences.html"]
