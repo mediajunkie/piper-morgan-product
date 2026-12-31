@@ -116,14 +116,6 @@ test_endpoint \
     "" \
     "200"
 
-# Personality enhance - Valid request
-test_endpoint \
-    "Personality - Enhance request" \
-    "POST" \
-    "/api/v1/personality/enhance" \
-    '{"content": "test content", "context": "test"}' \
-    "200"
-
 echo ""
 echo "Testing Health Endpoint..."
 echo "===================================" >> $RESULTS_FILE

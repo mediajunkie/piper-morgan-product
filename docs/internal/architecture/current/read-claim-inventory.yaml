@@ -618,6 +618,11 @@ surfaces:
     #2413 (Arch 2026-11-22 10:41). Router-hidden entry for the classifier's
     list_project_todos and list_todos_by_project. The name is never read from the words;
     the answer turn shows 2301's block, or TODOS_READ_FAILED_LINE on a failed todo read.
+    Issue 2934 (Arch 2026-12-31): when the router answered NONE or CLARIFY on this turn,
+    one small call (project_namer) is given the message and the stored project names and
+    may name one (accepted only when it equals exactly one stored name); that project is
+    re-checked under the principal and its open todos are shown by the same 2301 block
+    with no question. Anything else asks as before. Still a read; nothing is written.
 
 - id: compare_documents
   kind: rail

@@ -208,10 +208,65 @@ async def run_list_project_todos_workflow(
             error_type="AuthenticationRequired",
         )
     try:
-        projects = _attach._refs(await _attach._active_projects(str(todo_user)))
+        stored = list(await _attach._active_projects(str(todo_user)))
     except (SQLAlchemyError, OSError) as e:
         return projects_read_failed(e, data)
-    return ask_which_project(intent_service, session_id, user_id, projects, data)
+    reply = await reply_for_named_project(
+        intent, intent_service, session_id, user_id, todo_user, stored
+    )
+    if reply is not None:
+        return _result(reply, data)
+    return ask_which_project(intent_service, session_id, user_id, _attach._refs(stored), data)
+
+
+async def reply_for_named_project(
+    intent: Any,
+    intent_service: Any,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    todo_user: Any,
+    stored: List[Any],
+) -> Optional[str]:
+    """Issue 2934 (Arch's ruling, mail 01MB6E00MZX4TGDXBNGTQCEQYX): the turn landed here
+    with no project named by any model (the router answered NONE, or CLARIFY and its
+    consult kept it). One small call, ``project_namer.name_project``, is asked which of
+    the person's stored projects the message names. Returns that project's open to-dos
+    (2301's render, the project re-checked under the turn's principal as the pick
+    answer does), or ``None`` for everything else: out of scope, no projects, a timeout,
+    a failed call, null, no match, two matches, or a project gone since the read. The
+    caller then asks today's question unchanged. The person's words are never read for
+    a name here: the name is the model's answer, accepted only when it equals exactly
+    one stored name. effect: READ; writes nothing and arms nothing."""
+    if not stored:
+        return None
+    message = (
+        getattr(intent, "original_message", None)
+        or (getattr(intent, "context", None) or {}).get("original_message")
+        or ""
+    )
+    from services.intent_service import project_namer
+
+    name = await project_namer.name_project(
+        message,
+        stored,
+        llm_service=getattr(getattr(intent_service, "intent_classifier", None), "_llm", None),
+        user_id=user_id,
+        session_id=session_id,
+    )
+    if name is None:
+        return None
+    matches = _attach.exact_matches(stored, name)
+    if len(matches) != 1:
+        return None
+    try:
+        project = await _attach._owned_active_project(matches[0].id, str(todo_user))
+    except (SQLAlchemyError, OSError) as e:
+        logger.error("project_todos_read_named_recheck_failed", error=str(e))
+        return None
+    if project is None:
+        return None
+    logger.info("project_todos_read_named_shown", session_id=session_id)
+    return await show_project_todos(intent_service, session_id, todo_user, project)
 
 
 def projects_read_failed(error: BaseException, data: Dict[str, Any]) -> Any:
@@ -245,6 +300,10 @@ def ask_which_project(
 
 # Issue 2424: the one router action whose ``project`` arg this module reads.
 LIST_TODOS_ACTION = "list_todos_query"
+# Issue 2936 (CXO's ruling, 2026-12-31): set in ``intent_data`` when the reply shows ONE
+# project's to-dos under the to-do list operation. The due-reminder line (issue 2233)
+# stays off such a reply, and a reminder it would have named is not counted as shown.
+ONE_PROJECT_VIEW_FLAG = "one_project_view"
 
 
 async def list_todos_for_router_project(
@@ -285,7 +344,9 @@ async def list_todos_for_router_project(
         return ask_which_project(intent_service, session_id, user_id, resolution.projects, data)
     logger.info("list_todos_router_project_one")
     reply = await show_project_todos(intent_service, session_id, todo_user, project)
-    return _result(reply, data)
+    # Issue 2936 (CXO): this reply is one project's list, a scoped view. The flag is
+    # set by code here, where the scope is known, and read by the due-reminder line.
+    return _result(reply, {**data, ONE_PROJECT_VIEW_FLAG: True})
 
 
 async def show_project_todos(
