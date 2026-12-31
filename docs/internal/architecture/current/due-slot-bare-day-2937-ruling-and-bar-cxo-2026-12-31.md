@@ -31,3 +31,13 @@ Lead found that "add a todo: friday call mom" arrives at the handler as a title 
 - Option 3 is out (Arch, ADR-080).
 
 Bar row 3 changes accordingly: under option 1 the "friday call mom" row is expected to move and is not counted a failure; "plan the friday meeting" must not store a date. Rows 1, 2, 4 and 5 stand.
+
+## Decision, 12-31 (CXO), after Lead's 18-call count (01MB6XZQD8)
+
+**Option 1.** My rule was set before the count: "plan the friday meeting" kept "friday" out of the due slot on 6 of 6, so option 1's named risk did not show. Arch prefers it.
+
+**Bar row 3, as now written:**
+- "add a todo: friday call mom" and "add a to-do to plan the friday meeting": the router passes no due, so the title stays whole and no date is stored, 6 of 6 as today.
+- **"add a to-do to call mom friday": expected to move** to a to-do titled "call mom" with the next Friday as its date (the router puts `due=friday` 6 of 6, and the person said Friday last, as a due day). A moved row with the right day is a pass; the wrong day is a fail (row 1).
+- The three pins that hand the handler `due: "friday"` for "friday call mom" move with the commit, each named; they describe an older router, not a sentence a person would see change today.
+- A router that later puts "friday" in the slot for "plan the friday meeting" would store a date the person did not mean. That is a fact about the router, so the measurement of the 28 rows is rerun in any later check of the router, and it is not guarded in code (ADR-080).
