@@ -67,3 +67,4 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - 2930/2931: Arch-Review PASS cfa87834c4 (01MB6J0QN4). OWED key: 2931-landing-check (Filed 2026-12-31).
 - 12-31 OWED key: 2934-landing-check (Filed 2026-12-31): after the 2934 squash, files vs fb795d6dce, trailers Arch 01MB6K8F8N, HOST 01MB6KBCAT, CXO verdict.
 - 12-31 OWED key: 2810-gate-review (Filed 2026-12-31): review the provider gate plus SERVED on, per 01MB700ZAQ; R-2026-12-31-b.
+- 12-31 OWED key: 2937-landing-check (Filed 2026-12-31): squash vs 086686fd82 (services = 3df5786185), Arch 01MB71S6JN, CXO 01MB72PW31.
