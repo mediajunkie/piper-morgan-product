@@ -1,32 +1,34 @@
 # Exec carry-forward
 
-**Updated at the 12-30 START.** Model: Opus 5.6. Log: `dev/2026/12/30/2026-12-30-0601-exec-code-log.md`. Amber restarted late on 12-27 and runs macOS 27.3.1. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
+**Updated at the 12-30 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/30/2026-12-30-0601-exec-code-log.md`; Thursday's START opens a new one. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
 - Rollup, v1835 = 1798696647-efac, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798696646-92fe, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "One click is due today, and nothing stops if it waits. No other card is due before Fri 01-15."
+- Card page, 1798696646-92fe, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now: "Nothing is due this week."
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
 
 **Mail v4:** `python3 scripts/mail4.py inbox --role exec` every wake. `mail4.py read ID` and `check` take no `--role`. Read, then ack, one id at a time: never a loop, never through a pipe. Send with `--require-read`; roles as separate args. A fetch race or timeout reads NOT MEASURED or NOT SENT: re-run. v3 memos (Janus, Pard) still land in `mailboxes/exec/inbox/`: read, `mv` to `read/`, then `scripts/mail-send.sh`.
 
-**Every fire and wake:** `db_list` on the card page's `answers` and `notes` (slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`). Handled: the 9 answers of 12-30 evening (18 earlier ones were cleared on xian's word) and 13 notes. Act or relay, tell Janus the same hour. Build and update: `scripts/exec-cards-page/README.md`. The feed `dev/active/exec-attention-cards.json` changes with every rollup change; Janus reads it too. An answered id is never reused.
+**Every fire and wake:** `db_list` on the card page's `answers` and `notes` (slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`). Answers were cleared to 0 at the 12-30 STOP, so any answer is new. 13 notes, all relayed. Act or relay, tell Janus the same hour. Build and update: `scripts/exec-cards-page/README.md`. The feed `dev/active/exec-attention-cards.json` changes with every rollup change; Janus reads it too. An answered id is never reused.
 
 **Every START:** `python3 scripts/xian_gate_markers.py` (CIO, 12-29; Arch passed it). It lists open gates on xian in the two plan files. Exit 1 is a finding: `git fetch` in the mail clone and re-run before believing it, then get the ask onto a card. Exit 3 is not measured, never clear. It sees one gate per row.
 
 **Clock rule:** no estimated minutes anywhere. Quoted heredocs only.
 
 
-## Resume here (Wed 12-30)
+## Resume here (Thu 12-31)
+1. **Is PZ running?** Stopped at a dialog since about 20:47 on 12-30, xian's to answer (I advised No). PZ is needed for 2468 today. Pard checks again before 08:00.
+2. **2810's paid run:** HOST's GO this morning on Lead's "ready". Goal 1 rests on it.
+3. **Promotion (2906, 2905):** Lead asks me first; fit it around xian's sittings.
+4. **xian's sittings, any order:** the OpenAI test with Web after the morning call; 2468 with PZ, plus their talk; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
 - **Posts moved (12-29):** "Tested on the Boss" to Wed 01-06, xian's word to Docs. "Nobody Could See" from Sat 01-02 to Sat 01-16, my read to Comms (01MB19K7ZAZ84M345T68Y1JC1W), told to xian; if xian wants another order, mail Comms the same hour. Nothing publishes Wed 12-30, Thu 12-31 or the weekend. Put "Tested on the Boss" on the rollup's queue Mon 01-04.
-- **Compose page fix (website):** Web's commit 2f88c5cfc6ba pushed by xian 12-28 and deployed. Served read is xian's: Ship 075 opens with no confirm. Then drop task 1 and tell Web.
 - One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
 - **Served:** beta 85ba352958 (12-30 about 14:00, no migration).
-- **2891: done.** Table dropped locally 12-29 and on beta 12-30 07:09 (run 52776811472, read by me: 51c3a64e14, d2891dropprofiles, healthy). Snapshot steps for next time: (1) `FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db`, check `vol_vdendmlqy9z1nnx4`; (2) `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db`; (3) after a minute, `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db`, never with `head`: the oldest comes first.
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
-- **Arch's sends work again** (xian, 12-25 evening). If a seat's mail is ever refused, it messages me by session; nobody routes around it.
+- **Beta database snapshot, xian's hand before a table drop:** (1) `FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db`, check `vol_vdendmlqy9z1nnx4`; (2) `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db`; (3) after a minute, `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db`, never with `head`: the oldest comes first.
 
 ### Asked, waiting on xian (no rush)
 - **"What changed" (2439) copy:** xian's, no date.
@@ -36,13 +38,12 @@
 2. One old file in `knowledge/` (workstream-reorganization, line 27) names an alpha tester by first name: change it to a role label? Low priority; ask with something else.
 
 ### Cards open (none dated before 01-15 except the first)
-- (Answered 12-29: grant kept; next review Tue 01-26, CIO's row 10b4.) **1735 personality settings: xian wants a real plan** (drop, in between, or full layer), PPM with CXO and Arch, CIO copied (01MB277EX3VNM1XM9J7R0ZA18T). FINAL on main (`docs/internal/product/personality-settings-plan-1735-2026-12-29.md`, PPM 01MB299ZSV). xian CHOSE OPTION 2 on 12-29 (decisions.log; relayed to PPM). Still to come through me: Lead's price for the floor test, for xian's yes before any run; the use counts (Lead's lines, HOST's read, xian's one run, numbers to HOST only); slices filed: 2902, 2904 (the test), 2905, 2906, 2903. The confidence exploration is 2907 (Dot Releases, no sprint). 2909 (code saves a person's setting on a substring match, no confirm) lands before or with 2905. xian's one counts run covers 1735's use counts and 2909's stored keys together, after 2891 is served: Lead writes, HOST reads the queries first. Issue 2902 (honest page copy) goes ahead now.
+- **Grant review** Tue 01-26 (CIO's row 10b4). **1735 personality settings:** xian chose option 2 on 12-29 (`docs/internal/product/personality-settings-plan-1735-2026-12-29.md`). Filed: 2902, 2903, 2905, 2906; 2907 is the confidence exploration (no sprint). The tone test failed, see 2904 below.
 - **Monday walk of 12-28 is closed.** Next walk Mon 01-04; nothing of the 12-28 list is still folded (staging app done by xian 12-30). Off the list until a trigger: 1514 (Lead's Slack manifest on main), 2764's test workspace and the `tools/list` call (both ride 2247's first live sitting).
 - **2577:** token made 12-30 10:44; HOST (names check, rotation about 2027-11-30) and Pard (register row) told. The real rollback test waits on xian's word.
 - **Seats' test key (old one ends Fri 01-15):** card `pm-seat-key-one-account`: seat-github-1 only; xian removes the old key, then runs `seat_session.py --save-key` (HOST's yes 01MB51WEQG). "validated: yes": mail Web for one chat turn, and tell Pard for the register. "validated: no" or a refusal: send the line to HOST. The other two accounts need no key. 2924 is the keys page's fault (Lead, sprint 6 candidate).
 - **`pm-invitation-sent`:** on "sent", a one-line name-free fyi to HOST. Not before the holiday weekend is over.
 - **`pm-vision-talk`:** optional. Prep: `docs/internal/planning/vision-talk-prep-2026-12-24.md`. The projects question was answered 12-05; never re-ask it.
-- **2533 is finished (12-27 evening):** passed, cleanup done, its card dropped. Pard has the real all-clear (mediajunkie 5e074451d0); xian installs macOS 27.3.1 next and Amber restarts. HOST told: the only run key is deleted (01MAXCG8RF5EQQ6NXHPABGKXZE). The issue itself stays open; Docs quotes the run on 2474 and the guide. One small thing is xian's: the iPad may still show as awaiting approval on xian's own Tailscale network.
 - **2683:** xian's turn went to Lead and PPM 12-30; PPM filed the other faults as 2910 and 2911. I corrected Lead: 2426 is closed (xian's yes was 12-18), so the miss needs one open issue; PPM and CXO choose which.
 - **2473:** Mon 01-04, ask xian to look at "last used" on the two old clients again. Not moved: xian deletes them; Google can restore a client for 30 days (Lead's read, unverified wording). Moved: a client saved in xian's own local Piper is the first suspect, and HOST rules on that read (Lead 01MB51W8HQ).
 - The rest: 2439, OpenAI sitting (2506).
@@ -63,10 +64,9 @@
 - **Before a promotion** Lead mails me first (12-30); answer at once whether xian is mid-check on beta.
 - **2925:** built and passed (`lead/2925` e3b972042c, Arch 01MB52NRNA, HOST 01MB52T4PQ). It lands after one count from beta, HOST's line in that mail. Not worth a sitting alone: put it with the next beta count xian runs. Zero: land as built. More: Lead keeps a show-only record.
 - **Branch clean-up:** card `pm-branch-cleanup` (low priority): yes to 100 a run, and a paste deleting 5 old branches, all tagged under `archive/` (I compared 6 of 6). A sixth, an outside collaborator's, is tagged and left alone. On the yes: tell CIO, HOST and Arch, and add a decisions line. The 5 held `claude/lead-*` ones are Lead's.
-- **PZ was stopped at a permission dialog from about 20:47 on 12-30** (Pard). xian answers it; I advised No, since the blocked reply (Q12) isn't needed. Check at 22:01 and 06:01 that PZ is running: PZ is needed for Thursday's connector check.
 - **2906 and 2905 are on main** (b6957d57cc, 039846c25b), checks clean, not on beta. Lead asks me for the promotion the morning of Thu 12-31, around xian's sittings; HOST's custody read comes first. Then Web reads the Personality page (three settings, no confidence control).
 - **Website:** the first update is live (12-30 19:34) and read by Web. xian hasn't signed in to the admin since; ask how it went when they do. **Second push:** card `pm-website-second-push`, tip ce29bbc788, HOST's PASS 01MB5586YT and 01MB55RJY9. When pushed: Web reads the site; tell Janus privately. If xian finds SMTP_ names at the host, HOST says rotate or remove. If website main moves, Web re-sends and HOST re-reads.
-- **Rule (R-2026-12-30-a):** never read another agent's saved conversations without xian's explicit permission. xian, 12-30: a script may enumerate things (counts, fields). `seat-denial-scan.py` stays paused until it prints counts only (CIO).
+- **Rule (R-2026-12-30-a):** never read another agent's saved conversations without xian's explicit permission. A script may enumerate things (xian, 12-30). All four transcript scripts are allowed again.
 - **xian and PZ talk Thu 12-31** about an idea: a portable, personal, agent-friendly context store for Piper's users. A conversation, not a decision. PZ has xian's words and sends me anything decided; it may cover the `pm-vision-talk` card, so ask xian afterwards whether that card can go.
 - **2904 tone test: not passed; CXO's verdict is NO-GO** (12-30). PPM applied the plan's own fail rule (01MB5109V6): warmth stays saved but unused, the page keeps saying so, no new decision for xian. 2905's other parts, 2906 and 2903 go ahead. A later test needs its own price and xian's yes.
 - **Promoted 12-30 about 14:00** (run 52848400871, success; `/health` serves 85ba352958): 2914, 2909 second half with 2912, the count lines. Web's two served reads match (01MB4FPQR0); 2909 stays open for the held card.
@@ -86,7 +86,7 @@
 - **Mail volume (R3):** xian kept the 2.65 target 11-03 (decisions.log 3003, 3004), so R19 was not re-asked. It reads 4.2; about 302 messages a day last week. Arch's cut (clean landing checks go on the issue, not in mail; trial 12-30 to 01-05) is agreed by Arch, HOST, Lead and me, and Lead started it with 2893. Staying in mail: unserved security fixes, any count from a live store, credential-custody changes, and any check that finds something (01MB1HD6QK, 01MB1HP7ZY). It stops if a promotion goes without both validations on the issue. CIO reports after 01-05.
 - **2611:** closed for xian. HOST wants one line, "30", if xian ever reruns the listing.
 - **Key register:** live in mediajunkie `docs/api-orgs-and-keys.md`. Same-day rows. Pard asks xian for the gaps once.
-- **Writing page:** website issue 60 closes when xian sees a late post work. **Memory index:** CIO brings the lasting choice by 2027-01-25; if not, ask.
+- **Writing page:** Web's compose fix is live (12-28); xian hasn't said whether a post opens without a confirm. Website issue 60 closes when xian sees a late post work. **Memory index:** CIO brings the lasting choice by 2027-01-25; if not, ask.
 - 2763 (CXO); 2766 (HOST); 2635 closes on the next mod install (Pard or xian); methodology audit 12-29 (CIO).
 - **Pushes:** `dev/`, `mailboxes/` and, since 2845 landed 12-26, `docs/`-only pushes start no staging deploy. Hold pushes only when Lead asks.
 
