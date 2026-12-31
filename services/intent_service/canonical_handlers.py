@@ -2509,7 +2509,9 @@ Ask me how project context works any time. Are you ready to set up your first pr
         # Issue 2906 (CXO 01MB28V6JC): one wording for everyone, the former "balanced"
         # one (this site always read the default warmth, so it is what was served).
         offer_text: Optional[str] = "Want to add another?"
-        intro = f"You have {project_count} project{'s' if project_count != 1 else ''} in your portfolio"
+        intro = (
+            f"You have {project_count} project{'s' if project_count != 1 else ''} in your portfolio"
+        )
         outro = "Say 'list my projects' to review what you have. Want to add another?"
 
         # #1762: the intro above states project_count; the list must match it.
