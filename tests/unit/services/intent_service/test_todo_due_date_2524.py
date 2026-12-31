@@ -92,7 +92,15 @@ def test_the_wrapper_is_the_core_plus_the_fallback_and_holds_no_pattern():
         ("next week", (12, 21)),
         ("in 2 days", (12, 20)),
         ("next monday", (12, 21)),
-        ("on friday", (12, 25)),
+        # Issue 2928 (CXO's ruling, mail 01MB69DFYV28HJVCVAQ1VS0C1Y): a weekday said on
+        # that same weekday is today, for "on", "by" and "due". This row was (12, 25),
+        # a week out, while only the core read it. "next friday" is the week-out form.
+        ("on friday", (12, 18)),
+        ("by friday", (12, 18)),
+        ("due friday", (12, 18)),
+        ("by monday", (12, 21)),
+        ("the 30th", (12, 30)),
+        ("on the 18th", (12, 18)),
     ],
 )
 def test_a_due_phrase_reads_as_a_calendar_date_at_midnight_utc(friday, phrase, date):
@@ -105,7 +113,11 @@ def test_a_due_phrase_reads_as_a_calendar_date_at_midnight_utc(friday, phrase, d
     "phrase",
     [
         "friday",
-        "by friday",
+        # Issue 2928: "by friday" left this list (it reads now). These stay unread.
+        "this friday",
+        "friday by",
+        "the 30",
+        "30th",
         "12/24",
         "eod",
         "soon",
