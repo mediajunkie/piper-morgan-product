@@ -776,12 +776,26 @@ async def _read_details_into_router_args(
     )
     if not details.usable:
         return
-    intent.context["inversion_args"] = _detail.with_details(
+    # Candidate 3 (Arch): with no project told, the reader may not lose a word of the
+    # router's own title; it may only move the due words out of it. The title is read
+    # before the arguments are replaced.
+    router_title = handlers._router_todo_text(intent, message)
+    new_args, words_lost = _detail.apply_details(
         intent.context.get("inversion_args"),
         details,
         handlers.ROUTER_TODO_TEXT_KEYS,
         handlers.ROUTER_TODO_DUE_KEYS,
+        router_title=router_title,
+        project_given=project_name is not None,
     )
+    if words_lost:
+        logger.info(
+            "todo_detail_read_refused",
+            reason=_detail.REFUSED_ROUTER_TITLE_WORDS,
+            words_lost=words_lost,
+        )
+        return
+    intent.context["inversion_args"] = new_args
 
 
 async def run_create_todo_workflow(

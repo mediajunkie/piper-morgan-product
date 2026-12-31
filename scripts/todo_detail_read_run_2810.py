@@ -40,7 +40,9 @@ the file states, or on a day whose weekday or day of the month a row names.
 What it writes, in the folder given by ``--out`` (a scratch folder, never the repo):
 ``calls.jsonl``, one line per row and repeat with the row's id, what the router chose,
 and whether each arm's stored title and day match the row; ``misses.jsonl``, the stored
-titles of rows that did not match, for the reader of the verdict; and ``summary.md``
+titles of rows that did not match, for the reader of the verdict; ``titles.jsonl``, the
+router's title and the reader's two checked pieces for every reader call (candidate 3:
+so the router-title check can be read after a run); and ``summary.md``
 with the counts each bar row needs. The run stops at the first call that meets the
 spend cap.
 
@@ -53,6 +55,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import re
 import statistics
@@ -79,7 +82,10 @@ GROUP_OF_SECTION = {
     5: "project",
     6: "that_project",
 }
-EXPECTED_COUNTS = {"dated": 28, "undated": 24, "no_title": 6, "project": 8, "that_project": 6}
+EXPECTED_COUNTS = {"dated": 28, "undated": 26, "no_title": 6, "project": 8, "that_project": 6}
+#: Bar row 4-J (CXO, candidate 3): the router-title check may refuse at most this many
+#: reader calls in a run.
+CHECK_REFUSAL_CEILING = 12
 #: The date gate tries every run of at most this many of the message's words.
 GATE_SPAN_WORDS = 4
 DEFAULT_ROWS = ROOT / "docs/internal/architecture/current/router-choice-4-sample-cxo-2026-12-30.md"
@@ -249,6 +255,31 @@ async def stored_project_for(row: Dict[str, Any], message: str, router_args: Any
     return one.name if one is not None else None
 
 
+def same_title_less_day_words(
+    todays_title: Optional[str], title: Optional[str], message: str
+) -> bool:
+    """CXO's rule for a project row told no project: the title equals what today's path
+    stores, or differs from it only by words that the product's date reader reads as a
+    day (a run of the message's words that today's title still held). No other word
+    may be missing, and none may be added."""
+    from services.intent_service.temporal_utils import read_due_date
+
+    if not todays_title or not title:
+        return False
+    if title == todays_title:
+        return True
+    old, new = todays_title.split(), title.split()
+    if len(new) >= len(old):
+        return False
+    gone = len(old) - len(new)
+    for start in range(len(old) - gone + 1):
+        if old[:start] + old[start + gone :] == new:
+            dropped = " ".join(old[start : start + gone])
+            if dropped in " ".join(message.split()) and read_due_date(dropped, RUN_ZONE):
+                return True
+    return False
+
+
 def _handlers():
     """Today's to-do handlers with the store replaced by a recorder."""
     from services.intent_service.todo_handlers import TodoIntentHandlers
@@ -351,9 +382,28 @@ async def measure_row(
         if details.error_class in STOP_THE_RUN_ON:
             record["stop"] = details.error_class
             return record
-        new_args = detail.with_details(
-            router_args, details, handlers.ROUTER_TODO_TEXT_KEYS, handlers.ROUTER_TODO_DUE_KEYS
+        # Candidate 3: the product's own decision, with its check that the reader lost
+        # no word of the router's title on a turn told no project.
+        router_title = handlers._router_todo_text(_intent(message, router_args), message)
+        new_args, words_lost = detail.apply_details(
+            router_args,
+            details,
+            handlers.ROUTER_TODO_TEXT_KEYS,
+            handlers.ROUTER_TODO_DUE_KEYS,
+            router_title=router_title,
+            project_given=project_name is not None,
         )
+        record["check_refused"] = bool(words_lost)
+        record["words_lost"] = words_lost
+        record["router_title_words"] = len(router_title.split())
+        # The titles themselves go to their own scratch file, never to the call records.
+        record["_titles"] = {
+            "router_title": router_title,
+            "reader_title": details.title,
+            "reader_due": details.due,
+            "project_given": project_name is not None,
+            "check_refused": bool(words_lost),
+        }
         record["project_kept"] = (new_args or {}).get("project") == router_args.get("project")
         reader = await _stored_by_todays_handler(handlers, stored, message, new_args)
 
@@ -361,9 +411,19 @@ async def measure_row(
     want = want_day.isoformat() if want_day else None
     record["expected_has_day"] = want is not None
     title_only = row["group"] == "that_project"  # CXO: for these rows a pass is the title only
+    # CXO's scoring rule for project rows (12-31, second addendum): told a project, the
+    # title is the row's (without the project's words); told none, the title is what
+    # today's path stores, less the day words, so no typed word is lost.
+    told_none = row["group"] == "project" and not record.get("project_given")
+    record["scored_as_told_none"] = told_none
     for arm, got in (("today", todays), ("reader", reader)):
         record[f"{arm}_wrote"] = got["wrote"]
-        record[f"{arm}_title_ok"] = got["title"] == row["title"]
+        if told_none:
+            record[f"{arm}_title_ok"] = bool(got["wrote"]) and same_title_less_day_words(
+                todays["title"], got["title"], row["message"]
+            )
+        else:
+            record[f"{arm}_title_ok"] = got["title"] == row["title"]
         record[f"{arm}_day_ok"] = True if title_only else got["day"] == want
         record[f"{arm}_has_day"] = got["day"] is not None
     record["reader_same_as_today"] = reader == todays
@@ -392,6 +452,7 @@ async def _run(
     with (
         (out / "calls.jsonl").open("w", encoding="utf-8") as calls,
         (out / "misses.jsonl").open("w", encoding="utf-8") as misses,
+        (out / "titles.jsonl").open("w", encoding="utf-8") as titles,
         # The run's zone stands in for the person's stored zone, for this block only.
         patch.object(tz_mod, "get_user_timezone", AsyncMock(return_value=RUN_ZONE)),
     ):
@@ -408,6 +469,10 @@ async def _run(
                 )
                 record["repeat"] = repeat
                 miss = record.pop("_miss", None)
+                shown = record.pop("_titles", None)
+                if shown is not None:
+                    titles.write(json.dumps({"row": row["id"], "repeat": repeat, **shown}) + "\n")
+                    titles.flush()
                 if miss is not None:
                     misses.write(json.dumps({"row": row["id"], "repeat": repeat, **miss}) + "\n")
                     misses.flush()
@@ -526,6 +591,20 @@ def summarize(records: List[dict], repeats: int) -> str:
         "## The stored project (candidate 2)",
         f"- reader calls told a stored project: {len(told)} of {len(read)}",
     ]
+    held = [r for r in read if r.get("check_refused")]
+    lines += [
+        "",
+        "## 4-J, the router-title check: the reader lost a word of the router's title on "
+        f"a turn told no project (bar: at most {CHECK_REFUSAL_CEILING} refused reader calls)",
+        f"- reader calls refused by it: {len(held)} of {len(read)}",
+    ]
+    lines += sorted(
+        {
+            f"  - {row}: {sum(1 for r in held if r['row'] == row)} of "
+            f"{sum(1 for r in read if r['row'] == row)} calls"
+            for row in {r["row"] for r in held}
+        }
+    )
     refused = [r for r in read if r.get("reader_refused_pieces")]
     failed = [r for r in read if r.get("reader_error_class")]
     lines += [
@@ -551,6 +630,14 @@ def summarize(records: List[dict], repeats: int) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rows", type=Path, default=None, help="default: CXO's committed sample")
+    ap.add_argument(
+        "--add-rows",
+        type=Path,
+        action="append",
+        default=[],
+        help="one more rows file in the sample's layout, added to the rows (repeatable); "
+        "its SHA-256 is printed",
+    )
     ap.add_argument("--dry-run", action="store_true", help="count rows and calls; call no model")
     ap.add_argument("--provider", choices=("anthropic", "openai"), default=None)
     ap.add_argument("--repeats", type=int, default=6)
@@ -572,6 +659,15 @@ def main() -> int:
         rows = load_rows(DEFAULT_ROWS, expected=EXPECTED_COUNTS)
     else:
         rows = load_rows(args.rows)
+    for extra in args.add_rows:
+        more = load_rows(extra)
+        digest = hashlib.sha256(extra.read_bytes()).hexdigest()
+        print(f"ADDED ROWS: {extra.name}: {len(more)} rows, sha256 {digest}")
+        seen = {row["id"] for row in rows}
+        twice = sorted(row["id"] for row in more if row["id"] in seen)
+        if twice:
+            raise SystemExit(f"--add-rows: {extra.name} repeats row ids already loaded: {twice}")
+        rows += more
     today = datetime.now(ZoneInfo(RUN_ZONE)).date()
     clashes = run_day_clashes(rows, today)
     print(f"RUN DAY: {today.isoformat()} ({WEEKDAYS[today.weekday()]}), zone {RUN_ZONE}")

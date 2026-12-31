@@ -35,8 +35,9 @@ import json
 import string
 import time
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import structlog
 
@@ -54,18 +55,18 @@ TODO_DETAIL_SYSTEM_PROMPT = (
     "A person asked an assistant to add one to-do. You are given their message. Copy "
     "two things out of it, using only words that are in the message, in the same order "
     "and spelling. Do not add, change or translate a word, and do not work out a date.\n"
+    # Candidate 3 (CXO's words, router-choice-4-run2-verdict-and-candidate3-cxo-
+    # 2026-12-31.md): the due words include the word before the day; and this prompt
+    # says nothing about projects (candidate 2's paragraph, whose example named a
+    # project, is gone; see ``PROJECT_PROMPT_LINES``).
     '"title": the to-do itself: what is to be done. Leave out the words that ask for a '
-    "to-do to be added, and leave out the words that say when it is due. "
-    # Candidate 2 (CXO's words, router-choice-4-run1-verdict-and-candidate2-bar-cxo-
-    # 2026-12-31.md; Arch's two conditions, mail 01MB693SZ0HSB478X4G4QMG4XB).
-    "The message may say which project the to-do is for, for example 'to One Job', "
-    "'in One Job' or 'to the One Job project'. When a project is given to you below, "
-    "those words, and any colon or comma that follows the project's name, are not part "
-    "of what is to be done: leave them out of the title. When no project is given to "
-    "you below, keep every one of those words in the title.\n"
-    '"due": the words that say when the to-do is due, exactly as written, or null when '
-    "the message does not say when. A day or date that is part of what the to-do is "
-    "about is not when it is due, and stays in the title.\n"
+    "to-do to be added, and leave out the words that say when it is due, including a "
+    "word like 'by', 'due' or 'on' that comes right before the day.\n"
+    '"due": the words that say when the to-do is due, exactly as written, with a word '
+    "like 'by', 'due' or 'on' that comes right before the day (for example 'by "
+    "thursday' or 'due the 12th'), or null when the message does not say when. A day "
+    "or date that is part of what the to-do is about is not when it is due, and stays "
+    "in the title.\n"
     "Reply with STRICT JSON only, no prose, exactly one object with those two keys: "
     '{"title": "...", "due": "..."} or {"title": "...", "due": null}. When the message '
     'names nothing to do, use null for "title".'
@@ -202,10 +203,19 @@ def _usage(served: Dict[str, Any]) -> Dict[str, Optional[int]]:
 
 # The stored project's name as one prompt line: at most this many characters.
 PROJECT_NAME_CHARS = 60
-# The line itself, written the way the project consult writes its fact line: a constant
-# and the cleaned name. It goes to the model, not into a reply, so the name is not
-# markdown-escaped (issue 2894: prompt text stays raw).
-PROJECT_PROMPT_LINE = "Project: {stored}"
+# The lines added to the call only when a project is given (candidate 3, CXO's words):
+# the stored name, then the instruction, with that name written into its examples.
+# Written the way the project consult writes its fact line: a constant and the cleaned
+# name. They go to the model, not into a reply, so the name is not markdown-escaped
+# (issue 2894: prompt text stays raw). With no project given, nothing in the call or
+# the system prompt speaks of projects.
+PROJECT_PROMPT_LINES = (
+    "Project: {stored}\n"
+    "The to-do is being saved in the project above. The words that name it, for example "
+    "'to {stored}', 'in {stored}' or 'to the {stored} project', and any colon or comma "
+    "that follows its name, are not part of what is to be done: leave them out of the "
+    "title."
+)
 
 
 def _one_line(name: str) -> str:
@@ -219,12 +229,12 @@ def _one_line(name: str) -> str:
 
 def build_prompt(message: str, project: Optional[str] = None) -> str:
     """Everything the call is given besides the system prompt: the message and, only on
-    a turn that will store the to-do in a project, that project's stored name (CXO's
-    candidate 2: the line is absent, not empty, when no project is stored)."""
+    a turn that will store the to-do in a project, that project's stored name with the
+    instruction about its words (absent, not empty, when no project is stored)."""
     prompt = f"Message: {message.strip()}"
     stored = _one_line(project or "")
     if stored:
-        prompt = "\n".join([prompt, PROJECT_PROMPT_LINE.format(stored=stored)])
+        prompt = "\n".join([prompt, PROJECT_PROMPT_LINES.format(stored=stored)])
     return prompt
 
 
@@ -291,15 +301,63 @@ def with_details(router_args: Any, details: TodoDetails, text_keys, due_keys) ->
     return out
 
 
+# The log's name for the refusal below (counts only; never a word).
+REFUSED_ROUTER_TITLE_WORDS = "router_title_words_lost"
+
+
+def router_title_words_lost(router_title: Optional[str], details: TodoDetails) -> int:
+    """How many words of the router's own title are in neither the reader's title nor
+    its checked due words. Words are compared as the word-for-word check compares them
+    (lower case, punctuation off each end), and a word said twice counts twice."""
+    kept = Counter(_words(details.title or "")) + Counter(_words(details.due or ""))
+    lost = Counter(_words(router_title or "")) - kept
+    return sum(lost.values())
+
+
+def apply_details(
+    router_args: Any,
+    details: TodoDetails,
+    text_keys,
+    due_keys,
+    *,
+    router_title: Optional[str],
+    project_given: bool,
+) -> Tuple[Any, int]:
+    """The arguments the create path goes on with, and how many words the check below
+    found lost (0 when it passed or did not apply).
+
+    Candidate 3 (Arch's ruling, mail 01MB6FMNJHQCMFEKPYK0M9M5DM, after candidate 2's
+    run lost "about One Job" from a title 6 of 6 with no project stored): on a turn
+    where the reader is told NO project, its pieces are refused when any word of the
+    router's own title is missing from the reader's title and is not among the
+    reader's checked due words. It is issue 2524's rule applied to the reader: no typed
+    word is lost on a turn that stores no project. Code compares two outputs that are
+    both the person's own words; it never decides which words name a project.
+
+    A refusal leaves the router's arguments as they are, as a refused piece does, so
+    it can only return a turn to today's behaviour. On a turn where the reader IS told
+    a project there is no such check: the prompt carries that case."""
+    if not details.usable or not isinstance(router_args, dict):
+        return router_args, 0
+    if not project_given:
+        lost = router_title_words_lost(router_title, details)
+        if lost:
+            return router_args, lost
+    return with_details(router_args, details, text_keys, due_keys), 0
+
+
 __all__ = (
     "READ_TIMEOUT_SECONDS",
+    "REFUSED_ROUTER_TITLE_WORDS",
     "SERVED",
     "TASK_TYPE",
     "TODO_DETAIL_SYSTEM_PROMPT",
     "TodoDetails",
+    "apply_details",
     "build_prompt",
     "checked",
     "parse_reply",
     "read_todo_details",
+    "router_title_words_lost",
     "with_details",
 )

@@ -90,8 +90,10 @@ def test_rows_are_read_from_each_group_section_with_its_own_columns(rows_file):
 
 def test_the_real_sample_file_has_the_counts_it_states():
     rows = run.load_rows(run.DEFAULT_ROWS, expected=run.EXPECTED_COUNTS)
-    # 72 since CXO added p07 and p08 for candidate 2 (main 3c3db800a5); 70 for run 1.
-    assert len(rows) == 72
+    # 74 for candidate 3 (CXO added u21 and u22); 72 for candidate 2 (p07, p08); 70 for
+    # run 1.
+    assert len(rows) == 74
+    assert {"u21", "u22"} <= {row["id"] for row in rows}
     by_id = {row["id"]: row for row in rows}
     assert by_id["p07"]["project"] is None  # nothing stored: the title keeps "Aquarium"
     assert by_id["p08"]["project"] == "Aquarium"
@@ -324,18 +326,20 @@ def test_the_run_leaves_the_zone_lookup_as_it_found_it(rows_file, tmp_path):
 
 PROJECT_ROWS = """# made-up rows
 
-## Group 5. A named project: 3 rows
+## Group 5. A named project: 4 rows
 
 | id | message | title | day | project |
 |---|---|---|---|---|
 | p1 | `add a to-do to feed the heron to the Marsh project` | `feed the heron` | none | Marsh |
 | p2 | `add a to-do to count the Marsh herons` | `count the Marsh herons` | none | none |
 | p3 | `add a to-do to ring the Marsh warden to Reedbed` | `ring the Marsh warden` | none | Reedbed |
+| p4 | `add a to-do to mail Tern about Reedbed` | `mail Tern` | none | none |
 """
-P1, P2, P3 = (
+P1, P2, P3, P4 = (
     "add a to-do to feed the heron to the Marsh project",
     "add a to-do to count the Marsh herons",
     "add a to-do to ring the Marsh warden to Reedbed",
+    "add a to-do to mail Tern about Reedbed",
 )
 PROJECT_ROUTER = {
     P1: RoutingDecision(
@@ -358,11 +362,20 @@ PROJECT_ROUTER = {
         args={"text": "ring the Marsh warden to Reedbed", "project": "Marsh"},
         confidence=0.95,
     ),
+    # The router names no project at all (candidate 2's p02, p05 and u19).
+    P4: RoutingDecision(
+        outcome="operation",
+        operation="create_todo",
+        args={"text": "mail Tern about Reedbed"},
+        confidence=0.95,
+    ),
 }
 PROJECT_REPLIES = {
     P1: {"title": "feed the heron", "due": None},
     P2: {"title": "count the Marsh herons", "due": None},
     P3: {"title": "ring the Marsh warden to Reedbed", "due": None},
+    # The reader drops the words that name a project it was not told about.
+    P4: {"title": "mail Tern", "due": None},
 }
 
 
@@ -376,6 +389,7 @@ def test_the_reader_is_told_a_project_only_when_the_products_lookup_finds_the_st
         ("p1", "Marsh"),
         ("p2", None),
         ("p3", "Reedbed"),
+        ("p4", None),
     ]
     out = tmp_path / "out"
     out.mkdir()
@@ -386,17 +400,46 @@ def test_the_reader_is_told_a_project_only_when_the_products_lookup_finds_the_st
 
     records = asyncio.run(run._run(rows, 1, "anthropic", out, client=client, route=route))
     by_row = {r["row"]: r for r in records}
-    assert [by_row[i]["project_given"] for i in ("p1", "p2", "p3")] == [True, False, False]
+    from services.intent_service import todo_detail_read
+
+    told = [by_row[i]["project_given"] for i in ("p1", "p2", "p3", "p4")]
+    assert told == [True, False, False, False]
     assert client.prompts == [
-        f"Message: {P1}\nProject: Marsh",
+        todo_detail_read.build_prompt(P1, "Marsh"),
         f"Message: {P2}",  # nothing stored: no line
         f"Message: {P3}",  # the router's project is not the stored one: no line
+        f"Message: {P4}",  # the router names no project: no line
     ]
+    assert "Project: Marsh\nThe to-do is being saved in the project above." in client.prompts[0]
     assert by_row["p1"]["reader_title_ok"] is True
     assert by_row["p2"]["reader_title_ok"] is True
-    assert by_row["p3"]["reader_title_ok"] is False  # the title kept "to Reedbed"
+    # CXO's scoring rule (12-31): told no project, the title must be what today's path
+    # stores. p3 keeps "to Reedbed", as today's path does, so it is right. Before that
+    # rule it was scored against the row's title and counted wrong.
+    assert by_row["p3"]["scored_as_told_none"] is True
+    assert by_row["p3"]["reader_title_ok"] is True
+    # p4: the reader dropped "about Reedbed" with no project told. The check refused
+    # its pieces, so what is stored is today's title, and that is right by the rule.
+    assert (by_row["p4"]["check_refused"], by_row["p4"]["words_lost"]) == (True, 2)
+    assert by_row["p4"]["reader_same_as_today"] is True
+    assert by_row["p4"]["reader_title_ok"] is True
+    assert [by_row[i]["check_refused"] for i in ("p1", "p2", "p3")] == [False, False, False]
     summary = run.summarize(records, repeats=1)
-    assert "reader calls told a stored project: 1 of 3" in summary
+    assert "reader calls told a stored project: 1 of 4" in summary
+    assert "(bar: at most 12 refused reader calls)" in summary
+    assert "- reader calls refused by it: 1 of 4" in summary
+    assert "  - p4: 1 of 1 calls" in summary
+    # The titles are in their own scratch file, not in the call records.
+    titles = [json.loads(line) for line in (out / "titles.jsonl").read_text().splitlines()]
+    assert [(t["row"], t["check_refused"]) for t in titles] == [
+        ("p1", False),
+        ("p2", False),
+        ("p3", False),
+        ("p4", True),
+    ]
+    assert titles[3]["router_title"] == "mail Tern about Reedbed"
+    assert titles[3]["reader_title"] == "mail Tern"
+    assert "Tern" not in (out / "calls.jsonl").read_text()
 
 
 GATE_ROWS = [
@@ -431,3 +474,100 @@ def test_the_date_gate_reads_today_as_the_day_it_is_given():
 def test_a_paid_run_waits_for_every_row_that_cannot_pass_to_be_named(named, unnamed):
     gate = run.date_gate(GATE_ROWS, RUN_DAY)
     assert run.gate_unnamed(gate, named) == unnamed
+
+
+# --- candidate 3: CXO's scoring rule, added rows, and the prompt's names ---------------
+
+
+@pytest.mark.parametrize(
+    "todays,title,message,same",
+    [
+        ("feed the heron", "feed the heron", "add a to-do to feed the heron", True),
+        # Today's path kept a day word the reader moved out: still the same title.
+        (
+            "feed the heron tomorrow",
+            "feed the heron",
+            "add a to-do to feed the heron tomorrow",
+            True,
+        ),
+        (
+            "feed the heron by friday",
+            "feed the heron",
+            "add a to-do to feed the heron by friday",
+            True,
+        ),
+        # A word that is not a day is missing: not the same.
+        (
+            "feed the heron to Marsh",
+            "feed the heron",
+            "add a to-do to feed the heron to Marsh",
+            False,
+        ),
+        ("feed the heron", "feed the grey heron", "add a to-do to feed the heron", False),
+        ("feed the heron", None, "add a to-do to feed the heron", False),
+        (None, "feed the heron", "add a to-do to feed the heron", False),
+    ],
+)
+def test_a_title_is_the_same_as_todays_when_only_day_words_left_it(todays, title, message, same):
+    assert run.same_title_less_day_words(todays, title, message) is same
+
+
+def test_added_rows_are_loaded_after_the_sample_and_their_hash_is_printed(
+    tmp_path, monkeypatch, capsys
+):
+    """CXO's sealed rows arrive as one more file. The script prints its SHA-256, so
+    the file run is the file she hashed, and refuses an id it already holds."""
+    import hashlib
+
+    extra = tmp_path / "sealed.md"
+    extra.write_text(
+        "## Group 3. Undated asks: 1 row\n\n| id | message | title |\n|---|---|---|\n"
+        "| x01 | `add a to-do to feed the heron` | `feed the heron` |\n",
+        encoding="utf-8",
+    )
+    digest = hashlib.sha256(extra.read_bytes()).hexdigest()
+    monkeypatch.setattr("sys.argv", ["run", "--dry-run", "--add-rows", str(extra)], raising=False)
+    assert run.main() == 0
+    out = capsys.readouterr().out
+    assert f"ADDED ROWS: sealed.md: 1 rows, sha256 {digest}" in out
+    assert '"rows": 75' in out
+
+    again = tmp_path / "again.md"
+    again.write_text(extra.read_text(encoding="utf-8").replace("x01", "u19"), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["run", "--dry-run", "--add-rows", str(again)], raising=False)
+    with pytest.raises(SystemExit, match="repeats row ids already loaded"):
+        run.main()
+
+
+def test_the_readers_prompt_names_no_project_from_the_sample_or_the_namers_bar():
+    """Arch's test (mail 01MB6FMNJHQCMFEKPYK0M9M5DM): candidate 2's prompt used "One
+    Job" in its example, the same name as three sample rows, and the reader dropped
+    that name's words on 18 of 18 calls where it was told no project. No project name
+    from the sample file, the 12-17 screen's list or the namer's bar file may stand in
+    the reader's system prompt or in the lines added when a project is given."""
+    import re
+
+    from services.intent_service import todo_detail_read
+
+    names = {row["project"] for row in run.load_rows(run.DEFAULT_ROWS) if row["project"]}
+    names |= {
+        "Harbor Pilot",
+        "Harbor Survey",
+        "Launch",
+        "Mobile Redesign",
+        "Piper Test Activity",
+        "zz share-hide project",
+        "Zebra",
+        "Kestrel",
+    }
+    bar = (
+        run.ROOT / "docs/internal/architecture/current/project-namer-2934-bar-cxo-2026-12-31.md"
+    ).read_text(encoding="utf-8")
+    lists = bar.split("## Stored lists", 1)[1].split("## ", 1)[0]
+    names |= set(re.findall(r'"([^"]+)"', lists))
+    assert {"One Job", "Aquarium", "Launch", "Launch Prep"} <= names
+    texts = (
+        todo_detail_read.TODO_DETAIL_SYSTEM_PROMPT + todo_detail_read.PROJECT_PROMPT_LINES
+    ).lower()
+    for name in sorted(names):
+        assert name.lower() not in texts, name
