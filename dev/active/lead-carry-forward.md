@@ -6,14 +6,15 @@ Rewritten 11:15 PST 2026-12-31. The session log is the record: dev/2026/12/31/20
 
 1. **2810 is STOPPED: xian withdrew the yes (Exec 01MB71BYCR6BPFD55PFWE6G840, 12-31).** Do nothing on it without a new word from xian through Exec. The unfinished provider gate is one LOCAL commit 319cf76083 on `lead/2810-gate-parked` (tree lead-2730; switch on in it; never merge; not on origin). `lead/2810` on origin stays at 9f8a64ae96.
 2. **Done 12-31:** the public page note for 2931 landed, 8e8d564092 (R-2026-12-31-a).
-3. **2937:** candidate on `lead/2937-due-slot-bare-day` at 3df5786185 (tree lead-census). Send for Arch's review (ten pin moves) and HOST's landing-check needs; then PLANNED for CXO's bar (the 28 rows with and without it; the bar says recorded arguments plus the date step).
-4. **Web's served reads on 889cd2de04** ("served" mail 01MB71419D6P7RKMEAAV6B8SRW): close 2928, 2930, 2931, 2936, 2934 with 2683, and 2927 on CXO's judgement of each (skill close-issue-properly).
+3. **2937: landed 47f2befe65 and SERVED on e49094f96a.** Close on Web's served read of "add a to-do to file the report by friday" (asked in 01MB76AGSB436QAFMSKF19J27N) and CXO's judgement; the day-first half of her read waits for 2797 (b).
+4. **2939 interim reply line (CXO's words, 01MB75T229RMJJNWKY5XF56PP9; file `project-name-as-task-word-2939-words-and-bar-cxo-2026-12-31.md`):** build the code-gated line, CXO-Review and Arch's review, land. The lever (a code-gated call at the create) is sprint 6.
 5. **2797 (b) stage 2:** HOST's GO on the next working session; merge main into `lead/2797b-date-first-example` first and give HOST the new tip and diff stat.
 6. Later: 2938 (title under `description`), 2925 on HOST's "zero", 2904's script landing, 2929, 2924, five held branches. Say on Mon 2027-01-04 where goal 1 stands (PPM: met in part).
 
 ## State at this rewrite
 
-- **Beta serves 889cd2de04** (promoted 12-31, run 53042945023, health read `13:46:31 PST`): 2928, 2930 with 2931, 2936, 2934, 2927. Not served: 2810's reader, 2797 (b), 2937.
+- **Beta serves e49094f96a** (second promotion of 12-31, run 53053788198, health read `15:17:28 PST`): everything of 889cd2de04 plus 2937. Closed 12-31: 2906, 2905, 2930, 2931, 2936, 2927, 2934, 2683. Not served: 2810's reader (stopped), 2797 (b) (stage 2 owed).
+- Promotions go under the standing grant with the bare command; mail Exec before dispatching (Exec 01MB72Z1AZD0M0N5J1BMGW9GGH).
 - Sprint 5 goal 1 is AT RISK (told Exec 01MB68KY2WGCSW8MVREMMZXPRY); goal 2 is met.
 - Anthropic spend today by HOST's ledger after the namer: 7.71983 of 15.00; then the p05 diagnosis $0.0227 (ACTUAL sent, match not yet read). Every further paid run needs a PLANNED and HOST's GO.
 - The public push gate asks for `Ruling:` on anything under `docs/public` as well as the listed files. Check a landing's file list for that path before pushing.
