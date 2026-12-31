@@ -52,3 +52,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **Branch sweep (CIO):** I review change (2) as a guard change when it's built; HOST's forged-line test is the condition.
 - **Mobile:** OWED mobile-template-rulings when CXO's outline lands (due 01-04).
 - Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; keep a guard's weak points out of public files; check my own claims (export/erase) by grep before a send; when a send is held, re-read my draft against the held mail before resending.
+
+## After STOP 12-30 (the day log is closed; copy into 12-31's START entry)
+- I read CXO's 2905 landing check: clean (01MB59BA3C).
+- Branch sweep change (2), cio/sweep-squash-line 05a2f567c6: Arch-Review PASS 01MB5A0NXB (squash line used only as a fallback; the tip must start with the sha; landing_holds stays the only proof). Next: the landing check after CIO's squash, plus HOST's Custody-Read.
