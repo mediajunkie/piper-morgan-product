@@ -154,15 +154,16 @@ class TestMiddlewareEnforcement:
 
 
 class TestPersonalityIntegration:
-    """Validate personality enhancement is separate from intent."""
+    """The personality profile routes are separate from intent."""
 
-    def test_personality_enhance_is_exempt(self, client):
-        """Personality enhancement should not require intent."""
-        response = client.post(
-            "/api/v1/personality/enhance", json={"text": "Test response", "context": {}}
-        )
+    def test_the_profile_route_exists_and_the_enhance_route_does_not(self, client):
+        """Issue 2931: the enhance route was removed with the page's "Test
+        Enhancement" button. This replaces ``test_personality_enhance_is_exempt``,
+        which asserted the route was not missing. The profile route is still there
+        (the auth gate answers an unauthenticated call, #1452)."""
+        from web.app import app
 
-        # GREAT-5: Should work, validation-error, or auth-gate — NOT crash
-        # (500) or missing (404). 401 = global auth answers first (#1452).
-        assert response.status_code in [200, 422, 401]
-        assert response.status_code != 404
+        paths = {getattr(route, "path", "") for route in app.routes}
+        assert "/api/v1/personality/enhance" not in paths
+        assert "/api/v1/personality/profile" in paths
+        assert client.get("/api/v1/personality/profile").status_code in [200, 401]

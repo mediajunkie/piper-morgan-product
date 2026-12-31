@@ -53,7 +53,6 @@ curl http://localhost:8001/api/admin/intent-monitoring
     "/docs",
     "/openapi.json",
     "/static",
-    "/api/v1/personality/enhance",
     "/api/v1/personality/profile",
     "/api/v1/workflows",
     "/debug-markdown",

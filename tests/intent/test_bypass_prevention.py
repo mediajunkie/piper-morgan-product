@@ -141,16 +141,16 @@ class TestBypassPrevention:
                 response.status_code == expected_status
             ), f"{path} should be accessible without auth (got {response.status_code})"
 
-    @pytest.mark.asyncio
-    async def test_personality_enhance_is_exempt(self, authenticated_client):
-        """Personality enhancement is output processing, should be exempt."""
-        # This endpoint processes Piper's output, not user input
-        response = await authenticated_client.post(
-            "/api/v1/personality/enhance", json={"text": "Test response", "context": {}}
-        )
-        # Should not require intent (it's exempt)
-        # 200 (success), 422 (validation error), or 500 (services not initialized in test) are acceptable
-        assert response.status_code in [200, 422, 500]
+    def test_personality_enhance_is_no_longer_an_exempt_path(self):
+        """Issue 2931: the enhance route is removed, and its exemption with it. This
+        replaces ``test_personality_enhance_is_exempt``. The list only got shorter;
+        the profile routes and the page keep their entries."""
+        from web.middleware.intent_enforcement import IntentEnforcementMiddleware
+
+        exempt = IntentEnforcementMiddleware.EXEMPT_PATHS
+        assert "/api/v1/personality/enhance" not in exempt
+        assert "/api/v1/personality/profile" in exempt
+        assert "/personality-preferences" in exempt
 
     @pytest.mark.asyncio
     async def test_monitoring_logs_requests(self, async_client, caplog):
