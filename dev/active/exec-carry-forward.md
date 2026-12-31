@@ -3,8 +3,8 @@
 **Updated at the 12-31 START.** Model: Opus 5.6. Log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md`. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1836 = 1798725804-66b2, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798725803-4734, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's two sittings; set it back to "Nothing is due this week." when they're done.
+- Rollup, v1837 = 1798726900-bb96, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798726898-792e, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's two sittings; set it back to "Nothing is due this week." when they're done.
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
@@ -19,10 +19,10 @@
 
 
 ## Resume here (Thu 12-31)
-1. **PZ is running** (logging since 04:30; both commits on main). I asked PZ to confirm it's ready for 2468 (01MB66JY3C); pass any problem to xian before the sitting.
-2. **2810's paid run:** HOST's GO this morning on Lead's "ready". Goal 1 rests on it.
-3. **Promotion (2906, 2905):** Lead asks me first; fit it around xian's sittings.
-4. **xian's sittings, any order:** the OpenAI test with Web after the morning call; 2468 with PZ, plus their talk; the test key card; the website push card.
+1. **2468 is on hold: PZ has no seat browser.** I proposed that Web does the sign-in in Web's browser and PZ judges the reads (01MB67JSM0). On HOST's yes: update the rollup step and the card banner, then tell xian. On no: move the sitting. HOST also says where xian copies the test account's address from. One served line is in scope, plus the profile read.
+2. **2810's run 1:** HOST gave its GO at 06:11 (01MB672HHD, cap $3.00). Run 2 (OpenAI, cap $1.00) needs a second GO. Goal 1 rests on it; tell xian the result.
+3. **Promotion (2906, 2905):** I told Lead to go at 07:00, before the sittings (01MB67K1T7); if not started by 07:45, Lead asks again. If xian starts anything on beta, mail Lead at once.
+4. **xian's sittings:** the OpenAI test with Web first, after the morning call; then 2468 if it's cleared; the talk with PZ any time; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
 - **Posts moved (12-29):** "Tested on the Boss" to Wed 01-06, xian's word to Docs. "Nobody Could See" from Sat 01-02 to Sat 01-16, my read to Comms (01MB19K7ZAZ84M345T68Y1JC1W), told to xian; if xian wants another order, mail Comms the same hour. Nothing publishes Wed 12-30, Thu 12-31 or the weekend. Put "Tested on the Boss" on the rollup's queue Mon 01-04.
 - One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
