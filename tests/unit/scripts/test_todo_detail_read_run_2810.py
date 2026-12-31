@@ -199,7 +199,9 @@ class _Reader:
         self.calls += 1
         if self.raises is not None:
             raise self.raises
-        message = kwargs["prompt"].removeprefix("Message: ")
+        # The first line is the message; candidate 2 may add a ``Project:`` line.
+        self.prompts = getattr(self, "prompts", []) + [kwargs["prompt"]]
+        message = kwargs["prompt"].splitlines()[0].removeprefix("Message: ")
         return json.dumps(self.replies[message])
 
 
@@ -312,3 +314,116 @@ def test_the_run_leaves_the_zone_lookup_as_it_found_it(rows_file, tmp_path):
     before = tz_mod.get_user_timezone
     _records(rows_file, tmp_path, _Reader(GOOD))
     assert tz_mod.get_user_timezone is before
+
+
+# --- candidate 2: the stored project, and the free date gate ---------------------------
+
+PROJECT_ROWS = """# made-up rows
+
+## Group 5. A named project: 3 rows
+
+| id | message | title | day | project |
+|---|---|---|---|---|
+| p1 | `add a to-do to feed the heron to the Marsh project` | `feed the heron` | none | Marsh |
+| p2 | `add a to-do to count the Marsh herons` | `count the Marsh herons` | none | none |
+| p3 | `add a to-do to ring the Marsh warden to Reedbed` | `ring the Marsh warden` | none | Reedbed |
+"""
+P1, P2, P3 = (
+    "add a to-do to feed the heron to the Marsh project",
+    "add a to-do to count the Marsh herons",
+    "add a to-do to ring the Marsh warden to Reedbed",
+)
+PROJECT_ROUTER = {
+    P1: RoutingDecision(
+        outcome="operation",
+        operation="create_todo",
+        args={"text": "feed the heron to the Marsh project", "project": "Marsh"},
+        confidence=0.95,
+    ),
+    # The router names a project the account does not hold.
+    P2: RoutingDecision(
+        outcome="operation",
+        operation="create_todo",
+        args={"text": "count the Marsh herons", "project": "Marsh"},
+        confidence=0.95,
+    ),
+    # The router names a project that is not the stored one.
+    P3: RoutingDecision(
+        outcome="operation",
+        operation="create_todo",
+        args={"text": "ring the Marsh warden to Reedbed", "project": "Marsh"},
+        confidence=0.95,
+    ),
+}
+PROJECT_REPLIES = {
+    P1: {"title": "feed the heron", "due": None},
+    P2: {"title": "count the Marsh herons", "due": None},
+    P3: {"title": "ring the Marsh warden to Reedbed", "due": None},
+}
+
+
+def test_the_reader_is_told_a_project_only_when_the_products_lookup_finds_the_stored_one(
+    tmp_path,
+):
+    path = tmp_path / "project_rows.md"
+    path.write_text(PROJECT_ROWS, encoding="utf-8")
+    rows = run.load_rows(path)
+    assert [(r["id"], r["project"]) for r in rows] == [
+        ("p1", "Marsh"),
+        ("p2", None),
+        ("p3", "Reedbed"),
+    ]
+    out = tmp_path / "out"
+    out.mkdir()
+    client = _Reader(PROJECT_REPLIES)
+
+    async def route(message, session_state=None, **_kwargs):
+        return PROJECT_ROUTER[message]
+
+    records = asyncio.run(run._run(rows, 1, "anthropic", out, client=client, route=route))
+    by_row = {r["row"]: r for r in records}
+    assert [by_row[i]["project_given"] for i in ("p1", "p2", "p3")] == [True, False, False]
+    assert client.prompts == [
+        f"Message: {P1}\nProject: Marsh",
+        f"Message: {P2}",  # nothing stored: no line
+        f"Message: {P3}",  # the router's project is not the stored one: no line
+    ]
+    assert by_row["p1"]["reader_title_ok"] is True
+    assert by_row["p2"]["reader_title_ok"] is True
+    assert by_row["p3"]["reader_title_ok"] is False  # the title kept "to Reedbed"
+    summary = run.summarize(records, repeats=1)
+    assert "reader calls told a stored project: 1 of 3" in summary
+
+
+GATE_ROWS = [
+    {"id": "g1", "message": "add a to-do to feed the heron tomorrow", "day": "+1"},
+    {"id": "g2", "message": "tomorrow, add a to-do to feed the heron", "day": "+1"},
+    {"id": "g3", "message": "add a to-do to feed the heron next tuesday", "day": "wd:tue"},
+    # A bare weekday is not read as a due date (issue 2524's pin), so this cannot pass.
+    {"id": "g4", "message": "friday, add a to-do to feed the heron", "day": "wd:fri"},
+    # The words name another day than the row expects.
+    {"id": "g5", "message": "add a to-do to feed the heron today", "day": "+1"},
+    {"id": "g6", "message": "add a to-do to feed the heron", "day": None},
+]
+
+
+def test_the_date_gate_counts_the_rows_that_can_pass_without_a_model():
+    gate = run.date_gate(GATE_ROWS, RUN_DAY)
+    assert gate == {"rows_with_a_day": 5, "can_pass": 3, "cannot": ["g4", "g5"]}
+
+
+def test_the_date_gate_reads_today_as_the_day_it_is_given():
+    """The same rows a day later: "tomorrow" is then the day after, so the rows still
+    agree with their own offsets, whatever the real clock says."""
+    from datetime import timedelta
+
+    assert run.date_gate(GATE_ROWS, RUN_DAY + timedelta(days=2))["cannot"] == ["g4", "g5"]
+
+
+@pytest.mark.parametrize(
+    "named,unnamed",
+    [("", ["g4", "g5"]), ("g4", ["g5"]), (" g5 , g4 ", []), ("g4,g5,zz", []), (None, ["g4", "g5"])],
+)
+def test_a_paid_run_waits_for_every_row_that_cannot_pass_to_be_named(named, unnamed):
+    gate = run.date_gate(GATE_ROWS, RUN_DAY)
+    assert run.gate_unnamed(gate, named) == unnamed

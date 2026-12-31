@@ -34,6 +34,7 @@ import asyncio
 import json
 import string
 import time
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
@@ -54,7 +55,14 @@ TODO_DETAIL_SYSTEM_PROMPT = (
     "two things out of it, using only words that are in the message, in the same order "
     "and spelling. Do not add, change or translate a word, and do not work out a date.\n"
     '"title": the to-do itself: what is to be done. Leave out the words that ask for a '
-    "to-do to be added, and leave out the words that say when it is due.\n"
+    "to-do to be added, and leave out the words that say when it is due. "
+    # Candidate 2 (CXO's words, router-choice-4-run1-verdict-and-candidate2-bar-cxo-
+    # 2026-12-31.md; Arch's two conditions, mail 01MB693SZ0HSB478X4G4QMG4XB).
+    "The message may say which project the to-do is for, for example 'to One Job', "
+    "'in One Job' or 'to the One Job project'. When a project is given to you below, "
+    "those words, and any colon or comma that follows the project's name, are not part "
+    "of what is to be done: leave them out of the title. When no project is given to "
+    "you below, keep every one of those words in the title.\n"
     '"due": the words that say when the to-do is due, exactly as written, or null when '
     "the message does not say when. A day or date that is part of what the to-do is "
     "about is not when it is due, and stays in the title.\n"
@@ -192,15 +200,38 @@ def _usage(served: Dict[str, Any]) -> Dict[str, Optional[int]]:
     return out
 
 
-def build_prompt(message: str) -> str:
-    """Everything the call is given besides the system prompt: the message."""
-    return f"Message: {message.strip()}"
+# The stored project's name as one prompt line: at most this many characters.
+PROJECT_NAME_CHARS = 60
+
+
+def _one_line(name: str) -> str:
+    """A stored project name made safe for one prompt line: control and format
+    characters dropped, white space (new lines included) made single spaces, clipped."""
+    text = "".join(
+        ch if not unicodedata.category(ch).startswith("C") else " " for ch in str(name or "")
+    )
+    return " ".join(text.split())[:PROJECT_NAME_CHARS].rstrip()
+
+
+def build_prompt(message: str, project: Optional[str] = None) -> str:
+    """Everything the call is given besides the system prompt: the message and, only on
+    a turn that will store the to-do in a project, that project's stored name (CXO's
+    candidate 2: the line is absent, not empty, when no project is stored)."""
+    prompt = f"Message: {message.strip()}"
+    name = _one_line(project or "")
+    if name:
+        prompt += f"\nProject: {name}"
+    return prompt
 
 
 async def read_todo_details(
-    message: str, *, llm_service: Any, user_id: Optional[str]
+    message: str, *, llm_service: Any, user_id: Optional[str], project: Optional[str] = None
 ) -> TodoDetails:
-    """One call, no retry. A failure of any kind returns details that are not usable."""
+    """One call, no retry. A failure of any kind returns details that are not usable.
+
+    ``project`` is the stored name of the project this turn will store the to-do in, or
+    ``None`` when the turn stores none (it asks which project, or names none). The
+    caller decides that; this function never looks a project up."""
     if not (message or "").strip() or llm_service is None:
         return TodoDetails(error_class="NotCalled")
     served: Dict[str, Any] = {}
@@ -210,7 +241,7 @@ async def read_todo_details(
         reply = await asyncio.wait_for(
             llm_service.complete(
                 task_type=TASK_TYPE,
-                prompt=build_prompt(message),
+                prompt=build_prompt(message, project),
                 system=TODO_DETAIL_SYSTEM_PROMPT,
                 response_format={"type": "json_object"},
                 user_id=user_id,
@@ -231,6 +262,7 @@ async def read_todo_details(
         "todo_detail_read_call",
         usable=details.usable,
         has_due=details.due is not None,
+        project_given=bool(_one_line(project or "")),
         refused_pieces=details.refused_pieces,
         failed=details.error_class is not None,
         latency_ms=details.latency_ms,

@@ -752,9 +752,16 @@ def todo_detail_read_applies(handlers: Any, intent: Any, message: str) -> bool:
     return bool(handlers._router_todo_text(intent, message))
 
 
-async def _read_details_into_router_args(intent_service: Any, intent: Any, user_id: str) -> None:
+async def _read_details_into_router_args(
+    intent_service: Any, intent: Any, user_id: str, project_name: Optional[str] = None
+) -> None:
     """Issue 2810: where the reader applies and its checked details are usable, they
-    replace the router's title and due words for this turn. Otherwise nothing changes."""
+    replace the router's title and due words for this turn. Otherwise nothing changes.
+
+    ``project_name`` (candidate 2): the stored name of the project this turn will store
+    the to-do in, or ``None``. Only then may the reader leave the project's words out of
+    the title (Arch's condition: no typed word is lost on a turn that stores no
+    project)."""
     from services.intent_service import todo_detail_read as _detail
 
     handlers = intent_service.todo_handlers
@@ -765,6 +772,7 @@ async def _read_details_into_router_args(intent_service: Any, intent: Any, user_
         message,
         llm_service=getattr(getattr(intent_service, "intent_classifier", None), "_llm", None),
         user_id=user_id,
+        project=project_name,
     )
     if not details.usable:
         return
@@ -853,14 +861,16 @@ async def run_create_todo_workflow(
     # router: not a confirmed yes (the question bound its title, issue 2304), not a list
     # of titles (issue 2094). A failed call or a refused piece leaves the router's
     # arguments as they are, so everything below runs as today.
+    # Candidate 2 (2026-12-31): the call is made AFTER the project lookup below, so it
+    # can be told the stored project on a turn that will store one, and only then. The
+    # lookup reads the router's ``project`` argument and the message, never the title
+    # or the due words, so its answer is the same either side of the reader.
     from services.intent_service import todo_detail_read as _detail
-
-    if _detail.SERVED:
-        await _read_details_into_router_args(intent_service, intent, str(todo_user_id))
 
     # #2297 (Arch 11-06 11:13 (A)): the router's `project` arg, resolved against
     # the person's own active projects by exact name. No arg: unchanged below.
     project = None
+    resolution = None
     bound_project_id = _words.bound_write_values(intent, "create_todo").get("project_id")
     if bound_project_id:
         # A confirmed "Add "x" to <project>?": the id bound at ask time, re-checked
@@ -888,6 +898,14 @@ async def run_create_todo_workflow(
                     "action": intent.action,
                     "project_lookup_failed": True,
                 },
+            )
+        if _detail.SERVED:
+            _one = resolution.one if resolution is not None else None
+            await _read_details_into_router_args(
+                intent_service,
+                intent,
+                str(todo_user_id),
+                project_name=_one.name if _one is not None else None,
             )
         if resolution is not None and resolution.one is None:
             # Not exactly one project: nothing is written, and the person is asked

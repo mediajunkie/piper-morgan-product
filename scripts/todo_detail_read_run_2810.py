@@ -12,8 +12,22 @@ anywhere:
   replaced the router's title and due words, exactly as the create path would do it.
 
 Both come from the same router reply, so any difference between them is the reader's.
-No account, no database, no project lookup: a row that names a project is scored on its
-title and date only, and the router's project argument is reported as kept or not.
+No account and no database: a row that names a project is scored on its title and date
+only, and the router's project argument is reported as kept or not.
+
+Candidate 2 (CXO's bar of 2026-12-31): the reader is told a project only on a turn that
+would store one. A project row's ``project`` column is the project stored for that row
+(``none``: nothing is stored). The product's own lookup (``todo_project_attach.resolve``:
+the router's project argument, its word guard, an exact stored name) runs with that one
+project as the stored list, and its answer decides whether the reader gets the
+``Project:`` line, exactly as the create path does.
+
+The free date gate (part of candidate 2's bar): before any paid call, every row with an
+expected day is checked without a model: does any run of up to ``GATE_SPAN_WORDS`` of the
+message's own words read, through the product's date reader, as the row's expected day?
+A row with no such run cannot pass, whatever a model does. ``--date-gate`` prints the
+count and stops. A paid run does not start while a row that cannot pass is not named in
+``--expected-to-miss``.
 
 The rows are not held in this file. They are read from the file CXO committed before
 any run (``router-choice-4-sample-cxo-2026-12-30.md``, or ``--rows``): six sections headed
@@ -65,7 +79,9 @@ GROUP_OF_SECTION = {
     5: "project",
     6: "that_project",
 }
-EXPECTED_COUNTS = {"dated": 28, "undated": 24, "no_title": 6, "project": 6, "that_project": 6}
+EXPECTED_COUNTS = {"dated": 28, "undated": 24, "no_title": 6, "project": 8, "that_project": 6}
+#: The date gate tries every run of at most this many of the message's words.
+GATE_SPAN_WORDS = 4
 DEFAULT_ROWS = ROOT / "docs/internal/architecture/current/router-choice-4-sample-cxo-2026-12-30.md"
 RUN_ZONE = "America/Los_Angeles"
 RUN_USER = "28100000-2810-4810-8810-000000002810"
@@ -184,6 +200,55 @@ def run_day_clashes(rows: List[Dict[str, Any]], today: date) -> List[str]:
     return clashes
 
 
+def date_gate(rows: List[Dict[str, Any]], today: date) -> Dict[str, Any]:
+    """The free gate: of the rows with an expected day, which can pass the date step.
+    No model is called. The product's date reader is asked with ``today`` as its today
+    (noon in ``RUN_ZONE``), so the gate and the expected days share one day."""
+    from services.intent_service import temporal_utils
+
+    noon = datetime(today.year, today.month, today.day, 12, 0, tzinfo=ZoneInfo(RUN_ZONE))
+    dated = [row for row in rows if row.get("day")]
+    cannot: List[str] = []
+    with patch.object(temporal_utils, "_anchor_now", lambda user_timezone=None: noon):
+        for row in dated:
+            want = expected_day(row["day"], today)
+            words = row["message"].split()
+            found = False
+            for start in range(len(words)):
+                for end in range(start + 1, min(len(words), start + GATE_SPAN_WORDS) + 1):
+                    read = temporal_utils.read_due_date(" ".join(words[start:end]), RUN_ZONE)
+                    if read is not None and read.date() == want:
+                        found = True
+            if not found:
+                cannot.append(row["id"])
+    return {"rows_with_a_day": len(dated), "can_pass": len(dated) - len(cannot), "cannot": cannot}
+
+
+def gate_unnamed(gate: Dict[str, Any], expected_to_miss: str) -> List[str]:
+    """The rows the gate says cannot pass that the PLANNED did not name
+    (``--expected-to-miss``, comma-separated ids). A paid run starts only when empty."""
+    named = {i.strip() for i in (expected_to_miss or "").split(",") if i.strip()}
+    return [i for i in gate["cannot"] if i not in named]
+
+
+async def stored_project_for(row: Dict[str, Any], message: str, router_args: Any) -> Optional[str]:
+    """The stored name of the project this turn would store the to-do in, or ``None``.
+    The product's own lookup, with the row's ``project`` column as the one stored
+    project (none stored when the column is empty)."""
+    from services.intent_service import todo_project_attach as attach
+
+    stored = row.get("project")
+    projects = (
+        [types.SimpleNamespace(id="run-2810-project", name=stored, created_at=None)]
+        if stored
+        else []
+    )
+    with patch.object(attach, "_active_projects", AsyncMock(return_value=projects)):
+        resolution = await attach.resolve(_intent(message, router_args), RUN_USER)
+    one = resolution.one if resolution is not None else None
+    return one.name if one is not None else None
+
+
 def _handlers():
     """Today's to-do handlers with the store replaced by a recorder."""
     from services.intent_service.todo_handlers import TodoIntentHandlers
@@ -270,7 +335,11 @@ async def measure_row(
         handlers, _intent(message, router_args), message
     )
     if record["reader_applies"]:
-        details = await detail.read_todo_details(message, llm_service=client, user_id=None)
+        project_name = await stored_project_for(row, message, router_args)
+        record["project_given"] = project_name is not None
+        details = await detail.read_todo_details(
+            message, llm_service=client, user_id=None, project=project_name
+        )
         record.update(
             reader_usable=details.usable,
             reader_error_class=details.error_class,
@@ -451,6 +520,12 @@ def summarize(records: List[dict], repeats: int) -> str:
     lines += [f"  - {r['row']} repeat {r['repeat']}" for r in wrote]
 
     read = [r for r in records if r.get("reader_applies")]
+    told = [r for r in read if r.get("project_given")]
+    lines += [
+        "",
+        "## The stored project (candidate 2)",
+        f"- reader calls told a stored project: {len(told)} of {len(read)}",
+    ]
     refused = [r for r in read if r.get("reader_refused_pieces")]
     failed = [r for r in read if r.get("reader_error_class")]
     lines += [
@@ -483,6 +558,14 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=None, help="a scratch folder outside the repo")
     ap.add_argument("--max-usd", type=float, default=None)
     ap.add_argument("--approved-by", default=None)
+    ap.add_argument(
+        "--date-gate", action="store_true", help="print the free date gate and stop; no model"
+    )
+    ap.add_argument(
+        "--expected-to-miss",
+        default="",
+        help="comma-separated ids of rows the date gate says cannot pass, named on the PLANNED",
+    )
     args = ap.parse_args()
 
     if args.rows is None:
@@ -518,8 +601,19 @@ def main() -> int:
             }
         )
     )
-    if args.dry_run:
+    gate = date_gate(rows, today)
+    print(
+        f"DATE GATE: {gate['can_pass']} of {gate['rows_with_a_day']} rows with an expected day "
+        f"can pass the date step; cannot: {gate['cannot'] or 'none'}"
+    )
+    unnamed = gate_unnamed(gate, args.expected_to_miss)
+    if args.dry_run or args.date_gate:
         return 0
+    if unnamed:
+        raise SystemExit(
+            f"the date gate: {unnamed} cannot pass and are not named in --expected-to-miss; "
+            "fix them or name them on the PLANNED first"
+        )
 
     if not args.provider or args.max_usd is None or args.out is None:
         raise SystemExit("a run that makes calls needs --provider, --max-usd and --out")
