@@ -2453,8 +2453,9 @@ class TestStatusReportFormatting:
         assert "Open To-dos**: 10" in result
         assert "Project Health Breakdown" in result
         assert "Healthy**: 2 projects" in result
-        assert "At Risk**: 1 projects" in result
-        assert "Stalled**: 1 projects" in result
+        # Issue 2927: these two pinned "1 projects"; a count of one is singular.
+        assert "At Risk**: 1 project\n" in result
+        assert "Stalled**: 1 project\n" in result
         assert "Summary" in result
 
     def test_format_granular_all_healthy(self, canonical_handlers):
@@ -2496,7 +2497,7 @@ class TestStatusReportFormatting:
 
         # Assert
         assert "Attention needed" in result
-        assert "2 stalled project(s)" in result
+        assert "2 stalled projects" in result  # issue 2927: a plain plural
 
     def test_format_standard_only_healthy(self, canonical_handlers):
         """Test STANDARD format with only healthy projects."""
