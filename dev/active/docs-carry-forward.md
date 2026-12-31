@@ -23,12 +23,9 @@
 - **Outside-name scan (changed 12-19):** my scratchpad token files are gone. Use `scripts/roster_name_check.py --against REF PATH` (REF is an older main commit that lacks the file) on every new omnibus and log, exit 0 with no output is clean, "not checked" means no hash file. It misses a bare last name or a first name with no context word, so read by eye too. Keep no list copy. Extra terms (client name) are xian's to give via Exec.
 - **Erase-plan line cites (OWED key erase-plan-line-refs):** blocker: Lead's landing note for 2159. When docs cite the owner inventory module, cite names (PLAN, EXPORT, JSON_NOT_YET_READ, ACTOR_COLUMNS), not line numbers.
 
-## State at 12-30 START
-- 12-29 omnibus, activity rows and the briefing Engineering focus line: DONE. No publish on 12-30. All 12-29 logs closed.
-- HOST told the 2891 beta count is in three public logs (01MB3E4MDP5C9GACQR2DYWFTEV). Their call.
-- Mail 0 unacknowledged, main CI 14 of 14 green, no publish row due, no unsyndicated row. Issue 2901 still open.
-- Host restart (Pard): resume `dev/2026/12/30/2026-12-30-0412-docs-code-log.md`.
+## Carried into 12-31
 - 12-30 07:50: user guide (Comms leads, outline to Exec 01-04). Docs input sent (01MB3TDJRNB359EZWBBAQZSZPD): publishing and upkeep are mine once Comms and Web settle it. Issue 2897 item 2 waits on Web's served read.
 - Public-push check is LIVE 12-30 (CIO 01MB4YZC9MRQ8FC3Q7X434BPZT; gotchas page last section). CLAUDE.md, .gitignore, .dockerignore, VERSION, pyproject.toml, alembic/**: send Exec xian's exact words first, commit with `Ruling: <ID>`. README.md and docs/operations/**: `Arch-Review:` or `Custody-Read:` with a resolving mail id (not a Ruling).
 - R-2026-12-30-a (decisions.log, CIO 01MB4ZQZEWWAN5P7N57M62KS42): never read another agent's transcripts without xian's explicit permission; session logs and my own transcripts are fine. Ruled same evening (01MB518Y1ZK5SQ740WN3RVRX59): counting scripts may run (fire-cost, usage-audit, served-model-by-seat); seat-denial-scan.py also allowed as of 19:28 (01MB5298EA49QDG5P9EA57MT7C, own-seat calls only). Hand-reading another seat's transcript still needs xian.
 - 12-30 20:11 (CIO 01MB54R7W6BCS9Y1NKH7JJRN1G): mail-send-external.sh is fixed. If I make the first designinproduct send with it, mail CIO the landed line (delete this once someone has).
+- 12-31 START: write the 12-30 omnibus (all 11 roles), activity rows, briefing line if moved. No publish until Wed 01-06. Issue 2901 open, 2897 item 2 waits on Web.
