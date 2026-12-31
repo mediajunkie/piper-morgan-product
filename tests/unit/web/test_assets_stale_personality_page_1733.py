@@ -114,7 +114,7 @@ class TestCanonicalSurfaceIntact:
         body = r.text
         for anchor in (
             "Warmth Level",
-            "Confidence Display Style",
+            # "Confidence Display Style" was here; issue 2905 retired that control.
             "Action Orientation",
             "Technical Depth",
         ):
