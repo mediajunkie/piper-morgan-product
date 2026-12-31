@@ -235,7 +235,13 @@ def test_only_an_iso_date_value_counts_as_a_bound_date(bound, expected):
     "message, args, title",
     [
         # a form the reader does not take: the word stays in the title
-        ("add a to-do: friday buy milk", {"text": "buy milk", "due": "friday"}, "friday buy milk"),
+        # (issue 2937: a bare "friday" in the router's due slot reads now, so this row
+        # uses a phrase that still does not)
+        (
+            "add a to-do: this friday buy milk",
+            {"text": "buy milk", "due": "this friday"},
+            "this friday buy milk",
+        ),
         # a word the person did not say fails the guard
         ("add a to-do: asap buy milk", {"text": "buy milk", "due": "tomorrow"}, "asap buy milk"),
         # no date at all
