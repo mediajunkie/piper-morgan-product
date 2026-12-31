@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Last model each cohort seat was actually SERVED, from the raw transcript ledger.
 
+**Reads fields only, prints no words** (R-2026-12-30-a, xian 12-30: a script may enumerate things across
+saved conversations): each response's model field and timestamp. No text from any conversation is printed or kept.
+
 The Desktop UI and session-log headers show what was REQUESTED; only the
 transcript's assistant-message `model` field shows what Anthropic served.
 A switch takes effect at a seat's NEXT turn, so "last served" before that turn
