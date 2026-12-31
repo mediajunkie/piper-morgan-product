@@ -3,7 +3,7 @@
 **Updated at the 12-31 START.** Model: Opus 5.6. Log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md`. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1839 = 1798728551-8157, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Rollup, v1840 = 1798729318-3d91, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
 - Card page, 1798728550-8532, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's OpenAI test; set it back to "Nothing is due this week." when it's done.
 - Say "updated", never "published".
 
@@ -19,9 +19,9 @@
 
 
 ## Resume here (Thu 12-31)
-1. **2468: no sitting (PPM 01MB68CEXY).** It closes without xian once CXO passes the connector's line (PZ's ask 01MB68THJ6), marked "not read served". PZ reads it when a seat connector is next up.
-2. **Goal 1 is at risk.** 2810's run 1 missed (15 of 25 dated rows, needs 90%; $1.5415; no OpenAI run). Cause: the date reader after the model can't read "by friday" or "on the 30th". Arch ruled the fix (01MB693SZ0). Waiting on CXO (by-Friday-on-a-Friday, the prompt line, the verdict) and PPM (can the date fix land alone?), asked in 01MB695XF1. Next run days: Sat 01-02, Sun 01-03, Mon 01-04, Wed 01-06. Lead's yes or no on the goal by Mon 01-04; xian told this morning.
-3. **Promotion (2906, 2905):** I told Lead to go at 07:00, before the sittings (01MB67K1T7); if not started by 07:45, Lead asks again. If xian starts anything on beta, mail Lead at once.
+1. **2468: closed 12-31** (not read served; PZ reads the line when a seat connector is next up).
+2. **Goal 1 is at risk.** 2810's run 1 is NO-GO (15 of 25 dated rows, needs 90%; $1.5415). **2928, the date fix,** lands alone first, no paid run; then 2810's second candidate (CXO's prompt line and bar are on main), a free gate, and a run on Sat 01-02 or Sun 01-03. 2683 is built and comes after. Order sent to Lead 12-31. On a Friday, "on friday" will mean today: tell xian when it's served. Lead's yes or no on the goal by Mon 01-04.
+3. **Promotion (2906, 2905):** Lead dispatched about 07:00. When served: Web reads the Personality page on web-seed-1386 or seat-tester-1; update the rollup's beta line. If xian starts anything on beta, mail Lead at once.
 4. **xian today:** the OpenAI test with Web, after the morning call; the talk with PZ any time; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
 - **Posts moved (12-29):** "Tested on the Boss" to Wed 01-06, xian's word to Docs. "Nobody Could See" from Sat 01-02 to Sat 01-16, my read to Comms (01MB19K7ZAZ84M345T68Y1JC1W), told to xian; if xian wants another order, mail Comms the same hour. Nothing publishes Wed 12-30, Thu 12-31 or the weekend. Put "Tested on the Boss" on the rollup's queue Mon 01-04.
