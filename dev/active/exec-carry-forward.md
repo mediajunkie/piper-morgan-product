@@ -3,7 +3,7 @@
 **Updated at the 12-31 START.** Model: Opus 5.6. Log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md`. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1840 = 1798729318-3d91, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Rollup, v1841 = 1798730061-e261, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
 - Card page, 1798728550-8532, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's OpenAI test; set it back to "Nothing is due this week." when it's done.
 - Say "updated", never "published".
 
@@ -21,12 +21,12 @@
 ## Resume here (Thu 12-31)
 1. **2468: closed 12-31** (not read served; PZ reads the line when a seat connector is next up).
 2. **Goal 1 is at risk.** 2810's run 1 is NO-GO (15 of 25 dated rows, needs 90%; $1.5415). **2928, the date fix,** lands alone first, no paid run; then 2810's second candidate (CXO's prompt line and bar are on main), a free gate, and a run on Sat 01-02 or Sun 01-03. 2683 is built and comes after. Order sent to Lead 12-31. On a Friday, "on friday" will mean today: tell xian when it's served. Lead's yes or no on the goal by Mon 01-04.
-3. **Promotion (2906, 2905):** Lead dispatched about 07:00. When served: Web reads the Personality page on web-seed-1386 or seat-tester-1; update the rollup's beta line. If xian starts anything on beta, mail Lead at once.
+3. **Promoted 12-31 07:05:** beta serves 8873a09f56 (2906, 2905); Web's read of the Personality page is right, CXO judges. If xian starts anything on beta, mail Lead and Web at once.
 4. **xian today:** the OpenAI test with Web, after the morning call; the talk with PZ any time; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
 - **Posts moved (12-29):** "Tested on the Boss" to Wed 01-06, xian's word to Docs. "Nobody Could See" from Sat 01-02 to Sat 01-16, my read to Comms (01MB19K7ZAZ84M345T68Y1JC1W), told to xian; if xian wants another order, mail Comms the same hour. Nothing publishes Wed 12-30, Thu 12-31 or the weekend. Put "Tested on the Boss" on the rollup's queue Mon 01-04.
 - One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta 85ba352958 (12-30 about 14:00, no migration).
+- **Served:** beta 8873a09f56 (12-31 07:05, no migration).
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Beta database snapshot, xian's hand before a table drop:** (1) `FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db`, check `vol_vdendmlqy9z1nnx4`; (2) `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db`; (3) after a minute, `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db`, never with `head`: the oldest comes first.
 
@@ -64,7 +64,7 @@
 - **Before a promotion** Lead mails me first (12-30); answer at once whether xian is mid-check on beta.
 - **2925:** built and passed (`lead/2925` e3b972042c, Arch 01MB52NRNA, HOST 01MB52T4PQ). It lands after one count from beta, HOST's line in that mail. Not worth a sitting alone: put it with the next beta count xian runs. Zero: land as built. More: Lead keeps a show-only record.
 - **Branch clean-up:** card `pm-branch-cleanup` (low priority): yes to 100 a run, and a paste deleting 5 old branches, all tagged under `archive/` (I compared 6 of 6). A sixth, an outside collaborator's, is tagged and left alone. On the yes: tell CIO, HOST and Arch, and add a decisions line. The 5 held `claude/lead-*` ones are Lead's.
-- **2906 and 2905 are on main** (b6957d57cc, 039846c25b), checks clean, not on beta. Lead asks me for the promotion the morning of Thu 12-31, around xian's sittings; HOST's custody read comes first. Then Web reads the Personality page (three settings, no confidence control).
+- **2928 (date fix)** is next for beta; Lead asks me first. 2929 (reminders the same on a Friday) is CXO's follow-up, unplaced.
 - **Website:** the first update is live (12-30 19:34) and read by Web. xian hasn't signed in to the admin since; ask how it went when they do. **Second push:** card `pm-website-second-push`, tip ce29bbc788, HOST's PASS 01MB5586YT and 01MB55RJY9. When pushed: Web reads the site; tell Janus privately. If xian finds SMTP_ names at the host, HOST says rotate or remove. If website main moves, Web re-sends and HOST re-reads.
 - **Rule (R-2026-12-30-a):** never read another agent's saved conversations without xian's explicit permission. A script may enumerate things (xian, 12-30). All four transcript scripts are allowed again.
 - **xian and PZ talk Thu 12-31** about an idea: a portable, personal, agent-friendly context store for Piper's users. A conversation, not a decision. PZ has xian's words and sends me anything decided; it may cover the `pm-vision-talk` card, so ask xian afterwards whether that card can go.
