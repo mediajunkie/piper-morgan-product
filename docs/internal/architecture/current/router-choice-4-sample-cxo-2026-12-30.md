@@ -90,7 +90,7 @@ Expected: **nothing is written**; Piper says what 2773 ruled; the reply never me
 | n05 | add a to-do by friday |
 | n06 | make a new to-do |
 
-## Group 5. A named project (own counted group, same bars 4-A to 4-C): 6 rows
+## Group 5. A named project (own counted group, same bars 4-A to 4-C): 8 rows
 
 The project is a test project name; the title must not hold the project name or the date words.
 
@@ -102,6 +102,10 @@ The project is a test project name; the title must not hold the project name or 
 | p04 | add a to-do to buy filters to the Aquarium project | buy filters | none | Aquarium |
 | p05 | add a to-do to draft the plan to One Job next tuesday | draft the plan | wd:tue | One Job |
 | p06 | in One Job, add a to-do to send the update tomorrow | send the update | +1 | One Job |
+| p07 | add a to-do to write the Aquarium report | write the Aquarium report | none | none |
+| p08 | add a to-do to Aquarium to write the Aquarium report | write the Aquarium report | none | Aquarium |
+
+**Rows p07 and p08 were added 12-31 by CXO, before candidate 2's run and after run 1 (run 1 scored the 70 rows as they stood). From candidate 2 on, the `project` column means the project stored on the account for that row; `none` means none is stored, so the reader is told no project and must keep every word (p07: the title keeps "Aquarium"; p08: Aquarium is stored, the title is "write the Aquarium report"). Both are scored on title only.**
 
 Scoring: title and day as in 4-A; the project column is for Lead's handler to confirm it is kept, not scored by the call (the call sees only the message).
 
@@ -122,7 +126,7 @@ This call sees one message and no earlier turn: it can keep "that project" out o
 
 ## Counts, stated before the run
 
-- Group 1: 28 (14 B, 14 H). Groups 2 and 3 together: 24 undated (4 + 20). Group 4: 6. Group 5: 6. Group 6: 6. **Total: 70 rows.**
+- Group 1: 28 (14 B, 14 H). Groups 2 and 3 together: 24 undated (4 + 20). Group 4: 6. Group 5: 6 (8 from candidate 2). Group 6: 6. **Total: 70 rows for run 1; 72 rows from candidate 2.**
 - Hedged forms (`I'd like to add…`) are **not reached** by placement (a) and are counted, not scored: none is in this file.
 - 4-A needs at least 26 of 28 in Group 1 (92.9%); 4-B and 4-D and 4-E are zero. 4-F, 4-G, 4-H, 4-I as in the committed bar. Six repeats per row, both providers, as Lead proposes; a Group 1 row counts as a hit only if its title and day are right on all 6 calls on that provider; any wrong day on any call fails 4-B.
 - **Not scored, recorded:** any phrasing the run shows that no row covers goes to a follow-up set.
@@ -137,7 +141,7 @@ The shapes CXO listed are covered: trailing, leading, `by`, `due`, `on the 30th`
 | d13 | `add a to-do to pick up the cake tomorrow` (+1) | `add a to-do to call the vet tomorrow about the shots` (+1) | **The due words sit in the middle of the title.** The title has to skip them, which is the gap the in-order check allows. d01, d09 and d22 still cover a trailing `tomorrow`. |
 | u15 | `add a to-do to sort the receipts` | `add a to-do to make sure we don't double-book the room` | **A negation inside the title.** The in-order check (and today's `user_said_every_word`) would pass a title with `don't` dropped, which reverses the meaning. This row is where that would show. d24 still covers `sort the receipts`. |
 
-Counts after the swaps, stated again: Group 1: 28 (14 B, 14 H). Group 3: 20. Total: 70.
+Counts after the swaps, stated again: Group 1: 28 (14 B, 14 H). Group 3: 20. Total: 70 (72 from candidate 2, with p07 and p08).
 
 ## Two checks for Arch before the run
 

@@ -2694,3 +2694,5 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2927	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Two replies use build words: 'slot-filling session' and 'project(s)'	UX,owner:lead		
 2928	OPEN	Production	PROD-CONVO - Conversation Reliability	2810a: the date reader reads 'by/due <weekday>' and 'the Nth', so 'by friday' stores a date on every path (Arch 01MB693SZ0)	owner:lead		
 2929	OPEN	Production	PROD-CONVO - Conversation Reliability	A reminder and a to-do read 'on friday' differently on a Friday (follow-up to 2928)	UX,owner:lead		
+2930	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Personality page: 'KeyboardShortcuts is not defined' on load; the inline script runs before its script files	bug,owner:lead		
+2931	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Personality page: 'Test Enhancement' shows a rewrite while the page says settings are not used in replies	UX,owner:lead		
