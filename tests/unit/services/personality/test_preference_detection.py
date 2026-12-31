@@ -252,8 +252,10 @@ class TestConversationAnalyzerDetection:
         """ConversationAnalyzer initializes with required components"""
         assert analyzer is not None
         assert hasattr(analyzer, "analyze_message")
-        assert hasattr(analyzer, "analyze_response")
-        assert hasattr(analyzer, "analyze_feedback")
+        # Issue 2909: the two methods that held the fixed-score substring rules are
+        # gone. Nothing called them.
+        assert not hasattr(analyzer, "analyze_response")
+        assert not hasattr(analyzer, "analyze_feedback")
 
     @pytest.mark.smoke
     def test_detect_technical_preference_from_message(self, analyzer, sample_profile):
@@ -489,120 +491,3 @@ class TestPreferenceApplicationLogic:
 
         assert result["success"] is False
         assert "not found" in result["error"].lower()
-
-    @pytest.mark.asyncio
-    @pytest.mark.smoke
-    async def test_suggest_preferences_generates_suggestions(self, handler):
-        """Test preference suggestion generation"""
-        hints = [
-            PreferenceHint(
-                id="hint_001",
-                user_id="user123",
-                dimension=PreferenceDimension.WARMTH,
-                current_value=0.5,
-                detected_value=0.8,
-                confidence_score=0.75,
-                detection_method=DetectionMethod.LANGUAGE_PATTERNS,
-                source_text="friendly",
-            ),
-            PreferenceHint(
-                id="hint_002",
-                user_id="user123",
-                dimension=PreferenceDimension.TECHNICAL,
-                current_value="BALANCED",
-                detected_value="DETAILED",
-                confidence_score=0.4,
-                detection_method=DetectionMethod.LANGUAGE_PATTERNS,
-                source_text="technical",
-            ),
-        ]
-
-        result = await handler.suggest_preferences("user123", "session_001", hints)
-
-        assert result["success"] is True
-        assert result["has_suggestions"] is True
-        assert len(result["suggestions"]) >= 1
-
-    @pytest.mark.asyncio
-    @pytest.mark.smoke
-    async def test_apply_auto_preferences_high_confidence(self, handler):
-        """Test auto-application of high-confidence hints"""
-        hints = [
-            PreferenceHint(
-                id="hint_001",
-                user_id="user123",
-                dimension=PreferenceDimension.TECHNICAL,
-                current_value="BALANCED",
-                detected_value="DETAILED",
-                confidence_score=0.95,  # High confidence for auto-apply
-                detection_method=DetectionMethod.EXPLICIT_FEEDBACK,
-                source_text="I prefer technical detail",
-            ),
-        ]
-
-        result = await handler.apply_auto_preferences("user123", "session_001", hints)
-
-        assert result["success"] is True
-        assert len(result["applied"]) >= 1
-        assert result["applied"][0]["dimension"] == "technical_depth"
-
-
-class TestConversationAnalyzerExplanationGeneration:
-    """Test human-readable explanation generation"""
-
-    @pytest.fixture
-    def handler(self):
-        """Fixture providing PreferenceDetectionHandler"""
-        return PreferenceDetectionHandler()
-
-    @pytest.mark.smoke
-    def test_language_patterns_explanation(self, handler):
-        """Generate explanation for language pattern detection"""
-        hint = PreferenceHint(
-            id="hint_001",
-            user_id="user123",
-            dimension=PreferenceDimension.WARMTH,
-            current_value=0.5,
-            detected_value=0.8,
-            confidence_score=0.85,
-            detection_method=DetectionMethod.LANGUAGE_PATTERNS,
-            source_text="be friendly",
-        )
-
-        explanation = handler._generate_suggestion_explanation(hint)
-        assert isinstance(explanation, str)
-        assert len(explanation) > 0
-
-    @pytest.mark.smoke
-    def test_explicit_feedback_explanation(self, handler):
-        """Generate explanation for explicit feedback detection"""
-        hint = PreferenceHint(
-            id="hint_001",
-            user_id="user123",
-            dimension=PreferenceDimension.TECHNICAL,
-            current_value="BALANCED",
-            detected_value="DETAILED",
-            confidence_score=0.9,
-            detection_method=DetectionMethod.EXPLICIT_FEEDBACK,
-            source_text="I prefer technical detail",
-        )
-
-        explanation = handler._generate_suggestion_explanation(hint)
-        assert isinstance(explanation, str)
-
-    @pytest.mark.smoke
-    def test_behavioral_signals_explanation(self, handler):
-        """Generate explanation for behavioral signal detection"""
-        hint = PreferenceHint(
-            id="hint_001",
-            user_id="user123",
-            dimension=PreferenceDimension.ACTION,
-            current_value="MEDIUM",
-            detected_value="HIGH",
-            confidence_score=0.7,
-            detection_method=DetectionMethod.BEHAVIORAL_SIGNALS,
-            source_text="asks for action items",
-        )
-
-        explanation = handler._generate_suggestion_explanation(hint)
-        assert isinstance(explanation, str)

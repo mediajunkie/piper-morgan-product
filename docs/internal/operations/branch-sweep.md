@@ -23,6 +23,8 @@ For each branch on origin, except main and the default branch:
    - merging `<tip>` onto that parent gives exactly the landing commit's tree;
    - the branch's prefix belongs to `<role>` (`<role>/…` or `claude/<role>-…`).
 
+   Since 12-30 (Exec's yes 01MB57GJ5M; HOST 01MB57AP56, Arch 01MB577HPD), when a branch has no `Landed-Branch:` record, the squash commit's own line `Squash of <branch> at <sha>` (or `Squash of <branch> (<sha>, …)`) also counts as the record, if the branch's current tip starts with that sha. The role is the branch's own prefix. The tree check above is unchanged and is the only proof, so a line naming a branch whose work isn't in that commit deletes nothing.
+
    A tip that moved after landing is kept and shown in its own list. A record that fails a check is kept and shown as refused. A forged trailer deletes nothing, because the tree check fails.
 5. **List it, never delete it,** if some work is not on main and the tip is over 30 days old. The branch's owner decides.
 

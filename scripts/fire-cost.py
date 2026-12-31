@@ -11,6 +11,8 @@ usage once per API request.
 requestId; the usage numbers on responses; whether a prompt starts with "DUTY CYCLE TICK" or
 "[MAIL WAKE"; and whether a Bash command in the turn runs `mail4.py send` (yes/no), and the paths it
 passes to `git add` (tested against `dev/`, never printed). It prints counts and token sums only, never text from a transcript.
+**Reads fields only, prints no words** (R-2026-12-30-a, xian 12-30: a script may enumerate things across
+saved conversations).
 
 **Turn kinds:** fire (a DUTY CYCLE TICK prompt), wake (a MAIL WAKE prompt), other (anything else
 typed in, xian's included). **Quiet fire:** a fire whose turn sent no mail and staged nothing outside

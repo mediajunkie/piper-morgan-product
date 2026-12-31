@@ -6,8 +6,15 @@
 
 ## Open
 
+### Mobile web design (1.0 slice, scope (b)): structural rulings on CXO's outline
+**Filed**: 2026-12-30
+
+xian agreed to scope (b) with a caveat: chat needs shared, higher-level templates (Exec 01MB4352B5, decisions.log). CXO's outline is due Mon 01-04 and the proposal Fri 01-08. It will mark each place that needs a structural ruling: the page frame, the message list, the input area, the card and help patterns, and progressive rendering (CXO 01MB436JX5). OWED[key: mobile-template-rulings; to: cxo; by: trigger: CXO's outline lands (due 01-04)]: rule on each marked structural point from the templates' code (`templates/layouts/app_shell.html` and its includes), not from the outline alone. asked: 01MB436JX5.
+
 ### 2809 and 2810 (router choices 2 and 4): seams ruled 12-24; review Lead's builds (owner:lead since 12-30)
 **Filed**: 2026-12-25
+
+**12-30 12:30:** 2809 is stopped after two candidates, both NO-GO, and parked under owner:ppm with the trigger "2810's result" (PPM 01MB45YDS1). 2810 has my Arch-Review on 17d50b1c70; its run is Thu 12-31 on HOST's GO. What's left for me: 2810's landing check after a PASS. asked: 01MB43RM6V.
 
 **12-30:** label moved to owner:lead (it sat on me from 12-24; Lead had no row; mini-retro, Exec 01MB3TS6WW). Lead has both queued, goal 1 first, 2809 then 2810 (Lead 01MB3TK4N6; PPM 01MB3TMH1H). asked: 01MB3TPRG1. **Rule for my rows from now:** a row waiting on another seat's build names the mail where that seat said it has it (`asked:`).
 
@@ -119,3 +126,12 @@ Narrowed to one row 12-17 (PPM's note on the issue; my 01MA2CXJHW). The honest r
 
 - **2891** personality_profiles drop (migration, model, two inventory entries in one change; beta count first via Exec; HOST delete-path read). Trigger: 2887 lands (FIRED 12-28, 9f35dae2c2; Lead builds, agreed 12-29 01MB1G2NZ3, label owner:lead; my part: the migration review; beta count via Exec at build, HOST reads the line first). 12-29: step two Arch-Review PASS 01MB1XTMCH; ON HOLD by xian (Exec 01MB26PBKE): he wants the table's history first; my records sent 01MB26RKMD. Hold LIFTED 12-29 (xian's yes, Exec 01MB2775TM; beta count zero, HOST 01MB27DBK2). Landing check when it lands. key: 2891-drop. **Filed**: 2026-12-28
 - **2901** PM-number CLI commands (`issues verify`/`sync`) and PMNumberManager read a CSV dropped from main; pm-issues-status.json has no code reader. RULED 12-29 (delete; issue comment 8204575678, decisions.log); handed to Lead (owner:lead, mail 01MB255FTE), PPM places. My part left: review the branch. key: 2901-pm-numbers. **Filed**: 2026-12-29
+
+### Blocking public-push gate, Piper half (2926): read the vendored scripts and the hook diff
+**Filed**: 2026-12-30
+OWED-CLOSED[key: push-gate-wiring-read]: Arch-Review PASS at 890ced31b4, 01MB4HS5SJ (12-30). Landing check CLEAN at 69d5be332d (12-30, comment 8241928365, mail 01MB4Z3PSB). Nothing left for Arch; the row can drop at the next rewrite. Was: OWED[key: push-gate-wiring-read; to: cio; by: trigger: CIO sends the vendored-scripts commit or the pre-push hook diff]: read both with HOST. The hook diff must add one line and remove or reorder nothing. My three points are in mail to Exec, HOST and CIO 01MB4EQ6H4 (12-30): a missing module blocks every push, the fetch on every push, and a third point in the mail. asked: CIO 01MB4EMDPC.
+
+
+### services/actions delete (2925): check the landed ADR-057 amendment
+**Filed**: 2026-12-30
+OWED[key: 2925-amendment-check; to: lead; by: trigger: Lead's 2925 squash lands on origin/main]: Arch-Review PASS at e3b972042c (01MB52NRNA, 12-30): the amendment matches line for line and the entry is gone. Remaining: the squash equals e3b972042c file by file. Landing waits on HOST's names-only count of github.command.create_issue rows (CXO 01MB52JJTR): 0 lands as built; more than 0 adds a render-only record, which comes back to me. HOST does the landing check for the delete itself.

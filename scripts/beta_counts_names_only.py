@@ -85,6 +85,19 @@ export leaves a JSON column out until a count from beta says what its rows hold:
   (``users.preferences``), 13 (``users.preferences.upm``) and 2 (``knowledge_nodes.node_metadata``,
   read last: ingested content can name keys there). A test pins those sizes.
 
+The personality settings counts (issues 1735, 2905 and 2909; Arch and HOST, 12-30):
+- ``users.preferences.upm.personality_dimension_key.present``: how many accounts hold at least
+  one of the four keys the preference suggestion's "Apply" wrote, and that code also wrote on
+  its own until issue 2909. The four names are fixed in this file and are what code writes
+  (``personality_`` then each ``PreferenceDimension`` value). The two kinds of write share the
+  name, so this counts both and cannot tell them apart. A number only.
+- ``users.preferences.communication_style.other_than_detailed``: how many accounts hold a
+  top-level ``communication_style`` that is not the one word onboarding writes (``detailed``).
+  A stored null counts as "not the default". The comparison is made inside the database
+  against that one fixed word; the stored style is not selected. A number only.
+  Beta has few accounts, so either number, when small, points at a person: the results go by
+  private mail only (HOST's counts rule), never onto an issue, a log or a commit.
+
 The 2580 group D count (Exec and HOST, 12-23; Lead's statement of 12-18, custody-passed then):
 - ``conversation_turns.intent_action.<action>.last_30_days``: for each of fifteen action names
   the chat module's group D code answers to, how many turns in the last 30 days carried that
@@ -376,6 +389,38 @@ QUERIES += [
         f"AND length(\"{column}\"::jsonb #>> '{{}}') = {ENCRYPTED_EMPTY_VALUE_LENGTH}",
     )
     for table, column in KIND_AND_LENGTH_FIELDS
+]
+
+# --- Issues 1735, 2905 and 2909: two numbers about stored personality settings -------------------
+# Query text passed by Arch (01MB3QK8PYM88PDEE0FRHNV7Y8) and HOST (01MB3QXA49DNAGB0DRQ64Z1TB3) on
+# 12-30. HOST's conditions: counts only (no value, id, owner or group-by is ever added here), and
+# any change to this text goes back to HOST before it is built. Beta has few accounts, so a
+# result of 1 points at one person: the numbers go xian to Exec to HOST by private mail only.
+# The four names are what code writes: "personality_" then each ``PreferenceDimension`` value (a
+# test holds the two equal). The line cannot tell a write the code made on its own from one a
+# person accepted, since both use the same name; it counts both.
+PERSONALITY_DIMENSION_KEYS = (
+    "personality_warmth_level",
+    "personality_confidence_style",
+    "personality_action_orientation",
+    "personality_technical_depth",
+)
+QUERIES += [
+    (
+        "users.preferences.upm.personality_dimension_key.present",
+        "SELECT count(*) FROM users WHERE jsonb_typeof(preferences::jsonb -> 'upm') = 'object' "
+        "AND jsonb_exists_any(preferences::jsonb -> 'upm', array["
+        + ", ".join(f"'{key}'" for key in PERSONALITY_DIMENSION_KEYS)
+        + "])",
+    ),
+    # The comparison with the one default word is made inside the database; the stored style is
+    # never selected. IS DISTINCT FROM (Arch): a stored null is "not the default" and is counted.
+    (
+        "users.preferences.communication_style.other_than_detailed",
+        "SELECT count(*) FROM users WHERE jsonb_typeof(preferences::jsonb) = 'object' "
+        "AND jsonb_exists(preferences::jsonb, 'communication_style') "
+        "AND preferences::jsonb ->> 'communication_style' IS DISTINCT FROM 'detailed'",
+    ),
 ]
 MAX_GROUP_LINES = 25
 

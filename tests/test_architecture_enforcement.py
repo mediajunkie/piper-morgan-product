@@ -5265,8 +5265,10 @@ class TestUnarmedAskSiteRatchet:
             (
                 "services/slot_filling/slot_filling_manager.py",
                 "_SLOT_MESSAGES",
-                3,
-                "I lost track of what we were setting up — could you start ag",
+                # 2906: 3 to 1. The "warm" variants' two questions went with the
+                # variants; the one kept wording still asks "Could you start again?".
+                1,
+                "I lost track of what we were setting up. Could you start aga",
             ),
             # -- services/trust/ (3)
             (
@@ -8155,7 +8157,7 @@ class TestNoLocalEscapeHelpers1582:
     `const escapeAttr =` assignment. This does NOT match (by construction,
     not by exclusion list) the unrelated underscore-prefixed
     `_escapeHtml`/`_escapeAttr` helpers (web/static/js/loading.js's class
-    method; the chat suggestion-card renderer pinned by
+    method; the chat renderer's pair, kept for its issue card and pinned by
     tests/unit/templates/test_suggestions_xss_escaping_1741.py) — those are a
     different identifier, not a copy of this pair, and out of #1582's scope.
 

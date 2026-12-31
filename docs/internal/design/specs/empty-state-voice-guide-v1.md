@@ -147,10 +147,13 @@ for meetings, find free time, and avoid conflicts.
 **State**: No documents indexed
 
 ```
-No documents in your knowledge base yet.
+No documents yet.
 
-You can upload files, connect Notion, or just paste content
-into our chat—I'll remember it for later.
+Upload a document here, then ask me about it in chat,
+for example to summarize it.
+(Revised 2026-12-30, issue 2914: say only what a person can do today;
+pasted chat text is not kept for a later chat, and connecting Notion
+returns with the change that serves 2238.)
 ```
 
 **State**: Search returned no results
@@ -352,7 +355,7 @@ Imagine a user who cleared their todos. Does the empty state congratulate approp
 | Standup | "No standup yet today" | "Say 'generate my standup'" |
 | GitHub Issues | "No issues assigned" | "Say 'show all issues' or 'create an issue'" |
 | Calendar | "Calendar is clear" | "Ask 'what's my week look like?'" |
-| Documents | "No documents yet" | "Upload files or connect Notion" |
+| Documents | "No documents yet" | "Upload a document here, then ask me about it in chat, for example to summarize it." |
 | Projects | "No projects set up" | "Say 'create a project called...'" |
 | Lists | "No lists yet" | "Say 'create a list called...'" |
 | Slack | "No messages needing attention" | (Passive—no action needed) |

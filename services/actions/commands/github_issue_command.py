@@ -2,9 +2,10 @@
 
 Issue #695 (WIRE-GH-ISSUE): replaced placeholder ``mock-123`` return with a
 real ``GitHubDomainService.create_issue`` call. The command sits in the
-action-registry execution path; the user-approval gate happens upstream
-(``web/api/routes/learning.py::execute_pattern`` is triggered by an explicit
-"Execute Now" click), so by the time we get here the user has consented.
+action-registry execution path. Its one caller was the learned-pattern execute
+route (``web/api/routes/learning.py::execute_pattern``, behind an "Execute Now"
+button). That route and button were removed in issue 2912, so nothing a person
+can reach calls this command today; whether the registry stays is Arch's to rule.
 
 Depends on the #1112 fix to ``GitHubDomainService.create_issue`` (forwarding
 kwargs to the router after #1042 made owner/repo_name kw-only); both ship

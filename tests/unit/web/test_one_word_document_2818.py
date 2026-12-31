@@ -360,8 +360,12 @@ def test_the_page_scan_leaves_code_and_the_kept_lines(markup):
 
 PAGE_RULED = (
     '<option value="file">Documents you uploaded</option>',
-    '{% set message = "You can upload documents, connect Notion, or just paste content',
-    '<p class="empty-state-message">You can upload documents, connect Notion, or just',
+    # Issue 2914 (CXO, 12-30): the empty-state line changed and is held once in the template,
+    # so these two rows read the new line and the two places that use it. The word 2818
+    # ruled on ("document", not "file") is still in it.
+    '{% set documents_empty_message = "Upload a document here, then ask me about it in chat',
+    "{% set message = documents_empty_message %}",
+    '<p class="empty-state-message">{{ documents_empty_message }}</p>',
     "Showing the first part of a large document — download for the full content.",
     'aria-label="Download selected documents"',
     'role="dialog" aria-label="Document preview"',

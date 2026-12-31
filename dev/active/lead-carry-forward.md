@@ -1,30 +1,33 @@
 # Lead carry-forward
 
-Rewritten 21:00 PST 2026-12-29. The session log is the record: dev/2026/12/29/2026-12-29-0646-lead-code-log.md. Standing items: dev/active/lead-standing-items.md (rows keyed 2891, 2819, 2902, 2894 are current as of this rewrite).
+Rewritten 18:57 PST 2026-12-30. The session log is the record: dev/2026/12/30/2026-12-30-0646-lead-code-log.md. Standing items: dev/active/lead-standing-items.md.
 
 ## Do first, in this order
 
-1. **2809 (goal 1, first call): run 2 MISSED the bar on row 2-B (three commands read as answers, 6 of 6); NO-GO on Anthropic.** ACTUAL 01MB404BDG1GSDQAY8FEDJ6F8F. Run 3 (OpenAI) only on HOST's GO and CXO's word. No rerun and no prompt change. The lever is Arch's ruling. `lead/2809` at b4ddc2175e, tree lead-2732: keep that tree at that tip until run 3 is settled.
-2. **2810 (goal 1, second call): built on `lead/2810` at ddc3348655 (tree lead-2730), not served.** Kickoff 01MB405HV42M6CWMGZDH8F59Z7. Next of mine: the run's script, then the PLANNED with a real price once the sample is committed and HOST has read custody. **On Mon 2027-01-04 say whether its run fits before 01-07.**
-3. **2473**: answered (01MB3YKGT6ZG43PMP72700FQ8V, 01MB405T9C7NQV1J7GNTK9HB6T); waits on xian's two hosted reads through Exec. **Goal 3's phone defects, mine: 2922 (create-account step bar), 2920 (chat page), 2921 (Personality page).** Each needs a browser at phone width.
-4. **2683's free trace**, then **2909 (b) with 2912 riding it** (`lead/2909b` at 657515eed7), then the two count lines (Arch 01MB3QK8PYM88PDEE0FRHNV7Y8, HOST 01MB3QXA49DNAGB0DRQ64Z1TB3), then 2914 (CXO's words are on the issue; confirm 12,000 characters and eight pieces in the code first; trace whether pasted text is kept).
-5. Then 2904, 2905, 2906, 2903; sprint 6 candidates 2161, 2913, 2910, 2911.
-6. **From 12-31, the first log entry of the day names each sprint goal with a step of mine and says whether it moved the day before** (my change after the mini-retro, 01MB3V4X1B55AQH2WVV56G2T2S).
+1. **2810 (goal 1): run Thu 2026-12-31.** `lead/2810` at 17d50b1c70, tree lead-2730 (check it is at that tip and clean first). Reads carry: Arch 01MB44CAD1QJHKKR7MF8KKGYRS, HOST Custody-Read 01MB4444Q77950E7YPYTAV0H1T. HOST matched 2904's cost to the ledger (01MB5088KFGDETAGP3JYDDGVDW), so nothing blocks the ask. Morning: one-line "ready" with the tip to HOST; on GO run 1 Anthropic (`--max-usd 3.00`), ACTUAL with the COST line, ledger match, then run 2 OpenAI (`--max-usd 1.00`). Exec: stop and tell them first if it passes 10 dollars or goes well past 5 in all. Do not read CXO's 70 rows before the run (except d12, d13, u15). **On Mon 2027-01-04 say whether goal 1 fits before 01-07.**
+1b. **Late 12-30, newer than the rows below:** 2906 (b6957d57cc) and 2905 reshaped (039846c25b) are LANDED, not served; promote in the morning after asking Exec (standing item key promote-2906-2905). 2925 has both review ids (key 2925-land) and lands only on HOST's "zero". 2904's verdict is NO-GO (warmth stays unused). CXO filed 2927 (two wordings, owner:lead, later). Leftover branch for deletion by xian or Pard: `origin/lead/land-2905`.
+2. **2925 (remove `services/actions`):** built on `lead/2925` at e3b972042c, tree lead-2914. xian: "Remove the code, keep the idea on the roadmap" (Exec 01MB4YKB8DZTFFX31M2WA4NWZ3); Arch's hold off with the ADR-057 amendment text (01MB4YX971NPVYQSBRBF30Q269). Review mail drafted at scratch `m1230/rev2925.md` (send with the whole-tree result filled in). Open question in it for Arch and HOST: a stored action row under the removed site key drops out of a person's "what did you change" list. Land only with Arch-Review, HOST's Custody-Read and their word on that reader; HOST's landing check follows.
+3. **2904 (tone test): run and scored on Anthropic; verdict is CXO's.** Run 12-30 18:31:52 to 18:35:03 PST, cost 0.3664 of 5.00, ledger matched. T-11 5 of 12; T-1 11 of 15 (13 needed); T-2 misses on follow-up. Scores to CXO 01MB50BY7XYV997KRF60C6WW98; issue comments 8241998149 and 8242383329. Nothing is changed or rerun (rule 7); no OpenAI run asked. Later: squash and land the script with Arch-Review (ask Arch which mail id is the trailer) and Custody-Read 01MB4CTHYEZZA1RP4SEQ644Z60. **2905, 2906, 2903 wait on CXO's verdict.** HOST: the beta counts show no account holds the personality keys or a non-default style, so 2905 and 2909 build with no data step (01MB4YSJRP75408BY3B5W7DG58).
+4. **2683: fix ruled yes by Arch (01MB4ZBTTG84N13HA5P0M6AWXM; shape and bar on the issue, comment 8242004989).** Trigger: the turn lands on a hidden project-to-do entry after a router "none"; reuse the 2425 consult whole; on acceptance 2301's render, else today's question byte for byte; writes nothing. Bar: an account with 2+ projects, sentinels x6 each at 5 of 6 or better, zero wrong-project and zero list-everything runs, neighbours unchanged, full corpus x1; HOST prices it first. My answers: 01MB4Z77FA86APZBWQK0TW4Y8M and 01MB50DX82MKVCA3GE688RS8HY (turn 1's line was info level, so the log cannot name its branch). Behind goal work. CXO closes only on a served read of the sentence with no question back.
+5. **2473:** answered from source (01MB4Z7GFZ4ZET99RTZ1980372): beta refreshes only with its own client. HOST sent Exec a masked read line for xian's hand. Nothing is deleted before that. 2920, 2921, 2922 stay HELD by xian's ruling.
+6. **Thu 12-31, xian's sittings (Exec 01MB4ZC0M4E59NG3GWTTE2WZGJ):** the OpenAI Terms test with Web after his morning call, the 2468 check with PZ, then the test key on three accounts. **Check with Exec before any promotion**, and wait up to 15 minutes.
+7. **Promotions with the push gate live (2926, on main at 69d5be332d):** a commit touching `CLAUDE.md`, `VERSION`, `pyproject.toml`, `.gitignore`, `.dockerignore` or `alembic/**` needs `Ruling: <ID>` (xian's words to Exec, ID from Janus). If I raise a code-push hold, send HOST the precheck first; the lifting commit carries `Custody-Read:` from HOST's reply (standing item key: hold-lift-id).
+8. **New rule R-2026-12-30-a (CIO 01MB4ZQZEWWAN5P7N57M62KS42):** do not read another agent's saved conversations without xian's explicit permission; do not run fire-cost.py, usage-audit.py, served-model-by-seat.py or seat-denial-scan.py until it is ruled. My own transcripts are still mine to read.
+9. **From 12-31, the first log entry of the day names each sprint goal with a step of mine and says whether it moved the day before.**
+10. Later: sprint 6 candidates 2161, 2913, 2910, 2911, 2924. 2809 is parked under PPM (choice 2 stopped for the sprint).
 
 ## State at this rewrite
 
-- Beta serves 4ddef50bc7 at alembic d2891dropprofiles (health page read 08:27 on 12-30; run 52791321616). Closed 12-30: 2891, 2465, 2554 (D2), 2553 (D1), 2819, 2902. Sprint 5 goal 2 is met. No hold is in force.
-- Amber's three databases (suite 1, suite 2, `piper_morgan`) are at d2891dropprofiles, each read back; both test-database checks READY.
-- Landed 12-29: 2894 slice b, 2893, 2898, 2894's third shape, 2891 step one, 2894's comment-confirm slice, list-item slice and comment-added reply, 2891 step two. Closed: 2896, 2886, 2893, 2898.
-- Landing-checks trial (12-30 to 01-05): a clean landing is recorded as a comment on its issue; I read Arch's and HOST's landing-check comments whole and log their URLs before each promotion precheck; one dispatch without both stops the trial.
-- A migration lands only as the commit Tests ran on, or main plus that commit's own changes (recipe 14 point 5; my miss on 12-29). Keep `decisions.log` out of a migration's commit.
-- 2819's and 2891's lesson for a deletion: after the cut, grep the tests for the removed code's own lines, not only for its module's name.
-- xian chose option 2 for 1735; order 2902, 2904, 2905, 2906, 2903. No paid call until he has seen my price for 2904's run, through Exec. 2909 (code auto-applies a setting on a substring) is PPM's, to be placed before or with 2905.
-- 2872 stays open, tied to 2750. Step 2's spend is closed at 2.963049 of 8.00. 2764 is blocked on xian through Exec. 2900 and 2901 wait for PPM's placement (2901: `piper issues create` stays as a plain create).
+- Beta serves 85ba352958 at alembic d2891dropprofiles (health read 14:01 PST 12-30; run 52848400871). Closed 12-30: 2891, 2465, 2554, 2553, 2819, 2902, 2914, 2912. Sprint 5 goal 2 is met. No hold is in force.
+- Landing-checks trial (12-30 to 01-05): read Arch's and HOST's landing-check comments whole and log their URLs before each promotion precheck.
+- A migration lands only as the commit Tests ran on (recipe 14 point 5). Keep `decisions.log` out of a migration's commit.
+- For a deletion: after the cut, grep the tests for the removed code's own lines, and run enforcement and ratchets whole (2925 moved five pins outside the module).
+- Counts in commit messages and mail are copied from output after it prints (slip again on 2925's commit message, amended before the push).
 
 ## Side trees (all under ~/Development/piper-morgan-worktrees)
 
-- lead-2730: on lead/2819 at d990eeb7cb, clean, pushed.
-- lead-2696: on lead/2902 at 48fc68a9f8, clean, pushed.
-- lead-2732: the landing tree, on lead/migration-d2891dropprofiles-b (landed), clean. Local branch lead/land-2891 there holds the refused squash; not needed.
-- The session scratchpad folder m1229 may be cleared by a reboot; nothing in it is needed that is not in a commit, a mail or the log.
+- lead-2914: `lead/2925` at e3b972042c, pushed. A whole-tree run was started there on the evening of 12-30 (time in the session log); its output is scratch `m1230/t2925-whole.out`.
+- lead-counts: `lead/2904` at 6b685bf1dd, clean. Run outputs in scratch `m1230/run2904-a/` (not committed; the key is open to CXO now).
+- lead-2730: `lead/2810`, keep at 17d50b1c70 for Thursday.
+- lead-2696: `lead/2809-seam2` (parked). lead-2732: holds the 2909 (b) squash, landed.
+- Scratch is /private/tmp/claude-501/s/864106691684/scratchpad (a reboot may clear it; the 2904 pairs and key live only there).

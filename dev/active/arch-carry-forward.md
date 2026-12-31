@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30 09:30
+last_updated: 2026-12-31 06:35
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -41,12 +41,18 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 ## Lesson 12-29
 - **A trace for one question can find a bigger one:** CXO asked whether a card was reachable; the same trace showed a code write on a substring (2909). Follow the data to its write before answering the narrow question.
 
-## 12-30 state (as of 09:30)
-- Beta serves 4ddef50bc7 (2891's migration, plus 2819, 2902 and 2909a); CXO accepted the served rows. Sprint 5 goal 2 is met (2465, 2554, 2553 closed); ADR-087 is on main.
-- **2809 (goal 1):** my Arch-Review carries to lead/2809 b4ddc2175e (01MB3YVQTH). HOST's GO for run 2 (Anthropic, 438 calls) is given; run 3 (OpenAI) follows. CXO judges against the bar. Landing check: against the tip that ran. 2810 follows (owner:lead); Lead's checkpoint is Mon 01-04.
-- **2912:** Rule 0 ruled (decisions.log); the card family plus the /execute and /feedback routes go, if the sweep is clean. I review Lead's branch (it rides 2909b).
-- **2909b:** I review Lead's branch (write removal plus the Rule 0 cuts); it must land before 2905.
-- **find_decisions:** Rule 0 cut ruled; PPM agreed. It rides a later documents change.
-- **2534 question half:** ruled; it builds on D3 retrieval (a D3b follow-on).
-- **2161:** I review the notice-table migration when Lead builds it (sprint 6).
-- Lessons 12-30: a number I cite gets its unit (36 and 42 were calls, not answers); grep a prompt for its sample's rows; a waiting row names `asked:`; agents are they/them in mail.
+## 12-30 state (as of 21:30, STOP)
+- **2810 (choice 4):** the run is Thu 12-31 on HOST's GO. Next for me: CXO's verdict, then the landing check.
+- **2809:** parked under owner:ppm (trigger: 2810's result).
+- **2906 and 2905:** both landed and my landing checks are clean (b6957d57cc, 039846c25b). Promotion is tomorrow on Exec's word, then Web reads the Personality page. Nothing owed by me unless the served read fails.
+- **2925:** Arch-Review PASS at e3b972042c (01MB52NRNA). The landing waits on HOST's names-only count of github.command.create_issue rows (xian's sitting). 0: lands as built. More than 0: a render-only record comes to me. OWED 2925-amendment-check on landing.
+- **2683:** fix ruled (comment 8242004989). The bar covers both turn shapes, x6 each (01MB50W5FC). Lead's plan goes to HOST for a price; behind goal work.
+- **2904:** NO-GO on Anthropic (CXO). Warmth is not wired. The next tone bar counts reach first (CXO's rule: under half the sample stops the run).
+- **2926:** landed 69d5be332d; landing checks clean (mine, HOST's). Done.
+- **Branch sweep (CIO):** I review change (2) as a guard change when it's built; HOST's forged-line test is the condition.
+- **Mobile:** OWED mobile-template-rulings when CXO's outline lands (due 01-04).
+- Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; keep a guard's weak points out of public files; check my own claims (export/erase) by grep before a send; when a send is held, re-read my draft against the held mail before resending.
+
+## 12-31 START (06:27)
+- Branch sweep change (2): landing check CLEAN at a721d8fb34 (01MB681D9E). Closed.
+- Waiting: 2925 count (HOST/xian); 2810 run + CXO verdict, then my landing check; 2683 build + HOST price; 2905/2906 served reads after promotion.

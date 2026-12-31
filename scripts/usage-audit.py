@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Weekly token-usage audit, read from Claude Code's own transcripts.
 
+**Reads fields only, prints no words** (R-2026-12-30-a, xian 12-30: a script may enumerate things across
+saved conversations): each response's usage numbers, model, cwd, timestamp, requestId and isSidechain. No text from any conversation is printed or kept.
+
 Every assistant message in ~/.claude-pm/projects/*/*.jsonl carries `message.usage`
 with exact input / cache_creation / cache_read / output counts, plus the model and
 the cwd. That is a ledger, not an estimate, and it is the only per-seat usage data

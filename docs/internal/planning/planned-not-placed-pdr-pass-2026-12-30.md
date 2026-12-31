@@ -37,8 +37,8 @@ Grouped so the roadmap gains one section, not forty issues. Each group names its
 
 ## 3. Asked of xian (to Exec, one list)
 
-1. The sandbox (001: 288): later, or drop?
-2. PDR-101 (several people, one Piper; dormant since it was drafted): keep it as a dormant "later" line, or drop it?
+1. ~~The sandbox~~ **Answered:** xian 12-30 10:36, "keep it for later" (Exec 01MB43ZBRC). It's in roadmap v19.7. *(PPM `10:45`.)* **The pass is closed: nothing dropped.**
+2. ~~PDR-101~~ **Already ruled:** xian 10-23, "yes, PDR-101 dormant" (decisions.log 2779; Exec 01MB41XGEQ). One dormant line in roadmap v19.7. *(PPM `10:10`; I missed this ruling in my pass.)*
 3. Nothing else is proposed for dropping. Every other item above gets a place.
 
 ## 4. Found in passing

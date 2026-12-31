@@ -115,46 +115,6 @@ class TestPreferenceDetectionE2EFlow:
             assert retrieved is not None
 
     @pytest.mark.asyncio
-    async def test_auto_apply_high_confidence_preferences(self, handler, analyzer, sample_profile):
-        """Test automatic application of high-confidence preferences"""
-        user_id = str(uuid4())
-        session_id = str(uuid4())
-        # Use strong technical words repeated
-        message = (
-            "Tell me about the algorithm, architecture, database design, "
-            "code implementation, and performance optimization framework"
-        )
-
-        # Analyze message
-        detection_result = analyzer.analyze_message(user_id, message, sample_profile)
-
-        # Check for auto-apply hints (confidence >= 0.9)
-        auto_apply_hints = detection_result.auto_apply_hints
-        suggested_hints = detection_result.suggested_hints
-
-        # Log results for debugging
-        for hint in detection_result.hints:
-            print(
-                f"Hint: {hint.dimension}, Confidence: {hint.confidence_score}, "
-                f"Ready for suggestion: {hint.is_ready_for_suggestion()}, "
-                f"Ready for auto-apply: {hint.is_ready_for_auto_apply()}"
-            )
-
-        # If there are auto-apply hints, apply them
-        if auto_apply_hints:
-            await handler.apply_auto_preferences(
-                user_id=user_id,
-                session_id=session_id,
-                hints=auto_apply_hints,
-            )
-            # Auto-apply hints should not appear in suggestions
-            # (already applied, user doesn't need to confirm)
-
-        # Suggested hints should still be available for confirmation
-        if suggested_hints:
-            await handler._store_hints_in_session(session_id, suggested_hints)
-
-    @pytest.mark.asyncio
     async def test_preference_rejection_not_stored(self, handler, analyzer, sample_profile):
         """Test that rejected preferences are not stored"""
         user_id = str(uuid4())

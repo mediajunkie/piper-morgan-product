@@ -44,8 +44,6 @@ ALLOWED: dict[str, str] = {
     "escapeAttr(file.file_id)": "a file's server-made id",
     "escapeAttr(kind)": "the page's own fixed word for the row's kind",
     "hint.id": "a preference hint's server-made id",
-    "safePatternId": "a learned pattern's database id (str(pattern.id)), in the chat renderer",
-    "{{ hint.id }}": "the same id in the server-side partial, which no template includes today",
     "i": "an index into the page's own array",
     "integration.name": "a registry key; a card whose name fails ^[a-z0-9_-]+$ is not drawn",
     "API_KEY_INTEGRATIONS.includes(integration.name) ? 'disconnectAPIKeyIntegration' : "

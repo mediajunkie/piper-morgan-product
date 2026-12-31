@@ -621,3 +621,13 @@ STATUS 2026-12-30 (**Filed**: 2026-12-30; row `key: 2592-emulate`): readings sen
 STATUS 2026-12-30 (**Filed**: 2026-12-30; row `key: 2592-emulate`): inventory read for every person-facing page in CXO's bar at 360, 390, 820 and 1180 px, except the signed-out pages at 1180 and create-account steps 2 to 5 (mail 01MB3ZFAD3YRVA4QT5A1MJJMEB). New defect: create-account step bar past the edge at 360 and 390. CXO writes the admin checklist and xian's phone and iPad lines. Close `2592-emulate` when CXO says the inventory is complete.
 
 STATUS 2026-12-30 (**Filed**: 2026-12-30; row `key: 2592-emulate`): OWED-CLOSED[key: 2592-emulate]: CXO accepted the inventory as complete for what a seat can reach (mail 01MB4023MXAYRHJWP65EM0721H); defects filed as 2920, 2921, 2922. Left: create-account steps 2 to 5 stay unread until HOST rules what a seat may use for an invite and keys (on 2922's acceptance); admin pages and real phone and iPad are xian's.
+
+STATUS 2026-12-30 (**Filed**: 2026-12-30; key: seat-key-hold): do not use seat_session.py on web-seed-1386, seat-tester-1 or seat-github-1 Thursday 12-31 until Exec says xian's key saves are done (mail 01MB4YWA6RA8SNXYKKBB3KHKJ3); then Exec asks one ordinary chat turn from each.
+
+STATUS 2026-12-30 (**Filed**: 2026-12-30; key: web-update-live-read): website update branch ready (mail 01MB50CEQHSTYTGTW45VPZGM03); after xian pushes the named commit to website main, read the served site (home, a post, admin sign-in, compose) and tell Exec. Keep details out of public files. Worktree web-deps holds the branch; do not remove until live.
+
+STATUS 2026-12-30 (**Filed**: 2026-12-30; key: seat-key-hold): narrowed by Exec 01MB5221JAZNDZDAS54GKVVMYX: stay off seat-github-1 until Exec mails "validated: yes"; then one ordinary chat turn on it and quote the reply. web-seed-1386 and seat-tester-1 go without a key after 01-15 (no seat session on them needs a model reply).
+
+STATUS 2026-12-30 (**Filed**: 2026-12-30; key: web-update-live-read): OWED-CLOSED[key: web-update-live-read]: live read done and reported (mail 01MB53EKATC7E5EQD9Y692JQR0). Worktree web-deps stays until Exec says no follow-up change is wanted; tell Exec before removing it.
+
+STATUS 2026-12-30 (**Filed**: 2026-12-30; key: web-update-2-live-read): second-round tip ce29bbc788 on web/second-round-with-docs (on top of passed bc011bc84f); after HOST's read and xian's push of that exact commit to website main, read the served site (home, a post, admin sign-in, compose signed-out) and tell Exec and HOST. Keep details out of public files.

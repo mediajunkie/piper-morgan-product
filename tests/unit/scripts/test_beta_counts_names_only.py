@@ -886,3 +886,121 @@ async def test_the_group_d_count_reads_the_action_with_or_without_a_category(db_
         assert (await db_session.execute(text(sql))).scalar_one() == before + 2
     finally:
         await db_session.rollback()
+
+
+# --- Issues 1735, 2905 and 2909: the two personality settings counts (Arch and HOST, 12-30) ------
+
+_DIMENSION_COUNT = "users.preferences.upm.personality_dimension_key.present"
+_STYLE_COUNT = "users.preferences.communication_style.other_than_detailed"
+
+
+def test_the_two_personality_counts_are_the_text_arch_and_host_passed():
+    """The query text is pinned whole: HOST's condition is that any change to it goes back to
+    HOST before it is built, so a change here must be a deliberate one."""
+    by_name = dict(QUERIES)
+    assert by_name[_DIMENSION_COUNT] == (
+        "SELECT count(*) FROM users WHERE jsonb_typeof(preferences::jsonb -> 'upm') = 'object' "
+        "AND jsonb_exists_any(preferences::jsonb -> 'upm', array['personality_warmth_level', "
+        "'personality_confidence_style', 'personality_action_orientation', "
+        "'personality_technical_depth'])"
+    )
+    assert by_name[_STYLE_COUNT] == (
+        "SELECT count(*) FROM users WHERE jsonb_typeof(preferences::jsonb) = 'object' "
+        "AND jsonb_exists(preferences::jsonb, 'communication_style') "
+        "AND preferences::jsonb ->> 'communication_style' IS DISTINCT FROM 'detailed'"
+    )
+    for name in (_DIMENSION_COUNT, _STYLE_COUNT):
+        sql = by_name[name].upper()
+        assert "GROUP BY" not in sql and sql.count("SELECT") == 1, name
+
+
+def test_the_four_dimension_key_names_are_the_ones_code_writes():
+    from scripts.beta_counts_names_only import PERSONALITY_DIMENSION_KEYS
+    from services.personality.preference_detection import PreferenceDimension
+
+    assert set(PERSONALITY_DIMENSION_KEYS) == {
+        f"personality_{d.value}" for d in PreferenceDimension
+    }
+    assert len(PERSONALITY_DIMENSION_KEYS) == 4
+
+
+async def _counts_after_adding(db_session, preferences_rows):
+    """The two counts before and after adding one user per given ``preferences`` value."""
+    import uuid
+
+    from services.auth.password_service import PasswordService
+    from services.database.models import User
+
+    conn = await db_session.connection()
+    before = await database_counts(conn)
+    password_hash = PasswordService().hash_password("Xx-test-pass-1!")
+    for preferences in preferences_rows:
+        username = f"pc1735_{uuid.uuid4().hex[:10]}"
+        db_session.add(
+            User(
+                id=uuid.uuid4(),
+                username=username,
+                email=f"{username}@test.invalid",
+                password_hash=password_hash,
+                is_active=True,
+                preferences=preferences,
+            )
+        )
+    await db_session.flush()
+    after = await database_counts(await db_session.connection())
+    return (
+        after[_DIMENSION_COUNT] - before[_DIMENSION_COUNT],
+        after[_STYLE_COUNT] - before[_STYLE_COUNT],
+        after["users.rows"] - before["users.rows"],
+    )
+
+
+async def test_the_dimension_key_count_sees_a_holder_and_not_the_control_rows(db_session):
+    """Counted: one of the four keys under ``upm``, alone or with others. Not counted: ``upm``
+    without one, the page's own ``personality_profile`` key, the key at the top level (not under
+    ``upm``), ``upm`` that is not an object, and no preferences at all."""
+    try:
+        dimension, _style, users = await _counts_after_adding(
+            db_session,
+            [
+                {"upm": {"personality_warmth_level": 0.8}},  # counted
+                {
+                    "upm": {
+                        "personality_technical_depth": "detailed",
+                        "personality_confidence_style": "numeric",
+                        "learning_enabled": True,
+                    }
+                },  # counted once, though it holds two of the four
+                {"upm": {"learning_enabled": True}},  # control
+                {"upm": {"personality_profile": {"warmth_level": 0.5}}},  # control: the page's key
+                {"personality_warmth_level": 0.8},  # control: not under upm
+                {"upm": "personality_warmth_level"},  # control: upm is a string
+                {},  # control
+            ],
+        )
+    finally:
+        await db_session.rollback()
+    assert users == 7  # control for the test itself: all seven rows were added
+    assert dimension == 2
+
+
+async def test_the_style_count_sees_another_style_and_a_null_and_not_the_default(db_session):
+    """Counted: a style other than ``detailed``, and a stored null (Arch, 12-30: with
+    IS DISTINCT FROM a null is "not the default"). Not counted: ``detailed``, no such key, and
+    the key under ``upm`` only."""
+    try:
+        _dimension, style, users = await _counts_after_adding(
+            db_session,
+            [
+                {"communication_style": "concise"},  # counted
+                {"communication_style": None},  # counted: a stored null
+                {"communication_style": 3},  # counted: a non-string is not the default word
+                {"communication_style": "detailed"},  # control: the default
+                {"timezone": "UTC"},  # control: no such key
+                {"upm": {"communication_style": "concise"}},  # control: not at the top level
+            ],
+        )
+    finally:
+        await db_session.rollback()
+    assert users == 6
+    assert style == 3

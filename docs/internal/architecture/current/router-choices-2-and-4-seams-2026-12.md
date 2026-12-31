@@ -42,6 +42,12 @@ Not the list of abilities, no earlier messages, not the person's first message (
 - It's a new candidate, so it gets a new run against a bar CXO writes before it. The same 73 rows are used, and the 24 commands stay scored at 0, including the three that missed. The run sends each row through the real router and the check, and scores the carrier's decision by this table. No row of runs 2 or 3 is rescored under it.
 - A serve needs both providers to pass, because a person's key may be either.
 
+**Stopped 2026-12-30 after two candidates (Arch, after CXO's verdicts on both).**
+- **Candidate 1:** the check in place of the router on ANSWER. NO-GO on both providers, because the check reads add-or-set commands as answers.
+- **Candidate 2:** the table above, B and B′. NO-GO on Anthropic. `command.19` was bound in the router CONFIRM plus check ANSWER cell, which is the same cell that produced every gain.
+- **Why stop:** no table over a one-message check can bind safely where the router is unsure. Nothing serves.
+- **Parked shape, not built:** in that cell, ask the person "Remind you to '…'?" and write only on their yes. Its trigger is PPM placing it after 2810's run, with its bar set before any call.
+
 **The model decides meaning, and code decides permission** (ADR-080). The label changes which existing path runs, and no path writes on it alone. The words the person typed are bound as they are today. The call doesn't rewrite or shorten them, because pulling words out of a message is choice 4's work, and keeping it out keeps this test to one variable.
 
 **Strict reading.** The reply must be exactly one of the four labels. Anything else counts as a failure.

@@ -20,6 +20,9 @@
 #      tip merged onto that parent gives the commit's tree), so a forged trailer deletes nothing. A squash is one commit for several, or main has since changed the same lines, so
 #      git cherry alone never clears these, and squash is how a guard change must land.
 #      A recorded branch whose tip has MOVED since is kept and shown in its own list, never silently.
+#      Since 12-30 (Exec 01MB57GJ5M, HOST 01MB57AP56) the record may also be the squash commit's own
+#      `Squash of <branch> at <sha>` line, when the branch has no Landed-Branch record and its tip starts
+#      with that sha; the role is the branch's prefix. The tree check is the same and the only proof.
 #   5. LISTED, never deleted, if some work is not on main and the tip is older than LIST_DAYS (30).
 #   At most MAX_DELETE (25) deletions a run; any more are listed as held, for the next run.
 #
@@ -90,6 +93,28 @@ landed=$(git log "$RECORDS_REF" --grep='^Landed-Branch: ' --format='@@%H%n%B' | 
     if (length(t) == 40 && t ~ /^[0-9a-f]+$/ && r ~ /^[a-z]+$/ && n != "") print n, t, r, c
   }')
 landed_record() { printf '%s\n' "$landed" | awk -v b="$1" '$1 == b { print; exit }'; }
+# A squash's own message line, as most seats write it (Exec 01MB57GJ5M; HOST 01MB57AP56; Arch 01MB577HPD):
+# `Squash of <branch> at <sha>` or `Squash of <branch> (<sha>[, <sha>...])`. Read only when the branch has
+# no Landed-Branch record, and only a short sha (7 to 40 hex) that the branch's current tip starts with.
+# The role is the branch's own prefix. It finds a record and proves nothing: the same landing_holds tree
+# check below is the only proof, so a line naming a branch whose work isn't in that commit deletes nothing.
+squashed=$(git log "$RECORDS_REF" --grep='^Squash of ' --format='@@%H%n%B' | awk '
+  /^@@/ { c = substr($0, 3); next }
+  /^Squash of / {
+    n = $3; gsub(/[`,.;:()]/, "", n)
+    rest = substr($0, index($0, $3) + length($3))
+    while (match(rest, /[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]+/)) {
+      h = substr(rest, RSTART, RLENGTH); rest = substr(rest, RSTART + RLENGTH)
+      if (length(h) <= 40 && n != "") print n, h, c
+    }
+  }')
+squash_record() {  # squash_record BRANCH TIP: "<name> <tip> <role> <commit>", or nothing
+  local role
+  case "$1" in claude/*-*) role=${1#claude/}; role=${role%%-*} ;; */*) role=${1%%/*} ;; *) return 0 ;; esac
+  case "$role" in ''|*[!a-z]*) return 0 ;; esac
+  printf '%s\n' "$squashed" | awk -v b="$1" -v t="$2" -v r="$role" \
+    '$1 == b && index(t, $2) == 1 { print b, t, r, $3; exit }'
+}
 # The sweep re-checks the landing itself, so a trailer is honoured only where it is true (Arch
 # 01M9W5MCCQ): the landing commit has one parent, and merging the branch's tip onto that parent
 # gives exactly the landing commit's tree, the test push-main.sh runs before it writes the trailer.
@@ -139,7 +164,8 @@ while IFS= read -r ref; do
 
   how=""; shown=0
   if [ "$plus" != 0 ]; then
-    rec=$(landed_record "$b")
+    rec=$(landed_record "$b"); via=""
+    if [ -z "$rec" ]; then rec=$(squash_record "$b" "$tip"); [ -n "$rec" ] && via=" (its Squash of line)"; fi
     if [ -n "$rec" ]; then
       read -r _r_name r_tip r_role r_commit <<< "$rec"
       if ! role_owns "$r_role" "$b"; then
@@ -151,7 +177,7 @@ while IFS= read -r ref; do
       elif ! landing_holds "$r_commit" "$tip"; then
         refused+=("$(named "$b") tip \`$tip\`: its landing commit \`${r_commit:0:10}\` does not hold this branch's change"); shown=1
       else
-        how=", landed by squash in \`${r_commit:0:10}\`"
+        how=", landed by squash in \`${r_commit:0:10}\`$via"
       fi
     fi
   fi
