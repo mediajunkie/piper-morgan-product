@@ -325,6 +325,13 @@
 {% endblock %}
 
 {% block scripts %}
+    <script src="/static/js/toast-messages.js"></script>
+    <script src="/static/js/loading.js"></script>
+    <script src="/static/js/help-tooltip.js"></script>
+    <script src="/static/js/keyboard-shortcuts.js"></script>
+    <script src="/static/js/focus-manager.js"></script>
+    <script src="/static/js/form-validation.js"></script>
+    <script src="/static/js/page-transitions.js"></script>
     <script>
       let currentConfig = {
         warmth_level: 0.7,
@@ -512,11 +519,4 @@
         technical: [Validators.requiredRadio('technical')],
       }, savePreferences);
     </script>
-    <script src="/static/js/toast-messages.js"></script>
-    <script src="/static/js/loading.js"></script>
-    <script src="/static/js/help-tooltip.js"></script>
-    <script src="/static/js/keyboard-shortcuts.js"></script>
-    <script src="/static/js/focus-manager.js"></script>
-    <script src="/static/js/form-validation.js"></script>
-    <script src="/static/js/page-transitions.js"></script>
 {% endblock %}
