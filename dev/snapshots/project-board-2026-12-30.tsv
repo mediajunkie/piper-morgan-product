@@ -2495,7 +2495,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2714	OPEN	Fast Follow		Knowledge graph after Production: design a writer, or retire the read routes and tables	owner:ppm		
 2713	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Flaky on main: test_state_transition_timing compares a wall-clock time to a fixed bar	bug,owner:arch		COMPLETED
 2715	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Knowledge query route: a bad node type returns 500 instead of its 400 line	bug,owner:lead		COMPLETED
-2716	OPEN	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit details: clear an old field from stored rows	owner:host		
+2716	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Audit details: clear an old field from stored rows	owner:host		COMPLETED
 2717	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Four router operations ask a question the next turn cannot use (generate_content, prioritize, strategic_planning, learn_pattern)	owner:ppm		COMPLETED
 2718	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Conversational floor's signature says str where callers hold Optional[str]; two helpers typed Any to get round it	owner:lead		NOT_PLANNED
 2719	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	CONSCIOUSNESS-ORPHANS: formatters left without a production caller by the group D deletes	owner:lead		COMPLETED
@@ -2689,5 +2689,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2921	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Personality page on a small phone: help bubbles run off the screen at 360 px; option rows under 44 px (epic 2591)	UX,owner:lead		
 2922	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Create-account page on a phone: the step bar is wider than the screen and the page scrolls sideways (epic 2591)	UX,owner:lead		
 2924	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	[UX] LLM keys page: replacing a key leaves the table unchanged, so a person can't tell it was replaced	UX,owner:lead		
-2925	OPEN	Production	PROD-INFRA - Infra & Security Hardening	services/actions (ActionRegistry, GithubIssueCommand) has no caller once 2912's cuts land: rule and remove	owner:arch		
+2925	OPEN	Production	PROD-INFRA - Infra & Security Hardening	services/actions (ActionRegistry, GithubIssueCommand) has no caller once 2912's cuts land: rule and remove	owner:lead		
 2926	OPEN	Ongoing	PROD-INFRA - Infra & Security Hardening	Public-push check: run the blocking version from a reviewed copy in this repo	owner:cio		
+2927	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Two replies use build words: 'slot-filling session' and 'project(s)'	UX,owner:lead		
