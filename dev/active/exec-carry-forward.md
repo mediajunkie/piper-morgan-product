@@ -3,7 +3,7 @@
 **Updated at the 12-31 START.** Model: Opus 5.6. Log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md`. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1854 = 1798752200-9738, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Rollup, v1855 = 1798753035-e75f, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
 - Card page, 1798752199-83ee, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's OpenAI test; set it back to "Nothing is due this week." when it's done.
 - Say "updated", never "published".
 
@@ -20,7 +20,7 @@
 
 ## Resume here (Thu 12-31)
 1. **2468: closed 12-31** (not read served; PZ reads the line when a seat connector is next up).
-2. **Goal 1: xian said yes 12-31 13:11** ("Yes, put it on beta for Anthropic accounts", R-2026-12-31-b). Lead builds the provider gate (Arch reviews, HOST's custody read), it lands with the switch on, then the next promotion, Web's served read, CXO's judgement, and 2773's close, which meets goal 1. Order to Lead: promotion, gate, public note, then 2937. The two simple fixes (2937 option 1, 2797 stage 2) follow; together with the reader about 25 of 28 is expected.
+2. **Goal 1: xian said yes 12-31 13:11** ("Yes, put it on beta for Anthropic accounts", R-2026-12-31-b). Lead builds the provider gate (Arch reviews, HOST's custody read), it lands with the switch on, then the next promotion, Web's served read, CXO's judgement, which meets goal 1 **in part** (PPM 01MB70B12T: 2773's rows 2 and 3, keeping the date until the title arrives, belong to D4a, sprint 6; 2773 stays open). The card had said goal 1 would be met; I corrected it with xian 12-31. CXO's served-read list is on main (01MB709ZZ1). Order to Lead: promotion, gate, public note, then 2937. The two simple fixes (2937 option 1, 2797 stage 2) follow; together with the reader about 25 of 28 is expected.
 3. **Promoted 12-31 07:05:** beta serves 8873a09f56 (2906, 2905); Web's read of the Personality page is right, CXO judges. If xian starts anything on beta, mail Lead and Web at once.
 4. **xian today:** the OpenAI test with Web, after the morning call; the talk with PZ any time; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
@@ -106,7 +106,7 @@ xian, 12-13: "let's just make sure whenever doesn't become a graveyard." The rol
 - **The Ship is Monday's work** (xian, 12-27: "I rarely expect to work on the Ship before Monday unless I am well ahead of schedule"). On weekends it sits under "coming up", never at the top. The Tuesday date stands. Memory: `feedback_ship_writing_starts_monday_not_weekend`.
 - **A live sitting's state comes from the seat, not its last log entry** (12-26: I wrote 2533 as step 7 from a 19:12 entry while xian had already moved on; Janus caught it).
 - Global unboarded scan before the role scan; only the role scan takes `--record`.
-- `mail-send-external.sh` is fixed (864b3c0dc1). Send CIO the "landed" line from my next send to designinproduct.
+- `mail-send-external.sh` works for designinproduct and mediajunkie (live checks 12-30 and 12-31).
 - Janus mail: `scripts/mail-send-external.sh ~/Development/designinproduct docs/mail <memo>` with `date: now`, then mirror the stamped copy into `mailboxes/exec/sent/` with `scripts/mail-send.sh`.
 - decisions.log conflicts: append-only, keep both sides.
 - **Spend approval relays go as `--type ruling-relay`** (HOST 01M9ZZ7Y8W, 12-16): one mail per run, xian's words quoted, the run's bounds stated. HOST narrows the binder (`approval_is_exec_mail`) to that type after 12-16's runs; until then any Exec mail of the day unlocks a run, so never hand out an id that isn't meant as a relay. Minting one needs xian's direct OK in my session (auto-mode refused it 12-16 until he allowed it).
