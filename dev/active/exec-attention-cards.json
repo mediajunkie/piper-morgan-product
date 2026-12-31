@@ -1,93 +1,45 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 19:11 PST",
+ "as_of": "2026-12-30 19:39 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-website-dependency-push",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Web",
-   "type": "write",
-   "essence": "Push the website's package updates, and delete one leftover branch",
-   "hover": "Two pastes, two minutes. Any time by Thu 12-31.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Ready now; best by the end of Thu 12-31"
-   },
-   "briefing": "Web has updated the packages pipermorgan.ai is built with. No page or word changes. Web's tests and build passed, and HOST has read the change and passed it. In your own terminal on Amber, run: cd ~/Development/piper-morgan-website-worktrees/web-deps && git push origin a15c6f0574420e4f4d7d237dcc3f9e3b0e86c19e:main The site updates itself a few minutes later, and Web then checks it. If the push is refused, stop and tell Exec.\n\nWhile you're there, this deletes a finished branch the agents aren't allowed to remove: git -C ~/Development/piper-morgan-product push origin --delete cio/2926-push-gate-pin Everything on it is already on main. Tell Exec when both are done, or paste any error.",
-   "brief": "Web has updated the packages pipermorgan.ai is built with. No page or word changes. Web's tests and build passed, and HOST has read the change and passed it. If the push is refused, stop and tell Exec.",
-   "steps": [
-    {
-     "text": "In your own terminal on Amber, push the website update. The site updates itself a few minutes later, and Web checks it.",
-     "copy": "cd ~/Development/piper-morgan-website-worktrees/web-deps && git push origin a15c6f0574420e4f4d7d237dcc3f9e3b0e86c19e:main"
-    },
-    {
-     "text": "Delete a finished branch in the Piper repo. The agents aren't allowed to, and everything on it is already on main.",
-     "copy": "git -C ~/Development/piper-morgan-product push origin --delete cio/2926-push-gate-pin"
-    },
-    {
-     "text": "Say 'both done', or paste any error."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-website/tree/web/dependency-updates",
-   "ctxlabel": "The branch (GitHub)",
-   "ask": {
-    "prompt": "Both done, or the error",
-    "placeholder": "both done"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
   {
    "id": "pm-seat-key-one-account",
    "project": "Piper",
    "poc": "Exec",
    "owner": "HOST",
    "type": "write",
-   "essence": "Put the new test key into one test account",
-   "hover": "About three minutes, Thu 12-31 or later. Down from three accounts to one.",
+   "essence": "Put the new test key into one test account: one click, one paste",
+   "hover": "About two minutes, any time. No copying the key.",
    "why": {
     "reason": "waiting",
     "calm": true,
-    "text": "Best on Thu 12-31 or later; the old key stops on Fri 01-15"
+    "text": "Any time; the old key stops on Fri 01-15"
    },
-   "briefing": "This used to be three accounts. Web needs only seat-github-1, so it's now one. HOST has approved these steps. Please wait until Thu 12-31 or later, so the Console's date proves it worked.\n\nTurn off Handoff and any clipboard history for a few minutes, so the key isn't kept or sent to another device. Sign in to beta as seat-github-1; its name and password are in seat-github-1-credentials.txt in ~/.piper-shared. In a terminal on Amber, run: pbcopy < ~/.piper-shared/web-credential-anthropic-test-2026-12-30.txt On beta's keys page (/settings/llm-keys), leave the provider on Anthropic, paste under 'Add or replace a key' and save. Look for 'Key saved for Anthropic.' in green; the table below won't change, which is a known fault. Then run: pbcopy < /dev/null Send 'green', and the date the Console shows under 'Last used' for web-alpha-test-accounts-2027-01b. Never paste the key or a password here.",
-   "brief": "This used to be three accounts. Web needs only seat-github-1, so it's now one. HOST has approved these steps. Please wait until Thu 12-31 or later, so the Console's date proves it worked. Never paste the key or a password here.",
+   "briefing": "Much shorter now. A tool the team already had puts the key in for you, so you never copy it, and there's nothing to turn off first. HOST has approved this.\n\nSign in to beta as seat-github-1; its name and password are in seat-github-1-credentials.txt in ~/.piper-shared. On the keys page (/settings/llm-keys), click Remove beside Anthropic, then Delete. Then, in your own terminal on Amber, run: cd ~/Development/piper-morgan-product && python3 -I scripts/seat_session.py --account seat-github-1 --save-key anthropic --key-file web-credential-anthropic-test-2026-12-30.txt It prints one line, and never the key. Send that line. 'validated: yes' means it worked. If it says anything else, stop there and send it anyway.",
+   "brief": "Much shorter now. A tool the team already had puts the key in for you, so you never copy it, and there's nothing to turn off first. HOST has approved this.",
    "steps": [
     {
-     "text": "Turn off Handoff (System Settings, General, AirDrop & Handoff) and any clipboard history you use, just for these few minutes."
-    },
-    {
-     "text": "Sign in to beta as seat-github-1. Its name and password are in seat-github-1-credentials.txt, in your ~/.piper-shared folder. Then open the keys page.",
+     "text": "Sign in to beta as seat-github-1. Its name and password are in seat-github-1-credentials.txt, in your ~/.piper-shared folder. On the keys page, click Remove beside Anthropic, then Delete.",
      "url": "https://beta.pipermorgan.ai/settings/llm-keys"
     },
     {
-     "text": "In a terminal on Amber, copy the key from its file. It prints nothing.",
-     "copy": "pbcopy < ~/.piper-shared/web-credential-anthropic-test-2026-12-30.txt"
+     "text": "In your own terminal on Amber, run this. It prints one line, and never the key.",
+     "copy": "cd ~/Development/piper-morgan-product && python3 -I scripts/seat_session.py --account seat-github-1 --save-key anthropic --key-file web-credential-anthropic-test-2026-12-30.txt"
     },
     {
-     "text": "On the keys page, leave the provider on Anthropic, paste under 'Add or replace a key' and save. Look for 'Key saved for Anthropic.' in green. The table below won't change; that's a known fault."
-    },
-    {
-     "text": "Clear the clipboard. Then you can turn Handoff back on.",
-     "copy": "pbcopy < /dev/null"
-    },
-    {
-     "text": "Look at 'Last used' for web-alpha-test-accounts-2027-01b. It should show the day you did this.",
-     "url": "https://platform.claude.com/keys/api-keys"
+     "text": "Send that line. 'validated: yes' means it worked. If it says anything else, stop there and send it anyway."
     }
    ],
    "context": "https://beta.pipermorgan.ai/settings/llm-keys",
    "ctxlabel": "Beta's keys page (sign in)",
    "ask": {
-    "prompt": "Green or not, and the date in the Console",
-    "placeholder": "Green. Last used: \u2026"
+    "prompt": "The line it printed",
+    "placeholder": "seat-github-1: key saved; \u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 1
   },
   {
    "id": "pm-2591-device-read",
@@ -129,7 +81,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-vision-talk",
@@ -151,7 +103,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "pm-invitation-sent",
@@ -173,7 +125,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "pm-2439-write",
@@ -195,7 +147,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 6
+   "rank": 5
   }
  ]
 }
