@@ -208,10 +208,67 @@ async def run_list_project_todos_workflow(
             error_type="AuthenticationRequired",
         )
     try:
-        projects = _attach._refs(await _attach._active_projects(str(todo_user)))
+        stored = list(await _attach._active_projects(str(todo_user)))
     except (SQLAlchemyError, OSError) as e:
         return projects_read_failed(e, data)
-    return ask_which_project(intent_service, session_id, user_id, projects, data)
+    reply = await reply_for_project_named_by_consult(
+        intent, intent_service, session_id, user_id, todo_user, stored
+    )
+    if reply is not None:
+        return _result(reply, data)
+    return ask_which_project(intent_service, session_id, user_id, _attach._refs(stored), data)
+
+
+async def reply_for_project_named_by_consult(
+    intent: Any,
+    intent_service: Any,
+    session_id: Optional[str],
+    user_id: Optional[str],
+    todo_user: Any,
+    stored: List[Any],
+) -> Optional[str]:
+    """Issue 2683 (Arch's ruling, 2026-12-30): the router answered NONE and the turn
+    landed here, where no model has supplied a project. One more router call, with the
+    person's stored project names as a fact line (the 2425 consult, whole), may name
+    one. Returns that project's open to-dos (2301's render, the project re-checked under
+    the turn's principal as the pick answer does), or ``None`` for everything else:
+    out of scope, no projects, a timeout, a failed read, another operation, no match,
+    two matches, or a project gone since the read. The caller then asks today's
+    question unchanged. The person's words are never read for a name here: the name is
+    the model's structured ``project`` arg, accepted only when it equals exactly one
+    stored name. effect: READ; writes nothing and arms nothing."""
+    if not stored:
+        return None
+    message = (
+        getattr(intent, "original_message", None)
+        or (getattr(intent, "context", None) or {}).get("original_message")
+        or ""
+    )
+    # The router is called only from the live-consult module (the router boundary in
+    # ``tests/test_architecture_enforcement.py``); this handler never names it.
+    from services.intent_service.inversion_live import consult_hidden_project_landing
+
+    name = await consult_hidden_project_landing(
+        message,
+        session_id=session_id,
+        user_id=user_id,
+        intent_service=intent_service,
+        stored_projects=stored,
+    )
+    if name is None:
+        return None
+    matches = _attach.exact_matches(stored, name)
+    if len(matches) != 1:
+        return None
+    try:
+        project = await _attach._owned_active_project(matches[0].id, str(todo_user))
+    except (SQLAlchemyError, OSError) as e:
+        logger.error("project_todos_read_consult_recheck_failed", error=str(e))
+        return None
+    if project is None:
+        return None
+    logger.info("project_todos_read_consult_shown", session_id=session_id)
+    return await show_project_todos(intent_service, session_id, todo_user, project)
 
 
 def projects_read_failed(error: BaseException, data: Dict[str, Any]) -> Any:

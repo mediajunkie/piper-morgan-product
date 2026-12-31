@@ -60,6 +60,19 @@ here and shows that project's open to-dos, or 2413's question. No title is requi
 it, and nothing else in D6 changes: when the consult fires, the one extra call, the fact
 line, the ceiling, and the first CLARIFY kept byte for byte on anything else.
 
+Issue 2683 (Arch's ruling, 2026-12-30, issue comment 8242004989): the same consult, whole,
+has a second trigger, ``consult_projects_on_hidden_landing``. The router's first answer
+was NONE, and the legacy chain landed on one of the two router-hidden project-to-do
+entries (``project_todos_read.CLASSIFIER_ACTION_NAMES``), which ask "which project?" by
+design because no model has supplied a name. Before that question is armed, the handler
+makes this one call: the same fact line, the same ceiling, the same ``accepted_project``,
+the same warning-level log line (``trigger="hidden_landing"``). It accepts ONLY the read
+(``list_todos_query`` with one exact stored project); a write, any other operation, a
+timeout, a failed read, no match or two matches all return ``None`` and the handler
+asks today's question byte for byte. It runs only when the turn's own provenance says
+the router answered NONE (``TRIGGER_NONE_REASON``), so a turn whose CLARIFY already
+used D5 or the 2425 consult never makes a second extra call. It writes nothing.
+
 Composition with D5 (``list_consult.consult_on_clarify``): ``inversion_live`` runs D5
 first, unchanged, then calls this consult only when ``list_consult.in_scope(snapshot)``
 is False. ``in_scope`` is D5's own scope condition, the one ``consult_on_clarify`` now
@@ -90,6 +103,12 @@ CONSULT_OPERATION = "create_todo"
 # Issue 2426 (D6 amendment): the one read it may also accept. Handed to the 2424 handler.
 CONSULT_READ_OPERATION = "list_todos_query"
 CONSULT_OPERATIONS = frozenset({CONSULT_OPERATION, CONSULT_READ_OPERATION})
+# Issue 2683: what the hidden-landing trigger may accept (the read only), the two
+# values of the log line's ``trigger`` field, and the one provenance reason it runs on.
+HIDDEN_LANDING_OPERATIONS = frozenset({CONSULT_READ_OPERATION})
+TRIGGER_CLARIFY = "clarify"
+TRIGGER_HIDDEN_LANDING = "hidden_landing"
+TRIGGER_NONE_REASON = "router_none"
 # Arch rule 2: at most this many names, sorted, in the fact line.
 MAX_PROJECT_NAMES = 20
 # Each name as shown to the router: whitespace collapsed, control characters dropped,
@@ -140,13 +159,19 @@ def consult_block(main_block: str, fact_line: str) -> str:
     return f"{main_block}\n{fact_line}" if main_block else fact_line
 
 
-def accepted_project(decision: Any, projects: Sequence[Any], message: str) -> Optional[str]:
+def accepted_project(
+    decision: Any,
+    projects: Sequence[Any],
+    message: str,
+    operations: frozenset[str] = CONSULT_OPERATIONS,
+) -> Optional[str]:
     """The STORED project name when the second answer may replace the CLARIFY, else
-    ``None``. Structured fields only; never reply text."""
+    ``None``. Structured fields only; never reply text. ``operations`` is the
+    trigger's acceptance set (issue 2683: the hidden landing accepts the read only)."""
     if getattr(decision, "outcome", None) != "operation":
         return None
     operation = getattr(decision, "operation", None)
-    if operation not in CONSULT_OPERATIONS:
+    if operation not in operations:
         return None
     args = getattr(decision, "args", None)
     if not isinstance(args, dict):
@@ -221,6 +246,86 @@ async def consult_projects_on_clarify(
     (with the stored project spelling). Never writes."""
     if getattr(decision, "outcome", None) != "clarify" or not user_id:
         return decision
+    second = await _second_answer(
+        message,
+        main_block,
+        route=route,
+        router_snapshot=router_snapshot,
+        llm_service=llm_service,
+        grammar=grammar,
+        user_id=user_id,
+        session_id=session_id,
+        read_projects=read_projects,
+        trigger=TRIGGER_CLARIFY,
+        operations=CONSULT_OPERATIONS,
+    )
+    return decision if second is None else second
+
+
+def hidden_landing_in_scope() -> bool:
+    """Issue 2683: this turn's router answer was NONE (read from the turn's own
+    provenance; peek, never take). Any other turn (the consult never ran, the router
+    routed live, or it answered CLARIFY, which D5 or the 2425 consult may already have
+    used) is out of scope, so a turn makes at most one extra router call."""
+    from services.intent_service.inversion_live import peek_live_route_provenance
+
+    record = peek_live_route_provenance()
+    return record is not None and not record.routed_live and record.reason == TRIGGER_NONE_REASON
+
+
+async def consult_projects_on_hidden_landing(
+    message: str,
+    main_block: str,
+    *,
+    route: Any,
+    router_snapshot: Any,
+    llm_service: Any,
+    grammar: Any,
+    user_id: Optional[str],
+    session_id: Optional[str] = None,
+    read_projects: Optional[ProjectReader] = None,
+) -> Optional[str]:
+    """Issue 2683: the STORED name of the one project the second call named for a
+    ``list_todos_query`` read, or ``None`` (the caller then asks today's question
+    unchanged). Runs only when this turn's router answer was NONE. Never writes."""
+    if not message or not user_id or not hidden_landing_in_scope():
+        return None
+    second = await _second_answer(
+        message,
+        main_block,
+        route=route,
+        router_snapshot=router_snapshot,
+        llm_service=llm_service,
+        grammar=grammar,
+        user_id=user_id,
+        session_id=session_id,
+        read_projects=read_projects,
+        trigger=TRIGGER_HIDDEN_LANDING,
+        operations=HIDDEN_LANDING_OPERATIONS,
+    )
+    if second is None:
+        return None
+    stored = second.args.get(_attach.ROUTER_PROJECT_ARG)
+    return stored if isinstance(stored, str) and stored else None
+
+
+async def _second_answer(
+    message: str,
+    main_block: str,
+    *,
+    route: Any,
+    router_snapshot: Any,
+    llm_service: Any,
+    grammar: Any,
+    user_id: str,
+    session_id: Optional[str],
+    read_projects: Optional[ProjectReader],
+    trigger: str,
+    operations: frozenset[str],
+) -> Any:
+    """The consult itself, shared by both triggers: the project read, the fact line, the
+    one extra ``route()`` call under ``PROJECT_CONSULT_CEILING_S``, and acceptance. The
+    accepted second decision with the stored project spelling, or ``None`` (kept)."""
     reader = read_projects or read_stored_projects
     started = time.monotonic()
 
@@ -234,29 +339,31 @@ async def consult_projects_on_clarify(
     ) as e:  # silent-ok: Arch (2425): a failed read means no consult; the CLARIFY stands, logged
         logger.warning(
             "inversion_live_project_consult",
+            trigger=trigger,
             outcome="kept",
             reason=f"project_read_failed:{type(e).__name__}",
             elapsed_ms=_elapsed_ms(),
             session_id=session_id,
         )
-        return decision
+        return None
     if not projects:
-        return decision  # no principal or no projects: no consult, no extra call
+        return None  # no principal or no projects: no consult, no extra call
     line = project_fact_line(projects)
     if not line:
-        return decision
+        return None
     from services.intent_service.session_snapshot import MAX_SERIALIZED_CHARS
 
     block = consult_block(main_block or "", line)
     if len(block) > MAX_SERIALIZED_CHARS:
         logger.warning(
             "inversion_live_project_consult",
+            trigger=trigger,
             outcome="kept",
             reason="block_over_cap",
             elapsed_ms=_elapsed_ms(),
             session_id=session_id,
         )
-        return decision
+        return None
     remaining = PROJECT_CONSULT_CEILING_S - (time.monotonic() - started)
     try:
         if remaining <= 0:
@@ -276,18 +383,20 @@ async def consult_projects_on_clarify(
     ) as e:  # silent-ok: Arch (2425) rule 5: a timeout or failure keeps the CLARIFY, logged
         logger.warning(
             "inversion_live_project_consult",
+            trigger=trigger,
             outcome="kept",
             reason=type(e).__name__,
             project_count=len(projects),
             elapsed_ms=_elapsed_ms(),
             session_id=session_id,
         )
-        return decision
-    stored = accepted_project(second, projects, message)
+        return None
+    stored = accepted_project(second, projects, message, operations)
     # Warning, as D5's line: alpha keeps warning-level events only. No message text
     # and no project names are logged.
     logger.warning(
         "inversion_live_project_consult",
+        trigger=trigger,
         outcome="accepted" if stored is not None else "kept",
         operation=getattr(second, "operation", None),
         second_outcome=getattr(second, "outcome", None),
@@ -306,7 +415,7 @@ async def consult_projects_on_clarify(
         session_id=session_id,
     )
     if stored is None:
-        return decision
+        return None
     args = dict(second.args)
     args[_attach.ROUTER_PROJECT_ARG] = stored
     return dataclasses.replace(second, args=args)
