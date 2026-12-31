@@ -1,46 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 19:24 PST",
+ "as_of": "2026-12-30 19:39 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-website-dependency-push",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Web",
-   "type": "write",
-   "essence": "Push the website's package updates, and delete one leftover branch",
-   "hover": "Two pastes, two minutes. Any time by Thu 12-31.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Ready now; best by the end of Thu 12-31"
-   },
-   "briefing": "Web has updated the packages pipermorgan.ai is built with. No page or word changes. Web's tests and build passed, and HOST has read the change and passed it. In your own terminal on Amber, run: cd ~/Development/piper-morgan-website-worktrees/web-deps && git push origin a15c6f0574420e4f4d7d237dcc3f9e3b0e86c19e:main The site updates itself a few minutes later, and Web then checks it. If the push is refused, stop and tell Exec.\n\nWhile you're there, this deletes a finished branch the agents aren't allowed to remove: git -C ~/Development/piper-morgan-product push origin --delete cio/2926-push-gate-pin Everything on it is already on main. Tell Exec when both are done, or paste any error.",
-   "brief": "Web has updated the packages pipermorgan.ai is built with. No page or word changes. Web's tests and build passed, and HOST has read the change and passed it. If the push is refused, stop and tell Exec.",
-   "steps": [
-    {
-     "text": "In your own terminal on Amber, push the website update. The site updates itself a few minutes later, and Web checks it.",
-     "copy": "cd ~/Development/piper-morgan-website-worktrees/web-deps && git push origin a15c6f0574420e4f4d7d237dcc3f9e3b0e86c19e:main"
-    },
-    {
-     "text": "Delete a finished branch in the Piper repo. The agents aren't allowed to, and everything on it is already on main.",
-     "copy": "git -C ~/Development/piper-morgan-product push origin --delete cio/2926-push-gate-pin"
-    },
-    {
-     "text": "Say 'both done', or paste any error."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-website/tree/web/dependency-updates",
-   "ctxlabel": "The branch (GitHub)",
-   "ask": {
-    "prompt": "Both done, or the error",
-    "placeholder": "both done"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
   {
    "id": "pm-seat-key-one-account",
    "project": "Piper",
@@ -76,7 +39,7 @@
     "placeholder": "seat-github-1: key saved; \u2026"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 1
   },
   {
    "id": "pm-2591-device-read",
@@ -118,7 +81,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-vision-talk",
@@ -140,7 +103,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "pm-invitation-sent",
@@ -162,7 +125,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "pm-2439-write",
@@ -184,7 +147,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 6
+   "rank": 5
   }
  ]
 }
