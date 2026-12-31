@@ -74,3 +74,4 @@ No Comms kickoff memo as of last check — status unknown, unverified.
 
 | graph-writer-or-retire | DONE 12-18: out of Production, 2714 in Fast Follow; OWED-CLOSED. PPM decides whether the knowledge graph gets a designed writer or its read routes retire (key: graph-writer-or-retire) | trigger: Arch's learning plan arrives | 2026-12-18 |
 - **key: 2916-d9-epic** · **Filed**: 2026-12-31 · EPIC D9 (documents created and edited through connectors), Dot Releases, owner:ppm, named on the roadmap with no date (v19.6, v19.7). Trigger: D8 and D3 close, then D9 opens for scoping. Action: PPM scopes it then; nothing before.
+- **key: 2933-warmth-later** · **Filed**: 2026-12-31 · Warmth shapes replies (Fast Follow, owner:ppm): the rows moved from 2905 after 2904's NO-GO. Trigger: Fast Follow opens, or CXO proposes a new warmth test. Action: ask CXO for the bar, HOST for the price, then Exec for xian's yes. Don't use HOST's 1735 counts alone while 2930 isn't served.
