@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 20:32 PST",
+ "as_of": "2026-12-30 21:57 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -185,6 +185,39 @@
    },
    "effort": "writing",
    "rank": 6
+  },
+  {
+   "id": "pm-branch-cleanup",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "CIO",
+   "type": "write",
+   "essence": "Let the weekly branch clean-up delete up to 100, and delete five old branches",
+   "hover": "One yes and one paste. Low priority.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "Whenever; nothing waits on it"
+   },
+   "briefing": "A weekly job already deletes finished branches, but it stops at 25 a run and more than that finish each week. CIO suggests 100. It only deletes a branch after proving its work is on main, and it never touches one under 14 days old. HOST and Arch will review the change.\n\nFive old branches also need your hand. A full copy of each is saved as a tag, so nothing is lost. Two are yours, from 07-01: your drafts, both since published, and a copy of your local main. In your own terminal on Amber, run: git -C ~/Development/piper-morgan-product push origin --delete main-old demo-stable-0.1.1-restored xian-drafts-2026-07-01 xian-local-main-2026-07-01 ops/restarter",
+   "brief": "A weekly job already deletes finished branches, but it stops at 25 a run and more than that finish each week. CIO suggests 100. It only deletes a branch after proving its work is on main, and it never touches one under 14 days old. HOST and Arch will review the change.\n\nFive old branches also need your hand. A full copy of each is saved as a tag, so nothing is lost. Two are yours, from 07-01: your drafts, both since published, and a copy of your local main.",
+   "steps": [
+    {
+     "text": "Say yes or no to a limit of 100 branches a week, up from 25."
+    },
+    {
+     "text": "In your own terminal on Amber, delete the five old branches.",
+     "copy": "git -C ~/Development/piper-morgan-product push origin --delete main-old demo-stable-0.1.1-restored xian-drafts-2026-07-01 xian-local-main-2026-07-01 ops/restarter"
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2575",
+   "ctxlabel": "What the weekly clean-up has deleted (GitHub)",
+   "ask": {
+    "prompt": "100 a week, yes or no? Branches deleted?",
+    "placeholder": "yes; deleted"
+   },
+   "effort": "minutes",
+   "rank": 7
   }
  ]
 }
