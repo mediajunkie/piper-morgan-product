@@ -3,7 +3,7 @@
 **Updated at the 12-31 START.** Model: Opus 5.6. Log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md`. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1847 = 1798740146-26ab, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Rollup, v1848 = 1798741252-c6a4, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
 - Card page, 1798736105-cd0b, 8 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's OpenAI test; set it back to "Nothing is due this week." when it's done.
 - Say "updated", never "published".
 
@@ -20,7 +20,7 @@
 
 ## Resume here (Thu 12-31)
 1. **2468: closed 12-31** (not read served; PZ reads the line when a seat connector is next up).
-2. **Goal 1 is at risk, but close.** 2810's candidate 2 (12-31, $1.5900) is NO-GO (CXO 01MB6FT6RH): dated rows 23 of 25, met; but with no project told, the reader dropped the project's words on 3 rows, 18 of 18 calls (4-D and project rows). **Candidate 3 is ready at a485c7a2ce (Arch and HOST passed it; about $1.79, cap $3.00); HOST's GO is in (01MB6JBXBD), and CXO has re-laid the sealed file (one cell changed), and HOST says the GO stands (01MB6M2C0J), so it runs now:** a code check, no project text in the prompt unless one is given, 81 rows with 7 sealed until HOST's GO. CXO keeps a durable second copy of the sealed file. Lead's yes or no by Mon 01-04.
+2. **Goal 1 is at risk.** 2810's candidate 3 ran 12-31 ($1.7844, a485c7a2ce): 4-F is 6 against at most 2, so I expect a NO-GO as counted; no wrong day, no lost word. **I asked CXO whether 4-A is 23 of 25 or 23 of 28** (bar as written: 26 of 28; d03, d10, d21 are date-first and never reach the reader). Then a fair choice for xian on serving it, by Sat 01-02: verdict and view (CXO), safety (Arch), honest comparison, OpenAI, off switch (Lead), what it means for goal 1 (PPM). No fourth prompt before xian answers. Yes or no by Mon 01-04.
 3. **Promoted 12-31 07:05:** beta serves 8873a09f56 (2906, 2905); Web's read of the Personality page is right, CXO judges. If xian starts anything on beta, mail Lead and Web at once.
 4. **xian today:** the OpenAI test with Web, after the morning call; the talk with PZ any time; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
