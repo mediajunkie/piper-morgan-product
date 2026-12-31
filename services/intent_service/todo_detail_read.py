@@ -202,6 +202,10 @@ def _usage(served: Dict[str, Any]) -> Dict[str, Optional[int]]:
 
 # The stored project's name as one prompt line: at most this many characters.
 PROJECT_NAME_CHARS = 60
+# The line itself, written the way the project consult writes its fact line: a constant
+# and the cleaned name. It goes to the model, not into a reply, so the name is not
+# markdown-escaped (issue 2894: prompt text stays raw).
+PROJECT_PROMPT_LINE = "Project: {stored}"
 
 
 def _one_line(name: str) -> str:
@@ -218,9 +222,9 @@ def build_prompt(message: str, project: Optional[str] = None) -> str:
     a turn that will store the to-do in a project, that project's stored name (CXO's
     candidate 2: the line is absent, not empty, when no project is stored)."""
     prompt = f"Message: {message.strip()}"
-    name = _one_line(project or "")
-    if name:
-        prompt += f"\nProject: {name}"
+    stored = _one_line(project or "")
+    if stored:
+        prompt = "\n".join([prompt, PROJECT_PROMPT_LINE.format(stored=stored)])
     return prompt
 
 
