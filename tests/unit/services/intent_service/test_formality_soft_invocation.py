@@ -182,25 +182,23 @@ class TestFormatDecline:
 
 
 class TestNoCodePathPicksWordsByWarmth:
-    """Issue 2906's acceptance: the ``formality_label`` callers are gone."""
+    """Issue 2906's acceptance, tightened by 2905 (Arch 01MB550PKWNGT17N1FGKSE0SHY): the
+    label function is deleted, so its name appears nowhere in the code roots."""
 
-    def test_formality_label_has_no_caller_in_services_or_web(self):
+    @staticmethod
+    def _files_naming(word):
         from pathlib import Path
 
         root = Path(__file__).resolve().parents[4]
-        own = root / "services" / "personality" / "formality.py"
-        callers = []
+        found = []
         for top in ("services", "web", "cli", "scripts"):
             for path in (root / top).rglob("*.py"):
-                if path == own:
-                    continue
-                if "formality_label" in path.read_text(encoding="utf-8", errors="ignore"):
-                    callers.append(str(path.relative_to(root)))
-        assert callers == []
+                if word in path.read_text(encoding="utf-8", errors="ignore"):
+                    found.append(str(path.relative_to(root)))
+        return found
 
-    def test_the_control_finds_the_definition(self):
-        from pathlib import Path
+    def test_the_label_function_is_gone_from_every_code_root(self):
+        assert self._files_naming("formality" + "_label") == []
 
-        root = Path(__file__).resolve().parents[4]
-        text = (root / "services" / "personality" / "formality.py").read_text(encoding="utf-8")
-        assert "def formality_label(" in text
+    def test_the_control_the_scan_finds_a_name_that_is_there(self):
+        assert "services/personality/formality.py" in self._files_naming("DEFAULT_WARMTH")
