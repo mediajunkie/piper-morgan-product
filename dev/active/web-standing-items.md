@@ -629,3 +629,5 @@ STATUS 2026-12-30 (**Filed**: 2026-12-30; key: web-update-live-read): website up
 STATUS 2026-12-30 (**Filed**: 2026-12-30; key: seat-key-hold): narrowed by Exec 01MB5221JAZNDZDAS54GKVVMYX: stay off seat-github-1 until Exec mails "validated: yes"; then one ordinary chat turn on it and quote the reply. web-seed-1386 and seat-tester-1 go without a key after 01-15 (no seat session on them needs a model reply).
 
 STATUS 2026-12-30 (**Filed**: 2026-12-30; key: web-update-live-read): OWED-CLOSED[key: web-update-live-read]: live read done and reported (mail 01MB53EKATC7E5EQD9Y692JQR0). Worktree web-deps stays until Exec says no follow-up change is wanted; tell Exec before removing it.
+
+STATUS 2026-12-30 (**Filed**: 2026-12-30; key: web-update-2-live-read): second-round branch web/dependency-updates-2 at bc011bc84f ready (mail 01MB54CVX04E1YHY0VZWS024T2); after HOST's read and xian's push of that exact commit to website main, read the served site (home, a post, admin sign-in, compose signed-out) and tell Exec and HOST. Keep details out of public files.
