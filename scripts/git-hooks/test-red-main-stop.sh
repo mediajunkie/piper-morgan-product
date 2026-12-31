@@ -298,6 +298,8 @@ $CR"
   cp "$HOOK" "$G/scripts/git-hooks/pre-push"; chmod +x "$G/scripts/git-hooks/pre-push"
   cp scripts/check_custody_trailer.py scripts/main-ci-status.sh "$G/scripts/"
   cp scripts/git-hooks/guard-files.txt "$G/scripts/git-hooks/"; cp .github/workflows/lint.yml "$G/.github/workflows/"
+  # The public-push gate (2926) has its own test (test-public-push-gate.sh); a stub that passes keeps C5 on custody.
+  printf '#!/usr/bin/env bash\ncat >/dev/null\nexit 0\n' > "$G/scripts/run-public-push-gate.sh"
   git config core.hooksPath "$G/scripts/git-hooks"
   guard "guard change from a clone-hooked seat, no trailer"
   out=$(git push origin HEAD:main 2>&1); rc=$?
