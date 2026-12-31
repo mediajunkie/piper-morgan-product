@@ -1,9 +1,46 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-30 18:59 PST",
+ "as_of": "2026-12-30 19:11 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-website-dependency-push",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "Web",
+   "type": "write",
+   "essence": "Push the website's package updates, and delete one leftover branch",
+   "hover": "Two pastes, two minutes. Any time by Thu 12-31.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "Ready now; best by the end of Thu 12-31"
+   },
+   "briefing": "Web has updated the packages pipermorgan.ai is built with. No page or word changes. Web's tests and build passed, and HOST has read the change and passed it. In your own terminal on Amber, run: cd ~/Development/piper-morgan-website-worktrees/web-deps && git push origin a15c6f0574420e4f4d7d237dcc3f9e3b0e86c19e:main The site updates itself a few minutes later, and Web then checks it. If the push is refused, stop and tell Exec.\n\nWhile you're there, this deletes a finished branch the agents aren't allowed to remove: git -C ~/Development/piper-morgan-product push origin --delete cio/2926-push-gate-pin Everything on it is already on main. Tell Exec when both are done, or paste any error.",
+   "brief": "Web has updated the packages pipermorgan.ai is built with. No page or word changes. Web's tests and build passed, and HOST has read the change and passed it. If the push is refused, stop and tell Exec.",
+   "steps": [
+    {
+     "text": "In your own terminal on Amber, push the website update. The site updates itself a few minutes later, and Web checks it.",
+     "copy": "cd ~/Development/piper-morgan-website-worktrees/web-deps && git push origin a15c6f0574420e4f4d7d237dcc3f9e3b0e86c19e:main"
+    },
+    {
+     "text": "Delete a finished branch in the Piper repo. The agents aren't allowed to, and everything on it is already on main.",
+     "copy": "git -C ~/Development/piper-morgan-product push origin --delete cio/2926-push-gate-pin"
+    },
+    {
+     "text": "Say 'both done', or paste any error."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-website/tree/web/dependency-updates",
+   "ctxlabel": "The branch (GitHub)",
+   "ask": {
+    "prompt": "Both done, or the error",
+    "placeholder": "both done"
+   },
+   "effort": "minutes",
+   "rank": 1
+  },
   {
    "id": "pm-seat-key-one-account",
    "project": "Piper",
@@ -48,39 +85,6 @@
    "ask": {
     "prompt": "Green or not, and the date in the Console",
     "placeholder": "Green. Last used: \u2026"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
-  {
-   "id": "pm-2473-local-copies",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "Is a copy on Amber still using an old Google sign-in? (2473)",
-   "hover": "One paste. It prints folder names and six characters of a public id.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "No date; it settles whether the two old Google apps can be deleted"
-   },
-   "briefing": "Beta uses the Google project you chose to keep, and staging has none. But both old Google apps showed a use today, so something still has one. This checks the copies of Piper on Amber. In your own terminal, run: for d in ~/Development/piper-morgan-product ~/Development/piper-morgan-worktrees/*; do [ -f \"$d/.env\" ] && printf '%s %s\\n' \"$d\" \"$(grep -m1 '^GOOGLE_CLIENT_ID=' \"$d/.env\" | cut -d= -f2 | tr -d \"\\\"'\" | cut -c1-6)\"; ls \"$d/credentials.json\" 2>/dev/null; done It prints each folder that has a settings file, with the first six characters of its Google client id if it has one, and the path of any credentials file. It never prints a secret. HOST approved it. Paste everything it prints. Exec does the comparing, and it goes on no issue. If it prints nothing, say so.",
-   "brief": "Beta uses the Google project you chose to keep, and staging has none. But both old Google apps showed a use today, so something still has one. This checks the copies of Piper on Amber. It never prints a secret, and HOST approved it. Exec does the comparing.",
-   "steps": [
-    {
-     "text": "In your own terminal on Amber, paste this one line. It prints folder names, and six characters of a public id where there is one.",
-     "copy": "for d in ~/Development/piper-morgan-product ~/Development/piper-morgan-worktrees/*; do [ -f \"$d/.env\" ] && printf '%s %s\\n' \"$d\" \"$(grep -m1 '^GOOGLE_CLIENT_ID=' \"$d/.env\" | cut -d= -f2 | tr -d \"\\\"'\" | cut -c1-6)\"; ls \"$d/credentials.json\" 2>/dev/null; done"
-    },
-    {
-     "text": "Paste everything it prints below. If it prints nothing, say so."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2473",
-   "ctxlabel": "Issue 2473 (GitHub)",
-   "ask": {
-    "prompt": "What it printed",
-    "placeholder": "/Users/xian/\u2026 123456"
    },
    "effort": "minutes",
    "rank": 2
