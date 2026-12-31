@@ -307,6 +307,15 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
         "temperature": 0.1,
         "max_tokens": 400,
     },
+    # Issue 2934 (Arch, mail 01MB6E00MZX4TGDXBNGTQCEQYX): the op-local call at the hidden
+    # project-to-do entry that names which stored project the message names. Its reply
+    # is a one-key JSON object that code checks against the stored names. Its own task
+    # type, so its spend is its own line.
+    "project_namer": {
+        "model_tier": "light",
+        "temperature": 0.1,
+        "max_tokens": 80,
+    },
     # #2197 (Arch 2026-11-01): the op-local milestone resolver — one small call
     # after the router picked get_project_status / list_milestones, whose reply
     # is a tiny JSON object (an index into the milestones code read). Same tier
