@@ -58,7 +58,7 @@ from fastapi.testclient import TestClient
 from services.auth import auth_middleware
 from services.auth.container import AuthContainer
 from web.app import app
-from web.personality_integration import PersonalityResponseEnhancer, PiperConfigParser
+from web.personality_integration import PiperConfigParser
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 
@@ -126,9 +126,6 @@ def client(overlay, monkeypatch):
     from fastapi.templating import Jinja2Templates
 
     monkeypatch.setattr(app.state, "config_parser", PiperConfigParser(), raising=False)
-    monkeypatch.setattr(
-        app.state, "personality_enhancer", PersonalityResponseEnhancer(), raising=False
-    )
     if getattr(app.state, "templates", None) is None:
         app.state.templates = Jinja2Templates(directory=str(REPO_ROOT / "templates"))
     return TestClient(app, follow_redirects=False)
@@ -176,22 +173,19 @@ class TestPrincipalComesFromTheSession:
         r = client.get(PROFILE_PATH)
         assert r.status_code == 401, f"unauthenticated GET {PROFILE_PATH} → {r.status_code}"
 
-    def test_enhance_ignores_a_client_supplied_user_id(self, as_user_a):
-        """The body key is not merely unused — supplying another principal's id
-        cannot change whose principal the route reports acting as."""
-        r = as_user_a.post(
-            ENHANCE_PATH,
-            json={
-                "content": "Task completed successfully",
-                "user_id": str(USER_B),
-                "confidence": 0.8,
-            },
-        )
-        assert r.status_code == 200, f"POST {ENHANCE_PATH} → {r.status_code}: {r.text[:200]}"
-        assert r.json()["data"]["user_id"] == str(USER_A), (
-            "a client-supplied body user_id changed the acting principal — "
-            "the /enhance route still trusts the client"
-        )
+    def test_the_enhance_route_is_gone(self, as_user_a):
+        """Issue 2931 (CXO's ruling; Arch, mail 01MB6C8BT40G1157NTT6239KGS): the route
+        went with the page's "Test Enhancement" button, its only caller. This replaces
+        ``test_enhance_ignores_a_client_supplied_user_id``: there is no longer a route
+        that could trust a client's id. Signed in, the address is not found. Signed
+        out, the sign-in gate answers first, as it does for any address."""
+        body = {"content": "Task completed successfully", "confidence": 0.8}
+        assert as_user_a.post(ENHANCE_PATH, json=body).status_code == 404
+        as_user_a.cookies.clear()  # the same client, now signed out
+        assert as_user_a.post(ENHANCE_PATH, json=body).status_code == 401
+        paths = {getattr(route, "path", "") for route in app.routes}
+        assert ENHANCE_PATH not in paths
+        assert PROFILE_PATH in paths  # the profile routes stay
 
 
 class TestCrossUserAddressingIsStructurallyImpossible:
@@ -297,8 +291,8 @@ class TestCanonicalTemplateSendsNoUserId:
             "(#1751 lines 439/571)"
         )
         assert 'user_id: "default"' not in body, (
-            "the rendered page still sends a hardcoded user_id in the /enhance "
-            "body (#1751 line 617)"
+            "the rendered page still sends a hardcoded user_id in a request body "
+            "(#1751 line 617; the /enhance call it sat in is gone, issue 2931)"
         )
 
     def test_rendered_page_calls_the_session_scoped_address(self, as_user_a):

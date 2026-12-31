@@ -306,14 +306,16 @@
     </div>
 
     <div class="controls">
-      <button class="btn" onclick="savePreferences()">
+      {# Issue 2930: type="button". A button in a form submits it by default, so
+         "Reset to Defaults" ran its function and then reloaded the page before its
+         confirmation could be read. Issue 2931 (CXO): the third button, which tried a
+         sample rewrite, is removed; it showed a rewrite while the page says the
+         settings are not used. #}
+      <button type="button" class="btn" onclick="savePreferences()">
         💾 Save Preferences
       </button>
-      <button class="btn secondary" onclick="resetToDefaults()">
+      <button type="button" class="btn secondary" onclick="resetToDefaults()">
         🔄 Reset to Defaults
-      </button>
-      <button class="btn secondary" onclick="testPersonality()">
-        🧪 Test Enhancement
       </button>
       <div
         class="status-message"
@@ -457,37 +459,6 @@
         ToastMessages.info('preferences_reset');
       }
 
-      // Test personality enhancement
-      async function testPersonality() {
-        try {
-          const testContent = "Task completed successfully";
-          const response = await fetch("/api/v1/personality/enhance", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            // #1751: no user_id key — the server reads the principal from the
-            // session cookie, and ignores the key if a client sends one.
-            body: JSON.stringify({
-              content: testContent,
-              confidence: 0.8,
-            }),
-            credentials: "include",
-          });
-
-          const result = await response.json();
-
-          if (result.status === "success") {
-            const enhanced = result.data.enhanced_content;
-            Toast.success("Test Passed", `"${testContent}" → "${enhanced}"`);
-          } else {
-            ToastMessages.error('create_error', { title: 'Test failed', body: result.error || 'Please try again' });
-          }
-        } catch (error) {
-          ToastMessages.error('network_error', { title: 'Test error', body: error.message || 'Please try again' });
-        }
-      }
-
       function showStatus(message, type) {
         const statusEl = document.getElementById("status-message");
         statusEl.textContent = message;
@@ -499,18 +470,20 @@
         }, 5000);
       }
 
-      // Load preferences when page loads
-      loadPreferences();
-      // Initialize keyboard shortcuts with save callback
-      KeyboardShortcuts.init(() => {
-        savePreferences();
-      });
-
-      // Initialize form validation
-      FormValidation.init('preferences-form', {
-        action: [Validators.requiredRadio('action')],
-        technical: [Validators.requiredRadio('technical')],
-      }, savePreferences);
+      // Issue 2930: this runs once the script files below have loaded. Before, the
+      // two init calls ran here, ahead of those files, so the first one threw
+      // "KeyboardShortcuts is not defined" and the form validation never started.
+      function initPreferencesPage() {
+        loadPreferences();
+        // keyboard-shortcuts.js starts itself and listens for the keys. Give it this
+        // page's save; calling its init again would add a second key listener and
+        // save twice on Ctrl/Cmd+S.
+        KeyboardShortcuts.saveCallback = savePreferences;
+        FormValidation.init('preferences-form', {
+          action: [Validators.requiredRadio('action')],
+          technical: [Validators.requiredRadio('technical')],
+        }, savePreferences);
+      }
     </script>
     <script src="/static/js/toast-messages.js"></script>
     <script src="/static/js/loading.js"></script>
@@ -519,4 +492,14 @@
     <script src="/static/js/focus-manager.js"></script>
     <script src="/static/js/form-validation.js"></script>
     <script src="/static/js/page-transitions.js"></script>
+    <script>
+      // Issue 2930: start the page after every script above has loaded. This
+      // listener is added after keyboard-shortcuts.js added its own, so the
+      // shortcuts have started before this page hands them its save.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPreferencesPage);
+      } else {
+        initPreferencesPage();
+      }
+    </script>
 {% endblock %}
