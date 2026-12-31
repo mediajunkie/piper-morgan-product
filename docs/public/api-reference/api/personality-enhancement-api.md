@@ -105,6 +105,11 @@ curl -X PUT "http://localhost:8001/api/personality/profile/default" \
 ---
 
 ### POST /api/personality/enhance
+**Removed on 2026-12-31 (issue 2931).** This endpoint no longer exists, and neither does the
+"Test Enhancement" button that called it. The saved personality settings are not used in
+replies yet, so a test that showed a rewritten sentence claimed an effect the product does not
+have. What follows describes the endpoint as it was.
+
 Test personality enhancement on content
 
 **URL**: `http://localhost:8001/api/personality/enhance`
