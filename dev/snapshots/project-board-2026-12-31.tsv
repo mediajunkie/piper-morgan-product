@@ -2670,7 +2670,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2902	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Personality page says it customizes replies; none of its four settings is used yet: say so on the page (copy only, 1735's first slice)	owner:lead		COMPLETED
 2900	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Show-issue asked with its comments silently leaves the comments out	UX,owner:lead		
 2904	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1c: personality settings: the tone test's bar and sample written first, priced for xian, then run on warmth (CXO reads the verdict)	owner:lead		
-2905	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1a: warmth becomes a real per-person setting in one store (the page's upm value); stop the 'detailed' default; retire the confidence display control	owner:lead		
+2905	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1a: warmth becomes a real per-person setting in one store (the page's upm value); stop the 'detailed' default; retire the confidence display control	owner:lead		COMPLETED
 2906	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1b: fold formality_label's code-side wording choices into one neutral wording (CXO: keep each message's 'balanced' wording)	owner:lead		COMPLETED
 2903	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S2: next steps and technical depth as floor instruction lines, each shipped only if it passes the 1735-S1c bar	owner:lead		
 2907	OPEN	Dot Releases (Post-MVP)	PROD-TRUST - Trust + Learning Continuation	Exploration: could Piper have a measured, trackable notion of confidence (not a model-invented number)? For a dot release, if feasible and worth it	owner:ppm		
@@ -2697,3 +2697,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2930	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Personality page: 'KeyboardShortcuts is not defined' on load; the inline script runs before its script files	bug,owner:lead		
 2931	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Personality page: 'Test Enhancement' shows a rewrite while the page says settings are not used in replies	UX,owner:lead		
 2933	OPEN	Fast Follow	PROD-TRUST - Trust + Learning Continuation	1735-S1a-2: warmth shapes replies: the floor reads the saved warmth number (held from 2905 since 2904's NO-GO)	owner:ppm		
+2934	OPEN	Production	PROD-CONVO - Conversation Reliability	2426's sentence no longer gets its project from the consult in whole turns (6 of 6 on 12-17, 0 of 6 on 12-31)	bug,owner:lead		
