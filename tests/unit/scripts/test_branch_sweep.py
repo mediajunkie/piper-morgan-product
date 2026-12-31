@@ -90,13 +90,14 @@ class Repo:
         self.git("checkout", "-q", "main")
         return tip
 
-    def squash(self, files, trailer=None, onto="main"):
-        """Land files on `onto` as one commit, optionally with a Landed-Branch trailer."""
+    def squash(self, files, trailer=None, onto="main", line=None):
+        """Land files on `onto` as one commit, optionally with a Landed-Branch trailer and/or a body line."""
         self.git("checkout", "-q", onto)
         for f in files:
             (self.work / f).write_text(f + "\n")
             self.git("add", f)
-        msg = "squash " + " ".join(files) + (f"\n\nLanded-Branch: {trailer}" if trailer else "")
+        msg = "squash " + " ".join(files) + (f"\n\n{line}" if line else "")
+        msg += f"\n\nLanded-Branch: {trailer}" if trailer else ""
         self.git("commit", "-q", "-m", msg)
         self.git("push", "-q", "origin", onto)
         landing = self.sha("HEAD")
@@ -263,3 +264,56 @@ def test_a_partial_landing_is_refused(repo):
     repo.squash(["h1.txt"], f"cio/half {tip} role=cio")
     report = repo.sweep()
     assert names(section(report, "Landing record refused")) == {"cio/half"}
+
+
+# 12-30 (Exec 01MB57GJ5M, HOST 01MB57AP56): the squash commit's own "Squash of <branch> at <sha>" line
+# is read as a record when there is no Landed-Branch trailer. The tree check stays the only proof.
+
+
+def test_a_squash_of_line_lands_a_branch(repo):
+    tip = repo.branch("cio/line", ["l1.txt", "l2.txt"])
+    landing = repo.squash(["l1.txt", "l2.txt"], line=f"Squash of cio/line at {tip[:10]}.")
+    gone = section(repo.sweep(), "Would delete")
+    assert names(gone) == {"cio/line"}
+    assert f"landed by squash in `{landing[:10]}` (its Squash of line)" in gone[0]
+
+
+def test_the_parenthesised_form_and_a_claude_prefix_are_read(repo):
+    tip = repo.branch("claude/lead-par", ["p1.txt", "p2.txt"])
+    repo.squash(["p1.txt", "p2.txt"], line=f"Squash of `claude/lead-par` (abcdef1, {tip[:10]}).")
+    assert names(section(repo.sweep(), "Would delete")) == {"claude/lead-par"}
+
+
+def test_a_forged_squash_line_naming_a_branch_with_unlanded_work_is_kept(repo):
+    """HOST 01MB57AP56's condition: the line names a real branch, but the commit holds other work."""
+    tip = repo.branch("lead/real", ["u1.txt", "u2.txt"])
+    repo.squash(["unrelated.txt"], line=f"Squash of lead/real at {tip[:10]}.")
+    report = repo.sweep()
+    assert "lead/real" not in names(section(report, "Would delete"))
+    refused = section(report, "Landing record refused")
+    assert names(refused) == {"lead/real"} and "does not hold this branch's change" in refused[0]
+
+
+def test_a_partial_landing_by_squash_line_is_kept(repo):
+    tip = repo.branch("cio/part", ["q1.txt", "q2.txt"])
+    repo.squash(["q1.txt"], line=f"Squash of cio/part at {tip[:10]}.")
+    report = repo.sweep()
+    assert "cio/part" not in names(section(report, "Would delete"))
+    assert names(section(report, "Landing record refused")) == {"cio/part"}
+
+
+def test_a_squash_line_whose_sha_is_not_the_tip_is_not_a_record(repo):
+    repo.branch("cio/other", ["o1.txt", "o2.txt"])
+    repo.squash(["o1.txt", "o2.txt"], line="Squash of cio/other at 0123456789.")
+    report = repo.sweep()
+    assert "cio/other" not in names(section(report, "Would delete"))
+    assert "cio/other" not in names(section(report, "Landing record refused"))
+
+
+def test_a_landed_branch_trailer_still_wins_over_a_squash_line(repo):
+    tip = repo.branch("cio/both", ["b1.txt", "b2.txt"])
+    landing = repo.squash(
+        ["b1.txt", "b2.txt"], f"cio/both {tip} role=cio", line=f"Squash of cio/both at {tip[:10]}."
+    )
+    gone = section(repo.sweep(), "Would delete")
+    assert names(gone) == {"cio/both"} and "(its Squash of line)" not in gone[0]
