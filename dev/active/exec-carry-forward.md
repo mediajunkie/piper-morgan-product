@@ -3,8 +3,8 @@
 **Updated at the 12-31 START.** Model: Opus 5.6. Log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md`. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1838 = 1798727628-e5a8, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798727626-66ea, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's OpenAI test; set it back to "Nothing is due this week." when it's done.
+- Rollup, v1839 = 1798728551-8157, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798728550-8532, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's OpenAI test; set it back to "Nothing is due this week." when it's done.
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
@@ -19,8 +19,8 @@
 
 
 ## Resume here (Thu 12-31)
-1. **2468: the sitting is off for today** unless PPM says otherwise. Web's browser can't finish the sign-in, since it returns to xian's Claude account. I recommended option B: no sitting, the row rests on its test, read it when a seat connector is next up (01MB689Z7J). PPM rules. If A: the 12-01 steps are in the rollup of that day (`git show cd9d0dc686:dev/active/exec-attention-rollup-current.html`); take the account's address from `/account`, never the credentials file (HOST 01MB67TZYV).
-2. **2810's run 1:** HOST gave its GO at 06:11 (01MB672HHD, cap $3.00). Run 2 (OpenAI, cap $1.00) needs a second GO. Goal 1 rests on it; tell xian the result.
+1. **2468: no sitting (PPM 01MB68CEXY).** It closes without xian once CXO passes the connector's line (PZ's ask 01MB68THJ6), marked "not read served". PZ reads it when a seat connector is next up.
+2. **Goal 1 is at risk.** 2810's run 1 missed (15 of 25 dated rows, needs 90%; $1.5415; no OpenAI run). Cause: the date reader after the model can't read "by friday" or "on the 30th". Arch ruled the fix (01MB693SZ0). Waiting on CXO (by-Friday-on-a-Friday, the prompt line, the verdict) and PPM (can the date fix land alone?), asked in 01MB695XF1. Next run days: Sat 01-02, Sun 01-03, Mon 01-04, Wed 01-06. Lead's yes or no on the goal by Mon 01-04; xian told this morning.
 3. **Promotion (2906, 2905):** I told Lead to go at 07:00, before the sittings (01MB67K1T7); if not started by 07:45, Lead asks again. If xian starts anything on beta, mail Lead at once.
 4. **xian today:** the OpenAI test with Web, after the morning call; the talk with PZ any time; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
@@ -50,7 +50,7 @@
 
 ### Waiting on the team
 - **User guide:** agreed (12-30): pipermorgan.ai, plain and matter-of-fact, high-school reading level. Comms owns; plan and check lists on main; first edition to xian Wed 01-13; each edition is one push by xian.
-- **Goals first (xian, 12-30):** goal 1 now rests on 2810 alone (`lead/2810` 17d50b1c70): about $2, Thu 12-31, all reads in, HOST's GO that morning on Lead's "ready". 2809: both designs failed (second one: 1 command bound of 109 on Anthropic, $1.21; CXO NO-GO, no OpenAI run); 2780 and 2782 stay open; Arch stopped choice 2 (01MB45WB4V); a yes/no confirm is parked until after 2810. If 2810 can't pass by 01-07, goal 1 is a miss; Lead's call Mon 01-04. Goal 2: met. Goal 3: inventory done as planned; xian judged the bar too low (see Mobile web).
+- **Goals first (xian, 12-30):** goal 1 rests on 2810 (see the top). 2809 was stopped after two designs; 2780 and 2782 stay open; a yes/no confirm is parked until after 2810. Goal 2: met. Goal 3: inventory done as planned; xian judged the bar too low (see Mobile web).
 - **2918 drill:** both emails arrived 12-30 10:18, but xian's Gmail filter hid them. xian is editing the filter (exception: "Alpha Health Watch"); on "done", tell HOST, who then closes row 3. Never rename the watch without telling xian.
 - **Mini-retro: final, xian likes it.** Mine: check every goal on sprint day 4 and day 9 (sprint 5's day 9 is Sat 01-02; sprint 6 opens Fri 01-08).
 - **Session secrets: closed.** 64 characters each (12-30); HOST's rule says both stay.
