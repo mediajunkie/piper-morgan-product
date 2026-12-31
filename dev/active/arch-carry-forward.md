@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30 18:45
+last_updated: 2026-12-30 21:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -41,13 +41,14 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 ## Lesson 12-29
 - **A trace for one question can find a bigger one:** CXO asked whether a card was reachable; the same trace showed a code write on a substring (2909). Follow the data to its write before answering the narrow question.
 
-## 12-30 state (as of 18:45)
+## 12-30 state (as of 21:30, STOP)
 - **2810 (choice 4):** the run is Thu 12-31 on HOST's GO. Next for me: CXO's verdict, then the landing check.
-- **2809:** stopped and parked under owner:ppm (trigger: 2810's result).
-- **Served on beta 85ba352958:** 2909b, 2912, 2914 and the count lines. Web's reads match. 2914 and 2912 are closed; 2909 stays open for the held card. My landing checks are clean (2914, 2909b).
-- **2918:** landing check clean (c6f4e83626). The drill waits on xian via Exec.
-- **2925 (services/actions):** xian chose removal; the hold is lifted (comment 8241838098). Lead builds it, carrying the ADR-057 amendment text from 01MB4YX971; the label is owner:lead. OWED 2925-amendment-check on landing.
-- **2904 tone test:** the sample plus addendum 2 are on main; the script is at 6b685bf1dd with HOST's Custody-Read 01MB4CTHYE. xian said yes up to $5 and HOST gave the GO (01MB4YS1JA). Lead runs it; next for me: CXO's verdict.
-- **2926 push gate:** landed 69d5be332d, and my landing check is clean (8241928365). Done for Arch.
-- **Mobile:** OWED mobile-template-rulings, when CXO's outline lands (due 01-04).
-- Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; check a cleanup's keys before changing seed data; keep a guard's weak points out of public files.
+- **2809:** parked under owner:ppm (trigger: 2810's result).
+- **2906 and 2905:** both landed and my landing checks are clean (b6957d57cc, 039846c25b). Promotion is tomorrow on Exec's word, then Web reads the Personality page. Nothing owed by me unless the served read fails.
+- **2925:** Arch-Review PASS at e3b972042c (01MB52NRNA). The landing waits on HOST's names-only count of github.command.create_issue rows (xian's sitting). 0: lands as built. More than 0: a render-only record comes to me. OWED 2925-amendment-check on landing.
+- **2683:** fix ruled (comment 8242004989). The bar covers both turn shapes, x6 each (01MB50W5FC). Lead's plan goes to HOST for a price; behind goal work.
+- **2904:** NO-GO on Anthropic (CXO). Warmth is not wired. The next tone bar counts reach first (CXO's rule: under half the sample stops the run).
+- **2926:** landed 69d5be332d; landing checks clean (mine, HOST's). Done.
+- **Branch sweep (CIO):** I review change (2) as a guard change when it's built; HOST's forged-line test is the condition.
+- **Mobile:** OWED mobile-template-rulings when CXO's outline lands (due 01-04).
+- Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; keep a guard's weak points out of public files; check my own claims (export/erase) by grep before a send; when a send is held, re-read my draft against the held mail before resending.
