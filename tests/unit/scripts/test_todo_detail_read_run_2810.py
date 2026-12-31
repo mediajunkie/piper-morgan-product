@@ -90,7 +90,11 @@ def test_rows_are_read_from_each_group_section_with_its_own_columns(rows_file):
 
 def test_the_real_sample_file_has_the_counts_it_states():
     rows = run.load_rows(run.DEFAULT_ROWS, expected=run.EXPECTED_COUNTS)
-    assert len(rows) == 70
+    # 72 since CXO added p07 and p08 for candidate 2 (main 3c3db800a5); 70 for run 1.
+    assert len(rows) == 72
+    by_id = {row["id"]: row for row in rows}
+    assert by_id["p07"]["project"] is None  # nothing stored: the title keeps "Aquarium"
+    assert by_id["p08"]["project"] == "Aquarium"
     for row in rows:
         run.expected_day(row["day"], RUN_DAY)  # every day offset in the file is readable
 
