@@ -40,7 +40,7 @@ BASELINES = (None, 0.0, 0.1, 0.33, 0.5, 0.6, 0.67, 0.7, 0.8, 1.0)
 ONE_WORDING = {
     "session_expired": "I lost track of what we were setting up. Could you start again?",
     # Issue 2927 (CXO): the build word "slot-filling" left this line.
-    "session_ended": "That setup has already finished.",
+    "session_ended": "That setup is already closed.",
     "cancelled": "No problem, cancelled.",
     "done": "Done!",
 }

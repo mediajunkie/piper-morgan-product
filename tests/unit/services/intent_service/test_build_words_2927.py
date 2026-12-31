@@ -2,7 +2,7 @@
 
 - The slot-filling manager's reply to a turn that arrives after a guided setup has
   finished said "This slot-filling session has already ended." A person never set up
-  a "slot-filling session". CXO's words: "That setup has already finished."
+  a "slot-filling session". CXO's words: "That setup is already closed."
 - A count of projects read "project(s)" in the detailed status report's summary, and
   "1 projects" in its breakdown. A count reads "1 project" or "N projects".
 - The project setup reply ("You have N projects in your portfolio") already reads a
@@ -91,7 +91,8 @@ class TestTheDetailedStatusReport:
 
 class TestTheSlotFillingLine:
     def test_the_ended_line_is_cxos_words(self):
-        assert _SLOT_MESSAGES["session_ended"] == "That setup has already finished."
+        # "Closed", not "finished": the line is also the reply after a cancel (CXO).
+        assert _SLOT_MESSAGES["session_ended"] == "That setup is already closed."
 
     def test_no_slot_message_holds_the_build_word(self):
         for key, line in _SLOT_MESSAGES.items():
