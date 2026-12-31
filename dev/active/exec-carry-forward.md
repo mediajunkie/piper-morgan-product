@@ -20,7 +20,7 @@
 
 ## Resume here (Thu 12-31)
 1. **2468: closed 12-31** (not read served; PZ reads the line when a seat connector is next up).
-2. **Goal 1 is at risk, but close.** 2810's candidate 2 (12-31, $1.5900) is NO-GO (CXO 01MB6FT6RH): dated rows 23 of 25, met; but with no project told, the reader dropped the project's words on 3 rows, 18 of 18 calls (4-D and project rows). **Candidate 3, planned Sat 01-02:** a code check, no project text in the prompt unless one is given, 81 rows with 7 sealed until HOST's GO. I asked CXO for a durable second copy of the sealed file. Lead's yes or no by Mon 01-04.
+2. **Goal 1 is at risk, but close.** 2810's candidate 2 (12-31, $1.5900) is NO-GO (CXO 01MB6FT6RH): dated rows 23 of 25, met; but with no project told, the reader dropped the project's words on 3 rows, 18 of 18 calls (4-D and project rows). **Candidate 3 is built (32cbaaf954, about $1.79, cap $3.00) and in review; run planned Sat 01-02:** a code check, no project text in the prompt unless one is given, 81 rows with 7 sealed until HOST's GO. CXO keeps a durable second copy of the sealed file. Lead's yes or no by Mon 01-04.
 3. **Promoted 12-31 07:05:** beta serves 8873a09f56 (2906, 2905); Web's read of the Personality page is right, CXO judges. If xian starts anything on beta, mail Lead and Web at once.
 4. **xian today:** the OpenAI test with Web, after the morning call; the talk with PZ any time; the test key card; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
