@@ -132,7 +132,12 @@ def test_an_entry_without_a_router_description_renders_its_description():
     register_default_workflows()
     assert get_registered_workflows()["create_todo"].router_description is None
     lines = [line for line in _catalog_lines() if line.startswith("- create_todo: ")]
-    assert lines == ['- create_todo: Create-todo (e.g. "Add a todo to review the Q3 roadmap")']
+    # Issue 2797 (b): the example gained a second, day-first phrasing. The entry is
+    # still the label and the example, with no description of the arguments.
+    assert lines == [
+        '- create_todo: Create-todo (e.g. "Add a todo to review the Q3 roadmap / '
+        'Next week, add a to-do to renew the domain")'
+    ]
 
 
 def test_the_operation_carries_both_texts():

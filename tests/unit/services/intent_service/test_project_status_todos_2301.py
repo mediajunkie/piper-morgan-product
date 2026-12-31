@@ -323,7 +323,9 @@ class TestNoCatalogChange:
         )
         request = _SYSTEM_PROMPT + "\x00" + prompt
         assert hashlib.sha256(request.encode("utf-8")).hexdigest() == (
-            "0cbc4772d8cf2831a692c6239801a788034853fec897f9099aedb0c93b7a84ac"
+            # Issue 2797 (b), 2026-12-31: moved with the screened catalog change (the
+            # create_todo example gained a day-first phrasing; rule 7 tables on the issue).
+            "79a1c77e3a224b870f795f5b1adafde82785bb1d60be714e893be3cfe3a7f01d"
         )
 
     def test_get_project_status_is_registered_as_it_was(self):

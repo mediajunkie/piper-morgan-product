@@ -58,7 +58,12 @@ EXCEPTIONS: dict = {
     ): INTERNAL,
     ("services/intent/intent_service.py", "todo lookup failed at the #1190 confirm gate"): INTERNAL,
     ("services/intent_service/action_registry.py", "Add a new todo to the user's list"): ROUTER,
-    ("services/intent_service/action_registry.py", "Add a todo to review the Q3 roadmap"): ROUTER,
+    # Issue 2797 (b): the same catalog example, with its second, day-first phrasing
+    # (the key is the string's first 60 characters).
+    (
+        "services/intent_service/action_registry.py",
+        "Add a todo to review the Q3 roadmap / Next week, add a to-do",
+    ): ROUTER,
     (
         "services/intent_service/action_registry.py",
         "Delete an existing todo from the user's list",

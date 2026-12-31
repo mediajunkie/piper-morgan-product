@@ -379,7 +379,13 @@ ACTION_EXAMPLES: dict[tuple[str, str], str] = {
     ("QUERY", "list_reminders_query"): "What reminders do I have?",
     ("QUERY", "get_feature_info"): "Tell me more about the GitHub integration",
     ("EXECUTION", "complete_todo"): "Mark my first todo as done",
-    ("EXECUTION", "create_todo"): "Add a todo to review the Q3 roadmap",
+    # Issue 2797 (b) (Arch's lever, mail 01MB6NWA9214CSQDNHGM1E620M; CXO's bar in
+    # date-first-2797b-bar-cxo-2026-12-31.md): the second example is ADDITIVE and puts
+    # the day first. The only catalog example that started with a day was the
+    # reminder's, and a day-first to-do ask read as a reminder. Description unchanged.
+    ("EXECUTION", "create_todo"): (
+        "Add a todo to review the Q3 roadmap / Next week, add a to-do to renew the domain"
+    ),
     ("EXECUTION", "create_reminder"): "Remind me tomorrow at 9am to follow up with Sam",
     # The four below are mapper-path phrasings (probe-verified pre_classify → None):
     # this cohort is reached via LLM → ActionMapper, not the pre-classifier, so the
