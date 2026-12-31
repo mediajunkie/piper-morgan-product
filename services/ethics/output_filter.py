@@ -150,6 +150,13 @@ class Profile:
 #     digest quoted inside the reduce output is checked there.
 #   - ``document_reduce`` is deliberately NOT in this set and must not be added to make
 #     it faster: its output is shown, so it is USER_VISIBLE (unknown names fail closed).
+#
+# Issue 2934 (Arch's ruling, mail 01MB6E00MZX4TGDXBNGTQCEQYX): one more name,
+# ``project_namer``. Its output is a validated one-key JSON object, a project name or
+# null, that code parses. It is never shown as written: code uses it only when it equals
+# exactly one of the person's own stored project names, and what the person then reads
+# is the stored name through the to-do list's own render. Tier 2 could only turn the
+# object into a parse failure, which would cost the person the list they asked for.
 # A NEW task type joins STRUCTURED only by editing this list, the
 # registry and its pin (tests/ethics/test_output_filter.py, the STRUCTURED set).
 
@@ -173,6 +180,7 @@ _PROFILE_REGISTRY: Dict[str, str] = {
     "milestone_resolution": Profile.STRUCTURED,
     "document_mode": Profile.STRUCTURED,  # issue 2541: one-key JSON, code-bound
     "document_map": Profile.STRUCTURED,  # issue 2541: prose digests, never shown (see above)
+    "project_namer": Profile.STRUCTURED,  # issue 2934: one-key JSON, matched to a stored name
     # Mixed: depends on caller; default to user_visible (fail-closed).
     "general": Profile.MIXED,
 }

@@ -99,7 +99,14 @@ def test_the_four_light_tasks_have_the_fallback_and_nothing_else_does():
         for name in list(MODEL_CONFIGS) + ["a-name-nobody-listed-2548"]
         if fallback_model_for(LLMProvider.ANTHROPIC, name) is not None
     }
-    assert have == {"document_map", "document_mode", "milestone_resolution", "todo_selection"}
+    # Issue 2934: ``project_namer`` is on the light tier, so it has the fallback too.
+    assert have == {
+        "document_map",
+        "document_mode",
+        "milestone_resolution",
+        "project_namer",
+        "todo_selection",
+    }
     for provider in (LLMProvider.OPENAI, LLMProvider.GEMINI):
         for name in MODEL_CONFIGS:
             assert fallback_model_for(provider, name) is None
