@@ -99,6 +99,34 @@ Top files by fix commits in the last 30 days (fixes/all, lines):
 - No more "approve the patch" on a family that's in design without a note open. The patch waits, or ships labelled stop-gap.
 - 2580's remaining steps get a design question alongside each move: what decision in this code should live in one place? Extraction alone moves the mess.
 
+## 6. The old DDD standards: reuse, refresh or restate (xian's question via Exec 01MB9D6QCT)
+
+**Reuse as written: "Stop when patching".**
+- `docs/internal/architecture/architectural-guidelines.md`, "Architecture-First Approach", item 5: "**Stop when patching** - Multiple quick fixes signal architectural work needed." Last changed 06-11.
+- This is this study's lesson, word for word, written down six months ago. Nothing reads it at the moment it matters.
+- The wording doesn't need changing. It needs the section 3 rule to make it fire, and a pointer from the rule back to it.
+
+**Reuse as written: pattern-008 and ADR-029 (domain services mediate outside systems).**
+- `patterns/pattern-008-ddd-service-layer.md`: "Application Layer → Domain Service → Integration Layer → External System".
+- The two shrink-only ratchets (web and storage imports) hold it at the edges. It's sound, and it's enforced.
+
+**Restate (one missing half): the domain decides, the handler asks.**
+- Pattern-008's DDD covers only mediating outside systems. No standard on main says the other half: **a decision about a domain object** (which to-do, its due date, its project) **lives in one domain function, and handlers call it rather than decide.**
+- That half is what the to-do area lacks, and no ratchet could enforce what was never written.
+- I'd add it to pattern-008 as a second section rather than write a new pattern.
+- Its first instance is step 0's `decide_create_due`, and its enforcement is 2945's ratchet. One example, one check, no new document.
+
+**Refresh: `current/models/domain-models.md`.**
+- It lists `Todo` as "Item with lifecycle semantics" and names `handle_complete_todo_targets` as the first consumer of the resolve step. That's accurate, but it describes the decisions as living in a handler.
+- After step 0, it should name `services/todo/create_due.py` as where a create's date is decided, and say the row resolver is owed.
+
+**Refresh: `current/domain-services.md`.** It documents the MarkdownFormatter and similar services, and nothing for to-dos or reminders. It needs a to-do entry when step 0 lands, not before.
+
+**Summary for the joined study:**
+- DDD hasn't been lost from the record: half is written and enforced, and the "stop when patching" signal is written and not enforced.
+- The half that's missing (domain decisions in the domain) is one section in pattern-008, with step 0 as its worked example.
+- Nothing needs rediscovering. One thing needs restating, and one existing line needs a trigger.
+
 ## Verified how
 
 - Sizes: `git show <commit before date>:<file> | wc -l`.
