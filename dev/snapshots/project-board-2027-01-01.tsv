@@ -2706,3 +2706,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2942	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Learning page: the 'Recent (24h)' card counts newly learned patterns; label it 'New patterns (24h)'	UX,owner:lead		COMPLETED
 2944	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page: Success Rate and Avg Confidence may never show a value (no rate control, no counted outcomes)	UX,owner:lead		
 2945	OPEN	Production	PROD-CONVO - Conversation Reliability	To-do area: a shrink-only ratchet on where row and due-date decisions are made, until one resolver exists	owner:arch		
+2946	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Setup page is wider than a 375px screen: the step bar cuts off '5. Complete'	UX,owner:lead		

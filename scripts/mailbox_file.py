@@ -26,7 +26,9 @@ is refused. A NAME not in the inbox is refused. Nothing is sent unless every NAM
 --archive-pre-v4 (HOST ruling 01MB98HMD2, 2027-01-01): a one-time move of pre-v4 mail nobody can show was
 read. read/ is a claim of a read, so this goes to archive-pre-v4/ instead, which claims nothing. Every NAME
 must carry a filename date (the last YYYY-MM-DD in it) before 2026-11-24, the day after the v3 fallback
-ended; one name without one refuses the whole batch. RULING is the mail id that allowed it, and it goes in
+ended; one name without one refuses the whole batch. So does a name whose archive path would be longer than
+the filename lint's MAX_PATH_LENGTH (archive-pre-v4 is nine characters longer than inbox; 01-01, 23 moved
+paths crossed 180 and turned Code Quality red): read that one and file it to read/, which is shorter. RULING is the mail id that allowed it, and it goes in
 the commit message with the count and the words "archived, not read". Find and read the live asks first
 (the ruling's condition 2); this mode only moves.
 
@@ -48,6 +50,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import mailbox_root  # noqa: E402
+from mailbox_filename_lint import MAX_PATH_LENGTH  # noqa: E402
 
 GIT_ENV_DROP = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")
 MAX_ATTEMPTS = 6
@@ -145,6 +148,11 @@ def plan(
             )
         src = f"mailboxes/{role}/inbox/{name}"
         dst = f"mailboxes/{role}/{dest}/{name}"
+        if dest == ARCHIVE_DIR and len(dst) > MAX_PATH_LENGTH:
+            raise Refused(
+                f"'{dst}' would be {len(dst)} characters, over the filename lint's {MAX_PATH_LENGTH}; "
+                "read it and file it to read/ instead. Nothing was moved"
+            )
         blob = _exists(repo, f"{base}:{src}")
         if not blob:
             raise Refused(f"'{src}' is not on {REMOTE}/{BRANCH} (already filed, or misspelled)")

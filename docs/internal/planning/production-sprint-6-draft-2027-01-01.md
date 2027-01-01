@@ -14,7 +14,7 @@
 - https://github.com/mediajunkie/piper-morgan-product/issues/2773 (rows 2 and 3)
 - https://github.com/mediajunkie/piper-morgan-product/issues/2939
 
-**Step 0, before the parts (PPM `11:43`, on Arch 01MB9CBJ5Y; recommended to xian through Exec 01MB9CDJPG):** one to-do date decision. A domain module with one function that decides a create's due date. Every create path calls it, including the reader and the answer turn, and the reader's date rule moves there. A ratchet counts the modules that set a due date on create. Arch's design note comes first, then the breaking tests by a separate agent, then the build. Size (Lead 01MB9D3QKD, `11:58`, an estimate): one session end to end, or one and a half if the confirm path needs untangling. No paid run. One dispatch of a separate agent for the breaking tests, briefed with the note, the issue and the acceptance rows only. It adds to goal 1's three to four sessions. Lead built two goal 1 parts on `lead/2810-piece` this morning (unreviewed, switched off) after PPM's early-start ruling; the refusal moves into the module under Arch's note. Arch finds the to-do area patched, not designed (`docs/internal/architecture/current/todo-domain-designed-or-patched-arch-2027-01-01.md`). Whether goal 1 waits for step 0 is xian's sequencing call; PPM and Arch recommend yes.
+**Step 0, before the parts (PPM `11:43`, on Arch 01MB9CBJ5Y; recommended to xian through Exec 01MB9CDJPG):** one to-do date decision. A domain module with one function that decides a create's due date. Every create path calls it, including the reader and the answer turn, and the reader's date rule moves there. A ratchet counts the modules that set a due date on create. Arch's design note comes first, then the breaking tests by a separate agent, then the build. Size (Lead 01MB9D3QKD, `11:58`, an estimate): one session end to end, or one and a half if the confirm path needs untangling. No paid run. One dispatch of a separate agent for the breaking tests, briefed with the note, the issue and the acceptance rows only. It adds to goal 1's three to four sessions. Lead built two goal 1 parts on `lead/2810-piece` this morning (unreviewed, switched off) after PPM's early-start ruling; the refusal moves into the module under Arch's note. Arch finds the to-do area patched, not designed (`docs/internal/architecture/current/todo-domain-designed-or-patched-arch-2027-01-01.md`). **xian said yes (Exec 01MB9DS7KT, `12:07`):** "Yes, I agree with that decision re the four routes." Step 0 comes first and the hold on it is lifted. The order: a separate agent's breaking tests from Arch's note, committed and failing; then the build; then reviews, landing and a beta read. The rest of goal 1 stays held until step 0 lands.
 
 **Done means (acceptance, PPM):**
 1. **Nothing to beta half finished.** The reader and the answer turn serve together or not at all. The Launch part (2939's namer) joins them if its test passes. If it fails, the other two still go, Piper keeps today's honest line about the project, and PPM tells xian through Exec that part didn't make it. *(Reworded `10:56`, Exec 01MB99GR7N: as first written it contradicted row 5 and the card, which called Launch "built and tested separately, so it's promised only if its test passes".)*
@@ -74,6 +74,23 @@ Across the three weeks, 227 of 311 numbered commits (73%) went to work filed tha
 **What it says:** most of what closes each week is work found that same week. In the last week, 21 of 92 closes were planned work from before it. So far, the plan has been the smaller part of each week, not the larger one.
 
 **What this page will hold (PPM's proposal; the hold size and what comes off come with the order, Thu 01-07):** the goals are sized as if only about a quarter to a third of the team's capacity goes to them. The rest is held for found work and named as such, so a week of faults reads as the sprint working, not the plan slipping. Candidates beyond goal 1 are listed as "if room", with the order saying what drops first.
+
+## Sprint 7: refactors (xian's suggestion, not a ruling; Exec 01MB9DS7KT)
+
+xian: "I suggest we may want to plan for sprint 7 to be dedicated to other analogous refactors that may have accumulated in need." PPM brings what it would look like with the sprint 6 order on Thu 01-07, built from Arch's list: what's decided in too many places, the evidence and a rough size, ordered by what matters first to people using Piper. Known so far: reminders (in design under Arch's rule), the chat module (2580), and the to-do row resolver if it doesn't fit sprint 6's room.
+
+**Draft shape (PPM `12:10`, from Arch's list 01MB9DY8QT, `docs/internal/architecture/current/decided-in-too-many-places-list-arch-2027-01-01.md`; firmed with the order on 01-07):**
+
+| Order | Refactor | What people feel | Arch's size (estimate) |
+|---|---|---|---|
+| 1 | Which to-do: one row resolver (42 functions in 6 files) | "done" or "delete" hits the wrong to-do | 2 to 3 sessions |
+| 2 | Follow-up questions and confirms: one lifetime and release rule (35 files, 4 confirm modules) | rare, but the answer writes: the highest harm per fault (CXO 01MB9E4GRK: the questions' words and releases are worded in 35 places; Arch's note lists them and CXO writes one set with the rule) | 2 sessions after a note |
+| 3 | Reminder times: join step 0's module (3 writers; 21 reminder fixes in 14 days) | "on friday" read two ways (2929) | 1 session; rides in sprint 6 if step 0 leaves room |
+| 4 | Which project: one resolver (17 functions in 8 files); builds with 2915 | a to-do lands outside its project (2910, 2939) | 1 session |
+| 5 | 2615, one store for what Piper learns | nothing until V2 uses it | 1 session plus a migration; if room |
+| — | The chat path's remaining mass (2580) | broad | large; only if room |
+
+**PPM's read:** about 6 to 8 sessions (7 to 9 with 2615), which is most of a sprint's planned share once found work is held. So sprint 7 is mostly this, with the same found-work room as sprint 6 and no new feature goal. Each item runs the light cascade: Arch's note, breaking tests by a separate agent, then the build. Each item's note recounts before the build, because name patterns can over- or under-count. Learning counting needs item 1, so it follows item 1 and 2615, provisionally sprint 8. **This is xian's suggestion made concrete, not a ruling;** his yes on the sprint 7 shape goes through Exec.
 
 ## Process lines (not goals)
 

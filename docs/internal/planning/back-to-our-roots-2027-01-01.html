@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Back to our roots</title>
+<meta name="claude:search" content="A short study for a software project&rsquo;s owner. It explains how design habits such as domain-driven design and test-first work faded once agents worked unattended, what repeated patching cost, a plan to tie each habit to an automatic check, and the decisions needed. Also called a retrospective, process review or engineering practices report.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* Layout: one reading column, bottom line first, a glance table, then short scannable sections; tables scroll in their own box. Same system as the Ship 075 review. */
+:root{
+  --bg:#f6f7f9; --fg:#1d232b; --muted:#5b6673; --rule:#d9dee5; --accent:#2b5d8a; --warn:#9a5a00; --ok:#2f6b3f; --card:#ffffff;
+  --display:"Source Serif 4",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181d;--fg:#e4e8ee;--muted:#9aa5b2;--rule:#2c333c;--accent:#7fb1dc;--warn:#e0a54a;--ok:#7cc48e;--card:#1b2027;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181d;--fg:#e4e8ee;--muted:#9aa5b2;--rule:#2c333c;--accent:#7fb1dc;--warn:#e0a54a;--ok:#7cc48e;--card:#1b2027;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body)}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:28px 48px}
+h1{font:600 1.9rem/1.2 var(--display);margin:0 0 4px;text-wrap:balance}
+h2{font:600 1.25rem/1.3 var(--display);margin:32px 0 8px;padding-top:12px;border-top:1px solid var(--rule);text-wrap:balance}
+h3{font:600 1rem/1.3 var(--body);margin:18px 0 4px}
+.meta{color:var(--muted);font-size:.85rem;margin:0 0 20px}
+.bluf{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);padding:14px 16px;border-radius:4px}
+.bluf p{margin:.3em 0}
+ul{padding-left:1.2em;margin:.4em 0}
+li{margin:.3em 0}
+code{font:0.88em var(--mono)}
+.tag{font:600 .72rem var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:3px;border:1px solid currentColor;margin-right:4px;white-space:nowrap}
+.ok{color:var(--ok)} .warn{color:var(--warn)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid var(--rule);padding-top:10px}
+
+.bars{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1fr);gap:4px 12px;font-size:.88rem;font-variant-numeric:tabular-nums;align-items:center;margin:10px 0}
+.bars b{font-weight:600;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:6px}
+.bar i{display:block;height:12px;background:var(--accent);border-radius:2px;min-width:2px}
+.bar.c i{background:var(--warn)}
+.say{border-left:3px solid var(--rule);margin:8px 0;padding:2px 0 2px 12px}
+</style></head><body>
+<div class="wrap">
+<h1>Back to our roots: designing first, testing first</h1>
+<p class="meta">For xian. Joined by Exec from CIO&rsquo;s study of how we work and Arch&rsquo;s study of the code, with parts from Lead, PPM, CXO and HOST. Draft 1, Fri 01-01-2027. One measurement is still to come (see &ldquo;Real progress&rdquo;). Nothing described here has been switched on.</p>
+<div class="bluf">
+<p><b>We didn&rsquo;t lose the standards. We lost what called for them.</b> DDD, TDD and the audit cascade are still written down. They worked because you asked for them in the room. When agents began working on their own, nothing they read or run asked any more. Nobody decided to stop.</p>
+<p><b>The cost shows up as whack-a-mole.</b> About a third of last week&rsquo;s 76 faults were the same fault coming back somewhere else.</p>
+<p><b>The plan is small:</b> connect each principle to something that runs, notice within a day when one lapses, and replace old steps instead of adding more.</p>
+<p><b>Two decisions for you</b> are at the end. Neither has a date.</p>
+</div>
+
+<h2>1. How the habits faded</h2>
+<p>The share of all agents&rsquo; session logs that name each practice, by month. Naming isn&rsquo;t the same as doing, so real use was lower.</p>
+<div class="bars" role="table" aria-label="Share of session logs naming each practice, by month"><b>Month</b><b>Domain-driven design</b><b>Audit cascade</b><span>Oct 2025</span><span class="bar "><i style="width:67%"></i>84%</span><span class="bar">not counted</span><span>Nov 2025</span><span class="bar "><i style="width:54%"></i>68%</span><span class="bar">not counted</span><span>Jan 2026</span><span class="bar "><i style="width:39%"></i>49%</span><span class="bar c"><i style="width:27%"></i>34%</span><span>Feb</span><span class="bar "><i style="width:14%"></i>17%</span><span class="bar c"><i style="width:24%"></i>30%</span><span>Apr</span><span class="bar "><i style="width:5%"></i>6%</span><span class="bar c"><i style="width:16%"></i>20%</span><span>May</span><span class="bar "><i style="width:6%"></i>7%</span><span class="bar c"><i style="width:50%"></i>63%</span><span>Jun</span><span class="bar "><i style="width:6%"></i>8%</span><span class="bar c"><i style="width:12%"></i>15%</span><span>Jul</span><span class="bar "><i style="width:2%"></i>2%</span><span class="bar c"><i style="width:2%"></i>3%</span><span>Aug</span><span class="bar "><i style="width:1%"></i>1%</span><span class="bar c"><i style="width:2%"></i>2%</span><span>Oct</span><span class="bar "><i style="width:2%"></i>3%</span><span class="bar c"><i style="width:2%"></i>3%</span><span>Dec</span><span class="bar "><i style="width:0%"></i>0%</span><span class="bar c"><i style="width:0%"></i>0%</span></div>
+<p class="meta">CIO&rsquo;s counts. December 2025, March and September 2026 aren&rsquo;t in CIO&rsquo;s table; November 2026 isn&rsquo;t either.</p>
+<ul>
+<li><b>You were the trigger.</b> The cascade&rsquo;s own instructions say to run it &ldquo;when PM says &lsquo;audit cascade&rsquo;&rdquo;. Lead&rsquo;s last recorded full run was 08-01.</li>
+<li><b>The flywheel let go of TDD in two edits.</b> In April it became &ldquo;Test What Matters, Not What&rsquo;s Easy&rdquo;. In September the practices were rewritten for unattended work, and that one was left as it was, with no check.</li>
+<li><b>DDD was never in the flywheel.</b> It lived in the architecture documents, and its automatic checks only cover the edges of the system.</li>
+<li><b>Reviews felt like enough.</b> Lead: &ldquo;Three reviews and a served read on every change felt like rigor.&rdquo; But every review reads a change after it&rsquo;s built. None looked at the design first, and nobody tried to break it.</li>
+</ul>
+
+<h2>2. What patch on patch has cost us</h2>
+<ul>
+<li><b>The chat code grew from 8,946 lines in March to 22,531 in December.</b> It had 50 fixes in the two weeks before 11-01. An outside review named the problem on 12-08, and nothing of ours had.</li>
+<li><b>The to-do code is there now.</b> Its main file has gone from 1,893 lines in October to 5,935. By Arch&rsquo;s judgment, a real design would have prevented about 17 of this week&rsquo;s 30 to-do faults.</li>
+<li><b>Reminders are heading the same way:</b> 21 fixes in the last two weeks.</li>
+</ul>
+<p><b>What ended it each time:</b> the decision moved to one place, and the old way was locked so it couldn&rsquo;t grow back. That worked when you stopped the whack-a-mole with text patterns on 08-29. <b>What didn&rsquo;t end it:</b> making a file smaller. Moving code into smaller files makes it easier to redesign, but it doesn&rsquo;t change where a decision is made. Since December the chat file is less than half its old size, and many of its decisions are still made in many places.</p>
+<p>We had already written the lesson down, by June at the latest:</p>
+<p class="say">&ldquo;Stop when patching - Multiple quick fixes signal architectural work needed.&rdquo; (our architectural guidelines)</p>
+
+<h2>3. What we can reuse, and what needs saying again</h2>
+<div class="tbl"><table>
+<tr><th>Standard</th><th>What to do</th></tr>
+<tr><td>&ldquo;Stop when patching&rdquo;</td><td><b>Reuse.</b> It only needs something to trigger it.</td></tr>
+<tr><td>Domain services (pattern 008, ADR-029)</td><td><b>Reuse,</b> and add the missing half: the domain decides, and the chat code asks.</td></tr>
+<tr><td>TDD method (methodology 01)</td><td><b>Refresh.</b> The core is right; much of the rest is from 2025.</td></tr>
+<tr><td>The flywheel</td><td><b>Restate</b> two sentences, yours to approve (below).</td></tr>
+<tr><td>Audit cascade</td><td><b>Restate,</b> shorter, without the steps we no longer use.</td></tr>
+</table></div>
+
+<h2>4. Tying each principle to something that runs</h2>
+<div class="tbl"><table>
+<tr><th>Principle</th><th>What a script can check</th><th>What needs judgment</th></tr>
+<tr><td><b>Design first</b> (DDD)</td><td>How many places make the same decision. That number may only go down.</td><td>Arch&rsquo;s design note: does this belong in the domain?</td></tr>
+<tr><td><b>Test first</b> (TDD)</td><td>That the tests came before the code, and failed.</td><td>A separate agent writes them without seeing the builder&rsquo;s plan. We then break the code on purpose to see whether they catch it.</td></tr>
+<tr><td><b>Stop when patching</b></td><td>Fixes and faults for each area of the code: 8 fixes in two weeks, or more than 5 faults in a week.</td><td>Is this the same fault in a second place?</td></tr>
+<tr><td><b>Plan before building</b></td><td>That Arch&rsquo;s plan note exists.</td><td>Whether the plan is any good.</td></tr>
+</table></div>
+<ul>
+<li><b>Not for everything.</b> This applies to sprint goals, medium or large work, busy code, and any fault we&rsquo;re fixing again. A one-line fix keeps today&rsquo;s path.</li>
+<li><b>Lapses show the next morning,</b> as a count in CIO&rsquo;s first check of the day, with an owner.</li>
+<li><b>It replaces things.</b> One rule takes the place of three separate triggers, and the cascade loses two phases and its &ldquo;ask xian before skipping anything&rdquo; rule.</li>
+<li><b>Two habits still depend on memory:</b> checking for duplicate issues, and checking that the pieces fit together between milestones. CIO marked them that way on purpose.</li>
+</ul>
+
+<h2>5. Are we using what we adopted?</h2>
+<p>CIO counted. Of 18 methods marked &ldquo;Proven&rdquo;, 12 weren&rsquo;t named once in the last eight weeks of logs. At least two of those run by themselves, so silence doesn&rsquo;t always mean unused, and seven still need a look. But the one that holds both DDD and TDD is on that list, with nothing running it. CIO will repeat this count every month. Anything unused gets renewed, demoted or retired on purpose.</p>
+
+<h2>6. Real progress, or moving the mess?</h2>
+<p>Five measures, taken now and again on Fri 01-15.</p>
+<div class="tbl"><table>
+<tr><th>Measure</th><th>Now</th><th>Better</th></tr>
+<tr><td>New issues that point back to one we&rsquo;d closed</td><td>29% last week (an upper limit)</td><td>falls</td></tr>
+<tr><td>Last week&rsquo;s 76 faults</td><td>27 came back in another place (9 unsure), at least 6 caused by our own changes (3 unsure; counted only where the issue says so), 43 new (11 unsure)</td><td>the first two fall</td></tr>
+<tr><td>Places that decide the same thing, for to-dos</td><td>42 functions pick the row; 4 routes set the date; the largest function is 428 lines</td><td>the counts fall and can&rsquo;t rise; the largest doesn&rsquo;t grow</td></tr>
+<tr><td>Code changes spent on that week&rsquo;s own problems</td><td>73% over three weeks</td><td>falls as designs hold</td></tr>
+<tr><td>20 everyday sentences that must keep working</td><td><b>not measured yet;</b> Web runs them on beta after HOST&rsquo;s go-ahead, by Tue 01-05 if it can</td><td>never falls</td></tr>
+</table></div>
+<p>If the first two stay flat while the fourth stays high, we&rsquo;re patching, not fixing.</p>
+
+<h2>7. What comes next</h2>
+<ul>
+<li><b>Now, on your yes:</b> one place that decides a to-do&rsquo;s date. A separate agent writes the breaking tests before Lead builds. It&rsquo;s our first real try at working this way. In about six minutes, the separate agent&rsquo;s tests turned up six questions the design hadn&rsquo;t answered, including a contradiction between Arch&rsquo;s design and Arch&rsquo;s own ruling that morning. Arch settled all six within the hour, before any code was written. It shows the step finds problems early; it doesn&rsquo;t yet show that the result is better.</li>
+<li><b>Sprint 7, as you suggested:</b> refactors like it. Arch&rsquo;s order starts with what people feel most: which to-do you meant; the questions Piper asks and whose answer it takes; reminder times; and which project. That&rsquo;s about 6 to 8 sessions, so it would fill most of the sprint. PPM brings the plan on Thu 01-07.</li>
+<li><b>A refactor is done when</b> one place decides, a check keeps it that way, the everyday sentences still work, and the fixes in that area drop off.</li>
+</ul>
+
+<h2>Decisions for you</h2>
+<ol>
+<li><b>Two sentences back into the flywheel?</b> CIO and Arch propose these:
+<p class="say">&ldquo;Write the failing test before the code. For a change past the cascade line, someone other than the builder writes it.&rdquo;</p>
+<p class="say">&ldquo;A decision about a domain object is made in one domain function that handlers call. A family of files that keeps needing fixes gets a design note before another fix.&rdquo;</p>
+<p>I&rsquo;d say yes. The &ldquo;cascade line&rdquo; is the list under &ldquo;Not for everything&rdquo; above.</p></li>
+<li><b>May CIO switch on the new counts for a one-week trial?</b> They&rsquo;d report and warn, and block nothing. Arch and HOST review them first. After the week, you&rsquo;d hear whether they earned a place. I&rsquo;d say yes.</li>
+</ol>
+
+<footer>Verified how: I read CIO&rsquo;s and Arch&rsquo;s studies, Arch&rsquo;s list, and the answers from Lead, PPM, CXO and HOST in full. The percentages in section 1 are CIO&rsquo;s counts divided by CIO&rsquo;s log totals. I checked the &ldquo;Stop when patching&rdquo; line in the guidelines myself. The other figures are each author&rsquo;s, and I didn&rsquo;t re-run them. The thresholds and the 17 of 30 are Arch&rsquo;s judgment. A subagent sorted the 76 faults, and PPM checked five rows. Sources: <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/development/reports/roots-ddd-tdd-study-cio-2027-01-01.md">CIO&rsquo;s study</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/architecture/current/patch-on-patch-study-arch-2027-01-01.md">Arch&rsquo;s study</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/architecture/current/decided-in-too-many-places-list-arch-2027-01-01.md">Arch&rsquo;s refactor list</a>, <a href="https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/architecture/current/todo-domain-designed-or-patched-arch-2027-01-01.md">the to-do code</a>.</footer>
+</div>
+</body></html>

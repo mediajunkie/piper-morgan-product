@@ -21,7 +21,8 @@
 - **Fixes:** 139 fix commits from 08-01 to 12-08, and **50 in the two weeks before 11-01 alone**.
 - **Who named it:** an outside review, on 12-08. Nothing inside measured it.
 - **Cost so far:** a six-step extraction plan. 43 commits in `services/` or `tests/` name 2580, and steps 0, 1, 3, 4 and 5 are still open. The file is 10,695 lines today.
-- **Lesson:** the extraction moves code **unchanged** (bodies byte-identical, by design, so it's safe). So it shrinks the file but doesn't change where any decision is made. Part of `todo_handlers.py`'s growth since 12-01 is code moved out of the chat module. That's the literal case of "moving the mess around". Extraction is a precondition for redesign, not a redesign.
+- **Lesson:** the extraction moves code **unchanged** (bodies byte-identical, by design, so it's safe). So it shrinks the file but doesn't change where any decision is made. The moved handlers went to their own files under `services/intent_service/handlers/` (documents, calendar, GitHub lists, settings and others), and 2,918 lines of dead families were deleted outright. Extraction is a precondition for redesign, not a redesign.
+- *Corrected 2027-01-01: a first version said part of `todo_handlers.py`'s growth was code moved out of the chat module. That was my inference, never checked, and it's false: no 2580 commit touches `todo_handlers.py`. The to-do file grew on its own, from new fixes and features.*
 
 **The document family (2132, 10-23).**
 - **Signs:** xian, 10-23: "systematic, not whack-a-mole".
@@ -44,7 +45,7 @@
 - Each fix was reviewed: my trailer is on every code commit.
 - Reviews read one diff. Fix rate is a property of a family of files over weeks, and no step reads it.
 
-**What ended it each time:** one place for the decision, plus a shrink-only ratchet on the old way. When it was only shrinking a file (2580), the mess moved.
+**What ended it each time:** one place for the decision, plus a shrink-only ratchet on the old way. Shrinking a file (2580) makes the code easier to read and redesign, but on its own it changes no decision's place, so the faults keep coming wherever the decision still lives in many copies.
 
 ## 3. The one sign: stop patching, design first
 
