@@ -1,8 +1,8 @@
 # DRAFT: the guide's "Serving it to a team" section (issue 2533)
 
-**Status:** Docs draft 2026-12-05, revised after CXO 01M93KM3GH, HOST 01M93KV8QC and the Docker ruling (HOST 01M93KY6JY, Arch 01M93M12SK), for CXO's words and HOST's read. It does not go into `docs/installation/self-host-guide.md` until Lead's guard has landed and the run has passed, because the section describes a setting that does not exist yet. Every command is a placeholder or marked **(to confirm in the run)**. Facts are HOST's nine (`docs/internal/operations/self-host-team-section-custody-lines-2533-DRAFT-2026-12-05.md`), the mechanism is Arch's (01M93JZNWR), the refusal lines are CXO's (01M93JYQ13, with HOST's change to line 2: scheme and host only, never the userinfo or path).
+**Status:** 2027-01-01. Lead's guard is on main (24f68be668) and the run passed on 12-27, so the section is filled in from that run and sent to CXO (words) and HOST (custody read). It goes into `docs/installation/self-host-guide.md` after their reads. Facts are HOST's nine (`docs/internal/operations/self-host-team-section-custody-lines-2533-DRAFT-2026-12-05.md`).
 
-Placement: after "Check it works" and before "What your install offers", titled exactly `Serving it to a team`. One line goes into "Start here" step 3's neighbourhood only if CXO wants it: "To let other people use your copy, see Serving it to a team."
+Placement: after "Check it works" and before "What your install offers", titled exactly `Serving it to a team`.
 
 ---
 
@@ -19,23 +19,32 @@ Placement: after "Check it works" and before "What your install offers", titled 
 
 **What you set up**
 
-Piper stays on your computer, bound to your own machine. A front that you run serves it over HTTPS to the people you choose. The one option the team has tested is a private-network VPN that serves HTTPS from your own machine. The first to be tested is Tailscale Serve **(to be confirmed in the run, including the exact commands)**.
+Piper stays on your computer, answering only your own machine. A front that you run serves it over HTTPS to the people you choose. The one front the team has tested is Tailscale Serve, a private-network VPN that serves HTTPS from your own machine. We tested it once, on Ubuntu 24.04. Other systems and other fronts are untested.
 
-1. **Install the VPN and join it on your machine.** **(to confirm in the run)**
-2. **Serve Piper's port, 8001, over HTTPS to the private network only.** Use the private mode (Serve). Do not use the mode that opens your machine to the whole internet (Funnel). Nothing in Piper's sign-up is built for strangers. **(commands to confirm in the run)**
-3. **Put the HTTPS address in `.env`**, with obvious placeholders in any note you keep:
+Set Piper up and make your own account first. Your account is the owner.
+
+1. **Turn on HTTPS for your private network.** In the [Tailscale admin console](https://login.tailscale.com/admin/dns), make sure MagicDNS is on and enable HTTPS Certificates. Tailscale warns that machine names and your network's name go on a public certificate log. Pick names you are happy to have public.
+2. **Put your machine on the network.** [Install Tailscale](https://tailscale.com/download), then run `sudo tailscale up`.
+3. **Serve Piper over HTTPS to the private network only.**
    ```bash
-   PIPER_BASE_URL=https://YOUR-MACHINE-NAME.YOUR-NETWORK-NAME.example
+   sudo tailscale serve --bg 8001
+   tailscale serve status
+   ```
+   The second command prints your HTTPS address. Use Serve only. Do not use Funnel, which opens your machine to the whole internet. Nothing in Piper's sign-up is built for strangers. To stop serving, run `sudo tailscale serve reset`.
+4. **Tell Piper about the address.** Put these two lines in `.env`, with your own address, then restart Piper:
+   ```bash
+   PIPER_BASE_URL=https://YOUR-MACHINE.YOUR-NETWORK.example
    PIPER_HTTPS_FRONT=1
    ```
-   **(the real address form comes from the run)** Then start Piper. If something is missing, Piper refuses to start and prints one line that says what and what to do.
-4. **Sign in through the HTTPS address yourself too.** With the setting on, a plain `http://localhost` sign-in will not keep its cookie.
-5. **Invite each person with their own code.** Settings, Invites. A code is a bearer credential: whoever holds it can make an account. Send each code to its person alone, never in a group message. A code works once. A person without a code cannot make an account. The person opens the HTTPS address, makes an account with the code, then stores their own model key and GitHub token.
+   If something is missing, Piper refuses to start and prints one line that says what and what to do.
+5. **Sign in through the HTTPS address yourself too.** With the setting on, a plain `http://localhost` sign-in will not keep its cookie.
+6. **Invite each person with their own code.** Make one at Settings, Invites. A code is a bearer credential: whoever holds it can make an account. Send each code to its person alone, never in a group message. A code works once. A person without a code cannot make an account.
+7. **What each person does.** They join your private network, open the HTTPS address and choose Create your account. Tell them before they start that they need the code and their own model key. Setup asks for a key that works and will not continue without one.
 
 **Who can read the traffic (for the tested option)**
 
-- Encryption ends on your machine, and the certificate is issued to and kept on your machine. Only members of your private network can reach it. **(to confirm in the run)**
-- The VPN provider coordinates the network and can see who has joined and when. By our reading, to confirm in the run, it does not see what you and your people type.
+- Encryption ends on your machine, and the certificate is issued to and kept on your machine. Only members of your private network can reach it.
+- The VPN provider coordinates the network and can see who has joined and when. By our reading of how it works, which we have not tested, it does not see what you and your people type.
 - The machine's name and the network's name can appear in public certificate logs. Pick names you are happy to have public.
 
 **Taking someone off**
@@ -48,8 +57,8 @@ Piper prints one of three lines. Each says what it refused and what to do. This 
 
 ---
 
-## Notes for CXO and HOST
+## Notes for CXO and HOST (2027-01-01)
 
-- Words are mine for a first pass. CXO owns the final sentences and the three refusal lines. HOST reads the nine facts against this text.
-- Fact 8 says "not yet" for account removal, as HOST asked. Fact 4's provider claim stays marked until the run quotes it.
-- No real address, name, tailnet, certificate or code appears anywhere in this draft.
+Seen in the 12-27 run: owner made on loopback; Piper behind `tailscale serve` with the opt-in; second account made with an invite code; that account was not offered the owner's saved key and chat replied on its own key; no-code and made-up-code sign-up refused (400); each account saw only its own chat; both session cookies Secure; plain http to the machine's network address got no answer; Funnel off.
+
+Not seen in the run: a second human (xian made both accounts); a second use of a real code (single use rests on the code's tests); `tailscale up` on anything but the test VM; Tailscale on macOS or Windows as the serving machine; what the VPN provider can read; the three refusal lines as printed to a person (they have tests).
