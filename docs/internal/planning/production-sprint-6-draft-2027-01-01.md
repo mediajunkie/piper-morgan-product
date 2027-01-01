@@ -84,7 +84,7 @@ xian: "I suggest we may want to plan for sprint 7 to be dedicated to other analo
 | Order | Refactor | What people feel | Arch's size (estimate) |
 |---|---|---|---|
 | 1 | Which to-do: one row resolver (42 functions in 6 files) | "done" or "delete" hits the wrong to-do | 2 to 3 sessions |
-| 2 | Follow-up questions and confirms: one lifetime and release rule (35 files, 4 confirm modules) | rare, but the answer writes: the highest harm per fault | 2 sessions after a note |
+| 2 | Follow-up questions and confirms: one lifetime and release rule (35 files, 4 confirm modules) | rare, but the answer writes: the highest harm per fault (CXO 01MB9E4GRK: the questions' words and releases are worded in 35 places; Arch's note lists them and CXO writes one set with the rule) | 2 sessions after a note |
 | 3 | Reminder times: join step 0's module (3 writers; 21 reminder fixes in 14 days) | "on friday" read two ways (2929) | 1 session; rides in sprint 6 if step 0 leaves room |
 | 4 | Which project: one resolver (17 functions in 8 files); builds with 2915 | a to-do lands outside its project (2910, 2939) | 1 session |
 | 5 | 2615, one store for what Piper learns | nothing until V2 uses it | 1 session plus a migration; if room |
