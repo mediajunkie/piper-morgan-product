@@ -7,7 +7,7 @@ Rewritten 11:15 PST 2026-12-31. The session log is the record: dev/2026/12/31/20
 1. **2810 is STOPPED: xian withdrew the yes (Exec 01MB71BYCR6BPFD55PFWE6G840, 12-31).** Do nothing on it without a new word from xian through Exec. The unfinished provider gate is one LOCAL commit 319cf76083 on `lead/2810-gate-parked` (tree lead-2730; switch on in it; never merge; not on origin). `lead/2810` on origin stays at 9f8a64ae96.
 2. **Done 12-31:** the public page note for 2931 landed, 8e8d564092 (R-2026-12-31-a).
 4. **Done 12-31:** 2939's interim line is served and read (the issue stays open for the sprint 6 lever); 2938 and 2937 are CLOSED. Remember: the promotion gate reads the Tests run of the commit STAGING SERVES, and a test-only commit does not redeploy staging.
-5. **2797 (b) stage 2:** HOST's GO on the next working session; merge main into `lead/2797b-date-first-example` first and give HOST the new tip and diff stat.
+5. **2797 (b) stage 2 (branch re-merged with main 12-31 evening: tip dee459d986, tests `16025 passed`; HOST has it, 01MB7KEFW1QKY4S499G78XZW8D; re-merge again if main moves):** HOST's GO on the next working session; merge main into `lead/2797b-date-first-example` first and give HOST the new tip and diff stat.
 6. Later: 2938 (title under `description`), 2925 on HOST's "zero", 2904's script landing, 2929, 2924, five held branches. Say on Mon 2027-01-04 where goal 1 stands (PPM: met in part).
 
 ## State at this rewrite
