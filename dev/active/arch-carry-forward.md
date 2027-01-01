@@ -43,3 +43,7 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - 01-01 OWED key: date-first-routing-design (Filed 2027-01-01): propose after the main-vs-main noise count.
 - 01-01 OWED key: 2904-landing-check (Filed 2027-01-01): six files vs c7c55f95e3 (review 01MB9A32VB).
 - 01-01 OWED key: 2538-row3-landing-check (Filed 2027-01-01): five files vs ca32ba8a5b.
+- 01-01 OWED key: archive-baseline-landing (Filed 2027-01-01): baseline vs f007cc8bfa; Code Quality green.
+- 01-01 OWED key: 2944-words-landing-check (Filed 2027-01-01): three files vs 372bed21cf.
+- 01-01 OWED key: todo-date-module-design-note (Filed 2027-01-01): design note before Lead builds; trigger: xian sequencing call via Exec.
+- 01-01 OWED key: 2945-ratchet (Filed 2027-01-01): ratchet on row and date decision sites, by 2027-01-04.

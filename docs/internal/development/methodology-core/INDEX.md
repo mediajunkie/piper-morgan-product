@@ -151,6 +151,7 @@ last_updated: "2026-10-05"
 - [60-STEER-THE-CONSUMER-NOT-THE-ROUTERS-WORDS.md](methodology-60-STEER-THE-CONSUMER-NOT-THE-ROUTERS-WORDS.md) - Steer the Consumer, Not the Router's Words: when the router fills an argument wrong, measure main's naming first, then fix the code that consumes the argument; three description wordings aimed at one argument (1976, 2069, 2512) moved unrelated rows and were dropped at rule 7 (Emerging, 2026-12-04)
 - [61-READ-THE-CHECK-BEFORE-THE-ACT.md](methodology-61-READ-THE-CHECK-BEFORE-THE-ACT.md) - Read the Check Before the Act: an act or claim that depends on a check goes in the next tool call, after the check's output is read; five same-call slips in three seats on 12-23 (two held sends logged as sent), each guard had spoken (Emerging, CIO, 2026-12-23)
 - [62-A-GATE-NEEDS-A-CARRIED-ASK.md](methodology-62-A-GATE-NEEDS-A-CARRIED-ASK.md) - A Gate Needs a Carried Ask: a plan step that waits on someone's word needs one seat carrying the ask as a dated row; two instances (2608 fleet step 12-22, sprint 5 approval 12-24), each found by a third party (Emerging, CIO, 2026-12-24)
+- [63-A-PRACTICE-NEEDS-A-TRIGGER-THE-FIRE-READS.md](methodology-63-A-PRACTICE-NEEDS-A-TRIGGER-THE-FIRE-READS.md) - A Practice Needs a Trigger the Fire Reads: a practice triggered by a person (the audit cascade, test-first) lapses when work goes autonomous; name a trigger a fire reads, and the audit counts use (Emerging, 2027-01-01)
 
 ### Historical / absorbed files (intentionally not indexed as live methodology)
 
@@ -168,7 +169,7 @@ These nine files in this directory carry a HISTORICAL or ABSORBED banner from th
 
 ---
 
-**Last Updated**: December 24, 2026 (CIO: added methodology-62, from the 12-24 pattern read of seat logs.)
+**Last Updated**: January 1, 2027 (CIO: added methodology-63, from xian's rigor question, 01MB9C6WY2.)
 **Prior**: December 23, 2026 (CIO: added methodology-61, from the 12-23 pattern read of seat logs.)
 **Prior**: October 5, 2026 (Docs — added the Historical / absorbed section listing the 9 B3-dispositioned files that were absent from this index, per weekly-docs-audit #1938 finding, issue 1939.)
 **Prior**: September 25, 2026 (Arch — added methodology-55, filed same day.)
