@@ -163,3 +163,24 @@ Step 0 gave the decision one place, but `create_due.py` still calls back into th
 - **Done when:** `create_due.py` imports nothing from `todo_handlers.py`. Step 0's census ratchet gains a zero test for that import.
 - The differential script shows 0 differences. The light cascade applies.
 - **Size:** half a session. **When:** in the room after goal 1's reader and answer turn land, or inside item 1's build in sprint 7, whichever is first. Not before the reader's landing A, which touches the same lines.
+
+## Addendum 3: the answer turn (2773 rows 2 and 3) through the decision, plan ready ahead of Lead's ask (Arch, 2027-01-01)
+
+This is written before Lead asks, so goal 1's third step isn't waiting on me when the reader's landing A is done. The design is my 12-31 13:58 proposal (decisions.log; 01MB71PKPV). These are the points step 0 and Addendum 2 change.
+
+1. **The kept date is a `bound` record.** The turn that asks "what should I call it?" arms the question with the date the decision chose on that turn (its `CreateDue.due` and `this_year`, or none). The answer turn asks `decide_create_due` with that record as `bound`. `source = bound`: nothing is read again, no zone is fetched, the reader isn't called. This is the same road as 2797's consent question, so one rule covers both.
+2. **The title comes from one op-local call on the answer turn** (2934's namer pattern), checked by 2810's `checked()` against the answer's own words.
+   - This isn't the hybrid Addendum 2 forbids. That rule stops code assembling two readings of **the same words**.
+   - Here the person gave the date on one turn and the title on the next, in answer to Piper's question. The date was decided once, on its own turn, and the title is read once, on its own turn.
+   - If the title call misses, or `checked()` refuses, the question is disarmed and the turn routes as today. No to-do is written with a guessed title.
+3. **B-9 holds:** the question is open for the very next message only, for at most 30 minutes, and isn't persisted across a restart. A lapse writes nothing.
+4. **Switch and serving:** this step shares the reader's switch. Per Exec's condition (01MB9QMBKM), it goes on with the reader and the namer together, after CXO's bars, HOST's priced GO and Exec's answer.
+5. **Cascade as before:** this addendum is the plan. A separate agent writes tests from it. Then Lead builds, then reviews (me; HOST for the one model call, under the same six conditions and option 1; CXO for the question's words and the lapse line), then my breaks and the differential.
+6. **Pins I'll ask the test agent for:**
+   - the answer turn makes exactly one `bound` decision and calls no date reader;
+   - the stored date equals the one armed, even across midnight or a zone change;
+   - a second message, 31 minutes, or a restart writes nothing;
+   - a missed or refused title writes nothing and routes as today;
+   - the stored title carries none of the date's words (CXO's pin).
+
+**Open for Lead:** whether the asking turn's `CreateDue` is stored in the armed record whole, or only `due` and `this_year`. I'd store only those two, the shape 2797 already binds, so `bound` reads one format.
