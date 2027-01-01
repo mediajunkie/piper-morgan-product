@@ -19,7 +19,7 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 - **Mon 01-04:** read the first sweep run's deleted list against `git cherry` and send it to HOST (key sweep-monday-read). Also the harness run and claims count.
 - **Open:** Lead's 5 held branches (Lead tags or deletes them when their issues close).
 - 2611 CLOSED; 2917 is Exec's. Sprint 6 opens Fri 01-08 with task mails per goal (step 1l's first real run).
-- **Waiting on xian, via Exec:** small-model recommendation 3 (01MB1S3X89); Docs' four weekly-audit lines to CIO (on xian's card; asked: Exec 01MAZX8YF0, 12-28; corrected 01-01 from a wrong id, 01MB1GG28E, which is the audit itself). R19 is NOT on xian (Exec 01MB8T7ZRD, point 6).
+- **Waiting on xian, via Exec:** small-model recommendation 3 (01MB1S3X89). Not on xian: R19 (trial live, read 01-06) and the Docs-audit lines (xian answered 12-29 on 2767; they are standing row 11p; Exec 01MB8TREXC).
 - **Waiting on PPM:** the plan-row gate marker, and F28.
 - **R19 landing-check trial:** LIVE; read at Wed 01-06 START and mail Exec.
 - **Own practice (R22):** stage, commit and push each in its own call; read mail plainly. On a public page, write a check's rule as what it requires. **Land every squash with `scripts/push-main.sh --landed <branch>`.** Mail ids only from send output (slipped once today, caught before commit). zsh: `${var}:` before a colon.
