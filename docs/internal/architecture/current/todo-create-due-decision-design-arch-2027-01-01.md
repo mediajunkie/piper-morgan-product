@@ -134,3 +134,7 @@ Step 0 landed as `e938e832b9` (landing check CLEAN, issue 2945 comment 829303133
 5. **Landing A's scope:** the reader, its model-call plumbing, its wiring, and its tests. **The measuring script (775 lines) lands with B**, when it's next used. A's evidence is the differential with reader cases added (reader answers supplied by the test, no model), at 0 differences with the switch off, plus a second table with the switch forced on in the test only. That table shows the rules above: no hybrid row, and every row with a router date equal to today's.
 
 **Cascade:** this addendum is the plan. A separate agent writes the tests from it without seeing `lead/2810-piece`. Then the build, then reviews (Arch; HOST for the model call under HOST's conditions 01MB91T57N; CXO for any words), then my breaks and the differential.
+
+**Added the same hour:**
+- **Exec's condition (01MB9QMBKM):** landing B's switch goes on only when the answer turn (2773) has also met its bar (goal 1 row 1; "nothing goes to beta half finished").
+- **CXO's pin (01MB9QN2DX):** whenever a date is stored, the stored title carries none of that date's words. It's asserted in the test agent's tests.
