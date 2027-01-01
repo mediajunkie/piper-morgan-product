@@ -33,6 +33,7 @@ from services.intent_service.write_confirm_words import (
     resolve_write_ask,
 )
 from services.shared_types import IntentCategory
+from services.todo import create_due
 from tests.unit.services.intent_service.test_floor_category_write_2219 import (  # noqa: F401
     _USER,
     _service,
@@ -201,12 +202,14 @@ async def test_a_bound_date_survives_a_changed_message_and_changed_args(clock, s
 
 
 def test_the_yes_road_reads_no_clock_and_no_zone_for_a_bound_title():
-    """``_bound_due_date`` is a plain function of the bound record."""
-    source = inspect.getsource(TodoIntentHandlers._bound_due_date)
+    """The bound rule is a plain function of the bound record. Step 0 (issue 2945)
+    moved it into the one decision's module as ``_bound_due``; the assertions are the
+    same ones."""
+    source = inspect.getsource(create_due._bound_due)
     assert "read_due_date" not in source
     assert "get_user_timezone" not in source
     assert "_anchor_now" not in source
-    assert not inspect.iscoroutinefunction(TodoIntentHandlers._bound_due_date)
+    assert not inspect.iscoroutinefunction(create_due._bound_due)
 
 
 @pytest.mark.parametrize(
@@ -224,7 +227,7 @@ def test_the_yes_road_reads_no_clock_and_no_zone_for_a_bound_title():
     ],
 )
 def test_only_an_iso_date_value_counts_as_a_bound_date(bound, expected):
-    assert TodoIntentHandlers._bound_due_date(bound) == expected
+    assert create_due._bound_due(bound) == expected
 
 
 # --- a date that does not read: today's undated question -------------------------------
@@ -288,10 +291,13 @@ async def test_the_decline_words_are_todays_and_asking_stored_nothing(clock, sto
 
 
 def test_the_question_and_the_direct_create_share_one_reading():
+    # Step 0 (issue 2945) moved the shared reading into ``services/todo/create_due.py``.
+    # Both roads reach it through the handler's one gathering step.
     asker = inspect.getsource(write_confirm_words._dated_create_todo_ask)
-    direct = inspect.getsource(TodoIntentHandlers._router_due_date)
-    assert "_read_router_due_date" in asker
-    assert "_read_router_due_date" in direct
+    direct = inspect.getsource(TodoIntentHandlers.handle_create_todo)
+    assert "_decide_create_due(" in asker
+    assert "_decide_create_due(" in direct
+    assert "decide_create_due(" in inspect.getsource(TodoIntentHandlers._decide_create_due)
     # The asker holds no reading of its own.
     assert "read_due_date(" not in asker
     assert "_due_under_one_key" not in asker

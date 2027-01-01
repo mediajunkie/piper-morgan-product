@@ -26,6 +26,7 @@ import pytest
 from services.intent_service import temporal_utils as tu
 from services.intent_service import todo_handlers
 from services.intent_service.todo_handlers import TodoIntentHandlers
+from services.todo import create_due
 from tests.unit.services.intent_service.test_by_weekday_the_nth_2928 import (  # noqa: F401
     WEEKDAYS,
     clock,
@@ -155,7 +156,10 @@ def test_the_persons_zone_decides_which_day_today_is(monkeypatch):
 
 
 def test_the_handler_reads_the_routers_due_through_this_one_function():
-    source = inspect.getsource(todo_handlers)
+    # Step 0 (issue 2945) moved the reading into the one decision's module. The
+    # assertions are the same ones, on that module; the handler now reads nothing.
+    source = inspect.getsource(create_due)
+    assert "read_router_due_date(" not in inspect.getsource(todo_handlers)
     assert "read_router_due_date(phrase)" in source
     assert "read_router_due_date(phrase, user_timezone=user_tz)" in source
     # The store and the guard no longer call the general reader on the router's due.

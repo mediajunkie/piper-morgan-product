@@ -108,9 +108,14 @@ async def _ask(svc, intent=None):
 
 
 def _no_second_reading(handlers):
-    """After the ask, any reading of a date is a failure: the answer writes the bound value."""
-    handlers._read_router_due_date = AsyncMock(side_effect=AssertionError("date read again"))
-    handlers._router_due_date = AsyncMock(side_effect=AssertionError("date read again"))
+    """After the ask, any reading of a date is a failure: the answer writes the bound value.
+
+    Step 0 (issue 2945): the handler's one road to a reading is ``_decide_create_due``
+    (the two helpers this used to replace are gone, so replacing them checked nothing).
+    The answer turn takes the bound value from the record and never goes back to it."""
+    assert not hasattr(handlers, "_read_router_due_date")
+    assert not hasattr(handlers, "_router_due_date")
+    handlers._decide_create_due = AsyncMock(side_effect=AssertionError("date read again"))
 
 
 class TestTheNumberedPick:
