@@ -354,8 +354,98 @@ def router_title_words_lost(router_title: Optional[str], details: TodoDetails) -
     return sum(lost.values())
 
 
+# The log's name for the refusal below (counts only; never a word).
+REFUSED_ROUTER_DUE_WORDS = "router_due_words_lost"
+
+
+def router_due_words_lost(router_due: Optional[str], details: TodoDetails) -> int:
+    """How many words of the router's due phrase the reading would leave in neither a
+    stored title nor a stored date (Arch's ruling on the reader's breaking tests,
+    2027-01-01, R1; issue 2524's rule: when no date is stored from them, the person's
+    date words are not lost).
+
+    The reader's title keeps a word it holds. Its due words keep one only when they
+    read as a date, because words that do not read are stored nowhere. That reading is
+    this acceptance step's own, with no zone, and it decides no date: which date is
+    stored is ``services/todo/create_due.py``'s alone.
+
+    It is asked before the one decision, by words alone, so it cannot know whether the
+    router's own words read. A reading that differs from a router date that did read
+    is therefore refused here too; the stored result is the same (the router's), and
+    the decision counts it as refused."""
+    from services.intent_service.temporal_utils import read_due_date
+
+    kept = Counter(_words(details.title or ""))
+    if details.due and read_due_date(details.due) is not None:
+        kept += Counter(_words(details.due))
+    lost = Counter(_words(router_due or "")) - kept
+    return sum(lost.values())
+
+
+async def read_for_create(
+    intent_service: Any,
+    intent: Any,
+    message: str,
+    user_id: Any,
+    project_name: Optional[str] = None,
+) -> Optional[TodoDetails]:
+    """The ONE calling rule (Addendum 2 of the create-due design note, ruling 2, as
+    ruled on the breaking tests: one helper, two call sites: the create entry and the
+    consent question). At most one call a turn.
+
+    Returns ``None`` when the reader was NOT ASKED: the switch is off, the turn has no
+    router arguments, a question already bound the title or the project (a yes, or an
+    answer), the router gave several titles or none that passes today's guard, no
+    client is found, or the call failed in any way (a timeout, an error, another
+    provider, a reply out of shape). Today's path then runs unchanged.
+
+    Otherwise the reader was asked and answered, and the details come back. They are
+    usable only when the reading passed ``checked`` and both refusals; a refused
+    reading comes back empty, so the decision sees an answer with no due words."""
+    if not SERVED:
+        return None
+    from services.intent_service.write_confirm_words import bound_write_values
+
+    handlers = getattr(intent_service, "todo_handlers", None)
+    args = (getattr(intent, "context", None) or {}).get("inversion_args")
+    if handlers is None or not isinstance(args, dict):
+        return None
+    bound = bound_write_values(intent, "create_todo")
+    if bound.get("text") or bound.get("project_id"):
+        return None
+    if handlers._router_todo_items(intent, message):
+        return None
+    # Today's title with the due words left in (``consume_due=False`` asks for no due
+    # decision): every word of the router's that the person typed.
+    router_title = handlers._router_todo_text(intent, message, consume_due=False)
+    if not router_title:
+        return None
+    llm_service = getattr(getattr(intent_service, "intent_classifier", None), "_llm", None)
+    if llm_service is None:
+        return None
+    details = await read_todo_details(
+        message, llm_service=llm_service, user_id=user_id, project=project_name
+    )
+    if details.error_class is not None:
+        return None
+    if not details.usable:
+        return details
+    one_key = handlers._due_under_one_key(args, message)
+    due_lost = router_due_words_lost(handlers._router_due_phrase(one_key, message), details)
+    title_lost = 0 if details.project_given else router_title_words_lost(router_title, details)
+    if due_lost or title_lost:
+        logger.info(
+            "todo_detail_read_refused",
+            reason=REFUSED_ROUTER_DUE_WORDS if due_lost else REFUSED_ROUTER_TITLE_WORDS,
+            words_lost=due_lost or title_lost,
+        )
+        return TodoDetails(project_given=details.project_given, refused_pieces=1)
+    return details
+
+
 __all__ = (
     "READ_TIMEOUT_SECONDS",
+    "REFUSED_ROUTER_DUE_WORDS",
     "REFUSED_ROUTER_TITLE_WORDS",
     "NOT_CALLED_OTHER_PROVIDER",
     "SERVED",
@@ -367,6 +457,8 @@ __all__ = (
     "build_prompt",
     "checked",
     "parse_reply",
+    "read_for_create",
     "read_todo_details",
+    "router_due_words_lost",
     "router_title_words_lost",
 )

@@ -273,16 +273,39 @@ async def _dated_create_todo_ask(
     if handlers is None or todo_user is None:
         return None
     intent = request.intent
+    from services.intent_service import todo_detail_read as _detail
+
     try:
+        # Issue 2810: the consent question is the reader's second call site (the create
+        # entry is the first). This turn asks and stores nothing; the yes never calls
+        # it. None while the reader's switch is off.
+        reader = await _detail.read_for_create(
+            request.intent_service, intent, message, str(todo_user)
+        )
         # Asked before anything is bound, so this is the words' own decision.
-        decision = await handlers._decide_create_due(intent, message, todo_user, use_bound=False)
+        decision = await handlers._decide_create_due(
+            intent, message, todo_user, use_bound=False, reader=reader
+        )
     except (SQLAlchemyError, OSError):
         return None
     due, this_year = decision.due, decision.this_year
+    reader_stands = handlers._reader_stands(decision, reader)
+    if reader_stands and due is None:
+        # The reader's title with no date: today's undated question, with its title.
+        title = _text(reader.title)
+        bind_write_values(intent, "create_todo", text=title)
+        return WriteAsk(
+            words=ConfirmWords(
+                question=f'Add "{markdown_literal(title)}" to your to-dos? (yes/no)',
+                summary=f'add "{title}" to your to-dos',
+            )
+        )
     if due is None:
         return None
     title = _text(
-        (items[0] if items else "")
+        reader.title
+        if reader_stands
+        else (items[0] if items else "")
         or TodoIntentHandlers._router_todo_text(intent, message, decision=decision)
     )
     if not title:

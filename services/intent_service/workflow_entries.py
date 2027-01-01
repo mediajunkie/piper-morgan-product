@@ -806,6 +806,7 @@ async def run_create_todo_workflow(
     # #2297 (Arch 11-06 11:13 (A)): the router's `project` arg, resolved against
     # the person's own active projects by exact name. No arg: unchanged below.
     project = None
+    reader = None
     bound_project_id = _words.bound_write_values(intent, "create_todo").get("project_id")
     if bound_project_id:
         # A confirmed "Add "x" to <project>?": the id bound at ask time, re-checked
@@ -834,19 +835,39 @@ async def run_create_todo_workflow(
                     "project_lookup_failed": True,
                 },
             )
+        # Issue 2810 (Addendum 2 of the create-due design note, ruling 2): the to-do
+        # reader is called here, once, BEFORE the decision, and only on the create
+        # request itself (``read_for_create`` holds the calling rule). It is told the
+        # project only when this turn resolved exactly one. With the switch off it is
+        # not called and ``reader`` is None, so everything below runs as today.
+        from services.intent_service import todo_detail_read as _detail
+
+        _one = resolution.one if resolution is not None else None
+        reader = await _detail.read_for_create(
+            intent_service,
+            intent,
+            intent.original_message or (intent.context or {}).get("original_message", ""),
+            str(todo_user_id),
+            project_name=_one.name if _one is not None else None,
+        )
         if resolution is not None and resolution.one is None:
             # Not exactly one project: nothing is written, and the person is asked
             # (Arch 11-20). Which question depends on what is known.
             handlers = intent_service.todo_handlers
             original = intent.original_message or (intent.context or {}).get("original_message", "")
             # Step 0 (issue 2945): the due date is decided once, here, and handed on.
-            decision = await handlers._decide_create_due(intent, original, todo_user_id)
-            titles = handlers.resolve_create_titles(intent, original, decision)
+            decision = await handlers._decide_create_due(
+                intent, original, todo_user_id, reader=reader
+            )
+            if handlers._reader_stands(decision, reader):
+                titles = [reader.title]
+            else:
+                titles = handlers.resolve_create_titles(intent, original, decision)
             if not titles:
                 return IntentProcessingResult(
                     success=True,
                     message=await handlers.handle_create_todo(
-                        intent, session_id, user_id=todo_user_id, due=decision
+                        intent, session_id, user_id=todo_user_id, due=decision, reader=reader
                     ),
                     intent_data={"category": category, "action": intent.action},
                 )
@@ -906,7 +927,7 @@ async def run_create_todo_workflow(
             project = resolution.one
 
     message = await intent_service.todo_handlers.handle_create_todo(
-        intent, session_id, user_id=todo_user_id, project=project
+        intent, session_id, user_id=todo_user_id, project=project, reader=reader
     )
     # Issue #748: Don't return workflow_id for synchronous operations
     return IntentProcessingResult(

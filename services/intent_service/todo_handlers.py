@@ -3296,6 +3296,7 @@ class TodoIntentHandlers:
         user_id: UUID,
         project: Optional[Any] = None,
         due: Optional["CreateDue"] = None,
+        reader: Optional[Any] = None,
     ) -> str:
         """
         Handle: "add todo: Review PR #285"
@@ -3307,6 +3308,10 @@ class TodoIntentHandlers:
 
         ``due``: the turn's due decision when the caller has already made it (the
         create entry). Without one it is made here, once, before the title is built.
+
+        ``reader``: the to-do reader's answer for this turn (issue 2810), or None when
+        it was not asked. Its reading is taken whole or not at all
+        (``_reader_stands``).
         """
         # Note: original_message may be in intent.original_message OR intent.context["original_message"]
         # depending on how the Intent was created (Issue #744)
@@ -3319,8 +3324,11 @@ class TodoIntentHandlers:
         # Step 0 (issue 2945): the due date is decided ONCE, before the title, by
         # ``services/todo/create_due.py``. The title guard and the store go by it.
         if due is None:
-            due = await self._decide_create_due(intent, original_message, user_id)
-        titles = self.resolve_create_titles(intent, original_message, due)
+            due = await self._decide_create_due(intent, original_message, user_id, reader=reader)
+        if self._reader_stands(due, reader):
+            titles = [reader.title]
+        else:
+            titles = self.resolve_create_titles(intent, original_message, due)
         if len(titles) >= 2:
             return await self._create_todos_from_items(
                 titles, session_id, user_id, original_message, project=project
@@ -3421,8 +3429,23 @@ class TodoIntentHandlers:
             logger.warning("person_today_read_failed", error=type(e).__name__)
             return None
 
+    @staticmethod
+    def _reader_stands(due: "CreateDue", reader: Optional[Any]) -> bool:
+        """Issue 2810 (Addendum 2 of the create-due design note, ruling 1): the reader's
+        reading is taken WHOLE or not at all. It stands only when it is usable and the
+        router read no date; its title is then the title, and the date is the
+        decision's (the reader's, or none). When the router read a date the turn is
+        today's, title and date both, and the reading is only counted."""
+        return bool(reader is not None and reader.usable and due.source in ("reader", "none"))
+
     async def _decide_create_due(
-        self, intent: Intent, message: str, user_id: Any, *, use_bound: bool = True
+        self,
+        intent: Intent,
+        message: str,
+        user_id: Any,
+        *,
+        use_bound: bool = True,
+        reader: Optional[Any] = None,
     ) -> "CreateDue":
         """Step 0 (issue 2945): gather what this route knows and ask the ONE decision,
         ``services.todo.create_due.decide_create_due``. Nothing here reads a date.
@@ -3433,9 +3456,12 @@ class TodoIntentHandlers:
         change stores the date the person was shown. ``use_bound=False`` is for the
         consent question itself, which is asked before anything is bound.
 
-        The person's zone is fetched only when the router returned date words, and
-        is never a reading of them. The to-do reader (issue 2810) is not asked on
-        any route yet, so ``reader_asked`` is false."""
+        The person's zone is fetched only when the router or the reader returned
+        date words, and is never a reading of them.
+
+        ``reader`` is the to-do reader's answer (issue 2810), handed in by the one
+        place that called it, or None when it was not asked: then ``reader_asked`` is
+        false, as on every route while the reader's switch is off."""
         from services.intent_service.temporal_utils import _anchor_now
         from services.intent_service.write_confirm_words import bound_write_values
         from services.todo.create_due import CreateDueInputs, decide_create_due
@@ -3445,15 +3471,16 @@ class TodoIntentHandlers:
         bound = bound_write_values(intent, "create_todo") if use_bound else {}
         user_tz = None
         today = None
-        if not bound.get("text") and self._router_returned_due_words(args):
+        reader_due = reader.due if reader is not None and reader.usable else None
+        if not bound.get("text") and (self._router_returned_due_words(args) or reader_due):
             user_tz = await get_user_timezone(user_id)
             today = _anchor_now(user_tz).date()
         return decide_create_due(
             CreateDueInputs(
                 router_args=args,
                 bound=bound if bound.get("text") else None,
-                reader_due=None,
-                reader_asked=False,
+                reader_due=reader_due,
+                reader_asked=reader is not None,
                 message=message,
                 user_tz=user_tz,
                 person_today=today,
