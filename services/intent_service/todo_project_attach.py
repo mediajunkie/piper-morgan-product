@@ -359,14 +359,36 @@ def not_in_project_line(projects: List[Any], title: str) -> str:
     return NOT_IN_PROJECT_LINE.format(project=shown)
 
 
+#: The most the note's project read may take. The to-do is already saved when it runs.
+NOTE_READ_CEILING_S = 2.0
+
+
+async def _projects_for_note(user_id: str) -> List[Any]:
+    """The person's active projects, for the not-in-a-project note only. Its own name so
+    that this one read can be kept off a database in tests without touching the attach
+    path's read (``_active_projects``), which it calls."""
+    return await _active_projects(user_id)
+
+
 async def not_in_project_note(user_id: Any, title: str) -> str:
-    """``not_in_project_line`` for this person's active projects. A failed project read
-    gives "" (the to-do is already saved, and its own line stands)."""
+    """``not_in_project_line`` for this person's active projects, read AFTER the to-do
+    is saved (Arch's condition, mail 01MB77TMV86CMTW33WPXSPQRQA: the write of a plain
+    create is never touched by the project feature). A read that fails or takes longer
+    than ``NOTE_READ_CEILING_S`` gives "" and the create's own line stands."""
+    import asyncio
+
     from sqlalchemy.exc import SQLAlchemyError
 
+    if not (title or "").strip():
+        return ""
     try:
-        projects = await _active_projects(str(user_id))
-    except (SQLAlchemyError, OSError) as e:
+        projects = await asyncio.wait_for(
+            _projects_for_note(str(user_id)), timeout=NOTE_READ_CEILING_S
+        )
+    except (
+        SQLAlchemyError,
+        OSError,
+    ) as e:  # silent-ok: issue 2939, the to-do is saved and its own reply stands; the note is an extra sentence, so a failed or slow project read (a timeout is an OSError) says nothing to the person. Logged at WARNING with the error class and no name.
         logger.warning("not_in_project_note_read_failed", error_class=type(e).__name__)
         return ""
     return not_in_project_line(projects, title)
