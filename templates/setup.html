@@ -47,6 +47,16 @@
       .setup-step {
         display: none;
       }
+      .setup-step .setup-complete-notice {
+        border: 1px solid #e0a800;
+        background: #fff8e1;
+        color: #3d3000;
+        border-radius: 6px;
+        padding: 10px 12px;
+      }
+      .setup-step .setup-complete-notice[hidden] {
+        display: none;
+      }
       .setup-step.active {
         display: block;
       }
@@ -794,6 +804,9 @@
       <!-- Step 4: Projects (Issue #860) -->
       <div id="step-4" class="setup-step">
         <h2>Your Projects</h2>
+        <!-- Issue 2538, row 3: the server's line when setup finished without adding
+             the saved key. Filled by setup-complete-notice.js; empty and hidden otherwise. -->
+        <p id="setup-complete-notice" class="setup-complete-notice" role="status" hidden></p>
         <p>
           Tell Piper about the projects you're working on. You can optionally
           link a GitHub repository to each one.
@@ -893,6 +906,7 @@
     <script src="/static/js/form-validation.js?v={{ asset_v }}"></script>
     <script src="/static/js/api-wrapper.js?v={{ asset_v }}"></script>
     <script src="/static/js/safe-address.js?v={{ asset_v }}"></script>
+    <script src="/static/js/setup-complete-notice.js?v={{ asset_v }}"></script>
     <script src="/static/js/setup.js?v={{ asset_v }}"></script>
     <script>
       // Piper Intro Panel Logic (#547: FTUX-PIPER-INTRO)
