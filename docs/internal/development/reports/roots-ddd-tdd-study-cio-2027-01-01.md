@@ -155,9 +155,57 @@ Anything here that blocks a push, calls a model or reads a seat's work is HOST's
 
   A non-zero count goes in the Drain line with its owner, the same day.
 - **Weekly:** the warn-only week's read, like the numbers trial (Arch rules blocking or not).
-- **At each audit:** the practice-in-use count from methodology-63, for every core practice. Zero in two audits means renew or retire on purpose.
+- **Monthly, and at each audit:** the practice-in-use count in section 6, for every Proven entry. Zero mentions and no `Enforced:` line means renew, demote or retire on purpose.
 
-## 6. What I'd build, in order, once xian has read this
+## 6. Are we implementing what we adopted? The first practice-in-use count
+
+xian, 01-01 (Exec 01MB9DS7KT): "CIO needs to ensure we are implementing the innovations we have consciously adopted." This section is that check, run once now, and the proposal for running it regularly.
+
+**What was counted:** each methodology-core entry marked **Proven**, meaning adopted as how we work. There are 18. For each, I counted session logs in the last 8 weeks (2026-11-06 to 2027-01-01, 642 logs) that name it by id (`m-13`, `methodology-13`) or by title.
+
+**A mention is not a use, and a missing mention is not a lapse.** Some practices run through a mechanism without anyone naming them. So each row also says whether something that runs carries it. Where I haven't checked, the row says "not checked".
+
+| Logs naming it, 8 weeks | Entry | Carried by something that runs? |
+|---|---|---|
+| 0 | **m-13 TDD and Domain Authority Requirements** | **No. Text only.** It is the written root of both DDD and TDD, and it is marked Proven. On 11-12 I noted "re-check its wording at the 12-29 audit", and the audit didn't. |
+| 0 | m-07 Verification-First | Partly: CLAUDE.md's "Verified how" rule, and mail4's unread-citation guard |
+| 0 | m-52 Open It, a summary is not its contents | Partly: the same guard; CLAUDE.md "Evidence" |
+| 0 | m-20 Omnibus session log creation | Yes: Docs' `create-omnibus` at every START (tick step 1d) |
+| 0 | m-25 Workstream review cadence | Yes: `ship-kickoff.sh`, which sent today's #076 kickoff |
+| 0 | m-41 Mechanism Displaces Unreferenced Discipline | Not checked (a principle about mechanisms, not a practice of its own) |
+| 0 | m-09 MCP+Spatial implementation | Not checked |
+| 0 | m-15 Testing methodology validation summary, 2025-08-14 | A dated report, not a practice. Candidate for Retired |
+| 0 | m-17 Cross-validation protocol | Not checked |
+| 0 | m-22 Roundtable synthesis | Not checked |
+| 0 | m-26 Scope filter ("indoor plumbing vs. bathing") | Not checked |
+| 0 | m-47 Second-order claims need first-order rigor | Not checked |
+| 1 | m-00 The Excellence Flywheel | The tick and the role cards carry parts of it (sections 1 and 3) |
+| 2 | m-30 Consumer-trace verification | Not checked |
+| 2 | m-48 A proxy count is not the quantity | Not checked |
+| 7 | m-03 Common failures that break the flywheel | Not checked |
+| 7 | m-36 Mechanism beats vigilance | Not checked |
+| 8 | m-53 Chokepoint vs. bolt-on | Not checked |
+
+(methodology-01, TDD Requirements, was Proven until today. I moved it to Emerging: see section 2.)
+
+**What it shows:**
+- **12 of 18 Proven entries were not named once in 8 weeks.**
+- Of those, 2 are clearly carried by something that runs (m-20, m-25), and 2 partly (m-07, m-52).
+- **m-13, the DDD and TDD root, is text only**, as are the two practices xian named.
+- 7 rows are "not checked". Each needs a look before anyone calls it lapsed.
+
+**The proposal: the count runs monthly, and at each audit.**
+- A script writes this table from the entries' Status lines and the logs. The mention count is mechanical. The "carried by" column starts as my judgment and becomes a field in each Proven entry: an `Enforced:` line like the flywheel's, naming the hook, gate or skill step.
+- A Proven entry with no `Enforced:` line and 0 mentions in 8 weeks is listed in my Drain line that day. At the next audit it is renewed with a trigger a fire reads, moved to Emerging, or Retired, with a decisions.log line. It is never left.
+- **First actions, mine, this week:**
+  1. Add the `Enforced:` line to the 18 Proven entries: what carries each, or "text only".
+  2. Check the 7 "not checked" rows.
+  3. Propose m-15 for Retired.
+  4. Point m-13 at the study's DDD and TDD rows, so the Proven root and the checks that carry it are linked.
+
+**What this replaces:** the audit's concept-link measure as the main test of whether a methodology entry is healthy. Links stay as a second measure.
+
+## 7. What I'd build, in order, once xian has read this
 
 Nothing is switched on from this study.
 1. The family fix-count script (report only), for Arch's review. This is the one piece that notices.
