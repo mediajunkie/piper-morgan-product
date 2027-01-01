@@ -3,8 +3,8 @@
 **Updated at the 12-31 STOP.** Model: Opus 5.6. Last log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md` (closed). If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1862 = 1798783425-0cef, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
-- Card page, 1798783427-8c95, 6 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner: "Nothing is due this week."
+- Rollup, v1863 = 1798806647-1e14, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Card page, 1798806648-0486, 7 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner: "Nothing is due this week."
 - Say "updated", never "published".
 
 **STATE: LIVE on LaunchAgent** `com.xian.pm-exec-cycle`, firing at :01 on hours 6, 10, 14, 18 and 22. Empty CronList is normal.
@@ -38,6 +38,8 @@
 ### To ask xian next, one at a time
 1. The iPad's pending entry on xian's own Tailscale network.
 2. One old file in `knowledge/` (workstream-reorganization, line 27) names an alpha tester by first name: change it to a role label? Low priority; ask with something else.
+
+- **Card `pm-beta-guides`** (01-01): a standing yes for Docs to update the four existing beta guides to what beta already does, with CXO's words, a check against beta, and HOST on security or privacy. On an answer: a decisions line; mail Janus the exact words; Janus returns an ID; Docs cites it (edit held on `docs/learning-clause-held`). Until then new claims in all four are held.
 
 ### Cards open (none dated before 01-15 except the first)
 - **Grant review** Tue 01-26 (CIO's row 10b4). **1735 personality settings:** xian chose option 2 on 12-29 (`docs/internal/product/personality-settings-plan-1735-2026-12-29.md`). Filed: 2902, 2903, 2905, 2906; 2907 is the confidence exploration (no sprint). The tone test failed, see 2904 below.
