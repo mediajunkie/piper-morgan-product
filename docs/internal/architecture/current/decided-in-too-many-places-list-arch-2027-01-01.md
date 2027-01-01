@@ -12,6 +12,7 @@
 | 3 | **Follow-up questions and confirms** | How long a question Piper asked stays open, whose answer it takes, and when it's released: 35 files set one up, 4 confirm modules (3,339 lines) | B-9 today was one more lifetime rule; 2853 and 2856 each fixed one rule across every kind; confirm family 26 fixes in 60 days | A "yes" or an answer lands on the wrong question, or a stale one writes | 2 sessions, after a design note. One carrier type with one lifetime rule; each question says only what it asks |
 | 4 | **Which project** | Which project a name means: 17 resolver functions across 8 files | 9 fixes in 60 days; 2910, 2939 (to-dos missing their project); 2913 and 2915 owed | A to-do saved outside the project named | 1 session, built with 2915 (rename and move) |
 | 5 | **The chat path's remaining mass** | `canonical_handlers.py` (7,195 lines) and `conversational_floor.py` (3,002): 31 fixes in 60 days between them. Plus 2580's open steps 1, 3, 4 and 5 | 2580 plan; the study's section 1 | Indirect: it's where replies that aren't a to-do or reminder go wrong | Large: 3 or more sessions. Each extraction step asks "what decision here belongs in one place", or it only moves the mess |
+| 7 | **What Piper learns about a person** (2615; PPM 01MB9DWNKW) | Where learned facts live: one `learned` section per person in place of several stores (my 12-10 ruling, section 4) | 2615's acceptance; Epic V2 waits on it | Nothing at first. It's the ground the Learning page's real counting and V2's proposals stand on | 1 session plus a migration (Arch reads it; xian's word). After items 1 and 3, because counting needs item 1 |
 | 6 | **GitHub replies** | — | 8 fixes in 60 days on `handlers/github_*`; under the section 3 rule | Watch only | None owed; look at it during 2580's step 1 |
 
 **Across every row: reply wording.** The same sentence is said differently in different handlers (CXO's list, due Mon 01-04). Each row's build takes its lines from one place. That isn't a separate row.
@@ -20,7 +21,7 @@
 
 - **Items 0 to 2 together are the daily core:** to-dos and reminders, what people say most (CXO's everyday set is 10 of 20 in these two).
 - **Item 3 is the quiet one:** a wrong answer binding is rare, but it writes, so it's the highest harm per fault.
-- **My order for sprint 7, if xian's suggestion is taken:** 1, then 3, then 2 (unless 2 rode in sprint 6 with item 0), then 4. Item 5 only if room is left.
+- **My order for sprint 7, if xian's suggestion is taken:** 1, then 3, then 2 (unless 2 rode in sprint 6 with item 0), then 4, then 7 (2615) if there's room. 7 is the only one with a migration, so it goes where xian's snapshot step fits the week. Item 5 only if room is left.
   - That's roughly 6 to 8 sessions for 1 to 4. It doesn't fit beside much else.
   - So the sprint is mostly refactor, which is what xian suggested.
 - **What this means for Learning counting:** it needs the row resolver to know which turn's pattern a correction is about. Item 1 helps it, so counting fits after item 1, not before.
