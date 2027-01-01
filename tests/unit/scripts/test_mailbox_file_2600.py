@@ -172,3 +172,67 @@ def test_unknown_role_refused(mail):
 def test_usage(mail):
     assert run(mail).returncode == 2
     assert run(mail, "cio").returncode == 2
+
+
+# --archive-pre-v4 (HOST ruling 01MB98HMD2, 2027-01-01): archived, not read; a date cut in the tool.
+
+OLD = "memo-x-to-cio-old-ask-2026-10-14.md"
+OLD2 = "reply-y-to-cio-2026-11-23.md"
+NEW = "memo-z-to-cio-fresh-2026-11-24.md"
+RULING = "01MB98HMD2RWQHYDNFWV9Y7QCD"
+
+
+@pytest.fixture
+def oldmail(mail):
+    seed = mail["tmp"] / "seed"
+    _g("pull", "-q", "origin", "main", cwd=seed)
+    inbox = seed / "mailboxes" / "cio" / "inbox"
+    for n in (OLD, OLD2, NEW):
+        (inbox / n).write_text(f"{n}\n")
+    _g("add", "mailboxes", cwd=seed)
+    _g("commit", "-qm", "old mail", cwd=seed)
+    _g("push", "-q", "origin", "HEAD:main", cwd=seed)
+    return mail
+
+
+def test_archive_moves_to_archive_not_read(oldmail):
+    r = run(oldmail, "cio", "--archive-pre-v4", RULING, OLD, OLD2)
+    assert r.returncode == 0, r.stderr
+    assert "archived 2, not read" in r.stdout
+    for n in (OLD, OLD2):
+        assert on_origin(oldmail, f"mailboxes/cio/archive-pre-v4/{n}")
+        assert not on_origin(oldmail, f"mailboxes/cio/inbox/{n}")
+        assert not on_origin(oldmail, f"mailboxes/cio/read/{n}")
+    msg = _g("--git-dir", str(oldmail["origin"]), "log", "-1", "--format=%B", "main")
+    assert "2 pre-v4 files archived, not read" in msg and RULING in msg
+
+
+def test_archive_refuses_whole_batch_on_a_name_on_or_after_the_cut(oldmail):
+    before = tip(oldmail)
+    r = run(oldmail, "cio", "--archive-pre-v4", RULING, OLD, NEW)
+    assert r.returncode == 1
+    assert NEW in r.stderr
+    assert tip(oldmail) == before
+    assert on_origin(oldmail, f"mailboxes/cio/inbox/{OLD}")
+
+
+def test_archive_refuses_a_name_without_a_date(oldmail):
+    before = tip(oldmail)
+    r = run(oldmail, "cio", "--archive-pre-v4", RULING, "a.md")
+    assert r.returncode == 1
+    assert tip(oldmail) == before
+
+
+def test_archive_needs_a_ruling_id(oldmail):
+    before = tip(oldmail)
+    for args in (("--archive-pre-v4", OLD), ("--archive-pre-v4", "yes-please", OLD)):
+        r = run(oldmail, "cio", *args)
+        assert r.returncode == 2
+    assert tip(oldmail) == before
+
+
+def test_plain_filing_still_goes_to_read(oldmail):
+    r = run(oldmail, "cio", NEW)
+    assert r.returncode == 0, r.stderr
+    assert on_origin(oldmail, f"mailboxes/cio/read/{NEW}")
+    assert not on_origin(oldmail, f"mailboxes/cio/archive-pre-v4/{NEW}")
