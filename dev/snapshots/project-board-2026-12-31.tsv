@@ -2700,5 +2700,6 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2934	CLOSED	Production	PROD-CONVO - Conversation Reliability	2426's sentence no longer gets its project from the consult in whole turns (6 of 6 on 12-17, 0 of 6 on 12-31)	bug,owner:lead		COMPLETED
 2936	CLOSED	Production	PROD-CONVO - Conversation Reliability	A due-reminder line follows a single project's to-do list (2233's line, after 2934's read)	UX,owner:lead		COMPLETED
 2937	CLOSED	Production	PROD-CONVO - Conversation Reliability	A bare weekday or day number the router puts in a to-do's due slot is not read (router drops 'by'/'on'): 'friday, add a to-do…' stores no date	owner:lead		COMPLETED
-2938	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do's task returned by the router under 'description' is not read as its title, so the person is asked for it again	owner:lead		
+2938	CLOSED	Production	PROD-CONVO - Conversation Reliability	A to-do's task returned by the router under 'description' is not read as its title, so the person is asked for it again	owner:lead		COMPLETED
 2939	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do addressed to a project by name is saved outside it with the name in its title ('add a to-do to Launch to order the banner', beta 12-31)	owner:lead		
+2940	OPEN	Ongoing	PROD-INFRA - Infra & Security Hardening	Secret Scan that could not install reads as a failure on the status line; show it as not run (still closed)	sapient-trust		
