@@ -1,6 +1,6 @@
 # Production sprint 6 (Fri 01-08 to Thu 01-21): draft
 
-**Status: DRAFT, started by PPM 01-01 `10:45`.** One goal is set by xian's word (below). The order of everything else comes to Exec by Thu 01-07 (key: sprint6-order); until then, the "Candidates" list below is unordered apart from what it says. Nothing on this page sets a board Sprint field; that waits for xian's confirmation, as in sprints 2 to 5.
+**Status: DRAFT, started by PPM 01-01 `10:45`; ordered `15:54`.** One goal is set by xian's word (below). The order of everything else is in "The order" below, sent to Exec for xian. Nothing on this page sets a board Sprint field; that waits for xian's confirmation, as in sprints 2 to 5.
 **Dates:** xian's 11-26 rule: rigid two weeks, Friday to Thursday, not moved for holidays or slips.
 **Rules carried from sprint 5:** the close doesn't move. No more than one named item behind any single unanswered decision (xian, 11-06). Goals are what the team can commit to. At most one L and two Ms of new build for Lead, beside the cohort's defects. A new tester fault goes ahead of everything, the same day.
 **Sources:** the sprint 5 page's "To sprint 6 now" section (`production-sprint-5-draft-2026-12-07.md`), where each candidate's size and rulings are recorded; Exec 01MB98ZX6Z (xian's yes, R-2027-01-01-e).
@@ -41,7 +41,29 @@ Nothing in xian's words sets a start date, and starting work isn't a date change
 - A new tester fault still goes first, the same day.
 - No paid run without the bar, PLANNED and GO above. Nothing in this page approves spend.
 
-## Candidates (ordered by Thu 01-07; sizes on the sprint 5 page)
+## The order (PPM `15:54`, six days early: both inputs arrived today)
+
+Inputs: CXO's mobile outline (01MB9SJX2G), Lead's 1.0 slice size (01MB9TE313: about 6 to 7 sessions, range 5 to 9), Arch's template structure (01MB9T963X) and Exec's read of the outline (01MB9T4QFF). Sizes are Lead's estimates. **The planned share I'm fitting to:** about 7 to 8 Lead sessions a sprint, the rest held for found work (the room section below). That's PPM's working figure, taken from the 73% found-work share; Lead is asked to confirm or correct it.
+
+**Sprint 6, in order:**
+
+| # | Item | Size (Lead) | Why here |
+|---|---|---|---|
+| 1 | **Goal 1**: the reader (landing A, then B), the answer turn, 2939's namer; two measured runs | 3 to 4 sessions (step 0 done) | xian's yes |
+| 2 | **2797, date-first to-dos**: built after goal 1; serving needs xian's own word | 1 session, one run under $1 | finishes the same family; Arch's design and CXO's bar are written |
+| 3 | **2161, the planned-update banner**: its three landings only | about 3 units | xian's aim for sprint 6; the one item outside to-dos |
+| 4 | **Mobile 1.0, design stage only**: CXO's proposal (Fri 01-08), drawings of the three screens at phone and tablet widths for xian to react to (Exec's step), Lead's half-session reading of chat's page script, Arch's and HOST's read of Web's render job | 0.5 Lead session; CXO and Web | the build can't start before xian has seen the drawings |
+| if room | Reminder times join step 0's module (sprint 7 item 3) | 1 session | same module, fresh in hand |
+| if room | 2913's page and code-written lists (no paid run) | part of 9 to 10 units | visible, no run |
+| if room | 2948: the project consent question shows and binds the date it will store (found 01-01 building goal 1) | not sized | same road as 2797's question |
+
+**What drops, and where it goes:**
+- **2910 and 2947** go to sprint 7 item 4 ("which project"), not patched. **2911** (to-dos landing on GitHub handlers) goes to sprint 7 beside item 1, or sprint 6 if room. **2913's model-written lists** and the shared priced run follow 2911 and 2910.
+- **D3a, D3b, V3's build, 1701, 2532 and 2158** stay on the plan, not in sprint 6.
+
+**Mobile's build: sprint 8, after the refactors.** Sprint 7's refactors (about 6 to 8 sessions) fill sprint 7's planned share, and the mobile build (6 to 7) doesn't fit beside them. Doing the refactors first means fewer of the faults that take three quarters of each week. Also, the mobile drawings need time for xian to react before any build. **This is the one choice for xian:** mobile's build in sprint 8 as above, or ahead of refactor items 2 to 5 in sprint 7. PPM recommends sprint 8. Dates are xian's; this is an order, not a date.
+
+## Candidates (as carried before the order; sizes on the sprint 5 page)
 
 Inputs still owed for the order: CXO's mobile outline (Mon 01-04) and Lead's 1.0 slice size for mobile. What's already fixed:
 - **Date-first to-dos (2797), directly after goal 1** (build only; serving waits on xian's word). About one session and one run under $1 (Lead 01MB91FT46).
@@ -92,7 +114,7 @@ xian: "I suggest we may want to plan for sprint 7 to be dedicated to other analo
 | 5 | 2615, one store for what Piper learns | nothing until V2 uses it | 1 session plus a migration; if room |
 | — | The chat path's remaining mass (2580) | broad | large; only if room |
 
-**PPM's read:** about 6 to 8 sessions (7 to 9 with 2615), which is most of a sprint's planned share once found work is held. So sprint 7 is mostly this, with the same found-work room as sprint 6 and no new feature goal. Each item runs the light cascade: Arch's note, breaking tests by a separate agent, then the build. Each item's note recounts before the build, because name patterns can over- or under-count. Learning counting needs item 1, so it follows item 1 and 2615, provisionally sprint 8. **This is xian's suggestion made concrete, not a ruling;** his yes on the sprint 7 shape goes through Exec.
+**Firmed `15:54`:** items 1 to 4, with 2911 beside item 1 and 2615 if room. Sprint 8 is mobile's build. Learning counting goes beside it only if room, else sprint 9. **PPM's read:** about 6 to 8 sessions (7 to 9 with 2615), which is most of a sprint's planned share once found work is held. So sprint 7 is mostly this, with the same found-work room as sprint 6 and no new feature goal. Each item runs the light cascade: Arch's note, breaking tests by a separate agent, then the build. Each item's note recounts before the build, because name patterns can over- or under-count. Learning counting needs item 1, so it follows item 1 and 2615, provisionally sprint 8. **This is xian's suggestion made concrete, not a ruling;** his yes on the sprint 7 shape goes through Exec.
 
 ## Process lines (not goals)
 
