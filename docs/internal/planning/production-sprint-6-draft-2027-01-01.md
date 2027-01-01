@@ -14,7 +14,7 @@
 - https://github.com/mediajunkie/piper-morgan-product/issues/2773 (rows 2 and 3)
 - https://github.com/mediajunkie/piper-morgan-product/issues/2939
 
-**Step 0, before the parts (PPM `11:43`, on Arch 01MB9CBJ5Y; recommended to xian through Exec 01MB9CDJPG):** one to-do date decision. A domain module with one function that decides a create's due date. Every create path calls it, including the reader and the answer turn, and the reader's date rule moves there. A ratchet counts the modules that set a due date on create. Arch's design note comes first, then the breaking tests by a separate agent, then the build. Size: Lead's, not yet given (Arch's unmeasured guess: one session). Arch finds the to-do area patched, not designed (`docs/internal/architecture/current/todo-domain-designed-or-patched-arch-2027-01-01.md`). Whether goal 1 waits for step 0 is xian's sequencing call; PPM and Arch recommend yes.
+**Step 0, before the parts (PPM `11:43`, on Arch 01MB9CBJ5Y; recommended to xian through Exec 01MB9CDJPG):** one to-do date decision. A domain module with one function that decides a create's due date. Every create path calls it, including the reader and the answer turn, and the reader's date rule moves there. A ratchet counts the modules that set a due date on create. Arch's design note comes first, then the breaking tests by a separate agent, then the build. Size (Lead 01MB9D3QKD, `11:58`, an estimate): one session end to end, or one and a half if the confirm path needs untangling. No paid run. One dispatch of a separate agent for the breaking tests, briefed with the note, the issue and the acceptance rows only. It adds to goal 1's three to four sessions. Lead built two goal 1 parts on `lead/2810-piece` this morning (unreviewed, switched off) after PPM's early-start ruling; the refusal moves into the module under Arch's note. Arch finds the to-do area patched, not designed (`docs/internal/architecture/current/todo-domain-designed-or-patched-arch-2027-01-01.md`). Whether goal 1 waits for step 0 is xian's sequencing call; PPM and Arch recommend yes.
 
 **Done means (acceptance, PPM):**
 1. **Nothing to beta half finished.** The reader and the answer turn serve together or not at all. The Launch part (2939's namer) joins them if its test passes. If it fails, the other two still go, Piper keeps today's honest line about the project, and PPM tells xian through Exec that part didn't make it. *(Reworded `10:56`, Exec 01MB99GR7N: as first written it contradicted row 5 and the card, which called Launch "built and tested separately, so it's promised only if its test passes".)*
@@ -60,6 +60,16 @@ These won't all fit beside goal 1. The order on 01-07 says what drops and why.
 | 12-11 to 12-17 | 53 | 56 | 35 (63%) |
 | 12-18 to 12-24 | 111 | 64 | 54 (84%) |
 | 12-25 to 12-31 | 100 | 92 | 71 (77%) |
+
+**Weighed by work, not issue count (PPM `11:47`):** code commits on main touching `services/`, `web/`, `templates/` or `alembic/` (any seat, merges excluded), keyed by the first issue number in the subject and its filing date:
+
+| Week (PT) | Code commits | On an issue filed that week | On an issue filed earlier | No number |
+|---|---|---|---|---|
+| 12-11 to 12-17 | 118 | 83 (80% of numbered) | 21 | 14 |
+| 12-18 to 12-24 | 133 | 77 (58%) | 55 | 1 |
+| 12-25 to 12-31 | 75 | 67 (89%) | 8 | 0 |
+
+Across the three weeks, 227 of 311 numbered commits (73%) went to work filed that same week. The one week with a large planned share (12-18 to 12-24) is the documents pass (D1 and D2), a goal built on purpose. Limits: a subject can name an issue other than the one worked, and "filed earlier" includes some older faults, not only planned goals.
 
 **What it says:** most of what closes each week is work found that same week. In the last week, 21 of 92 closes were planned work from before it. So far, the plan has been the smaller part of each week, not the larger one.
 
