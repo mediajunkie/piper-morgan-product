@@ -119,7 +119,7 @@ across every batch. Issue closed with full evidence.
 |---|---|---|
 | Issue 2528 (CLOSED 2026-12-12, 3a9ad88034) | Carry only: send CXO the privacy draft line 89 (says a server-side model key is set) when the 2063 packet reaches that file | **Filed**: 2026-12-12 |
 | Issue 2474 self-hosted first account is admin | CLOSED 2027-01-01 (11 of 11, run of 12-27) | **Filed**: 2026-12-04 |
-| Issue 2533 self-host team use: place "Serving it to a team" in the self-host guide after CXO and Arch pass the two changed passages (asked 01MB8XX3WK1TJHCGBFARZZFAW4), then tick row 2. PPM ticked the run row; row 1 is HOST and Arch's | CXO and Arch replies | **Filed**: 2026-12-14 |
+| Issue 2533 self-host team use | CLOSED 2027-01-01 (4 of 4, guide section 198b7b6d27) | **Filed**: 2026-12-14 |
 | key: announce-2609-rule. Issue 2609 trial: rule on the issue. OWED[key: announce-2609-rule; to: cio; by: 2027-01-07]: announce the rule to the seats at the 01-07 STOP fire, count baseline 01-01 to 01-07, read 01-15 with CIO | 2027-01-07 22:12 fire | **Filed**: 2026-12-10 |
 | Issue 2532 self-host release channel: tested run v0.9.0.0 to v0.9.0.1 | DONE 2026-12-25 (issue comment 8072215329, mail 01MAQ3QQJF6E5W782SHNMYPVCH). Row was stale until 12-29. Nothing owed by Docs | **Filed** 2026-12-12 |
 | key: h1-skill-note | DONE 2026-12-25 (publish-to-blog v0.28). OWED-CLOSED[key: h1-skill-note]: note landed | **Filed**: 2026-12-17 |
