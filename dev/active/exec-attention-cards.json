@@ -1,42 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2027-01-01 11:54 PST",
+ "as_of": "2027-01-01 12:06 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-learning-counting",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PPM",
-   "type": "pick",
-   "essence": "When should real counting come to the Learning page?",
-   "hover": "One click. No date.",
-   "why": {
-    "reason": "chosen",
-    "calm": true,
-    "text": "You asked for the plan; no date"
-   },
-   "briefing": "You asked for a plan to wire real counting into the Learning page. PPM wrote it, with CXO, Arch, Lead and HOST.\n\nThe idea: Piper counts only what you tell it. If you correct or undo something, that's \"corrected\". If you say yes, that's \"confirmed\". If you say nothing, it's \"not rated\", never a success. The page shows those counts before any percentage.\n\nWhat the counts are for: when you correct the same thing again and again, Piper suggests a change, and you accept or refuse it. A number nobody uses is how this page got here.\n\nWhat comes first: a store for what Piper has learned about a person (2615), then the correction log (2550). Counting is a small piece on top, about half a work session, with no paid test. Until then the cards say \"Not counted\".\n\nYour choices are about timing. PPM proposes sprint 7, because sprint 6 is full with the to-do dates work and the room held for found issues. Sooner means moving the store into sprint 6, and PPM would tell you what that displaces.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/learning-counting-plan-2027-01-01.md",
-   "ctxlabel": "PPM's plan (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "With the correction log, in sprint 7",
-      "rec": true
-     },
-     {
-      "label": "Sooner: start the store in sprint 6"
-     },
-     {
-      "label": "Later: leave it off the next two sprints"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 1
-  },
   {
    "id": "pm-website-second-push",
    "project": "Piper",
@@ -72,7 +39,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 2
+   "rank": 1
   },
   {
    "id": "pm-2591-device-read",
@@ -114,7 +81,7 @@
     "placeholder": "Phone: …\niPad: …"
    },
    "effort": "sitting",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "pm-vision-talk",
@@ -136,7 +103,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "pm-invitation-sent",
@@ -158,7 +125,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "pm-2439-write",
@@ -180,7 +147,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 6
+   "rank": 5
   },
   {
    "id": "pm-branch-cleanup",
@@ -213,7 +180,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 6
   }
  ]
 }
