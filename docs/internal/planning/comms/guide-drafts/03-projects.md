@@ -5,7 +5,7 @@ A project groups related work, like a launch or a client. Your to-dos can belong
 
 ## Make a project
 
-Say "Create a project called Launch." [check 3.3] You can also add one on the Projects page. [check 3.1]
+Say "Create a project called Newsletter." [check 3.3] You can also add one on the Projects page. [check 3.1]
 
 ## See a project
 
@@ -13,7 +13,7 @@ Open the Projects page from the menu. Click a project to see its own page. [chec
 
 ## Ask about one project
 
-Name the project in your request. For example: "Show me the todos in the Launch project." Piper answers for that project without asking which one you mean. [check 3.4]
+Name the project in your request. For example: "Show me the todos in the Newsletter project." Piper answers for that project without asking which one you mean. [check 3.4]
 
 ## Check ledger
 
