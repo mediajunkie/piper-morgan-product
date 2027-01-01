@@ -30,7 +30,7 @@
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
 - **Posts moved (12-29):** "Tested on the Boss" to Wed 01-06, xian's word to Docs. "Nobody Could See" from Sat 01-02 to Sat 01-16, my read to Comms (01MB19K7ZAZ84M345T68Y1JC1W), told to xian; if xian wants another order, mail Comms the same hour. Nothing publishes Wed 12-30, Thu 12-31 or the weekend. Put "Tested on the Boss" on the rollup's queue Mon 01-04.
 - One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta c9d5df719b (12-31 18:20, no migration).
+- **Served:** beta 2db607b38b (01-01 about 09:26, 2942, no migration).
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Beta database snapshot, xian's hand before a table drop:** (1) `FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db`, check `vol_vdendmlqy9z1nnx4`; (2) `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db`; (3) after a minute, `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db`, never with `head`: the oldest comes first.
 
