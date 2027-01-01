@@ -46,6 +46,14 @@ def test_the_cards_say_not_counted_and_no_longer_no_ratings_yet():
     assert "No ratings yet" not in html
 
 
+def test_the_page_script_does_not_read_the_outcome_counts():
+    """Arch's condition: the two values are a literal, not a fallback for zero counts."""
+    html = _render()
+    assert "success_count" not in html and "failure_count" not in html
+    assert "getElementById('successRate').textContent = 'Not counted';" in html
+    assert "getElementById('avgConfidence').textContent = 'Not counted';" in html
+
+
 def test_labels_ids_and_the_filter_are_unchanged():
     html = _render()
     for label in ("Total Patterns", "Success Rate", "Avg Confidence", "New patterns (24h)"):

@@ -608,13 +608,6 @@
 
                 // Calculate metrics from patterns
                 const totalPatterns = patterns.length;
-                const totalSuccess = patterns.reduce((sum, p) => sum + (p.success_count || 0), 0);
-                const totalFailure = patterns.reduce((sum, p) => sum + (p.failure_count || 0), 0);
-                const totalAttempts = totalSuccess + totalFailure;
-                const successRate = totalAttempts > 0 ? totalSuccess / totalAttempts : 0;
-                const avgConfidence = totalPatterns > 0
-                    ? patterns.reduce((sum, p) => sum + (p.confidence || 0), 0) / totalPatterns
-                    : 0;
 
                 // Count recent patterns (created in last 24h)
                 const now = new Date();
@@ -632,17 +625,13 @@
                 });
 
                 document.getElementById('totalPatterns').textContent = totalPatterns;
-                // 2602: with nothing rated there is no rate to show; 0% would claim one.
-                // 2944 (CXO, 2027-01-01): the words are "Not counted". The earlier words
-                // suggested a person could rate a pattern, and nothing lets them.
-                document.getElementById('successRate').textContent = totalAttempts > 0
-                    ? (successRate * 100).toFixed(0) + '%'
-                    : 'Not counted';
-                // 2602 (CXO): with nothing rated every pattern holds its starting 0.50, so the
-                // average measures nothing; same condition and words as the rate.
-                document.getElementById('avgConfidence').textContent = totalAttempts > 0
-                    ? avgConfidence.toFixed(2)
-                    : 'Not counted';
+                // 2944 (CXO's words, Arch's ruling, 2027-01-01): the two cards say
+                // "Not counted" as a fixed value. They do not read the patterns' success or
+                // failure counts at all: nothing counts whether a pattern worked for the
+                // person, so a figure here would be a claim with nothing behind it. When
+                // something real does count (Epic V2), that work decides what these show.
+                document.getElementById('successRate').textContent = 'Not counted';
+                document.getElementById('avgConfidence').textContent = 'Not counted';
                 document.getElementById('recentPatterns').textContent = recentPatterns;
 
                 // Update pattern distribution
