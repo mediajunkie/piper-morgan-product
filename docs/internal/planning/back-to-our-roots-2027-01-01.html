@@ -102,16 +102,16 @@ footer{margin-top:36px;color:var(--muted);font-size:.82rem;border-top:1px solid 
 <tr><th>Measure</th><th>Now</th><th>Better</th></tr>
 <tr><td>New issues that point back to one we&rsquo;d closed</td><td>29% last week (an upper limit)</td><td>falls</td></tr>
 <tr><td>Last week&rsquo;s 76 faults</td><td>27 came back in another place (9 unsure), at least 6 caused by our own changes (3 unsure; counted only where the issue says so), 43 new (11 unsure)</td><td>the first two fall</td></tr>
-<tr><td>Places that decide the same thing, for to-dos</td><td>42 functions pick the row; 4 routes set the date; the largest of them is 654 lines</td><td>the counts fall and can&rsquo;t rise; the largest doesn&rsquo;t grow</td></tr>
+<tr><td>Places that decide the same thing, for to-dos</td><td>42 functions pick the row; 4 routes set the date; the largest of them has 556 lines of code</td><td>the counts fall and can&rsquo;t rise; the largest doesn&rsquo;t grow</td></tr>
 <tr><td>Code changes spent on that week&rsquo;s own problems</td><td>73% over three weeks</td><td>falls as designs hold</td></tr>
-<tr><td>20 everyday sentences, like &ldquo;what&rsquo;s on my to-do list&rdquo;</td><td>16 work on beta, 3 of them after Piper asks you to confirm; 3 don&rsquo;t; 1 couldn&rsquo;t be tested (Web&rsquo;s count, before CXO scores it)</td><td>rises, and never falls</td></tr>
+<tr><td>20 everyday sentences, like &ldquo;what&rsquo;s on my to-do list&rdquo;</td><td>16 work on beta: 13 on the first turn, and 3 after Piper asks you to confirm. 3 don&rsquo;t, and 1 couldn&rsquo;t be tested (scored by CXO).</td><td>rises, and never falls</td></tr>
 </table></div>
 <p>The three sentences that fail today: &ldquo;remind me friday to go through my todos&rdquo;, &ldquo;show me what&rsquo;s in Garden&rdquo; and &ldquo;rename the Garden project to Yard&rdquo;.</p>
 <p>If the first two stay flat while the fourth stays high, we&rsquo;re patching, not fixing.</p>
 
 <h2>7. What comes next</h2>
 <ul>
-<li><b>Now, on your yes:</b> one place that decides a to-do&rsquo;s date. A separate agent writes the breaking tests before Lead builds. It&rsquo;s our first real try at working this way. In about six minutes, the separate agent&rsquo;s tests turned up six questions the design hadn&rsquo;t answered, including a contradiction between Arch&rsquo;s design and Arch&rsquo;s own ruling that morning. Arch settled all six within the hour, before any code was written. It shows the step finds problems early; it doesn&rsquo;t yet show that the result is better. It also showed that our own push check blocks work whose tests are meant to fail, and a fix for that is in review.</li>
+<li><b>Now, on your yes:</b> one place that decides a to-do&rsquo;s date. A separate agent writes the breaking tests before Lead builds. It&rsquo;s our first real try at working this way. In about six minutes, the separate agent&rsquo;s tests turned up six questions the design hadn&rsquo;t answered, including a contradiction between Arch&rsquo;s design and Arch&rsquo;s own ruling that morning. Arch settled all six within the hour, before any code was written. It shows the step finds problems early; it doesn&rsquo;t yet show that the result is better. It also showed that our own push check blocks work whose tests are meant to fail, and that was fixed the same day.</li>
 <li><b>Sprint 7, as you suggested:</b> refactors like it. Arch&rsquo;s order starts with what people feel most: which to-do you meant; the questions Piper asks and whose answer it takes; reminder times; and which project. That&rsquo;s about 6 to 8 sessions, so it would fill most of the sprint. PPM brings the plan on Thu 01-07.</li>
 <li><b>A refactor is done when</b> one place decides, a check keeps it that way, the everyday sentences still work, and the fixes in that area drop off.</li>
 </ul>
