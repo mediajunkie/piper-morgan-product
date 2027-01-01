@@ -57,7 +57,7 @@ decide_create_due(inputs: CreateDueInputs) -> CreateDue
 
 ## Pins (for the separate agent's breaking tests, and kept as the build's tests)
 
-1. **The order:** for each pair of sources present, the winner is as above. A table test over the 4×4 combinations, with none counted as present.
+1. **The order:** for each pair of sources present, the winner is as above. A table test over the 4×4 combinations, with none counted as present. **When `bound` is present, the reader is not called at all** (Lead's question, 01MB9D3QKD): the test asserts the reader was never invoked, not only that `bound` won.
 2. **The reader rule:** the router has a due value and the reader has none, so `reader_refused` is true and `due` is the router's. The four 2810 pins move here.
 3. **One decision per turn:** the confirm words and the stored row carry the same date, for each route (no second read).
 4. **The 2820 case:** a date given before the project question is stored after it (through `bound`).
