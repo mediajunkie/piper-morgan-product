@@ -29,3 +29,4 @@ max_age_days: 1
 **Spend:** day Anthropic 9.001239 of 15.00, OpenAI 0.0 (HOST's last read). Each planned paid run needs HOST's GO and cap; $10.00 a run without asking.
 **Mail habits:** read plain, never through a pipe (I slipped three times today; the ack guard refuses it); a send is held while mail to me is unread; the `sent <ID>` line is the only proof, and a log line about a send is written after it; a review's trailer id is the review mail's own id; no reading other seats' conversations by hand (R-2026-12-30-a). R-2026-12-31-a (public page notes that only say something was removed) stands; R-2026-12-31-b is withdrawn.
 **Next START (01-01):** Step 0 DAY-CLOSED check on 12-31; mail; HOST's GO and the stage 2 result; Lead's closes; Exec's new 2810 question.
+**Overnight 01-01 04:17 (before START, so no log yet):** Docs asked for the Learning clause for the Beta Feature Guide; I sent the wording (mail 01MB8JZ18S0NGZ5N1RN0JWNJD4). Log it in the 01-01 START entry.
