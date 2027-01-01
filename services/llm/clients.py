@@ -319,6 +319,16 @@ class LLMClient:
             served=served,
         )
 
+    def primary_provider_for(self, user_id: Optional[str]) -> str:
+        """Issue 2810: the provider ``_complete_raw`` selects first for this principal,
+        by the same read it makes (``get_default_provider``: the person's choice, then
+        the server's, then the default, consent-filtered).
+
+        For a caller that must decide BEFORE a call whether to make it. It raises what
+        that read raises, and the caller decides what a failure means. It does not say
+        which provider answers a call that falls back; ``served`` says that afterwards."""
+        return LLMProvider(self._config_service.get_default_provider(user_id)).value
+
     async def _apply_output_filter(
         self,
         raw_response: str,

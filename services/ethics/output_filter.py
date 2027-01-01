@@ -148,6 +148,14 @@ class Profile:
 #     the person reads, and it passes the USER_VISIBLE filter in full, so the semantic
 #     check runs once on the shown text and not once per piece on intermediates. A
 #     digest quoted inside the reduce output is checked there.
+#
+# Issue 2810 (Arch's seam ruling, 2026-12-24, choice 4): one more name, ``todo_detail_read``.
+# Its output is a validated two-key JSON object (a title and due words) that code parses.
+# It is never shown as written. It reaches a stored title only through two checks: this
+# module's own (every piece is the person's words, in their order) and then the same
+# ``user_said_every_word`` guard the router's ``text`` passes (todo_handlers.
+# _router_todo_text), because the checked words replace the router's arguments and are
+# read by the same code. Tier 2 could only turn the object into a parse failure.
 #   - ``document_reduce`` is deliberately NOT in this set and must not be added to make
 #     it faster: its output is shown, so it is USER_VISIBLE (unknown names fail closed).
 #
@@ -179,6 +187,7 @@ _PROFILE_REGISTRY: Dict[str, str] = {
     "todo_selection": Profile.STRUCTURED,
     "milestone_resolution": Profile.STRUCTURED,
     "document_mode": Profile.STRUCTURED,  # issue 2541: one-key JSON, code-bound
+    "todo_detail_read": Profile.STRUCTURED,  # issue 2810: two-key JSON, checked word for word
     "document_map": Profile.STRUCTURED,  # issue 2541: prose digests, never shown (see above)
     "project_namer": Profile.STRUCTURED,  # issue 2934: one-key JSON, matched to a stored name
     # Mixed: depends on caller; default to user_visible (fail-closed).

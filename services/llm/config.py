@@ -342,6 +342,15 @@ MODEL_CONFIGS: Dict[str, Dict[str, Any]] = {
         "temperature": 0.1,
         "max_tokens": 30,
     },
+    # Issue 2810 (Arch's seam, 2026-12-24, choice 4): the op-local call that copies a
+    # to-do's title and due words out of the request; its reply is a two-key JSON object
+    # of the person's own words, which code checks before use. Its own task type, so its
+    # spend is its own line. Not served: ``todo_detail_read.SERVED`` is False.
+    "todo_detail_read": {
+        "model_tier": "light",
+        "temperature": 0.1,
+        "max_tokens": 120,
+    },
 }
 
 
