@@ -82,6 +82,8 @@ across every batch. Issue closed with full evidence.
   `scripts/regenerate-mailbox-manifests.py --role docs`.
 - [ ] **Omnibus log cadence**: prior day at START, `create-omnibus` skill, then activity rows.
 
+**User guide carry-over (Filed 2027-01-01)**: when the new guide replaces the Beta Feature Guide's Learning section, carry CXO's two "No ratings yet" sentences over.
+
 ## Watch surfaces (owned by others)
 
 *Pruned 2026-12-31 after a live `gh issue view` on each cited number.* Dropped as closed: #1493 and its six slices, #1533, #1585, #1644, #1683, #1720, #1721, #1725, #1726. Dropped as not mine and without a number: the marker-provenance finding (CIO). Dropped as superseded: the Feature Guide click-through (that guide is being replaced by the new user guide).
