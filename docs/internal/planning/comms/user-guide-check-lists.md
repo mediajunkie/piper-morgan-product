@@ -41,8 +41,10 @@ Comms, 2026-12-30. These lists are for Web's beta reads (Web 01MB3TS1N1 asked fo
 |---|---|---|---|
 | 3.1 | The Projects page | A list of projects and how to add one | **yes** |
 | 3.2 | Open one project's page | What a project page shows | no |
-| 3.3 | "Create a project called Launch" in chat | Created, and it shows on the page | no |
-| 3.4 | "Show me the todos in the Launch project" | No question about which project (Ship 075) | no |
+| 3.3 | "Create a project called Newsletter" in chat | Created, and it shows on the page | no |
+| 3.4 | "Show me the todos in the Newsletter project" | No question about which project (Ship 075) | no |
+
+The example project was "Launch" until 01-01. Exec settled (01MB8T7ZRD) that "launch" is read as a verb, so a to-do for that project is saved outside it (2939). The guide uses a name that is not a verb. Also: "friday, add a to-do to ..." does not work yet (waits for 2797), so no chapter shows a day-first request.
 
 ## 4. Documents
 
