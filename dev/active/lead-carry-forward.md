@@ -4,8 +4,9 @@ Rewritten at the 06:46 fire on Fri 2027-01-01 (START). The session log is the re
 
 ## Do first, in this order
 
-1. **2797 (b) stage 2: HOST's GO is in (01MB8TD86767X5KWXAKT76XSND), tip dee459d986, Anthropic only, `--max-usd 2.85` an arm.** Wrappers: scratchpad `run2797b-s2-main.sh` and `run2797b-s2-cand.sh`. Main arm first, before 2942 lands. Nothing heavy beside a paid run. Then the two binder COST lines to HOST; CXO judges (no corpus row moves against main); then landing, promotion, served read with 2937's day-first sentence.
-2. **2942 (Learning card label):** three reviews PASS; squash 69f60beb39 on `land-2942` in lead-2914; whole-tree run on it started before this fire. Land after the main arm; it rides the next promotion; Web reads the card; CXO judges.
+1. **2943 first (new-year test fix):** two tests in the 2735 ordinal file fail on main from 2027-01-01; main reads green only because no Tests run has happened since 12-31. Fix on `lead/year-words-2735-tests` at f8ef27d14c, in Arch's review (01MB8XD7RF9VAKE4VCD7BCEP83). Land it alone, first.
+2. **2942 (Learning card label):** three reviews PASS. After 2943 lands, rebuild the squash on the new main (lead-2914, `land-2942`), run the whole tree, land. Its first whole-tree run: only the two 2943 failures, 31220 passed. Then promotion, Web's read of the card, CXO judges.
+2b. **2797 (b) stage 2 ran and is NO-GO as counted** (16 of 662 rows moved; CXO 01MB8XA0FV8CV329Y45W2XT283). Branch unmerged; 2797 open. Owed: HOST's ledger match of the two COST lines (ACTUAL 01MB8X7QW9D4T42SRXARDAEACR). No new paid run without a new bar, price and GO.
 3. **2810 is STOPPED** (xian withdrew the yes, Exec 01MB71BYCR6BPFD55PFWE6G840, 12-31). Nothing without a new word from xian through Exec. Parked local commit 319cf76083 on `lead/2810-gate-parked` (tree lead-2730; never merge; not on origin). `lead/2810` on origin stays at 9f8a64ae96.
 4. Later: 2925 on HOST's "zero", 2904's script landing, 2929, 2924, five held branches; 2939's lever and 2773 rows 2 and 3 are sprint 6. Say on Mon 2027-01-04 where goal 1 stands.
 5. Ship 076 workstream review is sent (01MB8SCZZ7Z8YYF0YD2FC1CTDN). Exec corrected two of its counts: 34 promotions in the week, and four reds from my landings (12-26, 12-28, two on 12-31).
