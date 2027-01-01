@@ -41,7 +41,7 @@
 1. The iPad's pending entry on xian's own Tailscale network.
 2. One old file in `knowledge/` (workstream-reorganization, line 27) names an alpha tester by first name: change it to a role label? Low priority; ask with something else.
 
-- **Beta guides: xian said yes, "Yes, for all four guides" (01-01 10:35, R-2027-01-01-c, standing).** CXO's words, a check against beta first, HOST on security or privacy. Docs lands the first Learning sentence; the percentage one waits for Web to see it on beta (01MB9905DA). New guides and pages still go to xian.
+- **Beta guides: xian said yes, "Yes, for all four guides" (01-01 10:35, R-2027-01-01-c, standing).** CXO's words, a check against beta first, HOST on security or privacy. Docs lands the first Learning sentence; the percentage one is dropped for now: nothing is ever counted (2944; a call placed after the returns since 2025-11-12, neglect, not a decision). CXO's words: the cards say "Not counted" plus one honest line; the page stays. Nobody proposes removing them; if someone does, it goes to xian first. New guides and pages still go to xian.
 
 ### Cards open (none dated before 01-15 except the first)
 - **Grant review** Tue 01-26 (CIO's row 10b4). **1735 personality settings:** xian chose option 2 on 12-29 (`docs/internal/product/personality-settings-plan-1735-2026-12-29.md`). Filed: 2902, 2903, 2905, 2906; 2907 is the confidence exploration (no sprint). The tone test failed, see 2904 below.
