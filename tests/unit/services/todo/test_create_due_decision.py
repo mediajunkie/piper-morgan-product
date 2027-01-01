@@ -13,10 +13,20 @@ a different ruling changes one place:
   or None) and ``this_year``. A record that bound NO date is still present, so nothing
   else is read (issue 2797: a yes stores what the question showed). An empty mapping,
   which ``bound_write_values`` returns for "nothing bound", is not present.
-- ``reader_due`` is the reader's date as a value, in the shape a to-do stores.
-- "The router had a due value" means a due key holds words, readable or not.
 - ``reader_refused`` is never true on a bound turn: the reader was not asked.
 - ``due`` is what a to-do stores today: that calendar day at 00:00 UTC.
+
+RULED after these tests were first written (Arch, Addendum 1 of the design note,
+2027-01-01). The tests a ruling touched were changed in one commit that cites it:
+
+- Ruling 1: the router "has a date" only when its due words READ as a date. Words that
+  do not read count as none, and the reader's date fills in.
+- Ruling 2: when both read and differ, the router's stands. The reader never replaces
+  it; the overruled date is counted as ``reader_due_overruled``.
+- Ruling 3: the inputs carry ``reader_asked``. ``reader_refused`` is true only when the
+  reader was asked, the router read a date, and the reader gave none.
+- Ruling 4: ``reader_due`` is the reader's WORDS, read by ``read_due_date`` with the
+  person's zone, never by ``read_router_due_date``.
 """
 
 import copy
@@ -44,7 +54,8 @@ FRIDAY = datetime(2026, 12, 18, 14, 19, tzinfo=timezone.utc)
 NEW_YEARS_EVE = datetime(2027, 1, 1, 7, 30, tzinfo=timezone.utc)
 
 ROUTER_DATE = _day(2026, 12, 19)  # "tomorrow" on FRIDAY
-READER_DATE = _day(2026, 12, 24)
+READER_WORDS = "by thursday"  # the reader's own words (ruling 4)
+READER_DATE = _day(2026, 12, 24)  # what ``read_due_date`` makes of them on FRIDAY
 BOUND_DATE = _day(2026, 12, 28)
 
 
@@ -91,6 +102,7 @@ def _decide(
     due_words=None,
     bound=None,
     reader_due=None,
+    reader_asked=True,
     router_args=None,
     message=None,
     user_tz=PACIFIC,
@@ -108,6 +120,7 @@ def _decide(
             router_args=router_args,
             bound=bound,
             reader_due=reader_due,
+            reader_asked=reader_asked,
             message=message,
             user_tz=user_tz,
             person_today=person_today,
@@ -128,7 +141,7 @@ def _bound(due, this_year=2026):
 
 _BOUND = {"no-bound": None, "bound-dated": _bound(BOUND_DATE), "bound-undated": _bound(None)}
 _ROUTER = {"no-router": None, "router-reads": "tomorrow", "router-unreadable": "this friday"}
-_READER = {"no-reader": None, "reader-differs": READER_DATE}
+_READER = {"no-reader": None, "reader-differs": READER_WORDS}
 
 ORDER = [
     # bound, router, reader, due, source, reader_refused
@@ -136,10 +149,10 @@ ORDER = [
     ("no-bound", "no-router", "reader-differs", READER_DATE, "reader", False),
     ("no-bound", "router-reads", "no-reader", ROUTER_DATE, "router", True),
     ("no-bound", "router-reads", "reader-differs", ROUTER_DATE, "router", False),
-    # The router had words, so the reader had its chance to match them and did not.
-    ("no-bound", "router-unreadable", "no-reader", None, "none", True),
-    # "Only when the router had none": it had words. The note's letter; Arch may rule otherwise.
-    ("no-bound", "router-unreadable", "reader-differs", None, "none", False),
+    # Ruling 3: no date is lost when the router's words did not read, so no refusal.
+    ("no-bound", "router-unreadable", "no-reader", None, "none", False),
+    # Ruling 1: words that do not read count as none, so the reader's date fills in.
+    ("no-bound", "router-unreadable", "reader-differs", READER_DATE, "reader", False),
     ("bound-dated", "no-router", "no-reader", BOUND_DATE, "bound", False),
     ("bound-dated", "no-router", "reader-differs", BOUND_DATE, "bound", False),
     ("bound-dated", "router-reads", "no-reader", BOUND_DATE, "bound", False),
@@ -165,8 +178,58 @@ def test_the_order_table_holds_every_combination_once():
     "bound, router, reader, due, source, refused", ORDER, ids=["+".join(r[:3]) for r in ORDER]
 )
 def test_the_order(clock, bound, router, reader, due, source, refused):
+    """The reader was asked on every row (``reader_asked`` true), so "no-reader" means
+    it ran and gave no due words."""
     got = _decide(bound=_BOUND[bound], due_words=_ROUTER[router], reader_due=_READER[reader])
     assert (got.due, got.source, got.reader_refused) == (due, source, refused)
+
+
+# --- rulings 2 and 3 (Addendum 1) ------------------------------------------------------
+
+
+@pytest.mark.parametrize("due_words", [None, "tomorrow", "this friday"])
+def test_a_reader_that_was_not_asked_is_never_refused(clock, due_words):
+    """Ruling 3. Today's main has no reader, so ``reader_asked`` is false on every
+    create and a dated create is not a refusal."""
+    got = _decide(due_words=due_words, reader_asked=False)
+    assert got.reader_refused is False
+
+
+def test_a_reader_that_was_not_asked_changes_nothing_else(clock):
+    got = _decide(due_words="tomorrow", reader_asked=False)
+    assert (got.due, got.source, got.reader_refused) == (ROUTER_DATE, "router", False)
+
+
+@pytest.mark.parametrize(
+    "bound, due_words, reader_due, overruled",
+    [
+        (None, "tomorrow", READER_WORDS, True),  # both read and differ
+        (None, "tomorrow", "tomorrow", False),  # both read and agree
+        (None, "tomorrow", None, False),  # the reader gave none: a refusal, not this
+        (None, "this friday", READER_WORDS, False),  # the router read nothing
+        (None, None, READER_WORDS, False),
+        ("dated", "tomorrow", READER_WORDS, False),  # a bound turn reads no reader
+    ],
+)
+def test_a_readers_date_the_router_overrules_is_counted(
+    clock, bound, due_words, reader_due, overruled
+):
+    """Ruling 2: the router's readable date stands and the reader's differing date is
+    counted by name, so a measured run shows how often it happens."""
+    got = _decide(
+        bound=_bound(BOUND_DATE) if bound else None, due_words=due_words, reader_due=reader_due
+    )
+    assert got.reader_due_overruled is overruled
+    if due_words == "tomorrow" and not bound:
+        assert (got.due, got.source) == (ROUTER_DATE, "router")
+
+
+def test_the_readers_words_are_read_by_the_due_reader_not_the_routers(clock):
+    """Ruling 4. A bare weekday reads in the ROUTER's slot only (issue 2937). As the
+    reader's words it does not read, so it is not a date."""
+    assert temporal_utils.read_router_due_date("thursday", user_timezone=PACIFIC) is not None
+    got = _decide(reader_due="thursday")
+    assert (got.due, got.this_year, got.source) == (None, None, "none")
 
 
 class _Untouchable:
@@ -196,14 +259,14 @@ def test_a_bound_turn_touches_no_reader_no_parser_and_no_clock(monkeypatch, due)
 
 def test_an_empty_bound_record_is_not_a_bound_value(clock):
     """``bound_write_values`` returns ``{}`` when no question bound anything."""
-    got = _decide(bound={}, due_words="tomorrow", reader_due=READER_DATE)
+    got = _decide(bound={}, due_words="tomorrow", reader_due=READER_WORDS)
     assert (got.due, got.source) == (ROUTER_DATE, "router")
 
 
 @pytest.mark.parametrize("raw", ["tomorrow", "", 20261228, {"d": 1}])
 def test_a_bound_value_that_is_not_a_date_stores_none_and_reads_nothing_else(clock, raw):
     bound = {**_bound(BOUND_DATE), "due": raw}
-    got = _decide(bound=bound, due_words="tomorrow", reader_due=READER_DATE)
+    got = _decide(bound=bound, due_words="tomorrow", reader_due=READER_WORDS)
     assert (got.due, got.this_year, got.source) == (None, None, "bound")
 
 
@@ -225,7 +288,7 @@ def test_the_project_questions_record_is_a_bound_value(clock):
 @pytest.mark.parametrize("blank", [None, "", "   ", "\t\n"])
 def test_a_blank_router_due_is_no_due_so_the_reader_is_used(clock, blank):
     args = {"text": "call the dentist", "due": blank}
-    got = _decide(router_args=args, reader_due=READER_DATE)
+    got = _decide(router_args=args, reader_due=READER_WORDS)
     assert (got.due, got.source, got.reader_refused) == (READER_DATE, "reader", False)
 
 
@@ -258,7 +321,8 @@ def test_router_args_that_are_not_a_mapping_leave_the_reader(clock, args):
         module.CreateDueInputs(
             router_args=args,
             bound=None,
-            reader_due=READER_DATE,
+            reader_due=READER_WORDS,
+            reader_asked=True,
             message="add a to-do to call the dentist tomorrow",
             user_tz=PACIFIC,
             person_today=date(2026, 12, 18),
@@ -281,7 +345,7 @@ def test_the_reader_is_refused_whichever_key_held_the_routers_due(clock, key):
 
 
 def test_a_reader_that_agrees_with_the_router_is_not_refused(clock):
-    got = _decide(due_words="tomorrow", reader_due=ROUTER_DATE)
+    got = _decide(due_words="tomorrow", reader_due="tomorrow")
     assert (got.due, got.source, got.reader_refused) == (ROUTER_DATE, "router", False)
 
 
@@ -296,7 +360,7 @@ def test_the_readers_date_never_goes_through_the_routers_parser(clock, monkeypat
         return original(due, user_timezone)
 
     _replace_everywhere(monkeypatch, original, _spy)
-    got = _decide(reader_due=READER_DATE)
+    got = _decide(reader_due=READER_WORDS)
     assert (got.due, got.source) == (READER_DATE, "reader")
     assert seen == []
 
@@ -388,7 +452,7 @@ def test_with_no_usable_zone_the_date_and_year_still_come(clock, zone):
 
 def test_the_readers_date_carries_the_persons_year(clock):
     clock["now"] = NEW_YEARS_EVE
-    got = _decide(reader_due=_day(2027, 1, 8), person_today=date(2026, 12, 31))
+    got = _decide(reader_due="due the 8th", person_today=date(2026, 12, 31))
     assert (got.due, got.this_year, got.source) == (_day(2027, 1, 8), 2026, "reader")
 
 
@@ -426,9 +490,17 @@ def test_the_stored_value_is_the_day_at_midnight_utc_never_local_midnight(clock)
     [
         (
             "CreateDueInputs",
-            {"router_args", "bound", "reader_due", "message", "user_tz", "person_today"},
+            {
+                "router_args",
+                "bound",
+                "reader_due",
+                "reader_asked",
+                "message",
+                "user_tz",
+                "person_today",
+            },
         ),
-        ("CreateDue", {"due", "this_year", "source", "reader_refused"}),
+        ("CreateDue", {"due", "this_year", "source", "reader_refused", "reader_due_overruled"}),
     ],
 )
 def test_the_two_shapes_hold_the_notes_fields_and_nothing_else(name, fields):
@@ -455,6 +527,7 @@ def test_the_inputs_cannot_be_changed_after_they_are_gathered():
         router_args={},
         bound=None,
         reader_due=None,
+        reader_asked=False,
         message="",
         user_tz=None,
         person_today=None,
@@ -478,7 +551,7 @@ def test_deciding_leaves_the_callers_mappings_alone(clock, bound):
 def test_reader_refused_is_a_real_bool(clock):
     """Not the words that made it true: it is counted by name."""
     assert _decide(due_words="tomorrow").reader_refused is True
-    assert _decide(due_words="tomorrow", reader_due=READER_DATE).reader_refused is False
+    assert _decide(due_words="tomorrow", reader_due=READER_WORDS).reader_refused is False
     assert _decide().reader_refused is False
 
 

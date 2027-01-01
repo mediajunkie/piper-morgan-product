@@ -332,6 +332,13 @@ async def test_a_project_question_that_bound_no_date_stores_none_after_it(world)
 
 
 # --- pin 5: the ratchet (issue 2945) ---------------------------------------------------
+#
+# SCOPE (Arch's ruling 6, Addendum 1 of the design note): this counts the CHAT create
+# routes, under ``services/``. The web page's own create (``web/api/routes/todos.py``)
+# takes an ISO ``YYYY-MM-DD`` from a date picker, which is structured input and not a
+# reading of words, so it is outside this count. A count of 2 here says nothing about it.
+# LIMIT: the census goes by function name, so a create under a new name, or a due date
+# passed by position, would slip past.
 
 SERVICES = Path(__file__).resolve().parents[4] / "services"
 THE_MODULE = "todo/create_due.py"
