@@ -17,10 +17,16 @@ word out of a title. What is kept is the person's own casing and spelling. A pie
 fails is not used, and the router's arguments stand, as today.
 
 ``SERVED`` is False: the create path does not make this call. It is built and tested
-only. Turning it on is its own reviewed change, after the measured run meets the bar
-CXO set (``router-choices-bars-and-follow-ups-cxo-2026-12.md``, rows 4-A to 4-I) and
-the result has come back through Exec. Dropping the idea is deleting this file and the
-one call in ``workflow_entries.run_create_todo_workflow``.
+only. Turning it on is its own reviewed change under xian's ruling R-2027-01-01-e
+("Yes, as a sprint 6 goal"), after the reader's fresh measured run meets the bar CXO
+wrote before it (``sprint6-todo-dates-piece-bars-cxo-2027-01-01.md``, part A) and the
+answer turn meets part B; the two serve together or not at all. (An earlier yes,
+R-2026-12-31-b, was withdrawn the day it was given and nothing was served under it.)
+
+When it is on, a provider gate applies: the call is made only when the client's own
+first provider for this person is Anthropic, and a reply another provider answered is
+dropped. On any other turn no call is made and the create path stores what the router
+gave. The three measured runs of 2026-12-31 were on Anthropic only.
 
 Every failure (no key, no quota, the spend cap, a provider error, a timeout, a reply
 that is not the expected object, or anything else that raises) gives no details, and
@@ -47,7 +53,17 @@ logger = structlog.get_logger()
 
 TASK_TYPE = "todo_detail_read"
 
+# Issue 2810: off. While this is False the create path makes no call and stores what
+# the router gave. It is turned on by its own reviewed change (ruling R-2027-01-01-e),
+# once the bars in the module docstring are met; the provider gate below applies then.
 SERVED = False
+
+#: The one provider the reader is served on. It was measured on Anthropic only (three
+#: runs, 2026-12-31); no run has been made on another provider. Arch's condition and
+#: HOST's: a turn whose provider is not this one makes NO reader call and stores exactly
+#: what it stores without the reader.
+SERVED_PROVIDER = "anthropic"
+NOT_CALLED_OTHER_PROVIDER = "NotCalledOtherProvider"
 
 READ_TIMEOUT_SECONDS = 4.0
 
@@ -222,6 +238,11 @@ PROJECT_PROMPT_LINES = (
 )
 
 
+class ServedByOtherProvider(Exception):
+    """The call was answered by a provider other than ``SERVED_PROVIDER``; its reply is
+    dropped by the one failure path below, and the router's arguments stand."""
+
+
 def _one_line(name: str) -> str:
     """A stored project name made safe for one prompt line: control and format
     characters dropped, white space (new lines included) made single spaces, clipped."""
@@ -256,6 +277,17 @@ async def read_todo_details(
     started = time.monotonic()
     details = TodoDetails()
     try:
+        # The provider gate. The client's own first read for this person, the same one
+        # its call makes; not a second guess. A failure of that read is caught below
+        # like any other, so the call is not made and the router's arguments stand.
+        provider = llm_service.primary_provider_for(user_id)
+        if provider != SERVED_PROVIDER:
+            logger.info(
+                "todo_detail_read_not_called",
+                reason=NOT_CALLED_OTHER_PROVIDER,
+                provider=str(provider),
+            )
+            return TodoDetails(error_class=NOT_CALLED_OTHER_PROVIDER)
         reply = await asyncio.wait_for(
             llm_service.complete(
                 task_type=TASK_TYPE,
@@ -267,6 +299,11 @@ async def read_todo_details(
             ),
             timeout=READ_TIMEOUT_SECONDS,
         )
+        if served.get("provider") != SERVED_PROVIDER:
+            # The client fell back to another provider after the gate passed (its own
+            # cross-provider fallback, for a person who holds more than one key). The
+            # reply is not read: only the measured provider's answer is used.
+            raise ServedByOtherProvider(str(served.get("provider")))
         pieces = parse_reply(reply)
         details = checked(message, pieces["title"], pieces["due"])
     except Exception as e:  # silent-ok: issue 2810 (the seam's contract, as for issue 2809): ANY failure gives no details and the create path runs on the router's arguments; that includes the spend cap's own errors, which are plain Exceptions. Cancellation is a BaseException and still passes. The class is logged at WARNING.
@@ -397,7 +434,10 @@ __all__ = (
     "READ_TIMEOUT_SECONDS",
     "REFUSED_ROUTER_DUE_REMOVED",
     "REFUSED_ROUTER_TITLE_WORDS",
+    "NOT_CALLED_OTHER_PROVIDER",
     "SERVED",
+    "SERVED_PROVIDER",
+    "ServedByOtherProvider",
     "TASK_TYPE",
     "TODO_DETAIL_SYSTEM_PROMPT",
     "TodoDetails",

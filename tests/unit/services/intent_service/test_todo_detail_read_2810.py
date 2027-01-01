@@ -58,8 +58,22 @@ def _reply(title, due):
     return json.dumps({"title": title, "due": due})
 
 
-def _llm(reply=None, *, raises=None):
-    return SimpleNamespace(complete=AsyncMock(return_value=reply, side_effect=raises))
+def _llm(reply=None, *, raises=None, provider="anthropic", served_by="anthropic"):
+    """A stand-in client. ``provider`` is what its first provider read returns for the
+    person (the gate reads it); ``served_by`` is the provider recorded as having
+    answered the call, as the real client records it on success."""
+
+    async def _complete(**kwargs):
+        if raises is not None:
+            raise raises
+        if kwargs.get("served") is not None and served_by is not None:
+            kwargs["served"]["provider"] = served_by
+        return reply
+
+    return SimpleNamespace(
+        complete=AsyncMock(side_effect=_complete),
+        primary_provider_for=MagicMock(return_value=provider),
+    )
 
 
 # --- strict reading -------------------------------------------------------------------
@@ -348,7 +362,11 @@ async def test_a_slow_call_is_cut_off_at_the_hard_timeout(monkeypatch):
         return _reply("buy milk", None)
 
     details = await tdr.read_todo_details(
-        "add a to-do to buy milk", llm_service=SimpleNamespace(complete=_slow), user_id=USER
+        "add a to-do to buy milk",
+        llm_service=SimpleNamespace(
+            complete=_slow, primary_provider_for=MagicMock(return_value="anthropic")
+        ),
+        user_id=USER,
     )
     assert details.usable is False
     assert details.error_class == "TimeoutError"
@@ -398,7 +416,11 @@ def test_the_task_has_its_own_name_config_and_profile():
 
 
 def test_it_is_not_served_and_the_create_path_calls_it_only_behind_the_switch():
+    """The switch is off until its own reviewed change (ruling R-2027-01-01-e, after
+    CXO's bars are met). The provider it will be served on is named now, so the gate
+    is built and tested before the switch moves."""
     assert tdr.SERVED is False
+    assert tdr.SERVED_PROVIDER == "anthropic"
     source = inspect.getsource(workflow_entries.run_create_todo_workflow)
     gate = source.index("if _detail.SERVED:")
     call = source.index("_read_details_into_router_args(")
@@ -810,6 +832,8 @@ async def test_a_request_that_names_no_project_is_told_none_even_with_projects_s
 
 @pytest.mark.asyncio
 async def test_switch_off_no_call_is_made_on_any_of_these_turns(monkeypatch):
+    # The switch is on by default since R-2026-12-31-b; this is the off state, set here.
+    monkeypatch.setattr(tdr, "SERVED", False)
     h, calls = _handlers(monkeypatch)
     _stored_projects(monkeypatch, ["Aquarium"])
     llm = _llm(_reply("buy filters", None))
@@ -1138,3 +1162,137 @@ async def test_d23s_shape_with_a_reader_that_returns_no_due_is_refused(monkeypat
     assert [e["reason"] for e in logs if e["event"] == "todo_detail_read_refused"] == [
         "router_due_removed"
     ]
+
+
+# --- the provider gate (xian's ruling R-2026-12-31-b: Anthropic accounts only) ----------
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("provider", ["openai", "gemini", "perplexity", "", None])
+async def test_a_turn_on_another_provider_makes_no_reader_call(provider):
+    """Arch's condition and HOST's: an OpenAI turn makes NO reader call. The gate reads
+    the client's own first provider for the person before anything is sent."""
+    llm = _llm(_reply("buy milk", "tomorrow"), provider=provider)
+    details = await tdr.read_todo_details(
+        "add a to-do to buy milk tomorrow", llm_service=llm, user_id=USER
+    )
+    llm.primary_provider_for.assert_called_once_with(USER)
+    llm.complete.assert_not_awaited()
+    assert details.usable is False
+    assert details.title is None and details.due is None
+    assert details.error_class == tdr.NOT_CALLED_OTHER_PROVIDER
+
+
+@pytest.mark.asyncio
+async def test_an_anthropic_turn_makes_the_call_and_uses_the_reply():
+    llm = _llm(_reply("buy milk", "tomorrow"))
+    details = await tdr.read_todo_details(
+        "add a to-do to buy milk tomorrow", llm_service=llm, user_id=USER
+    )
+    llm.primary_provider_for.assert_called_once_with(USER)
+    llm.complete.assert_awaited_once()
+    assert (details.title, details.due) == ("buy milk", "tomorrow")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("served_by", ["openai", None])
+async def test_a_reply_another_provider_answered_is_dropped(served_by):
+    """The client's own cross-provider fallback can answer a call the gate let through,
+    for a person who holds more than one key. That reply is not read."""
+    llm = _llm(_reply("buy milk", "tomorrow"), served_by=served_by)
+    details = await tdr.read_todo_details(
+        "add a to-do to buy milk tomorrow", llm_service=llm, user_id=USER
+    )
+    llm.complete.assert_awaited_once()
+    assert details.usable is False
+    assert details.error_class == "ServedByOtherProvider"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", [LLMKeyRequiredError("no key"), RuntimeError("config down")])
+async def test_a_provider_read_that_fails_makes_no_call(failure):
+    """Fail closed: when the client cannot say which provider serves this person, the
+    reader is not called and the router's arguments stand."""
+    llm = _llm(_reply("buy milk", "tomorrow"))
+    llm.primary_provider_for.side_effect = failure
+    details = await tdr.read_todo_details(
+        "add a to-do to buy milk tomorrow", llm_service=llm, user_id=USER
+    )
+    llm.complete.assert_not_awaited()
+    assert details.usable is False
+    assert details.error_class == type(failure).__name__
+
+
+@pytest.mark.asyncio
+async def test_a_client_with_no_provider_read_makes_no_call():
+    llm = SimpleNamespace(complete=AsyncMock(return_value=_reply("buy milk", None)))
+    details = await tdr.read_todo_details("add a to-do to buy milk", llm_service=llm, user_id=USER)
+    llm.complete.assert_not_awaited()
+    assert details.usable is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("provider", ["openai", "anthropic"])
+async def test_a_whole_create_turn_by_provider(monkeypatch, provider):
+    """The pin Arch asked for: on an OpenAI turn the create path makes no reader call
+    and stores exactly what it stores with the reader off; on an Anthropic turn the
+    reader's checked details are stored."""
+    message = "add a to-do to file the report by friday"
+    router_args = {"task": "file the report", "due": "Friday"}
+
+    # what today's path stores for this turn, with the switch off
+    h_off, off_calls = _handlers(monkeypatch)
+    _stored_projects(monkeypatch, [])
+    monkeypatch.setattr(tdr, "SERVED", False)
+    svc_off = _service(h_off, _llm(_reply("file the report", "by friday")))
+    svc_off.workflow_offer_service = MagicMock()
+    await workflow_entries.run_create_todo_workflow(
+        "s-2810-off",
+        USER,
+        {"intent": _intent(message, dict(router_args)), "intent_service": svc_off},
+    )
+
+    h, calls = _handlers(monkeypatch)
+    _stored_projects(monkeypatch, [])
+    monkeypatch.setattr(tdr, "SERVED", True)
+    llm = _llm(_reply("file the report", "by friday"), provider=provider)
+    svc = _service(h, llm)
+    svc.workflow_offer_service = MagicMock()
+    intent_on = _intent(message, dict(router_args))
+    await workflow_entries.run_create_todo_workflow(
+        "s-2810-on", USER, {"intent": intent_on, "intent_service": svc}
+    )
+    if provider == "openai":
+        llm.complete.assert_not_awaited()
+        assert calls == off_calls
+        assert intent_on.context["inversion_args"] == router_args
+    else:
+        llm.complete.assert_awaited_once()
+        assert [c["text"] for c in calls] == ["file the report"]
+        assert calls[0].get("due_date") is not None
+        # The reader's checked words replaced the router's for this turn. (Until issue
+        # 2937 landed, this test also asserted that what is stored differs from the
+        # switch-off turn: a bare "Friday" in the router's due slot was not read then.
+        # It is read now, so both turns store the same day and that assertion is gone;
+        # what shows the reader was used is the arguments themselves.)
+        assert intent_on.context["inversion_args"] == {
+            "text": "file the report",
+            "due": "by friday",
+        }
+
+
+def test_the_client_reads_the_provider_the_way_its_call_does():
+    """``primary_provider_for`` is the same first read ``_complete_raw`` makes
+    (``get_default_provider`` for the acting person), not a second way of guessing."""
+    from services.llm.clients import LLMClient
+
+    source = inspect.getsource(LLMClient.primary_provider_for)
+    assert "self._config_service.get_default_provider(user_id)" in source
+    assert "self._config_service.get_default_provider(user_id)" in inspect.getsource(
+        LLMClient._complete_raw
+    )
+    client = LLMClient.__new__(LLMClient)
+    client._config_service = SimpleNamespace(get_default_provider=lambda user_id: "openai")
+    assert client.primary_provider_for(USER) == "openai"
+    client._config_service = SimpleNamespace(get_default_provider=lambda user_id: "anthropic")
+    assert client.primary_provider_for(USER) == "anthropic"

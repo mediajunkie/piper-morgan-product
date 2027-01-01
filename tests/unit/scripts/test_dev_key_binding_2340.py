@@ -35,6 +35,7 @@ BINDER_USERS = (
     "routing_probe_1283.py",
     "run_probe_set_v0_1.py",
     "surface1_counterfactual_probe_1283.py",
+    "todo_detail_read_run_2810.py",
 )
 
 

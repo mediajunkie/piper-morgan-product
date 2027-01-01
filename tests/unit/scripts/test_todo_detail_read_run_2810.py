@@ -201,10 +201,16 @@ class _Reader:
         self.raises = raises
         self.calls = 0
 
+    def primary_provider_for(self, user_id):
+        # The reader's provider gate reads this first; the run is on Anthropic.
+        return "anthropic"
+
     async def complete(self, **kwargs):
         self.calls += 1
         if self.raises is not None:
             raise self.raises
+        if kwargs.get("served") is not None:
+            kwargs["served"]["provider"] = "anthropic"
         # The first line is the message; candidate 2 may add a ``Project:`` line.
         self.prompts = getattr(self, "prompts", []) + [kwargs["prompt"]]
         message = kwargs["prompt"].splitlines()[0].removeprefix("Message: ")
