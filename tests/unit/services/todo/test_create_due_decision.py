@@ -232,6 +232,16 @@ def test_the_readers_words_are_read_by_the_due_reader_not_the_routers(clock):
     assert (got.due, got.this_year, got.source) == (None, None, "none")
 
 
+def test_reader_words_that_do_not_read_count_as_none_beside_a_router_date(clock):
+    """Arch's review of the build (01MB9KKW9EGSN3WNXXKTBCK0EC), on ruling 3: a reader
+    that was asked and gave due words that are not a date has none. Beside a router
+    date it is refused, and the router's date is stored."""
+    got = _decide(due_words="tomorrow", reader_due="thursday")
+    assert (got.due, got.source) == (ROUTER_DATE, "router")
+    assert got.reader_refused is True
+    assert got.reader_due_overruled is False
+
+
 class _Untouchable:
     """Stands for the reader's answer. Any use of it at all is a failure."""
 
