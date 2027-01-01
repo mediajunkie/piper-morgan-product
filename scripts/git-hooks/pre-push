@@ -311,6 +311,7 @@ pushed_files=""
 push_sha=""
 push_count=0
 to_main=0
+tests_only_side=1   # cleared by any main push or any changed file outside tests/ (see the loop)
 main_ranges=""
 mig_tips=""
 main_remote=""
@@ -335,6 +336,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   [ -n "$ahit" ] && arch_touched="$ahit"
   [ -n "$ghit" ] && pushed_files="$pushed_files
 $files"
+  # Tests-first (CIO 2027-01-01): a side-branch push whose every changed file is under tests/.
+  if [ "$remote_ref" = "refs/heads/main" ] || printf '%s\n' "$files" | grep -v '^$' | grep -qv '^tests/'; then
+    tests_only_side=0
+  fi
   if [ -n "$hit" ] || [ -n "$ghit" ]; then
     [ "$local_sha" != "$push_sha" ] && push_count=$((push_count + 1))
     push_sha="$local_sha"
@@ -793,6 +798,9 @@ fi
 # PIPER_SKIP_PUSH_GATES=1 skips it with the gates; PIPER_SKIP_NAMED_TESTS=1 skips this section
 # alone, logged the same way (HOST 01M9RC5YWN). pytest's exit 5 (nothing collected) is a pass. A pass is remembered like the gates' (kind=named).
 # A repo without the selector (an older checkout, the harness) skips this section silently.
+# Tests-first (CIO 2027-01-01, Lead 01MB9ED0WF): a push to side branches only, whose every changed
+# file is under tests/, warns on a failure (logged named-fail-testsfirst, never remembered) instead of
+# blocking, so breaking tests can be committed failing before the build. A push to main blocks.
 named_bound=25
 
 # --- What pytest gets from a hook (the 12-13 11:36 incident; Arch 01M9RERSJF, HOST 01M9RETQS6) ---
@@ -932,11 +940,20 @@ if [ -n "$gates_touched" ] && [ -f "$top/scripts/tests-naming.py" ]; then
           pass_record named "$key" "$push_sha"
         elif [ $nrc -ne 0 ]; then
           printf '%s\n' "$nout" | grep -E '^(FAILED|ERROR) |Error' | head -20 >&2
-          echo "❌ pre-push: a test that names a pushed file FAILED (${nsum:-no summary}). Push blocked: CI would run it." >&2
-          echo "   Files run: $(printf '%s ' "${named_args[@]}")" >&2
-          echo "   If it is already red on main, it isn't your push: skip this check alone with PIPER_SKIP_NAMED_TESTS=1 git push … and say why in your log." >&2
-          gates_log "named-fail" "files=$named_n summary=\"$nsum\""
-          exit 1
+          if [ "$tests_only_side" = 1 ] && [ "$to_main" = 0 ]; then
+            # Tests-first (CIO 2027-01-01, Lead 01MB9ED0WF): the light cascade commits breaking tests,
+            # failing, before the build, on a side branch. CI runs on main only, so the reason for
+            # blocking ("CI would run it") doesn't hold, and a tests-only change can't break code.
+            # It warns, is logged, and is never remembered as a pass. A push to main still blocks.
+            echo "⚠️  pre-push: tests naming the pushed files FAIL (${nsum:-no summary}), but this push is tests-only to a side branch (tests-first): not blocked. It will block on main." >&2
+            gates_log "named-fail-testsfirst" "files=$named_n summary=\"$nsum\""
+          else
+            echo "❌ pre-push: a test that names a pushed file FAILED (${nsum:-no summary}). Push blocked: CI would run it." >&2
+            echo "   Files run: $(printf '%s ' "${named_args[@]}")" >&2
+            echo "   If it is already red on main, it isn't your push: skip this check alone with PIPER_SKIP_NAMED_TESTS=1 git push … and say why in your log." >&2
+            gates_log "named-fail" "files=$named_n summary=\"$nsum\""
+            exit 1
+          fi
         else
           echo "pre-push: the $named_n test file(s) naming the pushed files passed ($nsum)." >&2
           gates_log "named-pass" "files=$named_n summary=\"$nsum\""

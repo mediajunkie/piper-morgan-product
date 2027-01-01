@@ -301,6 +301,23 @@ echo n4 > scripts/n4.sh; git add -A; git commit -qm n4
 out=$(git push origin HEAD:refs/heads/n4 2>&1); rc=$?
 landed=$(git ls-remote origin refs/heads/n4 | wc -l | tr -d ' ')
 if [ $rc -ne 0 ] && [ "$landed" = 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED" && grep -q "outcome=named-fail" "$LOG"; then ok "N4 a failing named test blocks the push"; else bad "N4 rc=$rc landed=$landed: $out"; fi
+# N4b (tests-first, CIO 2027-01-01): a tests-only push to a side branch warns, lands, and is logged.
+# The side ref first gets the current tip (gates skipped, so the failing test isn't run), so the
+# pushed range is exactly one tests-only commit. Reset back afterwards: later cases see the same tree.
+n4tip=$(git rev-parse HEAD)
+PIPER_SKIP_PUSH_GATES=1 git push -q origin HEAD:refs/heads/tf 2>/dev/null
+echo tf > tests/test_tf.py; git add -A; git commit -qm "tests first"
+out=$(git push origin HEAD:refs/heads/tf 2>&1); rc=$?
+landed=$(git ls-remote origin refs/heads/tf | awk '{print $1}')
+if [ $rc -eq 0 ] && [ "$landed" = "$(git rev-parse HEAD)" ] && printf '%s' "$out" | grep -q "tests-only to a side branch (tests-first): not blocked" && grep -q "outcome=named-fail-testsfirst" "$LOG"; then ok "N4b a tests-only side-branch push with failing named tests warns and lands"; else bad "N4b rc=$rc: $out"; fi
+# N4c: a push that also targets main still blocks.
+out=$(git push origin HEAD:refs/heads/tf3 HEAD:main 2>&1); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED"; then ok "N4c a push that includes main is blocked"; else bad "N4c rc=$rc: $out"; fi
+# N4d: a side-branch range with a file outside tests/ still blocks.
+echo tf > scripts/tf.sh; git add -A; git commit -qm "tests and a script"
+out=$(git push origin HEAD:refs/heads/tf 2>&1); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED"; then ok "N4d a side push with a non-test file still blocks"; else bad "N4d rc=$rc: $out"; fi
+git reset -q --keep "$n4tip"
 # N5: PIPER_SKIP_PUSH_GATES=1 skips it with the gates, logged.
 nr=$(named_runs)
 out=$(PIPER_SKIP_PUSH_GATES=1 git push origin HEAD:refs/heads/n5 2>&1); rc=$?
