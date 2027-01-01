@@ -139,6 +139,17 @@ Step 0 landed as `e938e832b9` (landing check CLEAN, issue 2945 comment 829303133
 - **Exec's condition (01MB9QMBKM):** landing B's switch goes on only when the answer turn (2773) has also met its bar (goal 1 row 1; "nothing goes to beta half finished").
 - **CXO's pin (01MB9QN2DX):** whenever a date is stored, the stored title carries none of that date's words. It's asserted in the test agent's tests.
 
+**Settled the same hour:**
+- **The project name in the reader's call:** HOST chose option 1 (01MB9RFWGZ). Beside the message, the call carries at most one stored item: the name of the project this turn resolved, cleaned to one line and clipped to 60 characters. Nothing else.
+- HOST's pins go in the test agent's brief:
+  - no project line on a turn without one;
+  - no other stored content, tested from a state holding all of it;
+  - the name is data, never an instruction;
+  - the name appears in no log, counter, error or decision object;
+  - the switch is off in landing A.
+- CXO (01MB9READX) agrees with whole-or-none, and with the project pins.
+- PPM (01MB9QXQ8X): goal 1 keeps 2939's namer.
+
 ## Step 0b: finish "the domain decides, the handler asks" (Arch, 2027-01-01, after step 0 landed)
 
 Step 0 gave the decision one place, but `create_due.py` still calls back into the handler for part of its reading:
