@@ -21,6 +21,30 @@ WRAPPERS = {"nohup", "exec", "command", "time", "caffeinate", "setsid", "nice"}
 # browser program among its words is refused (HOST, 2026-11-17: `timeout 5 <program>`,
 # `arch -arm64 <program>`, `sudo -u <user> <program>` and `xargs <program>` passed a list of
 # known wrappers; an unknown wrapper must fail closed).
+# Commands that cannot run their arguments (HOST 01MB9V4Q4M). Only for these is the quote-aware
+# split kept; every other segment is also cut by SPLIT, as before, so `awk '...system(...)'` or
+# `node -e '...'` naming the browser inside quotes is still refused.
+PURE_READERS = {
+    "grep",
+    "egrep",
+    "rg",
+    "echo",
+    "printf",
+    "cat",
+    "ls",
+    "head",
+    "tail",
+    "wc",
+    "sort",
+    "uniq",
+    "diff",
+    "strings",
+    "file",
+    "stat",
+    "which",
+    "type",
+}
+
 NOT_LAUNCHERS = {
     "ls",
     "strings",
@@ -115,6 +139,85 @@ def without_heredoc_text(cmd):
 INTO_SHELL = re.compile(r"\|\s*(?:sudo\s+)?(?:\S*/)?(?:bash|sh|zsh)(?:\s|$)")
 
 
+def segments(cmd):
+    """Split a command into simple commands on shell operators, outside quotes (Arch 01MB9T9M4K).
+
+    SPLIT alone cut inside quotes, so `grep -E "a|<browser>|b"` made a segment whose first word was
+    the browser, and a read was refused. Here a stack of contexts is kept: top level, a single
+    quote, a double quote, `$(`, `(` and a backtick. Inside single quotes nothing splits. Inside
+    double quotes only `$(` and a backtick split, and open a new context. Inside `$(`, `(` and a
+    backtick the text is parsed as at top level (operators split, quotes nest), and the closer
+    pops back to where it was opened, so `echo "$(grep x; <browser>)"` still splits at the `;`
+    (Arch 01MB9V0D8B). A backslash outside single quotes escapes the next character. Splitting
+    more than the shell does can only refuse more, never less, so on any doubt this errs toward
+    a split.
+    """
+    out, buf, stack, i = [], [], [None], 0
+    n = len(cmd)
+
+    def cut():
+        out.append("".join(buf))
+        buf.clear()
+
+    while i < n:
+        c, top = cmd[i], stack[-1]
+        if top == "'":
+            buf.append(c)
+            if c == "'":
+                stack.pop()
+            i += 1
+            continue
+        if c == "\\" and i + 1 < n:
+            buf.append(cmd[i : i + 2])
+            i += 2
+            continue
+        if cmd.startswith("$(", i):
+            cut()
+            stack.append("$(")
+            i += 2
+            continue
+        if c == "`":
+            cut()
+            if top == "`":
+                stack.pop()
+            else:
+                stack.append("`")
+            i += 1
+            continue
+        if top == '"':
+            buf.append(c)
+            if c == '"':
+                stack.pop()
+            i += 1
+            continue
+        # Top level, or inside $( ), ( ) or backticks: parsed alike.
+        if c in "'\"":
+            stack.append(c)
+            buf.append(c)
+            i += 1
+            continue
+        if c == "(":
+            cut()
+            stack.append("(")
+            i += 1
+            continue
+        if c == ")":
+            cut()
+            if top in ("$(", "("):
+                stack.pop()
+            i += 1
+            continue
+        m = SPLIT.match(cmd, i)
+        if m and m.end() > i:
+            cut()
+            i = m.end()
+            continue
+        buf.append(c)
+        i += 1
+    cut()
+    return out
+
+
 def launches(cmd, names=None, depth=0, strict=False):
     """Reasons this command is refused (empty when it is fine)."""
     names = set() if names is None else names  # variables holding a browser path
@@ -125,7 +228,17 @@ def launches(cmd, names=None, depth=0, strict=False):
     strict = strict or bool(INTO_SHELL.search(cmd))
     if TELL.search(cmd):
         bad.append("tell application")
-    for seg in SPLIT.split(cmd):
+    pieces = []
+    for seg in segments(cmd):
+        try:
+            first = shlex.split(seg.strip().lstrip("({ !"), posix=True)[:1]
+        except ValueError:
+            first = []
+        if first and first[0].rsplit("/", 1)[-1] in PURE_READERS:
+            pieces.append(seg)
+        else:
+            pieces.extend(SPLIT.split(seg))
+    for seg in pieces:
         seg = seg.strip().lstrip("({ ").rstrip(")} ")
         try:
             toks = shlex.split(seg, posix=True)
