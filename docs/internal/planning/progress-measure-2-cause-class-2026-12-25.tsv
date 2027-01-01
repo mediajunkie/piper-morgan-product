@@ -1,0 +1,101 @@
+number	class	unsure	evidence
+2820	new		"a fault of its own, present today, and not caused by 2810"
+2821	refix	y	"2794 follow-up": which-line naming fixed for questions, not done replies
+2822	new		Found in 2794's served read; "Not part of 2794"; no earlier fix cited
+2823	refix		"2822's pool, other verbs"
+2824	refix		"2822's pool choice, in two more verbs" (closed as duplicate of 2823)
+2827	notfault		Promotion precheck gate proposal; closed not planned
+2828	refix	y	"same family as the one-word work in 2818"
+2829	refix		"sweep and pin after 2828": more 'todo' strings
+2830	new	y	10-06 ruling; "Since issue 2823 ... a person meets this more often"
+2831	new		Weak-pattern list refuses good keys; "No code under test had changed since 12-05"
+2835	new		Served read: reply claims clear, row unchanged; no prior link
+2836	refix		"2818's one-word rule; missed by the census"
+2837	new		Toast shows an id; found in 2829 review
+2838	notfault		Corpus measurement row
+2839	refix		"Two words ... still say the old thing after the 2818 pass"
+2840	refix	y	Dialog heading left behind; cites "my 2818 rule"
+2841	new		Router does not route bare delete; only "Related: 2823, 2835"
+2842	new		Title dropped, whole list asked; "Related, different symptom: 2835"
+2843	new		Month-day date not stored; no earlier fix claimed (related 2773, 2797)
+2844	new	y	Remove question unnamed; Documents page already names its row, no issue cited
+2845	notfault		Classification of docs/ in the deployed image
+2846	notfault		Dead code delete after 2812
+2847	refix	y	"follow-up to 2842": named title still unused
+2849	notfault	y	Config doc block names absent folders; reaches no prompt
+2850	new		"Pre-existing; not caused by that change"
+2851	refix		"2773 stopped the same fold on the router's road"
+2852	new	y	Test-only leak found while building 2808
+2853	notfault		Pattern-wide pin asked in reviews
+2854	notfault		Trace of eleven writes (measurement)
+2855	caused		"year rule ... set in 2843" (1912f3268f, 12-26)
+2856	new	y	Found on 2808 read; "Cause: not traced"; fixed at shared seam
+2857	new		Ranks 5 of 30; related 2698 still open
+2858	refix	y	Reword to match "2854's sibling line"
+2860	caused	y	"2851's ask-first road offers to add a to-do titled with the date words"
+2861	new		Not reproduced; "Whether this predates 2854" unknown
+2862	new		"Not known: whether any of the five is new with 2854"
+2863	notfault	y	Consent question: should statements complete at once?
+2864	refix	y	Several-overdue case of 2808's "the overdue one"; related 2862, 2808, 2854
+2865	new		Loose match on 'one'; shared matcher, cause traced under 2864
+2866	notfault		Dead code removal
+2867	new		Pool follows "CXO's rule of 2026-10-06"; no earlier fix
+2868	refix		One-item line "replaced on the other road", not on floor road
+2869	refix		"fifth phrasing" of 2862; four others already fixed
+2870	refix		"the shape change A does not catch" (2864)
+2871	refix	y	"Same class as issue 2869"; other titles reach the ask
+2872	new		Heading claims more than list; "Unchanged by 2867"
+2873	refix		Delete road; 2862 rule "a number binds only a line shown", fixed for complete
+2874	refix		"2867's rule for complete and delete"; clear still lists reminder only
+2875	new		Found by 2854 trace; old repo stored
+2876	notfault		"Capability, split from 2319"
+2877	notfault		Dead code after 2846
+2878	refix		"2874 fixes the same fault"; this is the other branch
+2879	refix	y	"Hosted already asks for the code first (2088)"
+2880	caused	y	"After 2878, ... asks ... over every open to-do"
+2881	refix		"same family as 2319 ... a save anyway"
+2882	new		Found while answering 2850
+2883	notfault	y	Docs correction (docs task)
+2884	notfault		Proposal to delete dead code
+2885	caused	y	"2880's bulleted question (landed 3362d89431) shows this today"; renderer behaviour older
+2886	refix		2885 escaped the list helper only; two other forms unescaped
+2887	notfault		Proposal to delete dead modules
+2888	new	y	Detector went live 11-13/11-26, outside 14 days
+2889	new	y	"same kind of line 2882 removes"; 2882 not yet closed at filing
+2891	notfault		Drop unused table
+2892	new	y	Flaky wall-clock test under load
+2893	refix		"after 2886": same escape for GitHub and calendar titles
+2894	refix		Split from 2886: same escape for person's text
+2896	caused		"Since 2885, a reply ... writes a backslash"
+2897	notfault		Docs audit lag
+2898	new		Title strip from issue 598; found in served read
+2900	new		Comments silently omitted; feature absent
+2901	new		CSV deprecated long ago; commands still read it
+2902	new		Page claims customization that none does
+2903	notfault		1735 feature slice
+2904	notfault		Test/measurement plan
+2905	notfault		1735 feature slice
+2906	notfault		1735 wording consolidation
+2909	new		Substring auto-apply and percent card
+2910	new		xian beta report: 'that project' kept in title
+2911	new		xian beta report: to-do asks land on GitHub handlers
+2912	new	y	"same kind of number CXO ruled out on ... 2909" (still open)
+2913	notfault	y	No project indication in lists/page; reads as missing feature
+2914	new	y	"of 2902's kind"; 2902 not yet closed at filing
+2918	notfault		Alerting extension
+2919	notfault		Known-issues line (docs/process)
+2920	new		Phone layout; related 2278
+2921	new		Phone layout, help bubbles
+2922	new		Phone layout, step bar
+2924	new		Replaced key not visible (xian)
+2925	notfault		Dead code removal
+2927	new		Build words in "existing" wordings, found in 2906 review
+2928	new	y	Date reader gap split from 2810; "2524's closed vocabulary"
+2929	caused		"After 2928 lands" reminder and to-do differ on Friday
+2930	new		"this is not new with 2905 or 2906"
+2931	refix		"same honesty gap 2905 closed for the Confidence control"
+2934	refix	y	2426's sentence, fixed 12-18, misses again; cause not a known change
+2936	new		2233's line, landed 10-30
+2937	refix		2928 read "by <weekday>"; bare router word still unread
+2938	new	y	'description' not read as title; no earlier fix cited
+2939	new		Project by name; "not the same fault" as 2910/2913

@@ -61,3 +61,7 @@ Lead asked (01MB46C4FB) whether the test is floor-only (a) or the served road (b
   - **Corrected the same hour:** the warmth reaches one more place, not only the floor's `Tone:` line. `SoftInvocationDetector.detect` (`soft_invocation.py` 470) chooses a code-written offer's wording by tier (`formality_label`), on a pattern match that doesn't depend on the tier. A turn answered by such an offer is code text that *does* vary with the setting.
   - **So the routing step records, per turn, whether a soft-invocation offer answered it.** Such a turn is reported as its own category, "code wording that varies with the setting", not as "cannot act here". It isn't paired, since the floor's model didn't write it. CXO decides whether it counts toward T-11.
 - **Aquarium's 4 open to-dos (t07 and t12) have these titles:** `feed the fish`, `replace the filter`, `test the water`, `order new plants`. Real-sounding titles keep a reply's wording natural, and none of them is a scratch name a reader would notice. `One Job` has none. The scratch account's own name keeps its `tone2904-` prefix for cleanup.
+
+## The script (pointer added by Lead, 2026-12-30; no turn, end or rule is changed by it)
+
+`scripts/tone_test_run_2904.py` reads the table above and refuses a changed count, group or context cell. Its `--stub-proof` mode runs every step with the model replaced, at no cost.
