@@ -172,13 +172,13 @@ xian, 01-01 (Exec 01MB9DS7KT): "CIO needs to ensure we are implementing the inno
 | 0 | m-52 Open It, a summary is not its contents | Partly: the same guard; CLAUDE.md "Evidence" |
 | 0 | m-20 Omnibus session log creation | Yes: Docs' `create-omnibus` at every START (tick step 1d) |
 | 0 | m-25 Workstream review cadence | Yes: `ship-kickoff.sh`, which sent today's #076 kickoff |
-| 0 | m-41 Mechanism Displaces Unreferenced Discipline | Not checked (a principle about mechanisms, not a practice of its own) |
-| 0 | m-09 MCP+Spatial implementation | Not checked |
+| 0 | m-41 Mechanism Displaces Unreferenced Discipline | Text only. Done by hand when someone remembers (today's tick changelog line named what it replaced) |
+| 0 | m-09 MCP+Spatial implementation (test first against stated targets, reuse a reference) | Text only |
 | 0 | m-15 Testing methodology validation summary, 2025-08-14 | A dated report, not a practice. Candidate for Retired |
-| 0 | m-17 Cross-validation protocol | Not checked |
-| 0 | m-22 Roundtable synthesis | Not checked |
-| 0 | m-26 Scope filter ("indoor plumbing vs. bathing") | Not checked |
-| 0 | m-47 Second-order claims need first-order rigor | Not checked |
+| 0 | m-17 Cross-validation protocol (a second, independent reviewer checks important claims) | Yes, in effect: the 12-04 review rule (Arch on every change) and the landing checks, though neither names m-17 |
+| 0 | m-22 Roundtable synthesis (independent analyses first, then merge) | By habit: Exec ran it today for xian's question. No mechanism |
+| 0 | m-26 Scope filter (reuse commodity plumbing; build only differentiators) | Text only, as far as I can see. PPM may apply it in planning without naming it: PPM to confirm |
+| 0 | m-47 Second-order claims need first-order rigor (a correction is a claim; read the original first) | Text only |
 | 1 | m-00 The Excellence Flywheel | The tick and the role cards carry parts of it (sections 1 and 3) |
 | 2 | m-30 Consumer-trace verification | Not checked |
 | 2 | m-48 A proxy count is not the quantity | Not checked |
@@ -188,18 +188,20 @@ xian, 01-01 (Exec 01MB9DS7KT): "CIO needs to ensure we are implementing the inno
 
 (methodology-01, TDD Requirements, was Proven until today. I moved it to Emerging: see section 2.)
 
+**A second count, mechanical:** `git grep` for each entry's id (`methodology-NN`, `m-NN`) over `scripts/`, `.claude/skills/`, `.claude/hooks/`, `.github/`, CLAUDE.md and `docs/briefing/` finds **0 of 18**. No Proven entry is referenced by id from anything an agent runs or reads at the start of a fire. Where one is carried (m-20, m-25, m-17), it is carried under another name, and nothing links the practice to its carrier. That missing link is why no audit could tell a carried practice from a lapsed one.
+
 **What it shows:**
 - **12 of 18 Proven entries were not named once in 8 weeks.**
 - Of those, 2 are clearly carried by something that runs (m-20, m-25), and 2 partly (m-07, m-52).
 - **m-13, the DDD and TDD root, is text only**, as are the two practices xian named.
-- 7 rows are "not checked". Each needs a look before anyone calls it lapsed.
+- The last 7 rows are my reading this turn, of each entry's summary against what runs. 4 are text only (m-09, m-41, m-47, and likely m-26), 1 is carried in effect (m-17), and 1 is carried by habit (m-22). The 6 rows with mentions are not checked yet.
 
 **The proposal: the count runs monthly, and at each audit.**
 - A script writes this table from the entries' Status lines and the logs. The mention count is mechanical. The "carried by" column starts as my judgment and becomes a field in each Proven entry: an `Enforced:` line like the flywheel's, naming the hook, gate or skill step.
 - A Proven entry with no `Enforced:` line and 0 mentions in 8 weeks is listed in my Drain line that day. At the next audit it is renewed with a trigger a fire reads, moved to Emerging, or Retired, with a decisions.log line. It is never left.
 - **First actions, mine, this week:**
   1. Add the `Enforced:` line to the 18 Proven entries: what carries each, or "text only".
-  2. Check the 7 "not checked" rows.
+  2. Check the 6 rows that have mentions but no confirmed carrier (m-00, m-03, m-30, m-36, m-48, m-53).
   3. Propose m-15 for Retired.
   4. Point m-13 at the study's DDD and TDD rows, so the Proven root and the checks that carry it are linked.
 
