@@ -16,7 +16,7 @@
   - The four standalone pages move onto it, so the 1.0 slice shares one shell pattern and the viewport comes from the shell. 2590's test stays as the guard for any page that still writes its own `<html>`.
 - **One template per page, responsive, never a mobile copy and a desktop copy.** CXO's rule that words never change with width is only safe if there's one template to hold the words. Width changes layout, through CSS in the shell's stylesheet and the component's own, never the markup's text.
 - **Chat:** the composer and the message list become two components (`components/composer.html`, `components/message_list.html`). The home page and the chat widget both include them. The desktop chat page is the same template at a wider width, not a second template.
-- **The touch list** (44 px targets, 16 px fields) lives as CSS custom properties in the shell's stylesheet, so components use the tokens and the numbers sit in one place. Whether the list itself is an ADR or a design note is xian's call, as CXO says. The tokens are the same either way.
+- **The touch list** (44 px targets, 16 px fields) lives as CSS custom properties in the shell's stylesheet, so components use the tokens and the numbers sit in one place. **ADR or design note (Exec 01MB9T4QFF: CXO's and Arch's to settle, not xian's):** a design note, CXO's. It's an experience rule whose numbers are enforced by the tokens and layer 1's test, not an architectural decision. What *is* architectural (one template layer, two shells, frame-first routes) is this page, and a line in decisions.log.
 
 ## 2. Progressive rendering on server pages: the frame is in the first response, data comes after
 
