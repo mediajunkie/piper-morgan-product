@@ -547,10 +547,22 @@ def bound_due(payload: Dict[str, Any]) -> Tuple[Optional[Any], Optional[int]]:
     """Issue 2820: the due date a project question bound when it was asked, and the
     year on the person's clock then; ``(None, None)`` when it bound none. Nothing
     reads a date again on the answer turn (the bound-value rule of issues 2304 and
-    2797), so the reader is the consent question's own."""
-    from services.intent_service.todo_handlers import TodoIntentHandlers
+    2797). Step 0 (issue 2945): it is the one decision's ``bound`` rule, so the answer
+    turn is a decision like any other and is counted as one."""
+    from services.todo.create_due import CreateDueInputs, decide_create_due
 
-    return TodoIntentHandlers._bound_due_date(payload)
+    decision = decide_create_due(
+        CreateDueInputs(
+            router_args=None,
+            bound=payload,
+            reader_due=None,
+            reader_asked=False,
+            message="",
+            user_tz=None,
+            person_today=None,
+        )
+    )
+    return decision.due, decision.this_year
 
 
 _ANSWER_EDGE = " \t\n.!?\"'“”‘’"
