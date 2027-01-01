@@ -6,8 +6,7 @@ Rewritten 11:15 PST 2026-12-31. The session log is the record: dev/2026/12/31/20
 
 1. **2810 is STOPPED: xian withdrew the yes (Exec 01MB71BYCR6BPFD55PFWE6G840, 12-31).** Do nothing on it without a new word from xian through Exec. The unfinished provider gate is one LOCAL commit 319cf76083 on `lead/2810-gate-parked` (tree lead-2730; switch on in it; never merge; not on origin). `lead/2810` on origin stays at 9f8a64ae96.
 2. **Done 12-31:** the public page note for 2931 landed, 8e8d564092 (R-2026-12-31-a).
-3. **2937: landed 47f2befe65 and SERVED on e49094f96a.** Close on Web's served read of "add a to-do to file the report by friday" (asked in 01MB76AGSB436QAFMSKF19J27N) and CXO's judgement; the day-first half of her read waits for 2797 (b).
-4. **2939 interim reply line (CXO's words, 01MB75T229RMJJNWKY5XF56PP9; file `project-name-as-task-word-2939-words-and-bar-cxo-2026-12-31.md`):** build the code-gated line, CXO-Review and Arch's review, land. The lever (a code-gated call at the create) is sprint 6.
+4. **2939 interim line LANDED 2ce83e545b, not served.** Promote when Tests are green on it and the precheck reads READY (standing grant, bare command, inbox read just before; Exec told in 01MB7A4X5P6J23N9HVVA4WPDKX). Then "served" mail and Web's read (Launch sentence gets the line; One Job sentence does not). The issue stays open for the sprint 6 lever. **2937 is CLOSED** (its day-first read is carried by 2797 (b)).
 5. **2797 (b) stage 2:** HOST's GO on the next working session; merge main into `lead/2797b-date-first-example` first and give HOST the new tip and diff stat.
 6. Later: 2938 (title under `description`), 2925 on HOST's "zero", 2904's script landing, 2929, 2924, five held branches. Say on Mon 2027-01-04 where goal 1 stands (PPM: met in part).
 
