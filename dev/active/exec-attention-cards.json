@@ -71,6 +71,47 @@
    "rank": 2
   },
   {
+   "id": "pm-2925-count",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "HOST",
+   "type": "write",
+   "essence": "One count from beta, so unused code can go (2925)",
+   "hover": "Three short pastes, about a minute. It only counts rows.",
+   "why": {
+    "reason": "waiting",
+    "calm": true,
+    "text": "No date. Lead's clean-up has waited on it since Wed 12-30"
+   },
+   "briefing": "On Wed 12-30 you said to remove an unused piece of code and keep its idea on the roadmap. Lead's change is built and reviewed. One thing is left to check: whether beta's activity record has any entries made by that code. If it has none, Lead removes the code as built. If it has some, Lead keeps just enough to go on showing them.\n\nThis only counts rows. Nothing is changed. The number goes only to HOST.",
+   "brief": "On Wed 12-30 you said to remove an unused piece of code and keep its idea on the roadmap. Lead's change is built and reviewed. One thing is left to check: whether beta's activity record has any entries made by that code. If it has none, Lead removes the code as built. If it has some, Lead keeps just enough to go on showing them.\n\nThis only counts rows. Nothing is changed. The number goes only to HOST.",
+   "steps": [
+    {
+     "text": "In a terminal on Amber, connect to beta's database. Wait for the piper_morgan=# prompt.",
+     "copy": "FLY_NO_UPDATE_CHECK=1 fly postgres connect -a piper-morgan-db -d piper_morgan"
+    },
+    {
+     "text": "Paste the count. It prints one number.",
+     "copy": "SELECT count(*) AS rows_for_removed_key FROM audit_logs WHERE lower(event_type::text) = 'consequential' AND action = 'github.command.create_issue';"
+    },
+    {
+     "text": "Leave the database.",
+     "copy": "\\q"
+    },
+    {
+     "text": "Type the number below. If it printed an error, type that one line. Leave out the connection lines at the top, because they have an address."
+    }
+   ],
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2925",
+   "ctxlabel": "Issue 2925 (GitHub)",
+   "ask": {
+    "prompt": "The number it printed",
+    "placeholder": "…"
+   },
+   "effort": "minutes",
+   "rank": 3
+  },
+  {
    "id": "pm-website-second-push",
    "project": "Piper",
    "poc": "Exec",
@@ -105,7 +146,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2591-device-read",
@@ -147,7 +188,7 @@
     "placeholder": "Phone: …\niPad: …"
    },
    "effort": "sitting",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -169,7 +210,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-invitation-sent",
@@ -191,7 +232,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2439-write",
@@ -213,7 +254,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-branch-cleanup",
@@ -246,7 +287,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 9
   }
  ]
 }
