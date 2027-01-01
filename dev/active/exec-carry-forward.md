@@ -3,7 +3,7 @@
 **Updated at the 12-31 START.** Model: Opus 5.6. Log: `dev/2026/12/31/2026-12-31-0601-exec-code-log.md`. If this conversation did not survive, this file and that log are the whole handoff. History: `git log -p -- dev/active/exec-carry-forward.md`. Settled answers from 12-07 to 12-12 are in decisions.log and in this file's 12-23 version.
 
 **Pages (run `get_artifact` for the live version before updating; both are private, so no `shared_live`):**
-- Rollup, v1860 = 1798756379-6742, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
+- Rollup, v1861 = 1798762285-609c, slug `309c0e0d-8c65-43b9-b048-971b1d4de0a0`, https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT. File `dev/active/exec-attention-rollup-current.html`. Any call of `python3 scripts/exec-rollup-bump.py` bumps it (`--new-day` once, at a day's first rebuild; the `<h1>` date is by hand). Then `publish_files` with `as: index.html`.
 - Card page, 1798753272-fe98, 6 cards, slug `a355c89b-edab-4f15-b7ec-4ce07fabdece`, https://claude.ai/artifact/MApa6ur6wdiuJcw7rxKoc9. Build into `<scratchpad>/cards-page/index.html`: `python3 scripts/exec-cards-page/build.py --cards dev/active/exec-attention-cards.json --out OUT --agent Exec --title "Piper: what needs you" --sprint 5 --below dev/active/exec-cards-page-below.html --banner "..."`. Check with `node dev/active/exec-cards-page-check.js <scratchpad>` (card count, errors 0). Banner now names today's OpenAI test; set it back to "Nothing is due this week." when it's done.
 - Say "updated", never "published".
 
@@ -21,13 +21,14 @@
 ## Resume here (Thu 12-31)
 1. **2468: closed 12-31** (not read served; PZ reads the line when a seat connector is next up).
 2. **Goal 1: 2810 is STOPPED (xian withdrew the yes 12-31: "I withdraw my yes if there is still work to do."; R-2026-12-31-b ended).** Lead confirmed 13:54; one parked local commit, 319cf76083, unpushed; origin's `lead/2810` unchanged. Janus told (designinproduct 8a6ea37ef2). **A new question to xian about Mon 01-04, once 2937 has been measured:** finish it as one piece in sprint 6? "Done" (PPM 01MB71YC33): the reader behind its Anthropic gate, Arch's answer turn (keep the date until the title), 2773 whole, Arch's seam condition. Lead's size: two to three sessions, $2 to $3, plan for a second try (01MB71VWCE). Facts: 23 of 28 against 10, bar 26. PPM writes goal 1 as carried; two of its three parts are met.
-   - **The simple fixes:** 2937 passed (CXO GO, 01MB72PW31; 9 to 16 of 28, 0 wrong days in 246); on main as 47f2befe65 (12-31 14:35); I gave the go to promote on READY. Served read: "add a to-do to file the report by friday", "friday, add a to-do to send the invoice". 2797's stage 2 is the next working day, HOST's GO (about $4.76). Both together about 19 to 20.
+   - **The simple fixes:** 2937 is on beta and read right (Web 01MB77CD8A, 15:36; 9 to 16 of 28). 2797's stage 2 is the next working day, HOST's GO (about $4.76); then the day-first half of 2937's served read. Both together about 19 to 20.
+   - **2939** ("to Launch" taken as a verb): the interim line is built (ddbee85cf5) and in review; the real fix is sprint 6, with the dates piece.
 3. **2938** (a title under the wrong name, so the person gets a question) was filed by Lead 12-31; CXO rules on it.
 4. **xian today:** the OpenAI test with Web, after the morning call; the talk with PZ any time; the website push card.
 - **Ship #075 is distributed** (xian posted it on LinkedIn 12-29; Docs 01MB195KXR). Nothing left on it.
 - **Posts moved (12-29):** "Tested on the Boss" to Wed 01-06, xian's word to Docs. "Nobody Could See" from Sat 01-02 to Sat 01-16, my read to Comms (01MB19K7ZAZ84M345T68Y1JC1W), told to xian; if xian wants another order, mail Comms the same hour. Nothing publishes Wed 12-30, Thu 12-31 or the weekend. Put "Tested on the Boss" on the rollup's queue Mon 01-04.
 - One thing at a time in chat. "let's continue to be realistic about the coming sprint" (12-24).
-- **Served:** beta 889cd2de04 (12-31 13:46, no migration).
+- **Served:** beta e49094f96a (12-31 15:17, 2937, no migration).
 - **Watchdog stall alerts now come by v4 mail** from `watchdog` to exec and cio (row 11l landed 12-26, live from the 12:46 run). On a real one: run `scripts/duty-cycle-freeze-check.sh` first, then tell the seat or xian. The TEST alert was read and reported.
 - **Beta database snapshot, xian's hand before a table drop:** (1) `FLY_NO_UPDATE_CHECK=1 fly volumes list -a piper-morgan-db`, check `vol_vdendmlqy9z1nnx4`; (2) `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots create vol_vdendmlqy9z1nnx4 -a piper-morgan-db`; (3) after a minute, `FLY_NO_UPDATE_CHECK=1 fly volumes snapshots list vol_vdendmlqy9z1nnx4 -a piper-morgan-db`, never with `head`: the oldest comes first.
 
