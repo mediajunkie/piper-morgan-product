@@ -1,9 +1,75 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2027-01-01 12:06 PST",
+ "as_of": "2027-01-01 12:45 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "CIO",
+   "type": "pick",
+   "context": "https://claude.ai/artifact/WfEnYee3omHvhvyjq5qBst",
+   "ctxlabel": "The study: Back to our roots",
+   "effort": "click",
+   "id": "pm-flywheel-two-sentences",
+   "essence": "Put DDD and TDD back into the flywheel, in two sentences?",
+   "hover": "One click. No date.",
+   "why": {
+    "reason": "chosen",
+    "calm": true,
+    "text": "No date; from the deep dive you asked for"
+   },
+   "briefing": "The flywheel dropped TDD in two edits in 2026, and it never named DDD. CIO and Arch propose one sentence for each. Changing the flywheel's practices is yours to approve.\n\nTesting first: \"Write the failing test before the code. For a change past the cascade line, someone other than the builder writes it.\"\n\nDesigning first: \"A decision about a domain object is made in one domain function that handlers call. A family of files that keeps needing fixes gets a design note before another fix.\"\n\nThe \"cascade line\" means sprint goals, medium or large work, busy code, and any fault we're fixing again. A one-line fix keeps today's path.\n\nExec, CIO and Arch would say yes.",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes, add both",
+      "rec": true
+     },
+     {
+      "label": "Yes, but let me edit the words"
+     },
+     {
+      "label": "Not yet"
+     }
+    ]
+   },
+   "rank": 1
+  },
+  {
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "CIO",
+   "type": "pick",
+   "context": "https://claude.ai/artifact/WfEnYee3omHvhvyjq5qBst",
+   "ctxlabel": "The study: Back to our roots",
+   "effort": "click",
+   "id": "pm-roots-trial",
+   "essence": "May CIO try out two new counts for a week?",
+   "hover": "One click. They only report.",
+   "why": {
+    "reason": "chosen",
+    "calm": true,
+    "text": "No date; they block nothing"
+   },
+   "briefing": "These are what would notice if we start to drift again.\n\nOne counts fixes and faults in each area of the code. Eight fixes in two weeks, or more than five faults in a week, means it's time to design, not patch.\n\nThe other counts larger changes that lack a plan or tests written first.\n\nFor the week, both only report and warn. They block nothing and cost nothing in AI calls. Arch and HOST review them before they're switched on. Afterwards you'd hear whether they earned a place, and what each one replaces.",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes, a one-week trial",
+      "rec": true
+     },
+     {
+      "label": "Only the count of fixes and faults"
+     },
+     {
+      "label": "Not yet"
+     }
+    ]
+   },
+   "rank": 2
+  },
   {
    "id": "pm-website-second-push",
    "project": "Piper",
@@ -39,7 +105,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 3
   },
   {
    "id": "pm-2591-device-read",
@@ -81,7 +147,7 @@
     "placeholder": "Phone: …\niPad: …"
    },
    "effort": "sitting",
-   "rank": 2
+   "rank": 4
   },
   {
    "id": "pm-vision-talk",
@@ -103,7 +169,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 5
   },
   {
    "id": "pm-invitation-sent",
@@ -125,7 +191,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 4
+   "rank": 6
   },
   {
    "id": "pm-2439-write",
@@ -147,7 +213,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 5
+   "rank": 7
   },
   {
    "id": "pm-branch-cleanup",
@@ -180,7 +246,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 8
   }
  ]
 }
