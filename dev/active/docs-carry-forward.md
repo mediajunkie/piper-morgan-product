@@ -30,3 +30,4 @@
 - 12-30 20:11 (CIO 01MB54R7W6BCS9Y1NKH7JJRN1G): mail-send-external.sh is fixed. If I make the first designinproduct send with it, mail CIO the landed line (delete this once someone has).
 - 12-31: 12-30 omnibus, activity rows and Engineering focus line DONE. No publish until Wed 01-06. Issue 2901 open, 2897 item 2 waits on Web.
 - 12-31 07:12: merge-keeper sweep done (six stranded subagent logs restored; fyi 01MB6AR25161BWMC1S36TQ2ABV). The sweep's quick form: added dev/2026 `*-log.md` files on local branches that are absent from origin/main. Standing-items watch list pruned.
+- 12-31 STOP: nothing open beyond the lines above. At the 01-01 START: 12-31 omnibus (first day in dev/2027 is today's log, so create dev/2027/01/01/). No publish 01-01.
