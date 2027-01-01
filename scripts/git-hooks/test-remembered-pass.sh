@@ -301,6 +301,30 @@ echo n4 > scripts/n4.sh; git add -A; git commit -qm n4
 out=$(git push origin HEAD:refs/heads/n4 2>&1); rc=$?
 landed=$(git ls-remote origin refs/heads/n4 | wc -l | tr -d ' ')
 if [ $rc -ne 0 ] && [ "$landed" = 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED" && grep -q "outcome=named-fail" "$LOG"; then ok "N4 a failing named test blocks the push"; else bad "N4 rc=$rc landed=$landed: $out"; fi
+# N4b (tests-first, CIO 2027-01-01; HOST 01MB9ETJ6R): a tests-only push to tests-first/… whose tip
+# carries Tests-First: warns, lands, and is logged. The ref first gets the current tip (gates skipped,
+# so the failing test isn't run), so the pushed range is one tests-only commit. Reset back afterwards.
+n4tip=$(git rev-parse HEAD)
+for r in tests-first/a other/b tests-first/c; do PIPER_SKIP_PUSH_GATES=1 git push -q origin HEAD:refs/heads/$r 2>/dev/null; done
+echo tf > tests/test_tf.py; git add -A; git commit -qm "tests first" -m "Tests-First: pending"
+out=$(git push origin HEAD:refs/heads/tests-first/a 2>&1); rc=$?
+landed=$(git ls-remote origin refs/heads/tests-first/a | awk '{print $1}')
+if [ $rc -eq 0 ] && [ "$landed" = "$(git rev-parse HEAD)" ] && printf '%s' "$out" | grep -q "TESTS-FIRST EXEMPTION USED" && grep -q "outcome=named-fail-testsfirst" "$LOG"; then ok "N4b tests-first/ + trailer + tests only: warns, lands, logged"; else bad "N4b rc=$rc: $out"; fi
+# N4c: the same commit to a branch without the tests-first/ prefix blocks.
+out=$(git push origin HEAD:refs/heads/other/b 2>&1); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED"; then ok "N4c without the tests-first/ prefix it blocks"; else bad "N4c rc=$rc: $out"; fi
+# N4d: the same commit pushed with main in the same push blocks.
+out=$(git push origin HEAD:refs/heads/tests-first/c HEAD:main 2>&1); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED"; then ok "N4d a push that includes main blocks"; else bad "N4d rc=$rc: $out"; fi
+# N4e: a tests-only commit without the trailer blocks.
+git commit -q --amend -m "tests first, no trailer"
+out=$(git push origin HEAD:refs/heads/tests-first/c 2>&1); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED"; then ok "N4e without a Tests-First: trailer it blocks"; else bad "N4e rc=$rc: $out"; fi
+# N4f: with the trailer but a file outside tests/, it blocks.
+echo tf > scripts/tf.sh; git add -A; git commit -q --amend -m "tests and a script" -m "Tests-First: pending"
+out=$(git push origin HEAD:refs/heads/tests-first/c 2>&1); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -q "a test that names a pushed file FAILED"; then ok "N4f a file outside tests/ blocks"; else bad "N4f rc=$rc: $out"; fi
+git reset -q --keep "$n4tip"
 # N5: PIPER_SKIP_PUSH_GATES=1 skips it with the gates, logged.
 nr=$(named_runs)
 out=$(PIPER_SKIP_PUSH_GATES=1 git push origin HEAD:refs/heads/n5 2>&1); rc=$?
