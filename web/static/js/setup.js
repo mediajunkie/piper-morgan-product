@@ -651,6 +651,11 @@
             const data = await response.json();
 
             if (data.success) {
+                // Issue 2538, row 3: the server's line when the saved key was not
+                // added to the account is shown on step 4, not dropped.
+                if (typeof showSetupCompleteNotice === 'function') {
+                    showSetupCompleteNotice(data.message);
+                }
                 showStep(4);  // Step 4: Projects (Issue #860)
                 return true;
             }
