@@ -4563,7 +4563,13 @@ class TodoIntentHandlers:
     #: Measured 2026-12-26 on the served catalog: the router named the title ``title``
     #: in 21 of 24 titled create samples, and a create with ``title`` and a date
     #: counted as "no title" and was asked to say it all again.
-    ROUTER_TODO_TEXT_KEYS = ("text", "task", "title")
+    #: Issue 2938 (Arch, mail 01MB7ACWK2JM31ERNSGCEQ904A): ``description`` is read last.
+    #: Measured 2026-12-31: "I need a to-do to read the contract due friday" comes back
+    #: with its task under ``description`` and no other title key, 6 of 6, so nothing
+    #: was written and the person was asked again. An argument-name alias like ``task``
+    #: and ``title``: the same word guard, no binder. The first non-empty key wins, so a
+    #: turn that carries an earlier key keeps it.
+    ROUTER_TODO_TEXT_KEYS = ("text", "task", "title", "description")
     #: The router arg that holds a list of titles (issue 2094), read by
     #: ``_router_todo_items``.
     ROUTER_TODO_ITEMS_KEY = "items"
