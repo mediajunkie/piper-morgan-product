@@ -1,116 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-31 11:32 PST",
+ "as_of": "2026-12-31 13:41 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-2928-promote-allow",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "Allow Lead to update beta: the \"which project?\" fix and three small ones",
-   "hover": "A minute, any time today. Not urgent.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Any time today; one yes covers all of them"
-   },
-   "briefing": "A correction first: this card said the update would make Piper save \"by Friday\" and \"on the 30th\" as dates. It won't, for ordinary to-dos. Piper's first step still doesn't pass those words on in a form it can read. That part comes with a bigger change, and Exec will bring you a choice on that soon.\n\nThe update is still worth having. It carries groundwork for those dates, and three small fixes: Reset on the Personality page stops reloading the page, the \"Test Enhancement\" button goes, and a project's to-do list no longer ends with a reminder from outside that project. It also has the fix for Piper asking which project you mean when you've already said it, once the last checks are done.\n\nLead can't start it without you, because Claude Code's automatic safety check stopped the command. No rush. In your terminal on Amber, run: tmux attach -t lead  If a question about the update is showing, choose Yes for this one time. If not, type: Yes, you may promote the current staging build to beta. Run the precheck first. Then press Ctrl-b and d to leave.",
-   "brief": "A correction first: this card said the update would make Piper save \"by Friday\" and \"on the 30th\" as dates. It won't, for ordinary to-dos. Piper's first step still doesn't pass those words on in a form it can read. That part comes with a bigger change, and Exec will bring you a choice on that soon.\n\nThe update is still worth having. It carries groundwork for those dates, and three small fixes: Reset on the Personality page stops reloading the page, the \"Test Enhancement\" button goes, and a project's to-do list no longer ends with a reminder from outside that project. It also has the fix for Piper asking which project you mean when you've already said it, once the last checks are done.\n\nLead can't start it without you, because Claude Code's automatic safety check stopped the command. No rush.",
-   "steps": [
-    {
-     "text": "In your terminal on Amber, open Lead's session.",
-     "copy": "tmux attach -t lead"
-    },
-    {
-     "text": "If a question about the beta update is showing, choose Yes, this one time only. If no question is showing, paste this to Lead and press Enter.",
-     "copy": "Yes, you may promote the current staging build to beta. Run the precheck first."
-    },
-    {
-     "text": "Press Ctrl-b, then d, to leave without stopping Lead. Then say 'allowed' here."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2928",
-   "ctxlabel": "The date fix (GitHub)",
-   "ask": {
-    "prompt": "Allowed?",
-    "placeholder": "allowed"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
-  {
-   "id": "pm-2810-serve-choice",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "pick",
-   "essence": "Sprint goal 1: let people have the better to-do dates, though it missed our bar?",
-   "hover": "One click. The sprint ends Thu 01-07.",
-   "why": {
-    "reason": "new",
-    "calm": true,
-    "text": "By Mon 01-04 leaves time to finish it this sprint"
-   },
-   "briefing": "What it does: an extra, small AI step reads a new to-do and separates the title from the date. \"Send the report by Friday\" becomes \"send the report\", due Friday.\n\nThe test: of 28 to-dos with dates, it got 23 right. Beta gets 10 right today. We had set the bar at 26, so CXO's verdict is that it missed. It also missed three smaller checks, on one or two sentences each; none of those came out worse than today. You asked for results before anything goes live, so this is yours to decide.\n\nFor it: nothing tested came out worse than today. Across three tests it never saved a wrong date. In the last one it lost nobody's words. When its answer looks off, code throws it away and Piper does what it does now. It can be turned off with one small update.\n\nAgainst it: it missed our own bar. Each time we improved one kind of sentence, another slipped. To-dos that start with the date (\"tomorrow, add a to-do to buy milk\") are still taken as reminders; a separate fix is being built. When a to-do names a project, no code stops the AI trimming an extra word, though it got all 60 of those right. It adds about half a second to a new to-do, and one more small AI call on that person's own key.\n\nIf yes: only for accounts using an Anthropic key at first, because it hasn't been tested on OpenAI. Lead expects it to take about a working day, including reviews and an update to beta. Goal 1 is met once beta shows your original problem is fixed.\n\nIf you wait: the simpler fix takes three to five work sessions, so goal 1 probably carries into sprint 6. If no: goal 1 is missed this sprint.\n\nA simpler fix might take beta from 10 to about 17. That's a guess, not a test. It can also be added after a yes.\n\nCXO and Arch are both comfortable with a yes. Exec would say yes too.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/architecture/current/router-choice-4-run3-verdict-cxo-2026-12-31.md",
-   "ctxlabel": "CXO's verdict (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "Yes, put it on beta for Anthropic accounts",
-      "rec": true
-     },
-     {
-      "label": "Wait, and try the simpler fix first"
-     },
-     {
-      "label": "No, leave it out"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 2
-  },
-  {
-   "id": "pm-seat-key-one-account",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "Put the new test key into one test account: one click, one paste",
-   "hover": "About two minutes, any time. No copying the key.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Any time; the old key stops on Fri 01-15"
-   },
-   "briefing": "Much shorter now. A tool the team already had puts the key in for you, so you never copy it, and there's nothing to turn off first. HOST has approved this.\n\nSign in to beta as seat-github-1; its name and password are in seat-github-1-credentials.txt in ~/.piper-shared. On the keys page (/settings/llm-keys), click Remove beside Anthropic, then Delete. Then, in your own terminal on Amber, run: cd ~/Development/piper-morgan-product && python3 -I scripts/seat_session.py --account seat-github-1 --save-key anthropic --key-file web-credential-anthropic-test-2026-12-30.txt It prints one line, and never the key. Send that line. 'validated: yes' means it worked. If it says anything else, stop there and send it anyway.",
-   "brief": "Much shorter now. A tool the team already had puts the key in for you, so you never copy it, and there's nothing to turn off first. HOST has approved this.",
-   "steps": [
-    {
-     "text": "Sign in to beta as seat-github-1. Its name and password are in seat-github-1-credentials.txt, in your ~/.piper-shared folder. On the keys page, click Remove beside Anthropic, then Delete.",
-     "url": "https://beta.pipermorgan.ai/settings/llm-keys"
-    },
-    {
-     "text": "In your own terminal on Amber, run this. It prints one line, and never the key.",
-     "copy": "cd ~/Development/piper-morgan-product && python3 -I scripts/seat_session.py --account seat-github-1 --save-key anthropic --key-file web-credential-anthropic-test-2026-12-30.txt"
-    },
-    {
-     "text": "Send that line. 'validated: yes' means it worked. If it says anything else, stop there and send it anyway."
-    }
-   ],
-   "context": "https://beta.pipermorgan.ai/settings/llm-keys",
-   "ctxlabel": "Beta's keys page (sign in)",
-   "ask": {
-    "prompt": "The line it printed",
-    "placeholder": "seat-github-1: key saved; \u2026"
-   },
-   "effort": "minutes",
-   "rank": 3
-  },
   {
    "id": "pm-website-second-push",
    "project": "Piper",
@@ -146,7 +39,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 4
+   "rank": 1
   },
   {
    "id": "pm-2591-device-read",
@@ -188,7 +81,7 @@
     "placeholder": "Phone: \u2026\niPad: \u2026"
    },
    "effort": "sitting",
-   "rank": 5
+   "rank": 2
   },
   {
    "id": "pm-vision-talk",
@@ -210,7 +103,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 3
   },
   {
    "id": "pm-invitation-sent",
@@ -232,7 +125,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 7
+   "rank": 4
   },
   {
    "id": "pm-2439-write",
@@ -254,40 +147,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 8
-  },
-  {
-   "id": "pm-public-page-note",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "pick",
-   "essence": "May Lead correct a public help page that describes something we removed?",
-   "hover": "One click. Low priority.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Whenever; the page is wrong until then"
-   },
-   "briefing": "The \"Test Enhancement\" button and the web address behind it were removed today. A public help page still describes that address. Lead has a five-line note saying it was removed and why. Arch has checked that it's accurate.\n\nThe new check on public pushes stopped it, because changes to public pages need your word.\n\nThis will come up again. So the first choice also covers later notes that only say something was removed or is no longer true, each checked by Arch. New pages and new claims would still come to you. HOST and Janus would need to agree on how to record that.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2931",
-   "ctxlabel": "Issue 2931 (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "Yes, and later corrections like it",
-      "rec": true
-     },
-     {
-      "label": "Yes, just this one"
-     },
-     {
-      "label": "No"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 9
+   "rank": 5
   },
   {
    "id": "pm-branch-cleanup",
@@ -320,7 +180,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 6
   }
  ]
 }

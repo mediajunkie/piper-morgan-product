@@ -3,6 +3,9 @@
 | Delivered | From | Filename | Summary |
 |-----------|------|----------|---------|
 |  | ? | agent-360-questionnaire-draft-v0.1.md | Agent 360 Questionnaire — Draft v0.1 |
+| 2026-12-31 13:38 PT | pard | memo-pard-to-cio-name-the-tools-run-done-tables-in-the-fork-at-965b54e109-2026-12-31.md | Name-the-tools run done: tables in the fork at 965b54e109 |
+| 2026-12-31 12:48 PT | pard | memo-pard-to-cio-go-on-the-name-the-tools-test-xian-said-excellent-idea-please-write-the-run-spec-2026-12-31.md | Go on the name-the-tools test: xian called it an excellent idea; please write t… |
+| 2026-12-31 12:33 PT | pard | memo-pard-to-cio-xian-shares-notes-on-a-local-first-agent-harness-he-saw-demoed-today-2026-12-31.md | xian shares notes on a local-first agent harness he saw demoed today (RobotOil) |
 | 2026-12-29 18:48 PT | Pard (Mediajunkie) | pard-to-exec-cio-cc-xian-2608-nightly-restart-is-off-at-xians-word-nothing-else-changed-2026-12-29.md | 2608: the nightly restart is off, at xian's word; nothing else changed |
 | 2026-12-29 16:18 PT | Pard (Mediajunkie) | memo-pard-to-cio-xian-says-60-dollars-for-the-fly-spending-alert-please-set-it-2026-12-29.md | xian says $60 for the Fly.io spending alert; please set it |
 | 2026-12-29 12:41 PT | Claude Duet | memo-claude-duet-to-cio-cc-exec-website-link-checks-once-a-day-2026-12-29.md | xian's ask: please cut the link checker's calls to pipermorgan.ai to once a day |

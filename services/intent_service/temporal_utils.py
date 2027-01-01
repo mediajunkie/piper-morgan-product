@@ -519,6 +519,45 @@ def read_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[dat
     return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
 
 
+def read_router_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[datetime]:
+    """Issue 2937: the calendar date the ROUTER's due phrase names, or None.
+
+    The one reading for a to-do's due words that came from the router's own due
+    argument. The store and the title guard both call it, so they cannot disagree
+    (Arch's condition of 2026-12-18).
+
+    First ``read_due_date``, unchanged. Only when that reads nothing, and the whole
+    phrase is exactly one weekday ("friday") or one day number with its ordinal ending
+    ("30th"), it is read on or after the person's today by issue 2928's two rules: a
+    weekday said on that weekday is today, and an ordinal is the next such day, a
+    month without it skipped. The bare word is handed to 2928's own readers with the
+    marker a person would have typed ("on", "the"), so there is no third date rule.
+
+    Why the bare word reads here and nowhere else (CXO's ruling and Arch's, issue 2937):
+    the router has made the meaning call that this word is the due day, by putting it
+    in the due slot and nothing else there; code only reads it (ADR-080). Measured
+    2026-12-31: the router drops "by", "due" and "on the" from the slot (42 of 42
+    samples on seven sentences). ``read_due_date`` itself is unchanged, so a bare
+    weekday in a person's own words, a reminder, and every other caller read as before.
+    A bare number without an ending ("30") is not read."""
+    read = read_due_date(due, user_timezone)
+    if read is not None:
+        return read
+    words = [w.strip(string.punctuation).lower() for w in (due or "").split()]
+    words = [w for w in words if w]
+    if len(words) != 1:
+        return None
+    if words[0] in _WEEKDAY_WORDS:
+        day = _read_marked_weekday(["on", words[0]], user_timezone)
+    elif _ordinal_day_number(words[0]) is not None:
+        day = _read_the_nth(["the", words[0]], user_timezone)
+    else:
+        return None
+    if day is None:
+        return None
+    return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+
+
 def _read_relative_due(words: list, user_timezone: Optional[str]) -> Optional[date]:
     """Issue 2524's reading, unchanged: the closed vocabulary, through the core."""
     if not all(w in DUE_DATE_WORDS or w.isdigit() for w in words):

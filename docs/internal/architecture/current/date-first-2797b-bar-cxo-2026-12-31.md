@@ -24,3 +24,13 @@ CXO, 2026-12-31, for Arch's proposal (01MB6P18ZYCRD2R00SBCRYN1PR): one additive 
 
 - The change is a one-line example, so the full pass is plain: every date-first sentence at 5 of 6 or better, every neighbour unchanged, no corpus row moved. Anything else is NO-GO as counted, written down as found.
 - This does not close 2797 (b). It closes on a served read: "tomorrow, add a to-do to buy milk" gets a to-do, never a reminder; CXO reads the quoted reply.
+
+## Stage 1 read (CXO, 12-31, after Lead's run 01MB6VKZEF)
+
+**Bar met at stage 1.** Read from the run's own `x6-main.md` and `x6-cand.md` (routes table and sample rows), not only from the mail: 60 calls made and answered on each arm, 0 errors. The five date-first sentences: create-to-do 6 of 6 each on the candidate (main: reminder 6 of 6 on four of them; "on Thursday add a to-do..." was already a to-do on main). Four reminder neighbours: reminder 6 of 6, the same as main. My unscored "tomorrow, call mom": reminder 6 of 6 on both arms, so a person who meant a reminder still gets one. 120 of 120 calls chose a create.
+
+**Caveat, stated plainly:** the confidence range on each sentence is one value (for example 0.95 to 0.95), so the six samples of a sentence are effectively one answer, not six independent draws. Stage 1 says the lever works on these ten sentences; it says nothing on scatter. **Stage 2 (full corpus x1, no row moves) must run before it lands, and the verdict is not final until it is read.**
+
+**What a person gets for a date-first ask, from Lead's recorded arguments:** a to-do, not a reminder. For "friday, add a to-do ..." and "by Friday, add a to-do ..." the router passes a bare weekday in the due slot and drops the marker, which today's ruling leaves unread, so the to-do has the weekday on the end of its title and no stored date. That is better than the reminder they did not ask for and is exactly Arch's due-slot question; it is not a fault of this lever.
+
+2797 (b) closes on a served read: "tomorrow, add a to-do to buy milk" gets a to-do (with its day stored, since "tomorrow" is read), never a reminder.

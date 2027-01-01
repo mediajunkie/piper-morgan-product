@@ -307,6 +307,93 @@ def render_attached(titles: List[str], project_name: str, priority: Optional[str
     )
 
 
+# Issue 2939 (CXO's words, mail 01MB75T229RMJJNWKY5XF56PP9; her file
+# project-name-as-task-word-2939-words-and-bar-cxo-2026-12-31.md): a to-do saved in no
+# project whose title holds one of the person's stored project names. Measured
+# 2026-12-31: "add a to-do to Launch to order the banner" comes back from the router
+# with no project and "Launch to order the banner" as its title. The reply said only
+# that it was added. This sentence is put after the create's own line. A statement and
+# an offer: it arms nothing and stores nothing differently.
+NOT_IN_PROJECT_LINE = (
+    " It isn't in a project. If you meant the {project} project, " 'say "to the {project} project".'
+)
+# A stored name that already ends with the word says "project" once.
+NOT_IN_PROJECT_NAMED_PROJECT_LINE = (
+    " It isn't in a project. If you meant the {project}, " 'say "to the {project}".'
+)
+
+
+def stored_name_in_title(projects: List[Any], title: str) -> Optional[str]:
+    """The stored name of the first project whose whole name stands in ``title`` as
+    whole words, ignoring case (the comparison ``exact_matches`` uses, word by word), or
+    ``None``. "First" is first in the title; of two names starting at the same word,
+    the longer. It reads no meaning: it only finds whether a stored name is there
+    (Arch's gate, mail 01MB75H3AAW2BZ3Q18HG5RDGYT)."""
+    words = [w.strip(string.punctuation).casefold() for w in (title or "").split()]
+    words = [w for w in words if w]
+    best: Optional[Tuple[int, int, str]] = None
+    for project in projects or []:
+        name = " ".join(str(getattr(project, "name", "") or "").split())
+        parts = [w.strip(string.punctuation).casefold() for w in name.split()]
+        parts = [w for w in parts if w]
+        if not parts:
+            continue
+        for start in range(len(words) - len(parts) + 1):
+            if words[start : start + len(parts)] == parts:
+                found = (start, -len(parts), name)
+                if best is None or found[:2] < best[:2]:
+                    best = found
+                break
+    return best[2] if best else None
+
+
+def not_in_project_line(projects: List[Any], title: str) -> str:
+    """The sentence to put after a create that stored no project, or "" when no stored
+    project name stands in the saved title."""
+    name = stored_name_in_title(projects, title)
+    if not name:
+        return ""
+    shown = markdown_literal(name)
+    if name.split()[-1].casefold() == TRAILING_WORD:
+        return NOT_IN_PROJECT_NAMED_PROJECT_LINE.format(project=shown)
+    return NOT_IN_PROJECT_LINE.format(project=shown)
+
+
+#: The most the note's project read may take. The to-do is already saved when it runs.
+NOTE_READ_CEILING_S = 2.0
+
+
+async def _projects_for_note(user_id: str) -> List[Any]:
+    """The person's active projects, for the not-in-a-project note only. Its own name so
+    that this one read can be kept off a database in tests without touching the attach
+    path's read (``_active_projects``), which it calls."""
+    return await _active_projects(user_id)
+
+
+async def not_in_project_note(user_id: Any, title: str) -> str:
+    """``not_in_project_line`` for this person's active projects, read AFTER the to-do
+    is saved (Arch's condition, mail 01MB77TMV86CMTW33WPXSPQRQA: the write of a plain
+    create is never touched by the project feature). A read that fails or takes longer
+    than ``NOTE_READ_CEILING_S`` gives "" and the create's own line stands."""
+    import asyncio
+
+    from sqlalchemy.exc import SQLAlchemyError
+
+    if not (title or "").strip():
+        return ""
+    try:
+        projects = await asyncio.wait_for(
+            _projects_for_note(str(user_id)), timeout=NOTE_READ_CEILING_S
+        )
+    except (
+        SQLAlchemyError,
+        OSError,
+    ) as e:  # silent-ok: issue 2939, the to-do is saved and its own reply stands; the note is an extra sentence, so a failed or slow project read (a timeout is an OSError) says nothing to the person. Logged at WARNING with the error class and no name.
+        logger.warning("not_in_project_note_read_failed", error_class=type(e).__name__)
+        return ""
+    return not_in_project_line(projects, title)
+
+
 def render_without_project(titles: List[str]) -> str:
     if len(titles) == 1:
         return ADDED_WITHOUT_PROJECT_LINE.format(text=markdown_literal(titles[0]))

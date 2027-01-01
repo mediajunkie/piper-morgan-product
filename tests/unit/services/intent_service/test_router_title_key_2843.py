@@ -42,7 +42,8 @@ def _clock(monkeypatch):
 
 
 def test_the_key_list_and_its_order():
-    assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task", "title")
+    # Issue 2938 extended the list: ``description`` is read after ``title``.
+    assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task", "title", "description")
 
 
 def test_the_consumed_set_holds_title():

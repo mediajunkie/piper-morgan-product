@@ -136,10 +136,13 @@ class TestRouterTextGuard:
         message = "add a task: book the venue"
         # Issue 2843 (Arch, 2026-12-26): ``title`` left this list when it became a read
         # key; its pins are in test_router_title_key_2843.py.
-        for key in ("todo", "name", "description"):
+        # Issue 2938 (Arch, 2026-12-31): ``description`` left it the same way; its pins
+        # are in test_router_description_key_2938.py.
+        for key in ("todo", "name", "notes"):
             intent = _intent(message, args={key: "book the venue"})
             assert TodoIntentHandlers._router_todo_text(intent, message) == ""
-        assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task", "title")
+        # Issue 2938 extended the list: ``description`` is read last.
+        assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task", "title", "description")
 
     def test_words_the_user_did_not_say_are_refused(self):
         """The honesty guard: an LLM-written arg cannot put words in the title."""

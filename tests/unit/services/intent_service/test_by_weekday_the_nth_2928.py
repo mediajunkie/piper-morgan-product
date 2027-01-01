@@ -218,11 +218,17 @@ def test_a_read_form_comes_out_of_the_title(clock, due_words):
     assert TodoIntentHandlers.ROUTER_TODO_DUE_KEY in consumed
 
 
-def test_a_bare_weekday_still_stays_in_the_title(clock):
+def test_a_bare_weekday_in_the_persons_words_is_still_unread_and_the_routers_slot_reads(clock):
+    """Issue 2937 changed this pin. It was: with ``due: "friday"`` from the router the
+    key is not consumed. A bare weekday that is the router's WHOLE due phrase is read
+    now (CXO's decision, option 1), so the key is consumed. What this issue pinned
+    about a person's own words still holds: ``read_due_date`` does not take a bare
+    weekday."""
+    assert tu.read_due_date("friday") is None
     message = "add a todo: friday call mom"
     args = {"text": "call mom", "due": "friday"}
     consumed = TodoIntentHandlers.consumed_keys_this_turn(args, message)
-    assert TodoIntentHandlers.ROUTER_TODO_DUE_KEY not in consumed
+    assert TodoIntentHandlers.ROUTER_TODO_DUE_KEY in consumed
 
 
 def test_the_weekday_line_still_offers_a_form_that_reads(clock):
@@ -241,7 +247,10 @@ def test_the_weekday_line_still_offers_a_form_that_reads(clock):
     "said,due_words,expected",
     [
         ("add a to-do to mend the glimmer by friday", "by friday", date(2027, 1, 1)),
-        ("add a to-do to mend the glimmer due friday", "friday", None),
+        # Issue 2937: the router's bare weekday reads now. This row expected no day.
+        ("add a to-do to mend the glimmer due friday", "friday", date(2027, 1, 1)),
+        # A due phrase nothing reads still goes back into the title.
+        ("add a to-do to mend the glimmer this friday", "this friday", None),
         ("add a to-do to mend the glimmer due friday", "due friday", date(2027, 1, 1)),
         ("add a to-do to mend the glimmer on the 30th", "on the 30th", date(2027, 1, 30)),
         ("add a to-do to mend the glimmer by thursday", "by thursday", date(2026, 12, 31)),
@@ -259,7 +268,7 @@ async def test_a_create_stores_the_title_and_the_day(
     assert not out.message.startswith("I haven't added anything yet.")
     assert len(created) == 1
     if expected is None:
-        assert created[0]["text"] == "mend the glimmer friday"
+        assert created[0]["text"] == f"mend the glimmer {due_words}"
         assert created[0].get("due_date") is None
     else:
         assert created[0]["text"] == "mend the glimmer"
@@ -270,13 +279,17 @@ async def test_a_create_stores_the_title_and_the_day(
 async def test_friday_call_mom_is_still_stored_as_typed_with_no_day(
     monkeypatch, clock, service, todos, created
 ):
-    """Acceptance row 4 (issue 2524's pin)."""
+    """Acceptance row 4 (issue 2524's pin), with the arguments the router returns for
+    this sentence today (recorded 2026-12-31, 6 of 6: the whole title, no due). Issue
+    2937 changed what this test hands the handler: it used to hand ``due: "friday"``,
+    the shape the router returned when 2524 was written. That shape is read as a due
+    day now; its pin is in test_due_slot_bare_day_2937."""
     await _send(
         monkeypatch,
         service,
         _sid(),
         "add a todo: friday call mom",
-        {"text": "call mom", "due": "friday"},
+        {"text": "friday call mom"},
     )
     assert [c["text"] for c in created] == ["friday call mom"]
     assert created[0].get("due_date") is None

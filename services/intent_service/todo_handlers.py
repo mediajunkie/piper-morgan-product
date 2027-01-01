@@ -3349,12 +3349,17 @@ class TodoIntentHandlers:
                     attached, due_date, this_year, await self._person_today(user_id, due_date)
                 )
             # Format response with consciousness
-            return format_todo_created_conscious(
+            created_line = format_todo_created_conscious(
                 todo,
                 due_date=due_date,
                 this_year=this_year,
                 today=await self._person_today(user_id, due_date),
             )
+            # Issue 2939 (CXO): saved in no project with a stored project's name in
+            # the title: say so, and say how to put it in that project.
+            from services.intent_service.todo_project_attach import not_in_project_note
+
+            return created_line + await not_in_project_note(user_id, todo.text or "")
 
         except ValueError as e:
             logger.warning("Todo creation validation failed", error=str(e), user_id=user_id)
@@ -3438,7 +3443,7 @@ class TodoIntentHandlers:
         None when the router gave no title of its own (the title then comes from the
         message and keeps the words), and when the ``due`` words fail the guard or do
         not read as a date. The person's stored time zone decides which date it is."""
-        from services.intent_service.temporal_utils import _anchor_now, read_due_date
+        from services.intent_service.temporal_utils import _anchor_now, read_router_due_date
 
         # Issue 2788: the same one-key reading the title guard uses.
         args = self._due_under_one_key((intent.context or {}).get("inversion_args"), message)
@@ -3451,15 +3456,16 @@ class TodoIntentHandlers:
         from services.utils.user_timezone import get_user_timezone
 
         # Arch's condition (2026-12-18, 01MA4VCNCX): the title guard and the store go by
-        # ONE reading. The guard's is ``read_due_date(phrase)`` with no zone
+        # ONE reading. The guard's is ``read_router_due_date(phrase)`` with no zone
         # (``consumed_keys_this_turn``): when it reads nothing, the title kept the words
         # and no date is stored; when it reads, a date IS stored. The person's zone only
-        # decides which date.
-        unzoned = read_due_date(phrase)
+        # decides which date. Issue 2937: the reading is the router's-due one, which
+        # also takes a bare weekday or ordinal that is the router's whole due phrase.
+        unzoned = read_router_due_date(phrase)
         if unzoned is None:
             return None, None
         user_tz = await get_user_timezone(user_id)
-        due = read_due_date(phrase, user_timezone=user_tz) or unzoned
+        due = read_router_due_date(phrase, user_timezone=user_tz) or unzoned
         return due, _anchor_now(user_tz).year
 
     def _arm_time_question(
@@ -4557,7 +4563,13 @@ class TodoIntentHandlers:
     #: Measured 2026-12-26 on the served catalog: the router named the title ``title``
     #: in 21 of 24 titled create samples, and a create with ``title`` and a date
     #: counted as "no title" and was asked to say it all again.
-    ROUTER_TODO_TEXT_KEYS = ("text", "task", "title")
+    #: Issue 2938 (Arch, mail 01MB7ACWK2JM31ERNSGCEQ904A): ``description`` is read last.
+    #: Measured 2026-12-31: "I need a to-do to read the contract due friday" comes back
+    #: with its task under ``description`` and no other title key, 6 of 6, so nothing
+    #: was written and the person was asked again. An argument-name alias like ``task``
+    #: and ``title``: the same word guard, no binder. The first non-empty key wins, so a
+    #: turn that carries an earlier key keeps it.
+    ROUTER_TODO_TEXT_KEYS = ("text", "task", "title", "description")
     #: The router arg that holds a list of titles (issue 2094), read by
     #: ``_router_todo_items``.
     ROUTER_TODO_ITEMS_KEY = "items"
@@ -4669,11 +4681,12 @@ class TodoIntentHandlers:
         guard and read as a date. ``consume_due=False`` is for a caller that will not
         store a due date (the confirm question, which shows a title and nothing else):
         there the words stay in the title."""
-        from services.intent_service.temporal_utils import read_due_date
+        from services.intent_service.temporal_utils import read_router_due_date
 
         keys = set(TodoIntentHandlers.create_consumed_router_keys())
         phrase = TodoIntentHandlers._router_due_phrase(args, message) if consume_due else ""
-        if not phrase or read_due_date(phrase) is None:
+        # Issue 2937: the same reading the store uses (``_read_router_due_date``).
+        if not phrase or read_router_due_date(phrase) is None:
             keys.discard(TodoIntentHandlers.ROUTER_TODO_DUE_KEY)
         return frozenset(keys)
 
