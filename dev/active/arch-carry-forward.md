@@ -34,7 +34,6 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **2940** (Secret Scan status wording, HOST filed): review when built.
 - **2773 and the 2939 lever bars:** wait on xian's 2810 answer through Exec.
 - **2810:** stopped at 13:58; goal 1 met in part; R-2026-12-31-a limits in decisions.log.
-- **Mobile:** OWED mobile-template-rulings when CXO's outline lands (due 01-04).
 - **Carried triggers (re-verify at START):** 2872, 2876, 2841, small-model research line (01MB1S80DS), 2925 count (HOST/xian), 2683 build and price, 2931 served read.
 - Lesson 12-31: a test-only fix on main doesn't redeploy staging, so the promotion gate can still read the red commit; check which commit staging serves before calling a promotion blocked.
 - 01-01: 2797 (b) NO-GO (16/662). Proposed two-stage bar + free main-vs-main (01MB8XQT37), waiting on CXO and Lead. 2533 row 1: my half is in; the tick waits on Docs fixing the step 4 refusal claim (01MB8XP0Y0).
