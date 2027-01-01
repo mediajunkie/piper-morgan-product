@@ -3,6 +3,8 @@
 
 Usage:
     scripts/mailbox_file.py ROLE NAME [NAME ...]     move mailboxes/ROLE/inbox/NAME to .../read/NAME
+    scripts/mailbox_file.py ROLE --archive-pre-v4 RULING NAME [NAME ...]
+                                                     move to .../archive-pre-v4/NAME: archived, NOT read
 
 Why (issue 2600 step 5; Arch 01MAN8HMJ9, 12-24): once mail lives in the private clone, one clone serves
 every seat, so nobody may write its working tree. A filing move is built like a send: the blob is read
@@ -20,6 +22,13 @@ inbox half. It does not check that the caller IS that role: any seat can file an
 
 A NAME already in read/ with the same content is filed by removing the inbox copy; with other content it
 is refused. A NAME not in the inbox is refused. Nothing is sent unless every NAME passes.
+
+--archive-pre-v4 (HOST ruling 01MB98HMD2, 2027-01-01): a one-time move of pre-v4 mail nobody can show was
+read. read/ is a claim of a read, so this goes to archive-pre-v4/ instead, which claims nothing. Every NAME
+must carry a filename date (the last YYYY-MM-DD in it) before 2026-11-24, the day after the v3 fallback
+ended; one name without one refuses the whole batch. RULING is the mail id that allowed it, and it goes in
+the commit message with the count and the words "archived, not read". Find and read the live asks first
+(the ruling's condition 2); this mode only moves.
 
 Exit: 0 filed (or nothing to do), 1 refused or failed, 2 usage.
 Concept: docs/internal/operations/mailboxes-private-move-plan-2026-12.md (step 5).
@@ -53,6 +62,10 @@ AUTH_SIGNS = (
 
 
 ROLE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*$")
+ARCHIVE_DIR = "archive-pre-v4"
+ARCHIVE_CUT = "2026-11-24"  # v3 fallback ended 11-23 (HOST 01MB98HMD2, condition 1)
+DATE_RE = re.compile(r"(20\d\d-\d\d-\d\d)")
+RULING_RE = re.compile(r"^[0-9A-Z]{10,26}$")
 
 
 class Refused(Exception):
@@ -107,7 +120,15 @@ def _trailers() -> str:
     return r.stdout.strip()
 
 
-def plan(repo: Path, base: str, role: str, names: list[str]) -> list[tuple[str, str, str, bool]]:
+def pre_v4(name: str) -> bool:
+    """True when the last filename date is before ARCHIVE_CUT; a name with no date is False."""
+    dates = DATE_RE.findall(name)
+    return bool(dates) and dates[-1] < ARCHIVE_CUT
+
+
+def plan(
+    repo: Path, base: str, role: str, names: list[str], dest: str = "read"
+) -> list[tuple[str, str, str, bool]]:
     """(src, dst, blob, dst_already_same) per NAME, or Refused. Reads only origin/main."""
     if not ROLE_RE.match(role):
         raise Refused(f"'{role}' is not a plain role folder name (letters, digits, hyphens)")
@@ -117,8 +138,13 @@ def plan(repo: Path, base: str, role: str, names: list[str]) -> list[tuple[str, 
     for name in names:
         if not name or "/" in name or name in (".", "..") or name == "MANIFEST.md":
             raise Refused(f"'{name}' is not a memo name in the inbox")
+        if dest == ARCHIVE_DIR and not pre_v4(name):
+            raise Refused(
+                f"'{name}' has no filename date before {ARCHIVE_CUT}; only pre-v4 mail is archived, "
+                "nothing was moved"
+            )
         src = f"mailboxes/{role}/inbox/{name}"
-        dst = f"mailboxes/{role}/read/{name}"
+        dst = f"mailboxes/{role}/{dest}/{name}"
         blob = _exists(repo, f"{base}:{src}")
         if not blob:
             raise Refused(f"'{src}' is not on {REMOTE}/{BRANCH} (already filed, or misspelled)")
@@ -147,18 +173,22 @@ def build(repo: Path, base: str, moves) -> str:
     return tree
 
 
-def file_mail(role: str, names: list[str]) -> int:
+def file_mail(role: str, names: list[str], ruling: str | None = None) -> int:
     repo = mailbox_root.mailbox_repo()
     url = git(repo, "remote", "get-url", REMOTE)
     if url.startswith(("git@", "ssh://")):
         raise Refused(
             "the mail repo's remote is SSH; it must be HTTPS with the App's helper (HOST 4)"
         )
-    msg = f"mail({role}): file {len(names)} to read"
+    dest = ARCHIVE_DIR if ruling else "read"
+    if ruling:
+        msg = f"mail({role}): {len(names)} pre-v4 files archived, not read (ruling {ruling})"
+    else:
+        msg = f"mail({role}): file {len(names)} to read"
     trailers = _trailers()
     for attempt in range(1, MAX_ATTEMPTS + 1):
         base = _fetch(repo)
-        moves = plan(repo, base, role, names)
+        moves = plan(repo, base, role, names, dest)
         tree = build(repo, base, moves)
         args = ["commit-tree", tree, "-p", base, "-m", msg]
         if trailers:
@@ -171,7 +201,8 @@ def file_mail(role: str, names: list[str]) -> int:
             env=_env(),
         )
         if r.returncode == 0:
-            print(f"mailbox_file: filed {len(moves)} to read, {commit[:9]} on {REMOTE}/{BRANCH}")
+            done = f"archived {len(moves)}, not read," if ruling else f"filed {len(moves)} to read,"
+            print(f"mailbox_file: {done} {commit[:9]} on {REMOTE}/{BRANCH}")
             return 0
         err = r.stderr.lower()
         if any(s in err for s in AUTH_SIGNS):
@@ -194,8 +225,18 @@ def main(argv: list[str]) -> int:
         os.environ.pop(
             k, None
         )  # mailbox_root's own git call must not follow a hook's GIT_DIR either
+    ruling = None
+    names = argv[1:]
+    if names[0] == "--archive-pre-v4":
+        if len(names) < 3 or not RULING_RE.match(names[1]):
+            print(
+                "mailbox_file: --archive-pre-v4 needs RULING (a mail id) and at least one NAME",
+                file=sys.stderr,
+            )
+            return 2
+        ruling, names = names[1], names[2:]
     try:
-        return file_mail(argv[0], argv[1:])
+        return file_mail(argv[0], names, ruling)
     except (Refused, mailbox_root.MailboxRootError) as e:
         print(f"mailbox_file: ⛔ {e}", file=sys.stderr)
         return 1
