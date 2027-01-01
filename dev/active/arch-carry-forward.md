@@ -43,4 +43,3 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - 01-01: refactor list on main (decided-in-too-many-places-list-arch-2027-01-01.md); PPM's sprint7-shape on 01-07 uses it. CXO writes item 1 and 3 words when each has a design (01MB9E4GRK, 01MB9F8802: complete vs delete lines, 3 situations + ambiguous at 1812/2399).
 - 01-01: pre-push hook for tests-first branches is CIO's draft; HOST and Arch review (HOST's terms 01MB9ETJ6R).
 - 01-01: pattern-008 second section waits on xian's read of the joined study (Wed 01-06).
-- 01-01: 2945 landed 572cb95f30; close on Tests run 53199403146 green (comment 8290917871 posted).
