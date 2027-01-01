@@ -267,6 +267,45 @@ async def test_a_question_that_showed_no_date_stores_none_even_if_one_is_readabl
     assert _made(world) == [("bound", None, None)]
 
 
+# --- two pins added after the deliberate breaks (Arch's review, 01MB9KKW9EGSN3WNXXKTBCK0EC) ---
+# Written by the builder, not the separate agent: breaks 9 and 10 of Arch's twelve got
+# past every test above.
+
+
+async def test_the_entry_with_no_title_hands_its_decision_on_and_none_is_made_twice(world):
+    """Break 9. A project is named, none matches and no title survives the guard: the
+    entry hands the turn to ``handle_create_todo`` with the decision it made."""
+    message = "a new one for the Atlas project please"
+    # The router's title holds words the person did not say, so the guard refuses it.
+    out = await _enter(world, message, {"text": "call the doctor", "project": "Atlas"})
+    assert world.stored == []
+    assert out.message.startswith("I didn't catch what you'd like me to add.")
+    assert _made(world) == [("none", None, None)]
+
+
+async def test_the_consent_question_decides_from_the_words_not_from_an_older_bound_record(world):
+    """Break 10. The question is asked before anything is bound for it, so a record
+    an earlier ask left on the intent is not its date."""
+    from services.intent_service.write_confirm_words import bind_write_values
+
+    workflow_entries.register_default_workflows()
+    intent = _intent(MESSAGE, {"text": TITLE, "due": "tomorrow"})
+    bind_write_values(intent, "create_todo", text="an older title")
+    ask = await resolve_write_ask(
+        get_action_workflows()["create_todo"],
+        WriteAskRequest(
+            intent=intent,
+            message=MESSAGE,
+            intent_service=world.service,
+            principal=USER,
+            session_id="s1",
+            user_id=USER,
+        ),
+    )
+    assert ask.words.question == f'Add "{TITLE}" to your to-dos, {SAID}? (yes/no)'
+    assert _made(world) == [("router", NEW_YEARS_DAY, 2026)]
+
+
 # --- pin 4: a date given before the project question is stored after it (2820) ---------
 
 
