@@ -16,25 +16,31 @@ companions: docs/internal/architecture/current/patch-on-patch-study-arch-2027-01
 
 The numbers count session logs that mention each practice, all seats, by month, out of all logs that month. A mention is not a run, so they are an upper bound on use.
 
-| Month | DDD or "domain model" | TDD or test-first | Audit cascade | "Gameplan" | Logs |
-|---|---|---|---|---|---|
-| 2025-10 | 152 | | | | 180 |
-| 2025-11 | 108 | | | | 160 |
-| 2026-01 | 92 | 17 | 64 | 59 | 186 |
-| 2026-02 | 20 | 2 | 35 | 20 | 116 |
-| 2026-04 | 9 | 5 | 29 | 10 | 146 |
-| 2026-05 | 14 | 2 | 118 | 19 | 187 |
-| 2026-06 | 25 | 22 | 49 | 23 | 333 |
-| 2026-07 | 6 | 10 | 7 | 4 | 245 |
-| 2026-08 | 3 | 4 | 7 | 3 | 447 |
-| 2026-10 | 11 | 1 | 15 | 1 | 439 |
-| 2026-12 | 0 | 1 | 1 | 1 | 344 |
+> **Corrected 2027-01-01, later the same day (CIO).** The first version of this table counted, for DDD and the cascade, every file under each month's `dev/` folder (reports, gameplans, notes) against a denominator of session logs only, which inflated those two columns about fourfold (DDD 2025-10 read 152 of 180, 84%; the logs alone are 35 of 180, 19%). All four columns below are now session logs only, over the same denominator. The trend is unchanged; the levels are lower.
 
-(Blank cells: not counted for 2025. March and September are omitted for width; they follow the same trend.)
+| Month | Logs | DDD or "domain model" | TDD, test-first | Audit cascade | "Gameplan" |
+|---|---|---|---|---|---|
+| 2025-10 | 180 | 35 (19%) | 20 (11%) | 0 | 83 (46%) |
+| 2025-11 | 157 | 29 (18%) | 22 (14%) | 0 | 48 (31%) |
+| 2025-12 | 74 | 11 (15%) | 7 (9%) | 0 | 27 (36%) |
+| 2026-01 | 185 | 26 (14%) | 19 (10%) | 36 (19%) | 59 (32%) |
+| 2026-02 | 116 | 11 (9%) | 2 (2%) | 17 (15%) | 20 (17%) |
+| 2026-03 | 146 | 13 (9%) | 4 (3%) | 13 (9%) | 2 (1%) |
+| 2026-04 | 146 | 1 (1%) | 5 (3%) | 10 (7%) | 10 (7%) |
+| 2026-05 | 187 | 7 (4%) | 2 (1%) | 43 (23%) | 19 (10%) |
+| 2026-06 | 333 | 10 (3%) | 23 (7%) | 18 (5%) | 23 (7%) |
+| 2026-07 | 245 | 2 (1%) | 10 (4%) | 3 (1%) | 4 (2%) |
+| 2026-08 | 447 | 2 (0.4%) | 6 (1%) | 6 (1%) | 3 (1%) |
+| 2026-09 | 454 | 5 (1%) | 5 (1%) | 6 (1%) | 7 (2%) |
+| 2026-10 | 439 | 4 (1%) | 1 (0.2%) | 3 (1%) | 1 (0.2%) |
+| 2026-11 | 349 | 0 | 2 (1%) | 0 | 4 (1%) |
+| 2026-12 | 344 | 0 | 1 (0.3%) | 0 | 1 (0.3%) |
+
+(Session logs are `dev/YYYY/MM/**/*-log.md`. A log counts once per column if it matches anywhere. The cascade skill dates from January 2026, so 2025 is 0 by construction.)
 
 **How each was enforced when it worked.** By a person. xian drove sessions, asked "did you write the test first?", said "audit cascade", and read the gameplan before Lead built. The written texts were what he pointed at, not what triggered the practice.
 
-- **DDD** was never in the flywheel. It lived in the architecture: pattern-008 (the service layer), ADR-029 (domain services mediate outside systems) and `architectural-guidelines.md`, whose "Architecture-First Approach" item 5 reads **"Stop when patching – Multiple quick fixes signal architectural work needed"** (unchanged since 06-11). DDD talk peaked in the domain-model work of October 2025 and fell after February 2026. The two ADR-029 ratchets still hold the outer edges (web and storage imports). **Nothing holds a domain decision to one place**, and that is where this week's to-do faults were (Arch's thread 2).
+- **DDD** was never in the flywheel. It lived in the architecture: pattern-008 (the service layer), ADR-029 (domain services mediate outside systems) and `architectural-guidelines.md`, whose "Architecture-First Approach" item 5 reads **"Stop when patching – Multiple quick fixes signal architectural work needed"** (unchanged since 06-11). DDD talk peaked in the domain-model work of late 2025 (19% of logs in October) and fell away after March 2026. The two ADR-029 ratchets still hold the outer edges (web and storage imports). **Nothing holds a domain decision to one place**, and that is where this week's to-do faults were (Arch's thread 2).
 - **TDD** was flywheel v1's pillar 2, "Test-Driven Development" (July 2025 to April 2026), with "write failing test" as step 2 of the daily loop.
   - **v2.0 (04-26)** renamed the practice "Test What Matters, Not What's Easy" and said "TDD remains the core". The practice's text no longer says to write the test first. Only the daily loop's step 2 still does.
   - **v3.0 (09-11, applied by CIO on xian's ratification)** re-derived the practices for autonomous agents. It left Practice 2 "deliberately unchanged", and its **Enforced** line names no test-first check.
@@ -221,4 +227,4 @@ Nothing is switched on from this study.
 - Log counts are word matches. A practice done under another name doesn't show, and a mention isn't a run.
 - The thresholds are Arch's judgment, set against ten dates.
 - I read no transcripts.
-- Verified how: `grep -rliE` over `dev/<year>/<month>/` with an `ls` denominator, this turn. `git log` and `git show` on methodology-00 (v1 at a4afeaab29, v2.0 at b08fa6236f, v3.0 at e67a97f151). methodology-01's head and status line read. `architectural-guidelines.md` item 5 is quoted from Arch's 01MB9DAKQ4, not opened by me.
+- Verified how: section 1 recounted by script over `dev/YYYY/MM/**/*-log.md` for both the count and the denominator (the first version's `grep -rliE` over whole month folders is what the correction in section 1 replaces). `git log` and `git show` on methodology-00 (v1 at a4afeaab29, v2.0 at b08fa6236f, v3.0 at e67a97f151). methodology-01's head and status line read. `architectural-guidelines.md` item 5 is quoted from Arch's 01MB9DAKQ4, not opened by me.
