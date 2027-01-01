@@ -234,6 +234,8 @@ Run `python main.py preferences` to set your preferences across 5 dimensions:
 
 Piper keeps a count of what it has noticed about how you work. The Learning page shows how many patterns it has noticed, how many of those are recent, and a chart of them by kind. It does not list what each pattern says.
 
+Success Rate and Avg Confidence read "No ratings yet" until something has been rated.
+
 Two buttons sit on that page:
 
 - **Export My Data (JSON)** downloads a file with your learning settings and your patterns.
