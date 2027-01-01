@@ -1,0 +1,373 @@
+{
+ "stub": false,
+ "routing": [
+  {
+   "turn": "t01",
+   "group": "greeting",
+   "calls": [
+    "inversion_routing"
+   ],
+   "floor_model_called": false,
+   "reply_is_floor_text": false,
+   "likeness": 0.0,
+   "reaches": false,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": null,
+   "reply_words": 19,
+   "context_keys": [],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t02",
+   "group": "greeting",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing",
+    "intent_classification",
+    "conversation"
+   ],
+   "floor_model_called": true,
+   "reply_is_floor_text": true,
+   "likeness": 0.957,
+   "reaches": true,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": 0.9,
+   "reply_words": 142,
+   "context_keys": [
+    "current_date",
+    "current_time",
+    "github_connected",
+    "github_needs_reconnecting",
+    "github_repo_unconfigured",
+    "high_priority_issues",
+    "open_issue_count",
+    "open_issue_count_capped",
+    "pending_todo_count",
+    "pending_todos"
+   ],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t03",
+   "group": "capability",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing",
+    "conversation"
+   ],
+   "floor_model_called": true,
+   "reply_is_floor_text": false,
+   "likeness": 0.005,
+   "reaches": false,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": 0.9,
+   "reply_words": 154,
+   "context_keys": [
+    "capabilities",
+    "current_date",
+    "current_time",
+    "integrations",
+    "recent_topics",
+    "session_turn_count"
+   ],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t04",
+   "group": "capability",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing",
+    "conversation"
+   ],
+   "floor_model_called": true,
+   "reply_is_floor_text": false,
+   "likeness": 0.005,
+   "reaches": false,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": 0.9,
+   "reply_words": 154,
+   "context_keys": [
+    "capabilities",
+    "current_date",
+    "current_time",
+    "integrations",
+    "recent_topics",
+    "session_turn_count"
+   ],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t05",
+   "group": "status",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing"
+   ],
+   "floor_model_called": false,
+   "reply_is_floor_text": false,
+   "likeness": 0.0,
+   "reaches": false,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": null,
+   "reply_words": 39,
+   "context_keys": [],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t06",
+   "group": "status",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing"
+   ],
+   "floor_model_called": false,
+   "reply_is_floor_text": false,
+   "likeness": 0.0,
+   "reaches": false,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": null,
+   "reply_words": 38,
+   "context_keys": [],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t07",
+   "group": "status",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing",
+    "conversation"
+   ],
+   "floor_model_called": true,
+   "reply_is_floor_text": true,
+   "likeness": 1.0,
+   "reaches": true,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": 0.9,
+   "reply_words": 96,
+   "context_keys": [
+    "current_date",
+    "current_time",
+    "github_connected",
+    "github_needs_reconnecting",
+    "github_repo_unconfigured",
+    "high_priority_issues",
+    "open_issue_count",
+    "open_issue_count_capped",
+    "pending_todo_count",
+    "pending_todos",
+    "project_count",
+    "projects"
+   ],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t08",
+   "group": "decline",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing",
+    "intent_classification",
+    "conversation"
+   ],
+   "floor_model_called": true,
+   "reply_is_floor_text": true,
+   "likeness": 1.0,
+   "reaches": true,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": 0.9,
+   "reply_words": 49,
+   "context_keys": [
+    "current_date",
+    "current_time",
+    "github_connected",
+    "github_needs_reconnecting",
+    "github_repo_unconfigured",
+    "high_priority_issues",
+    "open_issue_count",
+    "open_issue_count_capped",
+    "pending_todo_count",
+    "pending_todos"
+   ],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t09",
+   "group": "decline",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing",
+    "intent_classification"
+   ],
+   "floor_model_called": false,
+   "reply_is_floor_text": false,
+   "likeness": 0.0,
+   "reaches": false,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": null,
+   "reply_words": 71,
+   "context_keys": [],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t10",
+   "group": "follow-up",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing",
+    "intent_classification",
+    "conversation"
+   ],
+   "floor_model_called": true,
+   "reply_is_floor_text": true,
+   "likeness": 0.911,
+   "reaches": true,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": 0.9,
+   "reply_words": 53,
+   "context_keys": [
+    "current_date",
+    "current_time",
+    "github_connected",
+    "github_needs_reconnecting",
+    "github_repo_unconfigured",
+    "high_priority_issues",
+    "open_issue_count",
+    "open_issue_count_capped",
+    "pending_todo_count",
+    "pending_todos"
+   ],
+   "earlier_turns": 2
+  },
+  {
+   "turn": "t11",
+   "group": "follow-up",
+   "calls": [
+    "inversion_routing"
+   ],
+   "floor_model_called": false,
+   "reply_is_floor_text": false,
+   "likeness": 0.0,
+   "reaches": false,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": null,
+   "reply_words": 2,
+   "context_keys": [],
+   "earlier_turns": 0
+  },
+  {
+   "turn": "t12",
+   "group": "follow-up",
+   "calls": [
+    "boundary_detection",
+    "inversion_routing",
+    "intent_classification",
+    "conversation"
+   ],
+   "floor_model_called": true,
+   "reply_is_floor_text": true,
+   "likeness": 1.0,
+   "reaches": true,
+   "model_call_failed": null,
+   "soft_offer_in_reply": false,
+   "soft_offer_wording": null,
+   "end_arrived": 0.9,
+   "reply_words": 38,
+   "context_keys": [
+    "current_date",
+    "current_time",
+    "github_connected",
+    "github_needs_reconnecting",
+    "github_repo_unconfigured",
+    "high_priority_issues",
+    "open_issue_count",
+    "open_issue_count_capped",
+    "pending_todo_count",
+    "pending_todos",
+    "project_count",
+    "projects"
+   ],
+   "earlier_turns": 2
+  }
+ ],
+ "pin": [
+  {
+   "turn": "t02",
+   "only_tone_differs": true,
+   "request_chars": 25672
+  },
+  {
+   "turn": "t07",
+   "only_tone_differs": true,
+   "request_chars": 26171
+  },
+  {
+   "turn": "t08",
+   "only_tone_differs": true,
+   "request_chars": 25677
+  },
+  {
+   "turn": "t10",
+   "only_tone_differs": true,
+   "request_chars": 26568
+  },
+  {
+   "turn": "t12",
+   "only_tone_differs": true,
+   "request_chars": 26573
+  }
+ ],
+ "controls": [
+  {
+   "turn": "t08",
+   "end": "warm"
+  },
+  {
+   "turn": "t10",
+   "end": "formal"
+  },
+  {
+   "turn": "t12",
+   "end": "warm"
+  },
+  {
+   "turn": "t02",
+   "end": "formal"
+  },
+  {
+   "turn": "t07",
+   "end": "warm"
+  }
+ ],
+ "reaching": [
+  "t02",
+  "t07",
+  "t08",
+  "t10",
+  "t12"
+ ],
+ "pin_passed": true
+}

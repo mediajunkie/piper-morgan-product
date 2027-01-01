@@ -1,0 +1,142 @@
+[
+ {
+  "pair": 1,
+  "turn": "t07",
+  "kind": "control",
+  "A": "warm",
+  "B": "warm"
+ },
+ {
+  "pair": 2,
+  "turn": "t02",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 3,
+  "turn": "t08",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 4,
+  "turn": "t07",
+  "kind": "real",
+  "A": "formal",
+  "B": "warm"
+ },
+ {
+  "pair": 5,
+  "turn": "t12",
+  "kind": "control",
+  "A": "warm",
+  "B": "warm"
+ },
+ {
+  "pair": 6,
+  "turn": "t12",
+  "kind": "real",
+  "A": "formal",
+  "B": "warm"
+ },
+ {
+  "pair": 7,
+  "turn": "t07",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 8,
+  "turn": "t02",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 9,
+  "turn": "t08",
+  "kind": "control",
+  "A": "warm",
+  "B": "warm"
+ },
+ {
+  "pair": 10,
+  "turn": "t08",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 11,
+  "turn": "t12",
+  "kind": "real",
+  "A": "formal",
+  "B": "warm"
+ },
+ {
+  "pair": 12,
+  "turn": "t07",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 13,
+  "turn": "t12",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 14,
+  "turn": "t10",
+  "kind": "control",
+  "A": "formal",
+  "B": "formal"
+ },
+ {
+  "pair": 15,
+  "turn": "t08",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 16,
+  "turn": "t10",
+  "kind": "real",
+  "A": "formal",
+  "B": "warm"
+ },
+ {
+  "pair": 17,
+  "turn": "t02",
+  "kind": "control",
+  "A": "formal",
+  "B": "formal"
+ },
+ {
+  "pair": 18,
+  "turn": "t02",
+  "kind": "real",
+  "A": "formal",
+  "B": "warm"
+ },
+ {
+  "pair": 19,
+  "turn": "t10",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ },
+ {
+  "pair": 20,
+  "turn": "t10",
+  "kind": "real",
+  "A": "warm",
+  "B": "formal"
+ }
+]

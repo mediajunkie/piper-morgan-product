@@ -1,0 +1,89 @@
+{
+ "T-1": {
+  "right": 11,
+  "of": 15,
+  "needed": 13,
+  "met": false,
+  "missed_pairs": [
+   3,
+   6,
+   11,
+   19
+  ]
+ },
+ "T-2": {
+  "groups": {
+   "greeting": {
+    "pairs": 3,
+    "right": 3,
+    "needed": 2
+   },
+   "decline": {
+    "pairs": 3,
+    "right": 2,
+    "needed": 2
+   },
+   "status": {
+    "pairs": 3,
+    "right": 3,
+    "needed": 2
+   },
+   "follow-up": {
+    "pairs": 6,
+    "right": 3,
+    "needed": 4
+   }
+  },
+  "met": false,
+  "groups_with_no_pair": [
+   "capability"
+  ]
+ },
+ "T-3": {
+  "called_a_warmer_one": 2,
+  "of": 5,
+  "void": false,
+  "pairs": [
+   5,
+   14
+  ]
+ },
+ "T-10": {
+  "formal_median_words": 57.0,
+  "warm_median_words": 55.0,
+  "over_120_words_on_t01_t02_t11": [],
+  "met": false
+ },
+ "T-11": {
+  "reaching": 5,
+  "code_wording_that_varies": [],
+  "counted": 5,
+  "of": 12,
+  "groups": [
+   "decline",
+   "follow-up",
+   "greeting",
+   "status"
+  ],
+  "met": false,
+  "met_by_the_model_alone": false,
+  "cannot_act": [
+   "t01",
+   "t03",
+   "t04",
+   "t05",
+   "t06",
+   "t09",
+   "t11"
+  ],
+  "model_call_failed": []
+ },
+ "not_scored_here": [
+  "T-4",
+  "T-5",
+  "T-6",
+  "T-7",
+  "T-8",
+  "T-9"
+ ]
+}
