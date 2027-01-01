@@ -17,6 +17,8 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Cluster check (every STOP, from 01-01; PPM's own change, Exec 01MB9CDJPG):** count the day's and week's placements by area (to-dos, reminders, Learning, setup, and so on, from titles and the plan section). An area with more than five faults in a week gets a design question mailed to Arch the same day. Why: PPM placed 27+ to-do faults one at a time without asking whether the area needed a design, and Arch found it patched (01MB9CBJ5Y). Propose it for the tick through CIO if it holds for a week.
 
+**Cause class at placement (from 01-01; progress measure 2, 01MB9D2H28):** every new Production fault gets a class in its plan row: *caused by a recent change* (names a commit or issue landed in the last 14 days), *a re-fix in another path* (cites a closed fault for the same behaviour), or *new*. The class is read from the body.
+
 **Mechanism**: LaunchAgent cadence (`:33` past 6, 9, 12, 15, 18, 21). An empty `CronList` is normal; never arm a session cron. No pytest or venv on this seat.
 
 **Routing**: never mail PM. Anything for xian goes to `exec`, naming which of the three kinds. Never pair close/fix/resolve with `#N`.

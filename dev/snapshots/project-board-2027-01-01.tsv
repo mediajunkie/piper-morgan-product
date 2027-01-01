@@ -2705,3 +2705,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2940	OPEN	Ongoing	PROD-INFRA - Infra & Security Hardening	Secret Scan that could not install reads as a failure on the status line; show it as not run (still closed)	sapient-trust		
 2942	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Learning page: the 'Recent (24h)' card counts newly learned patterns; label it 'New patterns (24h)'	UX,owner:lead		COMPLETED
 2944	OPEN	Production	PROD-HONESTY - Failed Reads Say So	[UX] Learning page: Success Rate and Avg Confidence may never show a value (no rate control, no counted outcomes)	UX,owner:lead		
+2945	OPEN	Production	PROD-CONVO - Conversation Reliability	To-do area: a shrink-only ratchet on where row and due-date decisions are made, until one resolver exists	owner:arch		
