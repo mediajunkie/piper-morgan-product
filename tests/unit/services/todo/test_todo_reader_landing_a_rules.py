@@ -18,10 +18,13 @@ in UTC: "tomorrow" is Friday, January 1, 2027 and "by monday" is Monday, January
 READINGS TAKEN where the plan or the contract is open. Each has its own test, so a
 different ruling changes one place:
 
-R1. The router's due words do not read, and the reader gives a title and no readable
-    date: the reader's title is stored whole and no date, as ruling 1 says to the
-    letter ("or ``none`` with the reader's title"), although the unread date words are
-    then in neither field. ``test_r1_...``
+R1. RULED (Arch, "Rulings on the reader's breaking tests" under Addendum 2, mail
+    01MB9TF259N0AVYB6BJC79GATV; this file first read it the other way): a reading is
+    refused whole when it would leave the router's due words in neither the stored
+    title nor a stored date, and today's path goes on, which keeps those words in the
+    title (issue 2524). Counted as ``router_due_words_lost``. READING TAKEN BY THE
+    BUILDER: "in a stored date" means the words are among the reader's own due words
+    and those due words read as a date. ``test_r1_...``
 R2. The title-words refusal applies only when the reader was told no project
     (candidate 3's rule, decisions.log 2026-12-31 08:41). ``test_r2_...``
 R3. ``checked`` compares word for word, in order: the message's words rearranged are
@@ -289,13 +292,22 @@ def made_turn(router, reader):
     return message, args, reply_of(title, reader_due)
 
 
+def _router_due_words_lost(router, reader):
+    """R1 as ruled: the router's unread due words would be in neither the reader's
+    title nor a date its own due words read as."""
+    title, reader_due, _usable = READER[reader]
+    kept = words_of(title) | (words_of(reader_due) if DATE_OF.get(reader_due) else set())
+    return bool(words_of(ROUTER[router]) - kept)
+
+
 def expected(router, reader):
     """(title, date, source): the one rule. The router read a date: today's. It read
-    none and the reading is usable: the reader's, whole. Otherwise: today's."""
+    none, the reading is usable and it loses none of the router's due words: the
+    reader's, whole. Otherwise: today's."""
     title, reader_due, usable = READER[reader]
     if router == "router-reads":
         return (*TODAY[router], "router")
-    if usable:
+    if usable and not _router_due_words_lost(router, reader):
         date = DATE_OF[reader_due]
         return title, date, "reader" if date else "none"
     return (*TODAY[router], "none")
@@ -380,8 +392,9 @@ async def test_no_row_joins_one_sides_title_to_the_other_sides_date(world):
             dated += 1
             from_words = ROUTER[router] if router == "router-reads" else reader_due
             assert not words_of(title) & words_of(from_words), (router, reader)
-    # 8 rows where the router read, and agrees + differs on the 2 routers that did not.
-    assert dated == 12
+    # 8 rows where the router read, and agrees + differs where the router gave no due
+    # words. Where its due words did not read, every reading here loses them (R1).
+    assert dated == 10
 
 
 @pytest.mark.parametrize(
@@ -421,13 +434,6 @@ async def test_the_readers_words_are_read_on_the_persons_clock(world):
     "message, args, title, due, date",
     [
         (
-            "add a to-do: this friday or by monday buy milk",
-            {"text": "buy milk", "due": "this friday"},
-            "buy milk",
-            "by monday",
-            MONDAY,
-        ),
-        (
             "add a to-do: zz order the new filters by monday",
             {"text": "order the new filters by monday"},
             "zz order the new filters",
@@ -442,7 +448,7 @@ async def test_the_readers_words_are_read_on_the_persons_clock(world):
             FRIDAY,
         ),
     ],
-    ids=["router-words-not-put-back", "sort-mark-kept", "a-day-word-in-the-task-kept"],
+    ids=["sort-mark-kept", "a-day-word-in-the-task-kept"],
 )
 async def test_the_readers_title_is_stored_as_it_is(world, message, args, title, due, date):
     """Each row is one where the router's own guard would store something else."""
@@ -454,13 +460,40 @@ async def test_the_readers_title_is_stored_as_it_is(world, message, args, title,
 
 
 @pytest.mark.parametrize("due", [None, "this friday"], ids=["no-due", "due-unread"])
-async def test_r1_the_readers_title_stands_whole_when_nobody_read_the_date(world, due):
+async def test_r1_a_reading_that_loses_the_routers_due_words_is_refused_whole(world, due):
+    """Main stores "this friday buy milk" (issue 2524). The reader's "buy milk" would
+    leave "this friday" in neither field."""
     switch_on(world.monkeypatch)
     attach_client(world, FakeClient(reply_of("buy milk", due)))
-    await enter(
+    out = await enter(
         world, "add a to-do: this friday buy milk", {"text": "buy milk", "due": "this friday"}
     )
-    assert rows(world) == [("buy milk", None, None)]
+    assert rows(world) == [("this friday buy milk", None, None)]
+    assert out.message == "I've added 'this friday buy milk' to your to-dos."
+
+
+async def test_r1_another_date_read_by_the_reader_does_not_make_up_for_the_lost_words(world):
+    """The reader read "by monday" right. The router's "this friday" would still be
+    gone, so nothing of the reading is kept."""
+    switch_on(world.monkeypatch)
+    attach_client(world, FakeClient(reply_of("buy milk", "by monday")))
+    await enter(
+        world,
+        "add a to-do: this friday or by monday buy milk",
+        {"text": "buy milk", "due": "this friday"},
+    )
+    assert rows(world) == [("this friday or by monday buy milk", None, None)]
+
+
+async def test_r1_a_title_that_keeps_the_routers_due_words_is_taken(world):
+    switch_on(world.monkeypatch)
+    attach_client(world, FakeClient(reply_of("this friday buy oat milk", None)))
+    await enter(
+        world,
+        "add a to-do: this friday buy oat milk",
+        {"text": "buy milk", "due": "this friday"},
+    )
+    assert rows(world) == [("this friday buy oat milk", None, None)]
 
 
 async def test_r2_with_a_project_the_reader_may_leave_out_the_projects_words(world):

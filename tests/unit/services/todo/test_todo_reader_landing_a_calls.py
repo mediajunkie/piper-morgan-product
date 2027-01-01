@@ -311,6 +311,37 @@ async def test_r9_a_reply_out_of_shape_is_not_an_answer(world, reply):
     assert [i.reader_asked for i in world.inputs] == [False]
 
 
+async def test_a_turn_with_no_router_arguments_never_calls_the_reader(world):
+    """Arch's ruling on the breaking tests (01MB9TF259N0AVYB6BJC79GATV): the classifier's
+    road has no router arguments, and landing A makes no call there."""
+    switch_on(world.monkeypatch)
+    client = attach_client(world, FakeClient(reply_of("buy milk", None)))
+    intent = intent_of("add todo: buy milk", {})
+    del intent.context["inversion_args"]
+    await workflow_entries.run_create_todo_workflow(
+        "s1", USER, {"intent": intent, "intent_service": world.service}
+    )
+    assert rows(world) == [("buy milk", None, None)]
+    assert (client.calls, client.asked_provider_for) == ([], [])
+
+
+async def test_an_answer_with_no_provider_reported_is_not_used(world):
+    """The same ruling: a client that reports no provider is another provider."""
+    switch_on(world.monkeypatch)
+    client = attach_client(world, FakeClient(GOOD))
+
+    async def _complete(**kwargs):
+        client.calls.append(kwargs)
+        return GOOD  # ``served`` is left empty
+
+    client.complete = _complete
+    out = await enter(world, MESSAGE, ARGS)
+    assert rows(world) == [(ROUTER_TITLE, None, None)]
+    assert out.message == f"I've added '{ROUTER_TITLE}' to your to-dos."
+    assert len(client.calls) == 1
+    assert [(i.reader_asked, i.reader_due) for i in world.inputs] == [(False, None)]
+
+
 @pytest.mark.parametrize("classifier", ["absent", "no-client"])
 async def test_with_no_client_to_find_the_create_goes_on_as_today(world, classifier):
     switch_on(world.monkeypatch)
