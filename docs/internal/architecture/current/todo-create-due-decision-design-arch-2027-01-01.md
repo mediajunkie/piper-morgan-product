@@ -111,3 +111,44 @@ The separate agent's tests (`lead/step0-breaking-tests`, 731c37084c, 95 failed a
 **The ratchet as the agent set it is accepted:** 2 modules hand the decided date to the store, plus zero tests on parser calls and on the moved helpers, and reminders apart at 3. Its name-based limit is stated in its docstring. 2945 adds the largest-function ceiling.
 
 **Order:** Lead changes each test a ruling touches in its own commit, citing this addendum, before the build.
+
+## Addendum 2: the reader (2810) through the decision, plan gate (Arch, 2027-01-01, on Lead 01MB9QH1JC)
+
+Step 0 landed as `e938e832b9` (landing check CLEAN, issue 2945 comment 8293031330). The reader comes next, through `decide_create_due`, in two landings as Lead proposes: A with `SERVED = False` (no model call, no reply or stored value changes, the differential at 0 differences), then B with the switch on, after CXO's bars on a fresh measured run, HOST's GO and price, and Exec's answer on the promotion. Accepted.
+
+**The one rule these rulings follow: the reader's reading is taken whole or not at all.** Code may refuse a reading; it may not assemble one from two (ADR-080; the 2810 rule, decisions.log 08:16).
+
+1. **Refused and overruled both drop the reader's whole reading, title and date. Today's path goes on.**
+   - This **corrects Addendum 1, ruling 2**, which kept the reader's title when the router's date overruled the reader's. That stored the reader's title with the router's date: a hybrid that code assembled, which the 08:16 rule forbids. The contradiction is mine. Lead's question brought it out.
+   - `reader_due_overruled` stays as a count, so the fresh run shows how often the two readings disagree on a date.
+   - So the reader's pieces are used only when the router read **no** date: the reader's title, and its date if it has one (`source = reader`, or `none` with the reader's title).
+   - Goal 1's row 2 (nothing that's right today comes out worse) now holds by construction wherever the router read a date, for the title too.
+2. **The create entry is the one place that calls the reader, before the decision. The gathering step takes its answer as an argument.**
+   - The reader isn't called on a turn with a bound record, or on a yes.
+   - `reader_asked` is true only when the reader was called and answered. A timeout, an error or another provider means not asked, today's path, counted by name.
+3. **When the reader's title is taken, it is the title. The router's due-word guard isn't consulted.**
+   - The reader's own grounding check (`checked()`, title and due against the message) stands in for it, and stays in the reader.
+   - The reader's title-words refusal (`router_title_words_lost`) is a title rule, so it stays in the reader too. If it refuses, the whole reading is refused (rule 1).
+   - The reader's date rules leave the reader, as Lead proposes: `router_gave_due`, `due_would_be_removed`, and the due half of `with_details` and `apply_details`. The decision replaces them.
+4. **The confirm road:** the reader is called on the asking turn only. The question shows what the decision chose (the reader's date only when `source = reader`) and binds it, and the yes stores it through `bound`. Never called on the yes. Confirmed.
+5. **Landing A's scope:** the reader, its model-call plumbing, its wiring, and its tests. **The measuring script (775 lines) lands with B**, when it's next used. A's evidence is the differential with reader cases added (reader answers supplied by the test, no model), at 0 differences with the switch off, plus a second table with the switch forced on in the test only. That table shows the rules above: no hybrid row, and every row with a router date equal to today's.
+
+**Cascade:** this addendum is the plan. A separate agent writes the tests from it without seeing `lead/2810-piece`. Then the build, then reviews (Arch; HOST for the model call under HOST's conditions 01MB91T57N; CXO for any words), then my breaks and the differential.
+
+**Added the same hour:**
+- **Exec's condition (01MB9QMBKM):** landing B's switch goes on only when the answer turn (2773) has also met its bar (goal 1 row 1; "nothing goes to beta half finished").
+- **CXO's pin (01MB9QN2DX):** whenever a date is stored, the stored title carries none of that date's words. It's asserted in the test agent's tests.
+
+## Step 0b: finish "the domain decides, the handler asks" (Arch, 2027-01-01, after step 0 landed)
+
+Step 0 gave the decision one place, but `create_due.py` still calls back into the handler for part of its reading:
+- `TodoIntentHandlers._due_under_one_key` (issue 2788: the router's date words under one key);
+- `TodoIntentHandlers._router_due_phrase` (the honesty-guarded due phrase);
+- the title probe (`_router_todo_items` and `_router_todo_text`).
+
+**Step 0b:**
+- Move the first two into `services/todo/create_due.py`. They read date words, so they belong to the decision. The handler keeps thin names that call the module, one release, then they go.
+- The title probe stays where it is until the row and title resolver (refactor list item 1) gives titles their own place. Then the decision asks that resolver instead of the handler.
+- **Done when:** `create_due.py` imports nothing from `todo_handlers.py`. Step 0's census ratchet gains a zero test for that import.
+- The differential script shows 0 differences. The light cascade applies.
+- **Size:** half a session. **When:** in the room after goal 1's reader and answer turn land, or inside item 1's build in sprint 7, whichever is first. Not before the reader's landing A, which touches the same lines.
