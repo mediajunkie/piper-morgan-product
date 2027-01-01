@@ -2669,7 +2669,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2901	OPEN	Production	PROD-INFRA - Infra & Security Hardening	PM-number CLI commands read a CSV that was dropped; the JSON beside it has no code reader	owner:lead		
 2902	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Personality page says it customizes replies; none of its four settings is used yet: say so on the page (copy only, 1735's first slice)	owner:lead		COMPLETED
 2900	OPEN	Production	PROD-HONESTY - Failed Reads Say So	Show-issue asked with its comments silently leaves the comments out	UX,owner:lead		
-2904	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1c: personality settings: the tone test's bar and sample written first, priced for xian, then run on warmth (CXO reads the verdict)	owner:lead		
+2904	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1c: personality settings: the tone test's bar and sample written first, priced for xian, then run on warmth (CXO reads the verdict)	owner:lead		COMPLETED
 2905	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1a: warmth becomes a real per-person setting in one store (the page's upm value); stop the 'detailed' default; retire the confidence display control	owner:lead		COMPLETED
 2906	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	1735-S1b: fold formality_label's code-side wording choices into one neutral wording (CXO: keep each message's 'balanced' wording)	owner:lead		COMPLETED
 2903	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	1735-S2: next steps and technical depth as floor instruction lines, each shipped only if it passes the 1735-S1c bar	owner:lead		
