@@ -839,24 +839,24 @@ async def run_create_todo_workflow(
             # (Arch 11-20). Which question depends on what is known.
             handlers = intent_service.todo_handlers
             original = intent.original_message or (intent.context or {}).get("original_message", "")
-            titles = handlers.resolve_create_titles(intent, original)
+            # Step 0 (issue 2945): the due date is decided once, here, and handed on.
+            decision = await handlers._decide_create_due(intent, original, todo_user_id)
+            titles = handlers.resolve_create_titles(intent, original, decision)
             if not titles:
                 return IntentProcessingResult(
                     success=True,
                     message=await handlers.handle_create_todo(
-                        intent, session_id, user_id=todo_user_id
+                        intent, session_id, user_id=todo_user_id, due=decision
                     ),
                     intent_data={"category": category, "action": intent.action},
                 )
             principal = str(user_id) if user_id else None
             priority = handlers._extract_priority(original)
             # Issue 2820 (Arch 01MAN99HFW13J8Z27AVBPJ2BHD): the due date the direct
-            # create would store is read once, here, and bound into the question's
+            # create would store is the turn's one decision, bound into the question's
             # record. One title only, as in the direct create.
             due_at, due_year = (
-                await handlers._router_due_date(intent, original, todo_user_id)
-                if len(titles) == 1
-                else (None, None)
+                (decision.due, decision.this_year) if len(titles) == 1 else (None, None)
             )
             due = due_at.isoformat() if due_at is not None else None
             data = {"category": category, "action": intent.action}

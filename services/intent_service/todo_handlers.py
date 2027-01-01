@@ -28,7 +28,7 @@ import asyncio
 import re
 import string
 from types import SimpleNamespace
-from typing import Any, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
+from typing import TYPE_CHECKING, Any, Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 from uuid import UUID
 
 import structlog
@@ -67,6 +67,9 @@ from services.intent_service.reminder_copy import (
 from services.intent_service.temporal_utils import DURATION_NUMBER_SRC, label_as_written
 from services.todo.todo_management_service import TodoManagementService
 from services.utils.utterance_log import utterance_fields
+
+if TYPE_CHECKING:
+    from services.todo.create_due import CreateDue
 
 logger = structlog.get_logger()
 
@@ -3237,11 +3240,17 @@ class TodoIntentHandlers:
             this_year=this_year,
         )
 
-    def resolve_create_titles(self, intent: Intent, original_message: str) -> List[str]:
+    def resolve_create_titles(
+        self, intent: Intent, original_message: str, due: Optional["CreateDue"] = None
+    ) -> List[str]:
         """The titles ``handle_create_todo`` would write, by its own chain: the
         bound title of a confirmed ask (#2304), the router's items (#2094), the
         router's text (#1976), then the regex extractor with a leading "to"
-        dropped (#2095). Empty when nothing names a title."""
+        dropped (#2095). Empty when nothing names a title.
+
+        ``due`` is this turn's due decision (``_decide_create_due``). A route passes
+        the one it made, so the title and the stored date go by it and nothing is
+        decided twice."""
         from services.intent_service.write_confirm_words import bound_write_values
 
         bound_text = bound_write_values(intent, "create_todo").get("text")
@@ -3250,7 +3259,9 @@ class TodoIntentHandlers:
         items = self._router_todo_items(intent, original_message)
         if len(items) >= 2:
             return items
-        text = (items[0] if items else "") or self._router_todo_text(intent, original_message)
+        text = (items[0] if items else "") or self._router_todo_text(
+            intent, original_message, decision=due
+        )
         if not text:
             # The regex fallback only: a router title is never stripped (Arch, #2094).
             text = self._strip_leading_to(self._extract_todo_text(original_message))
@@ -3279,7 +3290,12 @@ class TodoIntentHandlers:
             logger.warning("created_activities_park_failed", error=str(e), session_id=session_id)
 
     async def handle_create_todo(
-        self, intent: Intent, session_id: str, user_id: UUID, project: Optional[Any] = None
+        self,
+        intent: Intent,
+        session_id: str,
+        user_id: UUID,
+        project: Optional[Any] = None,
+        due: Optional["CreateDue"] = None,
     ) -> str:
         """
         Handle: "add todo: Review PR #285"
@@ -3288,6 +3304,9 @@ class TodoIntentHandlers:
         ``project`` (#2297): a ``ProjectRef`` the rail adapter resolved from the
         router's ``project`` arg (one exact match among the person's own active
         projects). The todo is written with its id and the reply names it.
+
+        ``due``: the turn's due decision when the caller has already made it (the
+        create entry). Without one it is made here, once, before the title is built.
         """
         # Note: original_message may be in intent.original_message OR intent.context["original_message"]
         # depending on how the Intent was created (Issue #744)
@@ -3297,7 +3316,11 @@ class TodoIntentHandlers:
         # showed, bound at ask time; no second extraction. #2094: a LIST of titles
         # from the router makes one todo per element; code never splits a string.
         # #1976/#2095: a single router title wins over the regex.
-        titles = self.resolve_create_titles(intent, original_message)
+        # Step 0 (issue 2945): the due date is decided ONCE, before the title, by
+        # ``services/todo/create_due.py``. The title guard and the store go by it.
+        if due is None:
+            due = await self._decide_create_due(intent, original_message, user_id)
+        titles = self.resolve_create_titles(intent, original_message, due)
         if len(titles) >= 2:
             return await self._create_todos_from_items(
                 titles, session_id, user_id, original_message, project=project
@@ -3312,7 +3335,7 @@ class TodoIntentHandlers:
         # Issue 2524: the router's ``due`` words, when they read as a date, are stored
         # as the due date and said in the reply. When they do not, nothing is stored
         # and the title has kept the words (``_typed_after_colon``).
-        due_date, this_year = await self._router_due_date(intent, original_message, user_id)
+        due_date, this_year = due.due, due.this_year
         due_kwargs = {"due_date": due_date} if due_date is not None else {}
 
         try:
@@ -3398,75 +3421,55 @@ class TodoIntentHandlers:
             logger.warning("person_today_read_failed", error=type(e).__name__)
             return None
 
-    async def _router_due_date(
-        self, intent: Intent, message: str, user_id: Any
-    ) -> Tuple[Optional[Any], Optional[int]]:
-        """Issue 2524: the due date for a single todo the router titled, or None, and
-        the year on the person's clock (the reply says a date's year when it differs).
+    async def _decide_create_due(
+        self, intent: Intent, message: str, user_id: Any, *, use_bound: bool = True
+    ) -> "CreateDue":
+        """Step 0 (issue 2945): gather what this route knows and ask the ONE decision,
+        ``services.todo.create_due.decide_create_due``. Nothing here reads a date.
 
         A title bound by a confirmed question stores exactly what the question bound
-        (issue 2797): the date it showed, or no date when it showed none. Nothing is
-        read again on the yes turn, so a yes after midnight or after a zone change
-        stores the date the person was shown. Otherwise this is the one reading,
-        ``_read_router_due_date``."""
+        (issue 2797): the date it showed, or no date when it showed none. Then no zone
+        is fetched and nothing is read again, so a yes after midnight or after a zone
+        change stores the date the person was shown. ``use_bound=False`` is for the
+        consent question itself, which is asked before anything is bound.
+
+        The person's zone is fetched only when the router returned date words, and
+        is never a reading of them. The to-do reader (issue 2810) is not asked on
+        any route yet, so ``reader_asked`` is false."""
+        from services.intent_service.temporal_utils import _anchor_now
         from services.intent_service.write_confirm_words import bound_write_values
-
-        bound = bound_write_values(intent, "create_todo")
-        if bound.get("text"):
-            return self._bound_due_date(bound)
-        return await self._read_router_due_date(intent, message, user_id)
-
-    @staticmethod
-    def _bound_due_date(bound: Dict[str, Any]) -> Tuple[Optional[Any], Optional[int]]:
-        """Issue 2797: the date a confirmed question bound (an ISO string, with the
-        year on the person's clock when it was asked), or ``(None, None)`` when the
-        question showed no date or the bound value is not a date."""
-        from datetime import datetime
-
-        raw = bound.get("due")
-        if not isinstance(raw, str):
-            return None, None
-        try:
-            due = datetime.fromisoformat(raw)
-        except ValueError:
-            return None, None
-        year = bound.get("this_year")
-        return due, year if isinstance(year, int) else None
-
-    async def _read_router_due_date(
-        self, intent: Intent, message: str, user_id: Any
-    ) -> Tuple[Optional[Any], Optional[int]]:
-        """The ONE reading of a single todo's due date from the router's guarded
-        ``due`` words (issue 2524), shared by the direct create and by the consent
-        question that shows and binds the date (issue 2797), so the two cannot drift.
-
-        None when the router gave no title of its own (the title then comes from the
-        message and keeps the words), and when the ``due`` words fail the guard or do
-        not read as a date. The person's stored time zone decides which date it is."""
-        from services.intent_service.temporal_utils import _anchor_now, read_router_due_date
-
-        # Issue 2788: the same one-key reading the title guard uses.
-        args = self._due_under_one_key((intent.context or {}).get("inversion_args"), message)
-        phrase = self._router_due_phrase(args, message)
-        if not phrase:
-            return None, None
-        items = self._router_todo_items(intent, message)
-        if not items and not self._router_todo_text(intent, message):
-            return None, None
+        from services.todo.create_due import CreateDueInputs, decide_create_due
         from services.utils.user_timezone import get_user_timezone
 
-        # Arch's condition (2026-12-18, 01MA4VCNCX): the title guard and the store go by
-        # ONE reading. The guard's is ``read_router_due_date(phrase)`` with no zone
-        # (``consumed_keys_this_turn``): when it reads nothing, the title kept the words
-        # and no date is stored; when it reads, a date IS stored. The person's zone only
-        # decides which date. Issue 2937: the reading is the router's-due one, which
-        # also takes a bare weekday or ordinal that is the router's whole due phrase.
-        unzoned = read_router_due_date(phrase)
-        if unzoned is None:
-            return None, None
-        user_tz = await get_user_timezone(user_id)
-        due = read_router_due_date(phrase, user_timezone=user_tz) or unzoned
-        return due, _anchor_now(user_tz).year
+        args = (intent.context or {}).get("inversion_args")
+        bound = bound_write_values(intent, "create_todo") if use_bound else {}
+        user_tz = None
+        today = None
+        if not bound.get("text") and self._router_returned_due_words(args):
+            user_tz = await get_user_timezone(user_id)
+            today = _anchor_now(user_tz).date()
+        return decide_create_due(
+            CreateDueInputs(
+                router_args=args,
+                bound=bound if bound.get("text") else None,
+                reader_due=None,
+                reader_asked=False,
+                message=message,
+                user_tz=user_tz,
+                person_today=today,
+            )
+        )
+
+    @staticmethod
+    def _router_returned_due_words(args: Any) -> bool:
+        """Whether any of the router's date keys holds words at all. It reads nothing:
+        it only saves the zone lookup on a create the router gave no date words for."""
+        if not isinstance(args, dict):
+            return False
+        return any(
+            isinstance(args.get(key), str) and args[key].strip()
+            for key in TodoIntentHandlers.ROUTER_TODO_DUE_KEYS
+        )
 
     def _arm_time_question(
         self,
@@ -4674,24 +4677,49 @@ class TodoIntentHandlers:
 
     @staticmethod
     def consumed_keys_this_turn(
-        args: Any, message: str, consume_due: bool = True
+        args: Any,
+        message: str,
+        consume_due: bool = True,
+        decision: Optional["CreateDue"] = None,
     ) -> FrozenSet[str]:
         """Issue 2524 (Arch's rule 3): the router keys the create path consumes ON THIS
-        TURN. It is the static set, with ``due`` left out unless its words pass the
-        guard and read as a date. ``consume_due=False`` is for a caller that will not
-        store a due date (the confirm question, which shows a title and nothing else):
-        there the words stay in the title."""
-        from services.intent_service.temporal_utils import read_router_due_date
+        TURN. It is the static set, with ``due`` left out unless the turn's due
+        decision took its date from the router's words. ``consume_due=False`` is for a
+        caller that will not store a due date (the confirm question, which shows a
+        title and nothing else): there the words stay in the title.
 
+        Step 0 (Arch's ruling 5, Addendum 1 of the create-due design note): this
+        asks the same question as the decision, so it takes the decision and reads
+        nothing itself. A route passes the one it made. A caller with none (a test,
+        or a check that is not a create turn) gets the decision made here from the
+        router's arguments and the message alone, which is the reading this guard
+        always used: the words, with no zone."""
         keys = set(TodoIntentHandlers.create_consumed_router_keys())
-        phrase = TodoIntentHandlers._router_due_phrase(args, message) if consume_due else ""
-        # Issue 2937: the same reading the store uses (``_read_router_due_date``).
-        if not phrase or read_router_due_date(phrase) is None:
+        if consume_due and decision is None:
+            from services.todo.create_due import CreateDueInputs, decide_create_due
+
+            decision = decide_create_due(
+                CreateDueInputs(
+                    router_args=args,
+                    bound=None,
+                    reader_due=None,
+                    reader_asked=False,
+                    message=message,
+                    user_tz=None,
+                    person_today=None,
+                )
+            )
+        if not consume_due or decision is None or decision.source != "router":
             keys.discard(TodoIntentHandlers.ROUTER_TODO_DUE_KEY)
         return frozenset(keys)
 
     @staticmethod
-    def _router_todo_text(intent: Intent, message: str, consume_due: bool = True) -> str:
+    def _router_todo_text(
+        intent: Intent,
+        message: str,
+        consume_due: bool = True,
+        decision: Optional["CreateDue"] = None,
+    ) -> str:
         """#1976 (Web, alpha 4bd1a236e9: 'add a todo to web test one' stored
         'to web test one'): the router's extracted ``text`` arg
         (``context["inversion_args"]["text"]``, the #1943 family — consume the
@@ -4732,7 +4760,7 @@ class TodoIntentHandlers:
             return ""
         # Issue 2524: the guard goes by what this turn consumes. ``consume_due=False``
         # (the confirm question) keeps a due word in the title, as typed.
-        consumed = TodoIntentHandlers.consumed_keys_this_turn(args, message, consume_due)
+        consumed = TodoIntentHandlers.consumed_keys_this_turn(args, message, consume_due, decision)
         router_args = dict(args or {})
         title = TodoIntentHandlers._typed_after_colon(router_args, message, text, consumed)
         return TodoIntentHandlers._with_unconsumed_due(router_args, message, title, said, consumed)

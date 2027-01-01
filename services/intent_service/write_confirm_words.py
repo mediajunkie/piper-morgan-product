@@ -258,10 +258,11 @@ async def _dated_create_todo_ask(
     the question that shows the due date and binds it, or None for today's undated
     question.
 
-    The date is read ONCE, here, by the direct create's own reading
-    (``_read_router_due_date``). When it reads, the title is the direct road's (due
-    words consumed) and the bound ``due`` is that date value, so a yes stores what
-    the question showed and reads nothing again. When it does not read, or the
+    The date is decided ONCE, here, by the direct create's own decision
+    (``_decide_create_due``, which asks ``services/todo/create_due.py``). When the
+    router's words read, the title is the direct road's (due words consumed) and the
+    bound ``due`` is that date value, so a yes stores what the question showed and
+    reads nothing again. When it does not read, or the
     person cannot be resolved, or the zone lookup fails: None, and the undated
     question keeps the date word in the title, as issue 2524 rules."""
     from services.consciousness.todo_consciousness import due_words
@@ -273,14 +274,16 @@ async def _dated_create_todo_ask(
         return None
     intent = request.intent
     try:
-        due, this_year = await handlers._read_router_due_date(intent, message, todo_user)
+        # Asked before anything is bound, so this is the words' own decision.
+        decision = await handlers._decide_create_due(intent, message, todo_user, use_bound=False)
     except (SQLAlchemyError, OSError):
         return None
+    due, this_year = decision.due, decision.this_year
     if due is None:
         return None
     title = _text(
         (items[0] if items else "")
-        or TodoIntentHandlers._router_todo_text(intent, message, consume_due=True)
+        or TodoIntentHandlers._router_todo_text(intent, message, decision=decision)
     )
     if not title:
         return None

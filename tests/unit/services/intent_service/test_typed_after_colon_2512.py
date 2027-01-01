@@ -170,7 +170,9 @@ def test_the_stand_down_set_is_the_create_paths_own_constant():
     # This line failed on 2026-12-18, as it was written to: the create handler now reads
     # the router's due words, through the one reader, and the set above gained the key.
     create = inspect.getsource(TodoIntentHandlers.handle_create_todo)
-    assert "_router_due_date(" in create and "due_date" in create
+    # Step 0 (issue 2945): that reader is now the one decision, asked through
+    # ``_decide_create_due``.
+    assert "_decide_create_due(" in create and "due_date" in create
     assert '"due"' not in create
 
 

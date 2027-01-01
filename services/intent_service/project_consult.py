@@ -188,7 +188,8 @@ def accepted_project(decision: Any, projects: Sequence[Any], message: str) -> Op
         return stored
     from services.intent_service.todo_handlers import TodoIntentHandlers
 
-    if not TodoIntentHandlers._router_todo_text(probe, message):
+    # Only whether a title exists is asked, so no due decision is made here.
+    if not TodoIntentHandlers._router_todo_text(probe, message, consume_due=False):
         return None
     return stored
 
