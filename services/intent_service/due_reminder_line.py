@@ -6,6 +6,11 @@ declared op set ``DUE_REMINDER_LINE_OPS`` (workflow_dispatcher), keyed on the ro
 verdict, never on the message. Exclusions win: no principal, an unsuccessful or
 clarifying result, or an error. Once per todo id per principal's session, held on the
 principal-keyed conversation context (#2223 rule). A failed read renders nothing.
+
+Issue 2936 (CXO, 2026-12-31): the line stays off a reply that shows one project's to-do
+list (``project_todos_read.ONE_PROJECT_VIEW_FLAG``, set by that handler). A reminder it
+would have named is not marked as shown, so it comes later on a whole list, the standup
+or a greeting. The words of the line are unchanged.
 """
 
 from __future__ import annotations
@@ -67,6 +72,16 @@ async def due_reminder_line(
         or getattr(result, "error_type", None)
     ):
         return None  # a decline, an error, a could-not-check reply
+    # Issue 2936 (CXO's ruling, 2026-12-31): a single project's to-do list is a scoped
+    # view, and a reminder from outside it can read as one more item of that project.
+    # The handler says so with a flag it sets itself (never from the message). Returned
+    # BEFORE the due rows are read, so nothing is marked as shown: the reminder still
+    # comes on the next whole list, standup or greeting.
+    from services.intent_service.project_todos_read import ONE_PROJECT_VIEW_FLAG
+
+    _data = getattr(result, "intent_data", None)
+    if isinstance(_data, dict) and _data.get(ONE_PROJECT_VIEW_FLAG):
+        return None
     try:
         from uuid import UUID
 

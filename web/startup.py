@@ -353,7 +353,7 @@ class WebComponentsInitializationPhase:
 
             from fastapi.templating import Jinja2Templates
 
-            from web.personality_integration import PersonalityResponseEnhancer, PiperConfigParser
+            from web.personality_integration import PiperConfigParser
 
             # Get project root for template path
             project_root = Path(__file__).parent.parent
@@ -375,11 +375,6 @@ class WebComponentsInitializationPhase:
             app.state.config_parser = config_parser
             print("✅ PiperConfigParser initialized")
 
-            # Initialize PersonalityResponseEnhancer
-            personality_enhancer = PersonalityResponseEnhancer()
-            app.state.personality_enhancer = personality_enhancer
-            print("✅ PersonalityResponseEnhancer initialized")
-
             # Get port configuration (for reference - used in __main__)
             from services.configuration.port_configuration_service import get_port_configuration
 
@@ -395,7 +390,6 @@ class WebComponentsInitializationPhase:
             # Set to None so routes can detect missing components
             app.state.templates = None
             app.state.config_parser = None
-            app.state.personality_enhancer = None
             app.state.port_config = None
 
 

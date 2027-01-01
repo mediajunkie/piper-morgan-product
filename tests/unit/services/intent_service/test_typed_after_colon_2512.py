@@ -83,11 +83,12 @@ def test_a_field_the_create_path_consumes_means_the_guard_stands_down(message, a
         # read it, so the word was lost everywhere. Since 2026-12-18 a ``due`` that
         # reads as a date is stored as one (tests in test_todo_due_date_2524.py). One
         # that does not read is still thrown away, so the word stays in the title as
-        # typed. "friday" alone is a form the reader does not take.
+        # typed. Issue 2937: "friday" alone was the form in this row; as the router's
+        # whole due phrase it reads now, so the row uses a phrase that still does not.
         (
-            "add a todo: friday call mom",
-            {"text": "call mom", "due": "friday"},
-            "friday call mom",
+            "add a todo: this friday call mom",
+            {"text": "call mom", "due": "this friday"},
+            "this friday call mom",
         ),
         # A ``due`` holding a word the person did not say is not consumed either.
         (
@@ -109,9 +110,17 @@ def test_a_field_the_create_path_consumes_means_the_guard_stands_down(message, a
         # when no date is stored, no word the person typed is lost, so a two-word due
         # the reader does not take stays, with the words typed after the colon.
         (
+            "add a todo: by eod friday call mom",
+            {"text": "call mom", "due": "by eod friday"},
+            "by eod friday call mom",
+        ),
+        # Issue 2928 (Arch, mail 01MB693SZ0HSB478X4G4QMG4XB): "by friday" reads as a date
+        # now, so the field is consumed and the router's title stands. This row was the
+        # one above, with "by friday call mom" stored.
+        (
             "add a todo: by friday call mom",
             {"text": "call mom", "due": "by friday"},
-            "by friday call mom",
+            "call mom",
         ),
     ],
 )
@@ -135,10 +144,12 @@ def test_the_stand_down_set_is_the_create_paths_own_constant():
     # Issue 2695: ``project_name`` joined when the project reader began reading it.
     # Issue 2524 (2026-12-18): ``due`` joined when the create handler began storing it.
     # Issue 2843 (2026-12-26): ``title`` joined when the title reader began reading it.
+    # Issue 2938 (2026-12-31): ``description`` joined the same way, read last.
     assert consumed == (
         "text",
         "task",
         "title",
+        "description",
         "items",
         "targets",
         "due",
@@ -152,7 +163,8 @@ def test_the_stand_down_set_is_the_create_paths_own_constant():
     assert "consumed_keys_this_turn(" in inspect.getsource(TodoIntentHandlers._router_todo_text)
     # The keys the create path reads are the ones in the set: its title keys, its list
     # key, and the project key the attach module reads.
-    assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task", "title")
+    # Issue 2938 extended the list: ``description`` is read last.
+    assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task", "title", "description")
     items = inspect.getsource(TodoIntentHandlers._router_todo_items)
     assert "ROUTER_TODO_ITEMS_KEY" in items
     # This line failed on 2026-12-18, as it was written to: the create handler now reads

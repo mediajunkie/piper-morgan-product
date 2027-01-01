@@ -3,8 +3,12 @@ Unified formality framework (#838).
 
 Provides the shared formality scale and mapping functions per Chief Architect
 design decision (2026-02-21). All tone/formality systems converge on a
-continuous warmth scale (0.0 = professional, 1.0 = warm) with three
-presentation labels.
+continuous warmth scale (0.0 = professional, 1.0 = warm).
+
+Issue 2905 (Arch 01MB550PKWNGT17N1FGKSE0SHY): the three presentation labels and the
+function that picked one are removed. Issue 2906 left it with no caller: code never
+picks reply words by a person's warmth (ADR-080); the floor's Tone line is the one
+place warmth acts.
 
 See: mailboxes/arch/inbox/2026-02-18-unified-formality-system-memo.md
 """
@@ -25,23 +29,6 @@ ONBOARDING_TIER_TO_WARMTH: Dict[str, float] = {
     "conversational": 0.5,
     "professional": 0.2,
 }
-
-
-def formality_label(warmth: float) -> str:
-    """Map warmth level to presentation label.
-
-    Args:
-        warmth: Warmth level (0.0 = professional, 1.0 = warm)
-
-    Returns:
-        "warm", "balanced", or "professional"
-    """
-    if warmth >= 0.67:
-        return "warm"
-    elif warmth >= 0.33:
-        return "balanced"
-    else:
-        return "professional"
 
 
 def apply_context_adjustment(baseline: float, adjustment: float) -> float:

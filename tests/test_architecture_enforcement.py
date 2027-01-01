@@ -5265,8 +5265,10 @@ class TestUnarmedAskSiteRatchet:
             (
                 "services/slot_filling/slot_filling_manager.py",
                 "_SLOT_MESSAGES",
-                3,
-                "I lost track of what we were setting up — could you start ag",
+                # 2906: 3 to 1. The "warm" variants' two questions went with the
+                # variants; the one kept wording still asks "Could you start again?".
+                1,
+                "I lost track of what we were setting up. Could you start aga",
             ),
             # -- services/trust/ (3)
             (

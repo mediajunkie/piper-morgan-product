@@ -228,56 +228,6 @@
 
     <div class="preference-section">
       <div class="preference-title">
-        Confidence Display Style
-      </div>
-      <div class="preference-description">
-        How Piper shows confidence in responses. Choose the style that feels
-        most helpful to you.
-        <div class="not-used-yet">Saved, but not used in replies yet.</div>
-      </div>
-      <div class="radio-group" id="confidence-group">
-        <div class="radio-option" data-value="numeric">
-          <input
-            type="radio"
-            name="confidence"
-            value="numeric"
-            id="conf-numeric"
-          />
-          <label for="conf-numeric">Numeric (a percentage)</label>
-        </div>
-        <div class="radio-option" data-value="descriptive">
-          <input
-            type="radio"
-            name="confidence"
-            value="descriptive"
-            id="conf-descriptive"
-          />
-          <label for="conf-descriptive">Descriptive (high confidence)</label>
-        </div>
-        <div class="radio-option selected" data-value="contextual">
-          <input
-            type="radio"
-            name="confidence"
-            value="contextual"
-            id="conf-contextual"
-            checked
-          />
-          <label for="conf-contextual">Contextual (based on patterns...)</label>
-        </div>
-        <div class="radio-option" data-value="hidden">
-          <input
-            type="radio"
-            name="confidence"
-            value="hidden"
-            id="conf-hidden"
-          />
-          <label for="conf-hidden">Hidden (no indicators)</label>
-        </div>
-      </div>
-    </div>
-
-    <div class="preference-section">
-      <div class="preference-title">
         Action Orientation
         {% set help_text = "Not used in replies yet. This is what the choices are meant to do: High: Every response includes suggested next steps. Medium: Next steps suggested when relevant to the topic. Low: Minimal guidance—mostly just answer your question." %}
         {% include 'components/help-tooltip.html' %}
@@ -356,14 +306,16 @@
     </div>
 
     <div class="controls">
-      <button class="btn" onclick="savePreferences()">
+      {# Issue 2930: type="button". A button in a form submits it by default, so
+         "Reset to Defaults" ran its function and then reloaded the page before its
+         confirmation could be read. Issue 2931 (CXO): the third button, which tried a
+         sample rewrite, is removed; it showed a rewrite while the page says the
+         settings are not used. #}
+      <button type="button" class="btn" onclick="savePreferences()">
         💾 Save Preferences
       </button>
-      <button class="btn secondary" onclick="resetToDefaults()">
+      <button type="button" class="btn secondary" onclick="resetToDefaults()">
         🔄 Reset to Defaults
-      </button>
-      <button class="btn secondary" onclick="testPersonality()">
-        🧪 Test Enhancement
       </button>
       <div
         class="status-message"
@@ -411,11 +363,9 @@
         document.getElementById("warmth-value").textContent =
           currentConfig.warmth_level.toFixed(1);
 
-        // Update radio buttons
-        updateRadioSelection(
-          "confidence-group",
-          currentConfig.confidence_style
-        );
+        // Update radio buttons. Issue 2905: the confidence display control is
+        // retired. Its stored value still rides in currentConfig, loaded from the
+        // server and sent back unchanged on save, so nothing stored is lost.
         updateRadioSelection("action-group", currentConfig.action_orientation);
         updateRadioSelection("technical-group", currentConfig.technical_depth);
 
@@ -463,7 +413,6 @@
           });
       }
 
-      setupRadioListeners("confidence-group", "confidence_style");
       setupRadioListeners("action-group", "action_orientation");
       setupRadioListeners("technical-group", "technical_depth");
 
@@ -500,43 +449,14 @@
       function resetToDefaults() {
         currentConfig = {
           warmth_level: 0.7,
-          confidence_style: "contextual",
+          // Issue 2905: no control shows this any more, so a reset keeps the
+          // stored value instead of overwriting it out of sight.
+          confidence_style: currentConfig.confidence_style,
           action_orientation: "high",
           technical_depth: "balanced",
         };
         updateUI();
         ToastMessages.info('preferences_reset');
-      }
-
-      // Test personality enhancement
-      async function testPersonality() {
-        try {
-          const testContent = "Task completed successfully";
-          const response = await fetch("/api/v1/personality/enhance", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            // #1751: no user_id key — the server reads the principal from the
-            // session cookie, and ignores the key if a client sends one.
-            body: JSON.stringify({
-              content: testContent,
-              confidence: 0.8,
-            }),
-            credentials: "include",
-          });
-
-          const result = await response.json();
-
-          if (result.status === "success") {
-            const enhanced = result.data.enhanced_content;
-            Toast.success("Test Passed", `"${testContent}" → "${enhanced}"`);
-          } else {
-            ToastMessages.error('create_error', { title: 'Test failed', body: result.error || 'Please try again' });
-          }
-        } catch (error) {
-          ToastMessages.error('network_error', { title: 'Test error', body: error.message || 'Please try again' });
-        }
       }
 
       function showStatus(message, type) {
@@ -550,19 +470,20 @@
         }, 5000);
       }
 
-      // Load preferences when page loads
-      loadPreferences();
-      // Initialize keyboard shortcuts with save callback
-      KeyboardShortcuts.init(() => {
-        savePreferences();
-      });
-
-      // Initialize form validation
-      FormValidation.init('preferences-form', {
-        confidence: [Validators.requiredRadio('confidence')],
-        action: [Validators.requiredRadio('action')],
-        technical: [Validators.requiredRadio('technical')],
-      }, savePreferences);
+      // Issue 2930: this runs once the script files below have loaded. Before, the
+      // two init calls ran here, ahead of those files, so the first one threw
+      // "KeyboardShortcuts is not defined" and the form validation never started.
+      function initPreferencesPage() {
+        loadPreferences();
+        // keyboard-shortcuts.js starts itself and listens for the keys. Give it this
+        // page's save; calling its init again would add a second key listener and
+        // save twice on Ctrl/Cmd+S.
+        KeyboardShortcuts.saveCallback = savePreferences;
+        FormValidation.init('preferences-form', {
+          action: [Validators.requiredRadio('action')],
+          technical: [Validators.requiredRadio('technical')],
+        }, savePreferences);
+      }
     </script>
     <script src="/static/js/toast-messages.js"></script>
     <script src="/static/js/loading.js"></script>
@@ -571,4 +492,14 @@
     <script src="/static/js/focus-manager.js"></script>
     <script src="/static/js/form-validation.js"></script>
     <script src="/static/js/page-transitions.js"></script>
+    <script>
+      // Issue 2930: start the page after every script above has loaded. This
+      // listener is added after keyboard-shortcuts.js added its own, so the
+      // shortcuts have started before this page hands them its save.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPreferencesPage);
+      } else {
+        initPreferencesPage();
+      }
+    </script>
 {% endblock %}

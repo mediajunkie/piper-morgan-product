@@ -74,6 +74,14 @@ python3 "$REPO/scripts/mailbox_bearer_lint.py" --files "$MEMO" >&2 || {
   exit 1
 }
 
+# 12-30 (Exec 01MB53NGB3): R-2026-12-30-b took the shared identity out of checkouts other agents commit to, with
+# user.useConfigOnly set, so commit-tree there failed ("no email was given"). Until then our mail went in under the
+# recipient checkout's identity. The commit now carries the sender's own identity, read from this repo (or the
+# GIT_AUTHOR_* a seat's settings env sets), as mediajunkie/scripts/mail-deliver.sh does. Both author and committer.
+S_NAME=$(git -C "$REPO" config user.name || true); S_EMAIL=$(git -C "$REPO" config user.email || true)
+[ -n "$S_NAME" ] || S_NAME=${GIT_AUTHOR_NAME:-}; [ -n "$S_EMAIL" ] || S_EMAIL=${GIT_AUTHOR_EMAIL:-}
+[ -n "$S_NAME" ] && [ -n "$S_EMAIL" ] || { echo "mail-send-external: ⛔ no git identity in $REPO (user.name / user.email). Nothing was sent." >&2; exit 1; }
+
 TRAILERS=$("$REPO/scripts/session_trailers.sh" || true)  # derived attribution (10-30); warns, never guesses
 IDX=$(mktemp "${TMPDIR:-/tmp}/mail-send-external.XXXXXX")
 trap 'rm -f "${IDX:?}"' EXIT
@@ -85,7 +93,8 @@ for i in 1 2 3; do
   GIT_INDEX_FILE=$IDX git -C "$DEST_REPO" update-index --add --cacheinfo "100644,${BLOB},${DEST_DIR}/${NAME}"
   TREE=$(GIT_INDEX_FILE=$IDX git -C "$DEST_REPO" write-tree)
   [ -n "$TREE" ] && [ -n "$PARENT" ] || { echo "mail-send-external: ⛔ empty tree or parent hash; nothing pushed" >&2; exit 1; }
-  COMMIT=$(git -C "$DEST_REPO" commit-tree "$TREE" -p "$PARENT" -m "$MSG" ${TRAILERS:+-m "$TRAILERS"})
+  COMMIT=$(GIT_AUTHOR_NAME=$S_NAME GIT_AUTHOR_EMAIL=$S_EMAIL GIT_COMMITTER_NAME=$S_NAME GIT_COMMITTER_EMAIL=$S_EMAIL \
+    git -C "$DEST_REPO" commit-tree "$TREE" -p "$PARENT" -m "$MSG" ${TRAILERS:+-m "$TRAILERS"})
   if git -C "$DEST_REPO" push -q origin "${COMMIT}:refs/heads/main" 2>/dev/null; then
     git -C "$DEST_REPO" fetch -q origin main
     if [ "$(git -C "$DEST_REPO" rev-parse "origin/main:${DEST_DIR}/${NAME}" 2>/dev/null)" = "$BLOB" ]; then

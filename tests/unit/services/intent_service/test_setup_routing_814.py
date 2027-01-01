@@ -222,8 +222,8 @@ class TestProjectSetupFormality:
     """Issue #814 + #838: Formality-aware responses."""
 
     @pytest.mark.asyncio
-    async def test_warm_formality_uses_casual_language(self, canonical_handlers):
-        """Warm formality uses casual language."""
+    async def test_high_default_warmth_keeps_the_one_wording_2906(self, canonical_handlers):
+        """Was: warm formality uses casual language. 2906 deleted that variant."""
         intent = _make_intent("set up my projects")
 
         mock_user_context = MagicMock()
@@ -244,11 +244,14 @@ class TestProjectSetupFormality:
                 intent, "sess-1", "user-1"
             )
 
-        assert "You've already got" in result["message"]
+        # Issue 2906: one wording for everyone; the patched default warmth changes nothing.
+        assert "You have 1 project in your portfolio" in result["message"]
+        assert "You've already got" not in result["message"]
+        assert "You currently have" not in result["message"]
 
     @pytest.mark.asyncio
-    async def test_professional_formality_uses_formal_language(self, canonical_handlers):
-        """Professional formality uses formal language."""
+    async def test_low_default_warmth_keeps_the_one_wording_2906(self, canonical_handlers):
+        """Was: professional formality uses formal language. 2906 deleted that variant."""
         intent = _make_intent("set up my projects")
 
         mock_user_context = MagicMock()
@@ -269,7 +272,10 @@ class TestProjectSetupFormality:
                 intent, "sess-1", "user-1"
             )
 
-        assert "You currently have" in result["message"]
+        # Issue 2906: one wording for everyone; the patched default warmth changes nothing.
+        assert "You have 1 project in your portfolio" in result["message"]
+        assert "You've already got" not in result["message"]
+        assert "You currently have" not in result["message"]
 
     @pytest.mark.asyncio
     async def test_balanced_formality_uses_neutral_language(self, canonical_handlers):

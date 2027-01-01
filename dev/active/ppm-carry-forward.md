@@ -11,7 +11,7 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Role**: Principal Product Manager (PPM)
 
-**Last rewritten**: 12-29 21:33 STOP. Today: 2893, 2898, 2572, 2883 CLOSED and marked; 2901, 2902, 2900, 2904, 2905, 2906, 2903, 2909 placed (2907 in Dot Releases). 1735 settled as option 2. 2902 built on lead/2902 48fc68a9f8 (Arch and CXO PASS), held until 2891's migration is served. 2909 sized 1–2 units, after 2819 and 2902, before 2905. Plan 434 = heading sum = gh 434; map v600 `1798607470-e423` is the next base_version. The "Now" bullets below dated 12-28 are superseded where this line differs.
+**Last rewritten**: 12-31 `21:35` STOP. Today (PT) closed and marked: 2468, 2905, 2906, 2928 (PPM); 2927, 2930, 2931, 2936, 2934, 2683, 2937, 2938 (Lead). Placed: 2928, 2929, 2930, 2931, 2933 (Fast Follow), 2934, 2936, 2937, 2938, 2939, 2940 (Ongoing). 2935 closed as a duplicate. Plan 434 = heading sum = gh 434; map artifact v628 `1798781695-a91c` is the next base_version. Bullets below dated earlier are superseded where this line differs.
 
 **Criteria line (every fire):** `gh issue list --state open --limit 4 --json number` for the newest issues (each one opened and placed: milestone Production, a plan-section row, board Status Product Backlog plus an Epic); then `gh issue view N --json state` over the marks owed below. Automated issues (ROLE-HEALTH-CHECK, FLY-AUDIT; github-actions author) are not placed in Production.
 
@@ -21,7 +21,16 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 
 **Placing**: `gh issue edit N --milestone Production`; `gh project item-add 1 --owner mediajunkie --url … --format json --jq .id`; `gh project item-edit` for Status (`PVTSSF_lAHOADE-8s4A-JwAzgxpGyU`, Product Backlog `e7d1c990`) and Epic (`PVTSSF_lAHOADE-8s4A-JwAzg2hWcg`: PROD-CONVO `3675e4c4`, PROD-DATA `c773445b`, PROD-INFRA `d10beb01`, PROD-DOCS `c8b87049`, PROD-HONESTY `5a50aa31`) and Sprint (`PVTIF_lAHOADE-8s4A-JwAzhumfe0`: Sprint 5 `047ffb2b`, Sprint 6 `235839f9`; `--iteration-id`); graphql readback. Then the plan row, the heading count, the Total prefix, heading sum = gh, snapshot, generate the map, update the artifact.
 
-## Now (12-29 `21:33` STOP; sprint 5 runs 12-25 to Thu 01-07)
+## Now (12-31 STOP; sprint 5 runs 12-25 to Thu 01-07)
+
+- **12-31 day state:**
+  - Beta served c9d5df719b (promotion 53074706295): 2939's interim line, the year-boundary test fix, 2938.
+  - **2939** stays open for the sprint 6 lever (Arch's code-gated create namer, 01MB75H3AA; CXO bar 01MB75T229; HOST conditions 01MB75VDXH). Interim line met served (Web 01MB7HKN6S, CXO 01MB7JG6V1). Mark when it closes.
+  - **2810:** xian's yes withdrawn. One sprint 6 item: 2810's reader plus 2773's answer turn plus 2939's create namer (standing row `2773-rows-2-3-sprint6`). Exec writes xian a new question.
+  - **2797 (b) stage 2:** tip dee459d986; HOST gives the GO at its first fire after midnight (06:26 on 01-01) after a fresh ledger read (01MB7KMJ9Y). About $4.76 ($5.70 at caps).
+  - **2937** closed; its day-first half is carried by 2797 (b). Other time zones owed as a note.
+  - **2940** (Secret Scan not run vs failure): Ongoing, PROD-INFRA; reviewers HOST, Arch.
+  - **2933:** Fast Follow; trigger is Fast Follow opening or a new CXO warmth test.
 
 - **Sprint opening (xian 12-30, Exec 01MB3VHPHY):** run `docs/internal/planning/sprint-opening-steps.md` on Fri 01-08 for sprint 6. OWED[key: sprint6-opening-mails; to: exec; by: 2027-01-08] **Recurring at every sprint opening** (xian 12-30, Exec 01MB42ESYR): write the sprint page's `## Goal handoffs` lines at the draft, and fill mail and acked on the opening day (format in the steps file). Before each opening, the next sprint's OWED row is written here with its date.: one task mail per sprint 6 goal, acked, ids on the sprint page. Filed 2026-12-30.
 - **Planned but not on the roadmap (xian 12-30, Exec 01MB3VHPHY):** list what xian or a ratified doc says Piper will do with no epic, issue or roadmap line; give each a place, or send the drops to Exec as one list. OWED-CLOSED[key: planned-not-placed-pdr-pass]: sent 12-30 as 01MB41R02A (roadmap v19.7; two keep-or-drop questions with xian via Exec). The other sources follow in sprint 6's first week: OWED[key: planned-not-placed-rest; to: exec; by: 2027-01-15]. Filed 2026-12-30.
@@ -36,7 +45,8 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
 - **Mobile:** ✅ xian chose (b) on 12-30 (Exec 01MB4352B5): condition 3, the roadmap and 2591's body are changed. CXO's outline is due Mon 01-04 and the proposal Fri 01-08. OWED[key: mobile-1-0-slice-size; to: exec; by: 2027-01-11]: the 1.0 slice (sign-in, create account, chat, and chat's shared templates) sized by Lead after CXO's outline and Arch's structural rulings, and placed in a sprint. Filed 2026-12-30.
 - **Sandbox (PDR-001):** ✅ kept for later (xian 12-30 10:36), and the roadmap line is written. The PDR pass is closed.
 - **2809 parked (owner:ppm):** OWED[key: 2809-after-2810; to: exec; by: trigger: 2810's run result read]: decide whether Arch's yes/no-confirm shape is placed as a choice 2 candidate (CXO words; bar before any call). Filed 2026-12-30.
-- **Plan:** Total 434 = heading sum = gh 434. Map v600 `1798607470-e423` is the next base_version.
+- **Plan:** Total 434 = heading sum = gh 434. Map v628 `1798781695-a91c` is the next base_version.
+- **Tomorrow (Thu 12-31):** 2810's run (goal work first; xian 12-30: prioritize planned goals). Promotion of 2906 and 2905 (Lead asks Exec); then Web's served read, CXO's judgment, and the closes to mark. Sprint 6 page draft before Fri 01-08 (blockers: 2810's run, CXO's mobile outline Mon 01-04).
 - **2909**, key: 2909-measure, Filed 2026-12-29. **For the 12-30 START log, after the 12-29 DAY-CLOSED:** at 21:51 mails Lead 01MB2QD7D6, Arch 01MB2QMKGF and CXO 01MB2QW42X were read. Auto-apply can't fire from chat: the 0.9 substring rules sit in uncalled methods. The live part is the card at 50%. There is no person-reachable export of `upm`. PPM's miss: my 0.9 note read an uncalled method. PPM placed: **two landings, (a) the card's hold first**, then (b) the write's removal and the Rule 0 cuts. Row 5 counts accepts; row 6 is a pin row; row 7 is a served "explain more please" turn after (a). Body edited, plan row noted, mail 01MB2R4RMJ sent. No export tonight. HOST's count is batched with the 1735 counts, after 2891 is served.
 - **2902:** lead/2902 48fc68a9f8 has Arch and CXO PASS. It lands after 2891's migration is served; then Web reads the page (CXO's row list in 01MB2MTHGR).
 - **Beta:** cc766eda66 (promotion 120: 2888, 2886, 2884 item 4). **Tomorrow's first promotion** carries 2896 (e868c34d21), 2892, 2894 step 1 (13bf727376) and slice A (a268a0d2f3). Web's served rows follow, split into "fixed by slice A" and "expected, later slice" (01MB032ANS).
@@ -57,7 +67,8 @@ currency_claim_reason: "Rewritten at the end of every substantive fire (multiple
   - A served read row names an input that reaches the code on the served road.
   - A product condition can ride a reviewer's gap: say so in the acceptance.
   - Re-run the snapshot if the map comes back unchanged.
-- **Marks owed when each closes:** 2909, 2904, 2905, 2906, 2903, 2900, 2902, 2901, 2894, 2897, 2891, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2819, 2823, 2643, 2159, 2817, 2809, 2810.
+- **Marks owed when each closes:** 2909, 2904, 2903, 2900, 2901, 2894, 2897, 2876, 2872, 2843, 2857, 2841, 2847, 2806, 2823, 2643, 2159, 2817, 2809, 2810, 2925, 2939.
+- **2426 regression watch** (key: 2426-regression; Filed 2026-12-30): ✅ cleared 12-30 18:50: not a regression (Lead 01MB4Z77FA, Arch 01MB4ZBTTG); 2426 stays closed; the fix is on 2683 (Arch ruled yes, bar set, behind goal work). 2904's run is done: reach 5 of 12 against a bar of 6; CXO's blind read and verdict next, then 2905, 2906, 2903.
 - **PPM decisions owed:** 2580 group D, no-objection per family as each proposal arrives. 2806 waits on CXO's learn words and Web's served read.
 - **Calendar tester line (from 2087, closed 12-27):** trigger: the first tester pass that names Calendar to a tester. Put one line on its Calendar row: (a) a Calendar connect through the setup wizard's path, and (b) a calendar question answered from an outside Google account. Neither seen by any seat since 10-25; a failure gets its own issue. Filed: 2026-12-27.
 - **2764 (Slack):** blocked on the `PIPER_SLACK_INBOUND_ENABLED` line in xian's sitting, or CXO's or Arch's local read.

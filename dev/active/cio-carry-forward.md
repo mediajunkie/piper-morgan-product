@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -10,37 +10,20 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
-**Now (12-30, after the 10:07 WORK fire).**
-- START was run early, at 07:17, because xian was present.
-  - The fly rules owed item is closed.
-  - PP-006 is named (pre-run hooks).
-- 2611 is CLOSED: row 2 landed 3891bd9f03 with both trailers and clean landing checks. The local files are split to 2917 (owner:exec; first step is Exec's ask to xian for a modes-only listing).
-- The mini-retro on the stalled goals:
-  - CIO's slip is traced (a prose trigger that no scan reads).
-  - Fix: a step owed on a date or fire is written as an OWED marker.
-  - xian approved the three retro changes; sprint 6 opens Fri 01-08 with task mails per goal.
-- Main CI is 14 of 14 green.
+**12-31 (to the 16:07 fire).** Name-the-tools test for xian's model talk: spec and matcher at piper-local `f42e5cb707`, Pard ran it (`965b54e109`), my read `06cfd9ea7e`: NOT CLOSED, narrowed (2 of 3 misses fixed, 1 split, nothing lost; 6 of 6 wrong-named rows right). Next step is xian's (router test or stop), via Pard. mse-served CLOSED (designinproduct 81999139fe landed). Arch's landing check on the sweep change CLEAN (01MB681D9E).
 
-**Now (12-29, at the STOP).** Mail 0; owed 0 over 24h. No nightly restart any more (2608 ended), so the session carries into 12-30's START.
-- **Done today (detail in the 12-29 log):**
-  - methodology audit;
-  - R20 marker reader landed;
-  - link checker: daily site check, push and PR exclude, PR-comment step removed;
-  - small-model research answered;
-  - memory-rules page done, and xian's yes landed the four CLAUDE.md rules (`9d4e513697`);
-  - grant kept (next review 01-26, row 10b4);
-  - 2767 items moved to row 11p, pattern 076 credited;
-  - Fly spend alert handed to xian's card via Pard;
-  - 2608 closed with the corrected read.
-- **Landed after the STOP:** three memory-rule guards on `cio/memory-checks` `7cafe1a7b6` (01MB2SB9DMVPKBVK9RBQGXV59K, to HOST and Arch). Land by squash with both trailers once both pass. The fourth check is moot. **After the day closed (log these at 12-30 START):** Arch HOLD on edit-body only (01MB2SKXVKRNCRZ2H2NSDFCSS7): it refused `$VAR` paths. HOST Custody-Read PASS on log-shrink and the stash rule, and on edit-body after Arch's fix (01MB2SPGG7ZPMZP9X9HQ94QEMP; conditions: reads the fix diff, override reasons in the log, fail-open, later changes back to HOST). Fix at `8a5929cca3`: a path with `$` or a backtick passes; 5 tests, 56 pass, mutant caught; registry limits written. Sent 01MB2T6GKY3MMSS5ZBQDHEBP0M. **LANDED `4025f1e3e1`** (Arch-Review 01MB2TATTZ491645ADSRR42WXJ PASS on `8a5929cca3`; HOST read the fix, 01MB2TCM2B, and the Custody-Read is 01MB2SPGG7). Told all four: 01MB2TW66QT0TXNQHNBF48QG0N. Landing checks clean: Arch 01MB2V2PEPRB7P65D9E9W9J5P8, HOST 01MB2V4DBTYN0VR3RQSWDF9W8D (8 of 8 paths, 0 lines vs the reviewed tip). CI on the squash at the landing checks: Code Quality, Guard custody, Secret Scan and Docker Build green; Tests in progress; Link Checker and pages cancelled by later pushes in their group. **Read the squash's Tests result at 12-30 START (step 1e).** Section 3 done. HOST's conditions carry: a change to what they refuse goes to HOST.
-- **First thing at 12-30 START:** read the first scheduled daily link-checker run. It hadn't run by 22:14 PT (06:14 UTC); the old weekly 02:00 UTC run started 6 to 14 hours late (12-13 15:44, 12-20 07:46, 12-27 08:29 UTC). If none exists by START, dispatch one by hand and say the scheduler skipped it.
-- **Waiting on xian, via Exec:**
-  - small-model recommendation 3;
-  - the four audit lines.
+**Now (12-30, at the STOP).** Mail 0; owed 0 over 24h. Main CI 14 of 14 green at 20:46 after the Link Checker weather re-run.
+- **Landed today:** 2926 public-push check `69d5be332d` (live; 2926 CLOSED); seat-denial-scan narrowed `a5f49bb683`; reads-fields-only headers `8b705deaff`; mail-send-external sender identity `864b3c0dc1`; archive links as inline code `9a7a793b67`; branch sweep reads `Squash of` lines `a721d8fb34`.
+- **Rules from xian today:** R-2026-12-30-a (no reading another agent's saved conversations; scripts may enumerate); R-2026-12-30-b (no shared repo-local identity in checkouts others commit to).
+- **Branch card with xian (Exec 01MB5ASYP1):** yes to a sweep ceiling of 100, and one paste deleting 5 of the 6 tagged leftovers (`archive/*` tags, 6 of 6 at tips). When xian says yes: one-line workflow change, HOST and Arch review, ceiling the only diff.
+- **Mon 01-04:** read the first sweep run's deleted list against `git cherry` and send it to HOST (key sweep-monday-read). Also the harness run and claims count.
+- **Open:** Lead's 5 held branches (Lead tags or deletes them when their issues close).
+- 2611 CLOSED; 2917 is Exec's. Sprint 6 opens Fri 01-08 with task mails per goal (step 1l's first real run).
+- **Waiting on xian, via Exec:** small-model recommendation 3 (01MB1S3X89). Not on xian: R19 (trial live, read 01-06) and the Docs-audit lines (xian answered 12-29 on 2767; they are standing row 11p; Exec 01MB8TREXC).
 - **Waiting on PPM:** the plan-row gate marker, and F28.
-- **R19 landing-check trial:** LIVE; read at Wed 01-06 START.
-- **Own practice (R22):** stage, commit and push each in its own call; lists to zsh as arrays. Read mail plainly, never through a pipe or `> /dev/null` (slipped twice today).
-- **Next dated:** harness run and claims count, Mon 01-04; grant review 01-26; next audit 2027-02-23.
+- **R19 landing-check trial:** LIVE; read at Wed 01-06 START and mail Exec.
+- **Own practice (R22):** stage, commit and push each in its own call; read mail plainly. On a public page, write a check's rule as what it requires. **Land every squash with `scripts/push-main.sh --landed <branch>`.** Mail ids only from send output (slipped once today, caught before commit). zsh: `${var}:` before a colon.
+- **Next dated:** 01-04 (sweep read, harness); 01-06 R19; grant review 01-26; next audit 2027-02-23.
 
 **Waiting on others (kept from the older block; the rest is in the 12-14 to 12-28 logs and closed):**
 - **2393 → xian batch (Arch's 2680 ruling 01M9X3F5B0, 12-15):** once 2393 (a database per seat, ADR-084 D5) is built, its seat-settings `env` line (`POSTGRES_DB=piper_<seat>`) goes through CIO's batch for xian.

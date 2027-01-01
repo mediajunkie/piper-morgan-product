@@ -16,7 +16,6 @@ from typing import Any, Optional
 
 import structlog
 
-from services.personality.formality import formality_label
 from services.shared_types import SlotFillingState
 from services.slot_filling.slot_extractor import (
     extract_slots,
@@ -33,36 +32,24 @@ from services.slot_filling.slot_template import SlotState, SlotTemplate
 logger = structlog.get_logger()
 
 # ---------------------------------------------------------------------------
-# Formality-aware message variants (Issue #838)
+# Slot-filling messages. Issue 2906 (CXO 01MB28V6JC): one wording per message for
+# everyone, the former "balanced" one; code never picks words by warmth (ADR-080).
 # ---------------------------------------------------------------------------
 _SLOT_MESSAGES = {
-    "session_expired": {
-        "warm": "I lost track of what we were setting up \u2014 could you start again? I'm still here to help!",
-        "balanced": "I lost track of what we were setting up. Could you start again?",
-        "professional": "Session expired. Please restart the setup.",
-    },
-    "session_ended": {
-        "warm": "This setup session has already wrapped up! Want to start a new one?",
-        "balanced": "This slot-filling session has already ended.",
-        "professional": "Session completed. Start a new one if needed.",
-    },
-    "cancelled": {
-        "warm": "No problem at all, cancelled! Let me know if you need anything else.",
-        "balanced": "No problem, cancelled.",
-        "professional": "Cancelled.",
-    },
-    "done": {
-        "warm": "All done! That's everything set up.",
-        "balanced": "Done!",
-        "professional": "Complete.",
-    },
+    "session_expired": "I lost track of what we were setting up. Could you start again?",
+    # Issue 2927 (CXO, mail 01MB6WJSW3VHZ6WFAPTQRYSFAC): "slot-filling" is a build word;
+    # a person never set one up. "Closed" is true of a setup that was completed and of
+    # one that was cancelled.
+    "session_ended": "That setup is already closed.",
+    "cancelled": "No problem, cancelled.",
+    "done": "Done!",
 }
 
 
 def _slot_message(key: str, formality_baseline: Optional[float] = None) -> str:
-    """Return the formality-appropriate variant of a slot-filling message."""
-    label = formality_label(formality_baseline if formality_baseline is not None else 0.5)
-    return _SLOT_MESSAGES[key].get(label, _SLOT_MESSAGES[key]["balanced"])
+    """Return a slot-filling message. ``formality_baseline`` is accepted and ignored
+    (issue 2906): every person gets the same wording."""
+    return _SLOT_MESSAGES[key]
 
 
 # Patterns for cancel/decline detection (reusable from onboarding)

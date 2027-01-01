@@ -277,7 +277,28 @@ async def test_a_zone_change_between_the_confirm_and_the_ordinal_2807(
 # ── issue 2807 (CXO, mail 01MASE8X0V35HA8X0P9F5P2TCT): the group's confirm is never
 # said again with date words that are no longer the line's day ──
 
-_GROUP_DATED = 'Delete one of your 3 "review prs" to-dos (due Dec 19)? (yes/no)'
+
+def _person_year():
+    """The year on the clock of a person with no stored zone, which is the clock the
+    product reads for these rows (``datetime_utils.DEFAULT_USER_TIMEZONE``)."""
+    from zoneinfo import ZoneInfo
+
+    from services.utils.datetime_utils import DEFAULT_USER_TIMEZONE
+
+    return datetime.now(ZoneInfo(DEFAULT_USER_TIMEZONE)).year
+
+
+def _due_words(d):
+    """The date words the product says for a December 2026 day. The year rule (issue
+    2794) adds the year once the person's year is past it, so from 2027-01-01 the confirm
+    reads "Dec 19, 2026". The words were written as a bare "Dec 19" and two tests here
+    failed from that day on."""
+    from services.intent_service.reminder_copy import due_short
+
+    return due_short(_day(d).date(), this_year=_person_year())
+
+
+_GROUP_DATED = f'Delete one of your 3 "review prs" to-dos (due {_due_words(19)})? (yes/no)'
 
 
 def _shared_title_store(monkeypatch):

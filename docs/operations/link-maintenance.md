@@ -338,7 +338,7 @@ When running locally, see API docs at http://localhost:8001/docs
 For critical external resources:
 
 1. **Save to docs**: Copy essential content to local docs
-2. **Web Archive**: Submit to https://web.archive.org
+2. **Web Archive**: Submit to `https://web.archive.org`
 3. **Git submodule**: For large external docs
 4. **PDF export**: For one-time reference material
 
@@ -355,8 +355,8 @@ For critical external resources:
 - **NPM**: https://www.npmjs.com/package/markdown-link-check
 
 ### Web Archive
-- **Wayback Machine**: https://web.archive.org/
-- **Save Page**: https://web.archive.org/save/
+- **Wayback Machine**: `https://web.archive.org/`
+- **Save Page**: `https://web.archive.org/save/`
 
 ### Browser Extensions
 - **Check My Links** (Chrome): Validates links on web pages

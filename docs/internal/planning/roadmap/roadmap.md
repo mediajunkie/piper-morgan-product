@@ -7,6 +7,8 @@
 
 **How to read this document.** The **gate, the dates and the audience model** are current as of 2026-10-26 and live in *Current Position*, *Sprint Summary* and *Timeline* below. They are **pointers to canonical sources**, not copies: the gate rules are `../beta-gate-standard.md`, the audience model is `../release-model.md`, live counts are `scripts/sprint-truth.py`, orientation is `docs/briefing/BRIEFING-CURRENT-STATE.md`. Where this document and one of those disagree, **that source wins**. Sections marked `[HISTORICAL]` are frozen at the date in their banner (May 30 or July 16) and are retained for provenance only.
 
+**v19.8 changelog** (December 30, 2026 `18:30`, PPM). One line added to *Planned, after 1.0*: Piper carries out something it has learned, kept as an idea when 2925 removes the unused code (xian's card choice, Exec 01MB4YKB8D). Verified how: Exec's mail read whole; the line read back by grep.
+
 **v19.7 changelog** (December 30, 2026 `09:59`, PPM). Adds *Planned, after 1.0 (no date)* to Current Position. It gives a place to what the PDRs promise with no epic, issue or roadmap line (xian 12-30 via Exec 01MB3VHPHY; the pass is `../planned-not-placed-pdr-pass-2026-12-30.md`). Two questions are with xian through Exec. Verified how: the pass's draft and its re-checks; 2916 and 2555 bodies edited and read back.
 
 **v19.6 changelog** (December 30, 2026 `08:00`, PPM). Two lines in *Current Position*. Creating and editing documents gets a named place: epic D9 (#2916), Dot Releases, no date (xian's word via Exec 01MB3TS6WW). The router line is corrected: #2809 and #2810 were not started (Lead 01MB3TK4N6), and they now go first for goal 1. Verified how: `gh issue view` of 2809, 2810 and 2916 (2916 read back on the board); PDR-102 lines 20–27 and 69 read.
@@ -127,6 +129,7 @@ Layer: the decision record, the tracker and served health. Not re-audited: any s
 - **Memory boundaries** (PDR-002): continuity across devices; retention bounds (1634, Enterprise). Later, PROD-TRUST.
 - **The mobile concept** (the 2025 native skunkworks: device-independent, gesture-based, proactive through notifications; on hold since January, its code kept privately by xian 12-12; lessons in `../mobile-skunkworks/what-we-learned-2026-12-12.md`): exploratory, later, after the mobile web design process (xian 12-30). It returns as a skunkworks lane, not a milestone.
 - **Several people, one Piper** (PDR-101): dormant by xian's ruling of 10-23 ("yes, PDR-101 dormant", decisions.log line 2779, item 3). One dormant line, later.
+- **Piper carries out something it has learned** (ADR-057's general change layer, removed with 2925 by xian's choice on 12-30 at 18:16, Exec 01MB4YKB8D): designed fresh under ADR-080 and the grants, when it is named into a sprint. The judgment-call posture xian ruled on 12-30 (`../../product/judgment-call-posture-2026-12.md`) applies to it. Later.
 - **A practice space** (PDR-001 line 288, "lower priority"): a place with sample data to try Piper in. Later; xian chose "keep it for later" on 12-30, 10:36 (Exec 01MB43ZBRC). **The PDR pass drops nothing.**
 
 **Unchanged:** PDR-009 gates the public beta (G1 to G7), and the hosted connector's completion (G6) is part of it. PDR-102 binds new document work.

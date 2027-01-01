@@ -300,6 +300,10 @@ if [ -f "$sentinels" ]; then
   done <<< "$pushes"
 fi
 
+# --- Public-push gate (row 8, issue 2926): runs the reviewed gate at a pinned commit; see that script. ---
+gate_run="$GUARD_ROOT/scripts/run-public-push-gate.sh"; guard_missing "$gate_run"
+[ -f "$gate_run" ] && { printf '%s\n' "$pushes" | bash "$gate_run" || exit 1; }
+
 touched=""
 gates_touched=""
 arch_touched=""

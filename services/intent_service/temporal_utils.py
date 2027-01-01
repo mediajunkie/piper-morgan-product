@@ -507,10 +507,52 @@ def read_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[dat
         return None
     # Issue 2843 (Arch, decisions.log 2026-12-25 16:11): the written forms are this
     # function's own step, ahead of the core reader. That reader is unchanged, and a
-    # reminder never takes this path. Nothing the core read before is taken by this step.
+    # reminder never takes this path. Since issue 2928 this step takes ONE form the core
+    # also reads, "on <weekday>", so that "on", "by" and "due" share one meaning for a
+    # due date; the two readings differ only when today is that weekday (today here, a
+    # week out in the core). Everything else the core read is still the core's.
     day = _read_written_due(words, user_timezone)
     if day is None:
         day = _read_relative_due(words, user_timezone)
+    if day is None:
+        return None
+    return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+
+
+def read_router_due_date(due: str, user_timezone: Optional[str] = None) -> Optional[datetime]:
+    """Issue 2937: the calendar date the ROUTER's due phrase names, or None.
+
+    The one reading for a to-do's due words that came from the router's own due
+    argument. The store and the title guard both call it, so they cannot disagree
+    (Arch's condition of 2026-12-18).
+
+    First ``read_due_date``, unchanged. Only when that reads nothing, and the whole
+    phrase is exactly one weekday ("friday") or one day number with its ordinal ending
+    ("30th"), it is read on or after the person's today by issue 2928's two rules: a
+    weekday said on that weekday is today, and an ordinal is the next such day, a
+    month without it skipped. The bare word is handed to 2928's own readers with the
+    marker a person would have typed ("on", "the"), so there is no third date rule.
+
+    Why the bare word reads here and nowhere else (CXO's ruling and Arch's, issue 2937):
+    the router has made the meaning call that this word is the due day, by putting it
+    in the due slot and nothing else there; code only reads it (ADR-080). Measured
+    2026-12-31: the router drops "by", "due" and "on the" from the slot (42 of 42
+    samples on seven sentences). ``read_due_date`` itself is unchanged, so a bare
+    weekday in a person's own words, a reminder, and every other caller read as before.
+    A bare number without an ending ("30") is not read."""
+    read = read_due_date(due, user_timezone)
+    if read is not None:
+        return read
+    words = [w.strip(string.punctuation).lower() for w in (due or "").split()]
+    words = [w for w in words if w]
+    if len(words) != 1:
+        return None
+    if words[0] in _WEEKDAY_WORDS:
+        day = _read_marked_weekday(["on", words[0]], user_timezone)
+    elif _ordinal_day_number(words[0]) is not None:
+        day = _read_the_nth(["the", words[0]], user_timezone)
+    else:
+        return None
     if day is None:
         return None
     return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
@@ -572,6 +614,20 @@ _RECENT_PAST_DAYS = 31
 
 
 _ORDINAL_SUFFIXES = ("st", "nd", "rd", "th")
+# Issue 2928 (Arch's ruling, mail 01MB693SZ0HSB478X4G4QMG4XB): the weekday names a due
+# phrase may hold, as Python's ``date.weekday()`` numbers them. A closed set.
+_WEEKDAY_WORDS = {
+    "monday": 0,
+    "tuesday": 1,
+    "wednesday": 2,
+    "thursday": 3,
+    "friday": 4,
+    "saturday": 5,
+    "sunday": 6,
+}
+# "the 31st" is read at most this many months ahead: seven of every twelve months have
+# a 31st, so the first one is never more than two months away; twelve is a safe bound.
+_MONTHS_AHEAD = 12
 
 
 def _day_number(word: str) -> Optional[int]:
@@ -585,8 +641,63 @@ def _day_number(word: str) -> Optional[int]:
     return None
 
 
+def _ordinal_day_number(word: str) -> Optional[int]:
+    """A day number written with its ordinal ending ("30th", "1st"); the ending is
+    required. ``None`` for anything else, a bare number included (issue 2928)."""
+    if word.isdigit():
+        return None
+    return _day_number(word)
+
+
+def _read_marked_weekday(words: list, user_timezone: Optional[str]) -> Optional[date]:
+    """Issue 2928: a weekday said with a marker ("by friday", "due friday", "on
+    friday", "due by friday"), or ``None``.
+
+    The phrase is one or more of the filler words followed by exactly one weekday name
+    and nothing else. It reads as the first such weekday ON OR AFTER the person's today:
+    said on a Friday, it is today (CXO's ruling, mail 01MB69DFYV28HJVCVAQ1VS0C1Y; "next
+    friday" is how a person says a week out, and that form is not read here). One
+    meaning for all three markers (Arch). A bare weekday has no marker and is not read:
+    issue 2524 pins "friday call mom" as a title."""
+    if len(words) < 2 or words[-1] not in _WEEKDAY_WORDS:
+        return None
+    if not all(w in _DUE_FILLER_WORDS for w in words[:-1]):
+        return None
+    today = _anchor_now(user_timezone).date()
+    return today + timedelta(days=(_WEEKDAY_WORDS[words[-1]] - today.weekday()) % 7)
+
+
+def _read_the_nth(core: list, user_timezone: Optional[str]) -> Optional[date]:
+    """Issue 2928: "the 30th" (after the filler words), or ``None``.
+
+    Exactly "the" and a day number with its ordinal ending. It reads as the first date
+    ON OR AFTER the person's today with that day number; a month that lacks the day is
+    skipped ("the 31st" on 3 February is 31 March). There is no recent-past window
+    here (Arch): with no month word the person is pointing forward. A bare "30th" and
+    "the 30" are not read."""
+    if len(core) != 2 or core[0] != "the":
+        return None
+    day = _ordinal_day_number(core[1])
+    if day is None or not 1 <= day <= 31:
+        return None
+    today = _anchor_now(user_timezone).date()
+    year, month = today.year, today.month
+    for _ in range(_MONTHS_AHEAD + 1):
+        try:
+            candidate = date(year, month, day)
+        except ValueError:
+            candidate = None
+        if candidate is not None and candidate >= today:
+            return candidate
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return None
+
+
 def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[date]:
     """Issue 2843: the day a written date names, or ``None``.
+
+    Issue 2928 adds two forms, read first: a weekday said with a marker
+    (``_read_marked_weekday``) and "the" with an ordinal day (``_read_the_nth``).
 
     Two forms, after the filler words ``on``, ``by`` and ``due`` are set aside:
 
@@ -599,10 +710,16 @@ def _read_written_due(words: list, user_timezone: Optional[str]) -> Optional[dat
       is that day, already late, and anything older is the next one ahead. A day the
       month does not have ("Feb 30") reads as nothing.
 
-    Anything else is ``None``: more words, a time, a slash form, "the 28th". A bare
-    weekday ("friday") is not read: PPM took it out of this issue's scope (comment
-    8080363367) because issue 2524 pins it as staying in the title."""
+    Anything else is ``None``: more words, a time, a slash form. A bare weekday
+    ("friday") is not read: PPM took it out of this issue's scope (comment 8080363367)
+    because issue 2524 pins it as staying in the title, and issue 2928 keeps that."""
+    marked = _read_marked_weekday(words, user_timezone)
+    if marked is not None:
+        return marked
     core = [w for w in words if w not in _DUE_FILLER_WORDS]
+    nth = _read_the_nth(core, user_timezone)
+    if nth is not None:
+        return nth
     if len(core) == 1:
         word = core[0]
         if len(word) == 10 and word[4] == "-" and word[7] == "-":

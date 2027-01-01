@@ -68,15 +68,16 @@ def test_the_page_opens_by_saying_the_settings_are_not_used_yet(page_text):
     assert "Customize how Piper responds" not in words
 
 
-def test_each_of_the_four_settings_says_it_is_not_used_yet(page_text):
+def test_each_of_the_three_settings_says_it_is_not_used_yet(page_text):
+    """Was four. Issue 2905 retired the confidence display control (xian's removal yes)."""
     body = _body_without_script(page_text)
-    assert _words(body).count(NOT_USED) == 4
+    assert _words(body).count(NOT_USED) == 3
     # One under each description, and nowhere else.
     for block in re.findall(
         r'<div class="preference-description">(.*?)</div>\s*</div>', body, re.S
     ):
         assert _words(block).count(NOT_USED) == 1
-    assert len(re.findall(r'<div class="preference-description">', body)) == 4
+    assert len(re.findall(r'<div class="preference-description">', body)) == 3
 
 
 def test_the_warmth_title_no_longer_carries_sample_replies(page_text):
@@ -106,10 +107,9 @@ def test_no_confidence_number_and_no_confidence_tooltip(page_text):
     """No confidence number may appear anywhere until issue 2907 reports."""
     body = _body_without_script(page_text)
     assert "87%" not in body and "% confident" not in body
-    title = body.split("Confidence Display Style", 1)[1].split(
-        '<div class="preference-description">', 1
-    )[0]
-    assert "help-tooltip" not in title
+    # Issue 2905: the control itself is retired, so no confidence wording is on the page.
+    assert "Confidence Display Style" not in body
+    assert "shows confidence" not in body
 
 
 def test_the_two_remaining_tooltips_open_by_saying_not_used_yet(page_text):
@@ -122,10 +122,13 @@ def test_the_two_remaining_tooltips_open_by_saying_not_used_yet(page_text):
     assert body.count('class="help-tooltip"') == 2
 
 
-def test_no_control_was_removed(page_text):
+def test_only_the_confidence_control_was_removed_2905(page_text):
+    """Was ``test_no_control_was_removed``. Issue 2905 retires the confidence display
+    control; the other three and the form stay."""
+    assert 'id="confidence-group"' not in page_text
+    assert 'name="confidence"' not in page_text
     for control in (
         'id="warmth-slider"',
-        'id="confidence-group"',
         'id="action-group"',
         'id="technical-group"',
         'id="preferences-form"',

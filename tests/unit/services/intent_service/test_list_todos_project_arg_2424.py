@@ -148,7 +148,13 @@ class TestOneMatch:
         assert "book the venue" in result.message and "send invites" in result.message
         assert result.success is True
         assert result.requires_clarification is False
-        assert result.intent_data == {"category": "query", "action": "list_todos_query"}
+        # Issue 2936 (CXO, 2026-12-31): the reply is marked as one project's view, so
+        # the due-reminder line stays off it. This assertion held the two keys only.
+        assert result.intent_data == {
+            "category": "query",
+            "action": "list_todos_query",
+            "one_project_view": True,
+        }
         svc._handle_execution_intent.assert_not_called()
         assert [r["project_id"] for r in svc.todo_handlers._reads] == ["p1", "p1"]
         svc.workflow_offer_service.set_pending_offer.assert_not_called()

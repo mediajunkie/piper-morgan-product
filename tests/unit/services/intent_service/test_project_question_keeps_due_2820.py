@@ -205,11 +205,14 @@ class TestNoProjects:
 class TestWordsThatDoNotReadAsADate:
     async def test_nothing_is_bound_and_nothing_is_stored(self, world):
         """Issue 2524's rule, unchanged: due words the reader cannot read bind no date."""
-        assert read_due_date("by Friday") is None  # today's reader; this pins the premise
+        # Issue 2928: "by Friday" reads now, so the premise uses words that still do
+        # not ("afternoon" is a part of the day; storing only the date would drop it).
+        words = "by Friday afternoon"
+        assert read_due_date(words) is None  # today's reader; this pins the premise
         world.projects = [_project("p1", "Atlas"), _project("p2", "atlas")]
         svc = types.SimpleNamespace(todo_handlers=_handlers())
-        message = "add a to-do to call the dentist by Friday in the Atlas project"
-        await _ask(svc, _intent(message, {"text": TITLE, "due": "by Friday", "project": "Atlas"}))
+        message = f"add a to-do to call the dentist {words} in the Atlas project"
+        await _ask(svc, _intent(message, {"text": TITLE, "due": words, "project": "Atlas"}))
         record = world.armed[0]
         assert record["pending_action"]["due"] is None
         await attach.handle_todo_project_pick_turn(record, "1", "s1", USER, svc)

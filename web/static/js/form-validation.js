@@ -187,7 +187,9 @@ const Validators = {
   requiredRadio: (groupName) => (field) => {
     if (field.type !== 'radio') return null;
     const group = document.querySelector(`input[name="${groupName}"]:checked`);
-    return group ? null : `Please select a ${groupName.replace(/_/g, ' ')}`;
+    // Issue 2930 (CXO, mail 01MB6J81H343FD678Q4J6SPPN6): one fixed sentence. The old
+    // one built a noun from the group's name and read "Please select a action".
+    return group ? null : 'Please choose one of the options.';
   },
 
   /**

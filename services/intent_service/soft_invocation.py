@@ -25,7 +25,6 @@ from typing import Any, Dict, List, Optional, Tuple
 import structlog
 
 from services.domain.models import Intent
-from services.personality.formality import formality_label
 from services.trust.proactivity_gate import ProactivityGate, TrustStage
 from services.utils.utterance_log import utterance_preview
 
@@ -80,14 +79,15 @@ class OfferWindow:
 
 # --- Pattern Definitions ---
 
-# Each entry: (compiled patterns, workflow_type, offer_messages_by_tier, decline_messages_by_tier)
+# Each entry: (compiled patterns, workflow_type, offer_message, decline_message)
 # Patterns are intentionally conservative to avoid false positives.
-# Message dicts map formality tier ("warm", "balanced", "professional") to text.
+# Issue 2906 (CXO 01MB28V6JC): one wording per message for everyone, the former
+# "balanced" one. Code never picks reply words by a person's warmth setting (ADR-080).
 
-_SOFT_TRIGGER_PATTERNS: List[Tuple[List[re.Pattern], str, Dict[str, str], Dict[str, str]]] = []
+_SOFT_TRIGGER_PATTERNS: List[Tuple[List[re.Pattern], str, str, str]] = []
 
 
-def _compile_patterns() -> List[Tuple[List[re.Pattern], str, Dict[str, str], Dict[str, str]]]:
+def _compile_patterns() -> List[Tuple[List[re.Pattern], str, str, str]]:
     """Compile pattern definitions. Called once at module load."""
     raw = [
         # Meeting / scheduling needs
@@ -101,16 +101,8 @@ def _compile_patterns() -> List[Tuple[List[re.Pattern], str, Dict[str, str], Dic
                 r"\b(?:i need to|we need to|should)\b.*\b(?:discuss|talk about|go over)\b.*\bwith (?:the team|everyone)\b",
             ],
             "meeting",
-            {
-                "warm": "I could help set up a meeting! Want me to find a time?",
-                "balanced": "I could help set up a meeting. Want me to find a time?",
-                "professional": "I can schedule a meeting. Shall I check availability?",
-            },
-            {
-                "warm": "No worries, just let me know if you change your mind!",
-                "balanced": "No worries, just let me know if you change your mind.",
-                "professional": "Understood. Let me know if you'd like to revisit.",
-            },
+            "I could help set up a meeting. Want me to find a time?",
+            "No worries, just let me know if you change your mind.",
         ),
         # Project organization / structure needs
         (
@@ -124,16 +116,8 @@ def _compile_patterns() -> List[Tuple[List[re.Pattern], str, Dict[str, str], Dic
                 r"\bi'?ve (?:fallen behind|gotten behind)\b.*\bon\b",
             ],
             "project_setup",
-            {
-                "warm": "I could help organize things! Want to set up some structure?",
-                "balanced": "I could help organize things. Want to set up some structure?",
-                "professional": "I can help establish project structure. Shall I draft an outline?",
-            },
-            {
-                "warm": "Got it, no worries! I'm here if you need help later.",
-                "balanced": "Got it, no worries. I'm here if you need help later.",
-                "professional": "Understood. I'm available when you're ready.",
-            },
+            "I could help organize things. Want to set up some structure?",
+            "Got it, no worries. I'm here if you need help later.",
         ),
         # Status / deadline concerns
         (
@@ -146,16 +130,8 @@ def _compile_patterns() -> List[Tuple[List[re.Pattern], str, Dict[str, str], Dic
                 r"\bwill we (?:finish|make it|be (?:done|ready))\b.*\b(?:on time|by|before|in time)\b",
             ],
             "status_check",
-            {
-                "warm": "I can pull up the project status so we can see where things stand! Want me to?",
-                "balanced": "Want me to pull up the project status so we can see where things stand?",
-                "professional": "Shall I compile a status summary?",
-            },
-            {
-                "warm": "No problem! Just ask whenever you want an update.",
-                "balanced": "No problem. Just ask whenever you want an update.",
-                "professional": "Understood. Status reports are available on request.",
-            },
+            "Want me to pull up the project status so we can see where things stand?",
+            "No problem. Just ask whenever you want an update.",
         ),
         # Team alignment / standup needs
         (
@@ -168,16 +144,8 @@ def _compile_patterns() -> List[Tuple[List[re.Pattern], str, Dict[str, str], Dic
                 r"\b(?:i need to|we need to|should)\b.*\b(?:make sure|ensure)\b.*\b(?:everyone|the team|people)\b.*\b(?:aligned|in sync|on the same page|coordinated)\b",
             ],
             "standup",
-            {
-                "warm": "A standup could help with that! Want me to start one?",
-                "balanced": "A standup could help with that. Want me to start one?",
-                "professional": "A standup may address this. Shall I initiate one?",
-            },
-            {
-                "warm": "Sure thing! Let me know if you change your mind.",
-                "balanced": "Sure thing. Let me know if you change your mind.",
-                "professional": "Understood. Let me know if you'd like to reconsider.",
-            },
+            "A standup could help with that. Want me to start one?",
+            "Sure thing. Let me know if you change your mind.",
         ),
         # Review / feedback needs
         (
@@ -192,16 +160,8 @@ def _compile_patterns() -> List[Tuple[List[re.Pattern], str, Dict[str, str], Dic
                 r"\b(?:can|could)\b.*\b(?:this|it|that)\b.*\bget\b.*\b(?:another look|a (?:look|review|check))\b",
             ],
             "review",
-            {
-                "warm": "I could help coordinate a review! Want me to set that up?",
-                "balanced": "I could help coordinate a review. Want me to set that up?",
-                "professional": "I can coordinate a review. Shall I arrange it?",
-            },
-            {
-                "warm": "No worries, just let me know when you're ready!",
-                "balanced": "No worries, just let me know when you're ready.",
-                "professional": "Understood. Let me know when you'd like to proceed.",
-            },
+            "I could help coordinate a review. Want me to set that up?",
+            "No worries, just let me know when you're ready.",
         ),
         # Priority / focus needs
         (
@@ -214,16 +174,8 @@ def _compile_patterns() -> List[Tuple[List[re.Pattern], str, Dict[str, str], Dic
                 r"\beverything (?:feels|seems|is)\b.*\b(?:urgent|pressing|a priority|on fire)\b",
             ],
             "priority_check",
-            {
-                "warm": "I can help sort out priorities! Want me to take a look at what's on your plate?",
-                "balanced": "I can help sort out priorities. Want me to take a look at what's on your plate?",
-                "professional": "I can help prioritize. Shall I review your current workload?",
-            },
-            {
-                "warm": "Okay, just let me know when you want to dig in!",
-                "balanced": "Okay, just let me know when you want to dig in.",
-                "professional": "Understood. I'm available when you're ready to review.",
-            },
+            "I can help sort out priorities. Want me to take a look at what's on your plate?",
+            "Okay, just let me know when you want to dig in.",
         ),
         # Reminder / tracking needs
         (
@@ -233,16 +185,8 @@ def _compile_patterns() -> List[Tuple[List[re.Pattern], str, Dict[str, str], Dic
                 r"\b(?:i need to|don'?t let me forget to)\b.*\b(?:remember|follow up|check back)\b",
             ],
             "reminder",
-            {
-                "warm": "I can help you keep track of that! Want me to set a reminder?",
-                "balanced": "I can help you keep track of that. Want me to set a reminder?",
-                "professional": "I can set a reminder for that. Shall I?",
-            },
-            {
-                "warm": "No problem! Just mention it again if you need a nudge.",
-                "balanced": "No problem. Just mention it again if you need a nudge.",
-                "professional": "Understood. Feel free to mention it again if needed.",
-            },
+            "I can help you keep track of that. Want me to set a reminder?",
+            "No problem. Just mention it again if you need a nudge.",
         ),
     ]
 
@@ -450,9 +394,8 @@ class SoftInvocationDetector:
 
         Args:
             message: User's message text
-            formality_baseline: Warmth level 0.0-1.0 from unified formality
-                framework (#838). Controls offer/decline message tone.
-                None defaults to "balanced" tier.
+            formality_baseline: accepted and ignored (issue 2906): every
+                person gets the same offer and decline wording.
 
         Returns:
             SoftInvocationResult with offer if pattern matched AND
@@ -466,15 +409,12 @@ class SoftInvocationDetector:
 
         clean = message.strip().lower()
 
-        # Resolve formality tier once for this detection pass
-        tier = formality_label(formality_baseline) if formality_baseline is not None else "balanced"
-
         # #923: Only offer workflow types that have registered entry points
         from services.intent_service.workflow_dispatcher import get_registered_workflows
 
         registered = get_registered_workflows()
 
-        for compiled_patterns, workflow_type, offer_msgs, decline_msgs in _SOFT_TRIGGER_PATTERNS:
+        for compiled_patterns, workflow_type, offer_msg, decline_msg in _SOFT_TRIGGER_PATTERNS:
             for pattern in compiled_patterns:
                 if pattern.search(clean):
                     # #923: Skip offers for unregistered workflow types
@@ -493,8 +433,8 @@ class SoftInvocationDetector:
 
                     offer = WorkflowOffer(
                         workflow_type=workflow_type,
-                        offer_message=offer_msgs.get(tier, offer_msgs["balanced"]),
-                        decline_message=decline_msgs.get(tier, decline_msgs["balanced"]),
+                        offer_message=offer_msg,
+                        decline_message=decline_msg,
                         confidence=confidence,
                         trigger_pattern=pattern.pattern,
                     )
@@ -503,7 +443,6 @@ class SoftInvocationDetector:
                         workflow_type=workflow_type,
                         pattern=pattern.pattern,
                         confidence=confidence,
-                        formality_tier=tier,
                         message_preview=utterance_preview(message),
                     )
                     return SoftInvocationResult(
@@ -828,63 +767,24 @@ class WorkflowOfferService:
 
         Args:
             workflow_type: The workflow being accepted.
-            formality_baseline: Warmth level 0.0-1.0 (#838).
-                None defaults to "balanced" tier.
+            formality_baseline: accepted and ignored (issue 2906): every
+                person gets the same wording.
         """
-        tier = formality_label(formality_baseline) if formality_baseline is not None else "balanced"
-
-        _starts: Dict[str, Dict[str, str]] = {
-            "meeting": {
-                "warm": "Great! Let me help set that up.",
-                "balanced": "Great! Let me help set that up.",
-                "professional": "Confirmed. I'll arrange the meeting.",
-            },
-            "project_setup": {
-                "warm": "Let's get things organized!",
-                "balanced": "Let's get things organized.",
-                "professional": "I'll draft the project structure.",
-            },
-            "status_check": {
-                "warm": "Let me pull that up for you!",
-                "balanced": "Let me pull that up for you.",
-                "professional": "Compiling status now.",
-            },
-            "standup": {
-                "warm": "Let's do a quick standup!",
-                "balanced": "Let's do a quick standup.",
-                "professional": "Initiating standup.",
-            },
-            "review": {
-                "warm": "I'll help coordinate that!",
-                "balanced": "I'll help coordinate that.",
-                "professional": "I'll arrange the review.",
-            },
-            "priority_check": {
-                "warm": "Let me take a look at what you've got going on!",
-                "balanced": "Let me take a look at what you've got going on.",
-                "professional": "Reviewing your current priorities.",
-            },
-            "reminder": {
-                # #1198: claim the action being taken, not durable tracking —
-                # "I'll keep track of that" promised an unspecified ongoing
-                # watch; these fire at workflow START, before anything is saved.
-                "warm": "Let me set that reminder for you!",
-                "balanced": "Setting that reminder.",
-                "professional": "Setting reminder.",
-            },
+        _starts: Dict[str, str] = {
+            "meeting": "Great! Let me help set that up.",
+            "project_setup": "Let's get things organized.",
+            "status_check": "Let me pull that up for you.",
+            "standup": "Let's do a quick standup.",
+            "review": "I'll help coordinate that.",
+            "priority_check": "Let me take a look at what you've got going on.",
+            # #1198: claim the action being taken, not durable tracking: "I'll keep
+            # track of that" promised an unspecified ongoing watch; this fires at
+            # workflow START, before anything is saved.
+            "reminder": "Setting that reminder.",
         }
 
-        tier_map = _starts.get(workflow_type)
-        if tier_map is None:
-            # Unknown workflow type — return a sensible default per tier
-            _defaults = {
-                "warm": "Let me help with that!",
-                "balanced": "Let me help with that.",
-                "professional": "I'll proceed.",
-            }
-            return _defaults.get(tier, _defaults["balanced"])
-
-        return tier_map.get(tier, tier_map["balanced"])
+        # Unknown workflow type: one default line.
+        return _starts.get(workflow_type, "Let me help with that.")
 
     def format_decline(
         self, offer: WorkflowOffer, formality_baseline: Optional[float] = None

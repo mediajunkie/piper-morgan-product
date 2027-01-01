@@ -1,6 +1,19 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-29 close (log `dev/2026/12/29/2026-12-29-0417-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2026-12-31 close (log `dev/2026/12/31/2026-12-31-0620-comms-code-log.md`)
+
+- 12-31: quiet. Six fires, no mail to Comms, no prose from xian, no draft or calendar commits. main Tests went red at the 2934 landing merge (run 53025712760); Web had already mailed Lead; green again by 15:19.
+- The 12-30 lines below still stand (guide plan and drafts waiting on Web's beta reads; guide to xian Wed 01-13; next post Wed 01-06 "Tested on the Boss").
+
+## Previous state — 2026-12-30 close (log `dev/2026/12/30/2026-12-30-0620-comms-code-log.md`)
+
+- New task (xian via Exec 01MB3T799N, answers 01MB3VHZ1P): a guide to using Piper as it works today, one chapter per area, on pipermorgan.ai, plain English, second person, a reading-level score per chapter as a guide. OWED key user-guide-first-edition: to xian through Exec by Wed 01-13, with one site-address and menu suggestion. Must not go ahead of the 01-06 post or any sprint 5 goal.
+- Guide state: plan `docs/internal/planning/comms/user-guide-plan-2026-12-30.md` (agreed with Docs 01MB3TGMJX: old guide body moves to legacy when the first edition is live; upkeep is Comms' alone). Check lists (27 lines, six screenshots) `user-guide-check-lists.md`, sent to Web 01MB3V6J9F. Five chapter drafts in `guide-drafts/`, every claim unchecked. The page is "Documents", not "Files". CXO reads only checked versions (01MB3WBH04).
+- Next on the guide: Web's beta reads and screenshots in sprint 6 week 1, after 2591; then fill the ledgers, move checked chapters to `docs/guide/`, and ask Lead to confirm the Documents read-length numbers.
+- 12-30 evening: five CIO all-seat notices (public-push check 2926, rule R-2026-12-30-a on transcripts and its rulings, external mail script broken then fixed at 864b3c0dc1). None changes Comms' paths or procedures.
+- The 12-29 lines below still stand (calendar, waiting on xian's prose, Ship 076).
+
+## Previous state — 2026-12-29 close (log `dev/2026/12/29/2026-12-29-0417-comms-code-log.md`)
 
 - Ship 075: live and distributed (LinkedIn, Docs). Served check 16 of 16 new, 0 of 10 old (01MB0VRBZ2). Standing item done.
 - Calendar after xian's holiday push-back: Wed 01-06 "Tested on the Boss", Thu 01-07 "Naming the Version", Sat 01-09 "A Bar Set Before the Run", Sat 01-16 "Nobody Could See the Words We Wrote" (Exec's option a, 01MB19K7ZA; Exec is telling xian, and the rows can move if he says so). Tease placeholders re-pointed at 2452fa2e1e. The live 12-24 footer still teases "Tested on the Boss" correctly.

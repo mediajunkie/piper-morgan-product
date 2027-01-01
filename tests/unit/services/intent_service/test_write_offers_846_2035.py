@@ -284,7 +284,6 @@ def _setup_patches(projects, label="warm"):
             new_callable=AsyncMock,
             return_value=ctx,
         ),
-        patch("services.personality.formality.formality_label", return_value=label),
     ]
 
 

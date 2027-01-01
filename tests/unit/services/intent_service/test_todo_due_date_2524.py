@@ -92,7 +92,15 @@ def test_the_wrapper_is_the_core_plus_the_fallback_and_holds_no_pattern():
         ("next week", (12, 21)),
         ("in 2 days", (12, 20)),
         ("next monday", (12, 21)),
-        ("on friday", (12, 25)),
+        # Issue 2928 (CXO's ruling, mail 01MB69DFYV28HJVCVAQ1VS0C1Y): a weekday said on
+        # that same weekday is today, for "on", "by" and "due". This row was (12, 25),
+        # a week out, while only the core read it. "next friday" is the week-out form.
+        ("on friday", (12, 18)),
+        ("by friday", (12, 18)),
+        ("due friday", (12, 18)),
+        ("by monday", (12, 21)),
+        ("the 30th", (12, 30)),
+        ("on the 18th", (12, 18)),
     ],
 )
 def test_a_due_phrase_reads_as_a_calendar_date_at_midnight_utc(friday, phrase, date):
@@ -105,7 +113,11 @@ def test_a_due_phrase_reads_as_a_calendar_date_at_midnight_utc(friday, phrase, d
     "phrase",
     [
         "friday",
-        "by friday",
+        # Issue 2928: "by friday" left this list (it reads now). These stay unread.
+        "this friday",
+        "friday by",
+        "the 30",
+        "30th",
         "12/24",
         "eod",
         "soon",
@@ -170,7 +182,9 @@ def test_a_due_that_reads_is_consumed_and_the_routers_title_stands():
 @pytest.mark.parametrize(
     "message, due",
     [
-        ("add a todo: friday call mom", "friday"),  # a form the reader does not take
+        # a form the reader does not take (issue 2937: a bare "friday" in the router's
+        # due slot reads now, so this row uses a phrase that still does not)
+        ("add a todo: this friday call mom", "this friday"),
         ("add a todo: asap call mom", "tomorrow"),  # a word the person did not say
         ("add a todo: zz call mom", ""),
         ("add a todo: zz call mom", None),
@@ -237,12 +251,13 @@ async def test_a_word_the_reader_does_not_take_stays_in_the_title_with_no_due_cl
     friday, monkeypatch
 ):
     h, calls = _handlers(monkeypatch)
-    message = "add a todo: friday call mom"
+    # Issue 2937: the word was a bare "friday", which the router's due slot reads now.
+    message = "add a todo: this friday call mom"
     reply = await h.handle_create_todo(
-        _intent(message, {"text": "call mom", "due": "friday"}), "s-2524", USER
+        _intent(message, {"text": "call mom", "due": "this friday"}), "s-2524", USER
     )
-    assert calls == [{"text": "friday call mom", "priority": "medium"}]
-    assert reply == "I've added 'friday call mom' to your to-dos."
+    assert calls == [{"text": "this friday call mom", "priority": "medium"}]
+    assert reply == "I've added 'this friday call mom' to your to-dos."
     assert "due" not in reply and "couldn't" not in reply
 
 
@@ -377,7 +392,13 @@ def test_name_is_not_a_title_key_until_its_own_ruling():
     from services.intent_service.todo_handlers import TodoIntentHandlers
 
     # Issue 2843: ``title`` joined on its own ruling (Arch, 2026-12-26). ``name`` has not.
-    assert tuple(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) == ("text", "task", "title")
+    # Issue 2938 extended the list: ``description`` is read last.
+    assert tuple(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) == (
+        "text",
+        "task",
+        "title",
+        "description",
+    )
     assert "name" not in TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS
     message = "add a todo: call mom tomorrow at 3pm"
     intent = _intent(message, {"name": "call mom", "time": "tomorrow at 3pm"})
@@ -403,17 +424,23 @@ def test_name_is_not_a_title_key_until_its_own_ruling():
             {"text": "call mom", "due": "tomorrow at 3pm"},
             "call mom tomorrow at 3pm",
         ),
+        # Issue 2937: a bare weekday that is the router's whole due phrase reads, so the
+        # field is consumed and the router's title stands. These two rows stored
+        # "call mom on friday" and "call mom friday" while it went unread.
+        ("add a todo: call mom on friday", {"text": "call mom", "due": "friday"}, "call mom"),
+        ("add a todo to call mom on friday", {"text": "call mom", "due": "friday"}, "call mom"),
+        # the restore they pinned, on a due that still does not read:
         # with a colon the typed words stand whole: "on" is kept (CXO, Arch)
         (
-            "add a todo: call mom on friday",
-            {"text": "call mom", "due": "friday"},
-            "call mom on friday",
+            "add a todo: call mom on friday afternoon",
+            {"text": "call mom", "due": "friday afternoon"},
+            "call mom on friday afternoon",
         ),
         # no colon: the join, and "on" is the router's drop
         (
-            "add a todo to call mom on friday",
-            {"text": "call mom", "due": "friday"},
-            "call mom friday",
+            "add a todo to call mom on friday afternoon",
+            {"text": "call mom", "due": "friday afternoon"},
+            "call mom friday afternoon",
         ),
         # the colon nearest the end that holds both fields
         (
@@ -422,7 +449,14 @@ def test_name_is_not_a_title_key_until_its_own_ruling():
             "call mom tomorrow at 3pm",
         ),
         ("add a todo: call mom", {"text": "call mom", "due": "   "}, "call mom"),
-        ("add a todo: friday call mom", {"text": "call mom", "due": "friday"}, "friday call mom"),
+        # Issue 2937: read now, as "tomorrow call mom" always was. It stored
+        # "friday call mom".
+        ("add a todo: friday call mom", {"text": "call mom", "due": "friday"}, "call mom"),
+        (
+            "add a todo: this friday call mom",
+            {"text": "call mom", "due": "this friday"},
+            "this friday call mom",
+        ),
         (
             "add a todo: tonight call mom",
             {"text": "call mom", "due": "tonight"},

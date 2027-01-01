@@ -64,7 +64,16 @@ def _config(model, temperature=0.3, max_tokens=300):
 # that NO tier, alias or task name resolved to claude-haiku-5-5. The light tier on
 # Anthropic now names it, so the pins say exactly who reaches it.
 
-LIGHT_TASKS = {"document_map", "document_mode", "milestone_resolution", "todo_selection"}
+# Issue 2934 (2026-12-31): ``project_namer`` joins. Unlike the four, it has no
+# measurement behind it yet; its evidence is issue 2934's measured run against CXO's bar,
+# which must pass before the change that calls it lands.
+LIGHT_TASKS = {
+    "document_map",
+    "document_mode",
+    "milestone_resolution",
+    "project_namer",
+    "todo_selection",
+}
 
 
 def test_only_anthropics_light_tier_names_haiku_55_and_no_alias_does():

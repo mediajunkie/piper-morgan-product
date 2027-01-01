@@ -49,21 +49,8 @@ leave-frozen-or-delete call, with Janus's report linked — no longer mine to tr
 delete is repo-admin-level regardless. Dropping from active tracking, not deleting the branch
 per Pard's ask so it doesn't disappear.
 
-### PreCompact hook — locality differentiation (owed since May, CIO re-flagged 2026-08-23)
-**Added**: 2026-08-23 (row); underlying obligation dates to a May second-incident memo — older
-than this row, per CIO's audit anchor-date question, see the reply on that.
-
-`.claude/hooks/precompact-signoff-warning.sh` — I'm the named owner (per the May 10 second-incident
-memo). Of the 3 proposed refinement options, 2 are addressed (severity tiering, shipped May 10;
-"safe to compact" self-serve path, was already substantively present via SOFT tier's option (c),
-reworded 2026-08-23 to match the proposal's exact language — `298fd4f89`). **Option 1 (locality
-differentiation) is the genuine remaining gap** — described as highest-leverage, lowest-effort at
-the time, but requires real design: reliably detecting "local persistent Model-A worktree" vs.
-"remote/sandbox/ephemeral session" isn't obviously solvable with an available signal (no confirmed
-env var or session metadata to key off yet). Touches a hook that wedged 4 agents (PPM, Lead Dev,
-CXO, CIO) in the May 10-17 incidents — needs proper behavioral testing before shipping any
-control-flow change, not a same-fire patch. Scope the detection mechanism first, then implement +
-watch it fire before trusting it, per CLAUDE.md's hook-verification discipline.
+### PreCompact hook, locality differentiation: CLOSED 2026-12-31, no longer needed
+The hook is wired only in Amber's user-level settings (read today; project settings have `"PreCompact": []`, and `hooks-registry.md` section 2 says the same), so it only fires on Amber's persistent seats. There is no remote or ephemeral session for it to tell apart. A move to project level would be a hooks change, listed in the registry, not this row.
 
 ### Critical-docs YAML-frontmatter upgrade — DONE 2026-09-19 (except explicitly-deferred .serena/memories)
 **Added**: 2026-05-28. **Closed**: 2026-09-19, same day PM confirmed it was still wanted, at the
@@ -93,51 +80,15 @@ across every batch. Issue closed with full evidence.
   feature-branch work within 24h. Per Sign-Off Discipline.
 - [ ] **MANIFEST regen across mailboxes** — after mail-discipline operations;
   `scripts/regenerate-mailbox-manifests.py --role docs`.
-- [ ] **Omnibus log cadence** — daily synthesis for prior day, `create-omnibus` skill. **Note**:
-  the cadence slipped twice this week (3-day gap 08-14/15/16, then a 2-day gap 08-17/18 — both
-  found and closed same-week, not by external flag). Verify 08-19 gets its omnibus on 08-20
-  without a third gap; if it slips again that's a pattern worth naming, not just re-fixing.
+- [ ] **Omnibus log cadence**: prior day at START, `create-omnibus` skill, then activity rows.
 
-## Watch surfaces (things owned by others, checked periodically — don't re-derive, don't re-chase)
+**User guide carry-over (Filed 2027-01-01)**: when the new guide replaces the Beta Feature Guide's Learning section, carry CXO's two "No ratings yet" sentences over.
 
-*Reconciled 2026-09-19 against `docs-carry-forward.md`'s "Watch surfaces" section (the fresher,
-continuously-updated source). Items below carry the carry-forward's own dates where they've moved
-since this file's last full rewrite; anything not re-confirmed there in the last few weeks is
-marked accordingly rather than silently dropped.*
+## Watch surfaces (owned by others)
 
-- [x] **BRIEFING-CURRENT-STATE engineering/CI/backlog staleness** — flagged 2026-08-17 (#1643),
-  escalated directly to Lead Dev 2026-08-24, fixed same-day. Resolved, dropping from watch.
-- [ ] **Time-handling audit cluster (#1493, closed) → 6 F-slice children** —
-  #1556/1574/1575/1576/1577/1588, filed 08-09/08-10, root cause "no per-user timezone exists
-  anywhere in the system." **New to this file 2026-09-19** (was tracked only in carry-forward since
-  09-13). Proposed to PM 09-13 as one project routed to Lead Dev; offer to draft the routing memo
-  still not confirmed by PM as of 09-19 — watching, not chasing. (09-19: Lead asked where this offer
-  went, since it was never mailed to them — clarified it was a PM-facing offer, not a Lead-facing
-  one; see `mailboxes/docs/sent/reply-docs-to-lead-cc-exec-the-0913-offer-...-2026-09-19.md`.)
-- [ ] **Three PM-directed audits, early August, zero follow-through** — #1499 (route-surface),
-  #1522 (false-trails), #1533 (principal-dropping). **New to this file 2026-09-19**, same
-  PM-answer-pending status as the cluster above.
-- [ ] **`last_verified` bulk-stamp cluster** — **superseded numbers**: this file's 09-01 figure
-  (20/38) is stale; carry-forward's 09-07 audit (#1725) read 24/38, unchanged from 09-03. Structural
-  fix now filed as **#1726**, CIO's lane — no longer a re-escalate-each-audit item. Check again at
-  the 09-21 Weekly Docs Audit.
-- [ ] **`universal-list-architecture-guide.md` duplicate** — GH #1585, two paths, diverged content,
-  Sept 2025 reorg artifact. Confirmed 2026-08-30 as a genuine judgment call, not mechanical. Still
-  unowned/unclaimed as of last check (2026-08-30) — not re-verified this pass, due for a live check.
-- [ ] **#1644** — full v19 historical fold of roadmap.md still owed (PPM's lane). Header-date
-  symptom fixed 2026-08-24; narrative content still frozen at July 16 state as of last check
-  (2026-08-30). Not mine to force.
-- [ ] **#1683** — 145 editorial-calendar rows genuinely syndicated but `status`/`canonicalSite`
-  never bumped (2026-07-19 migration root cause). Independently corroborated 2026-08-30 by
-  Dispatch-PM. Needs a scripted per-row day-of-week-routing reconstruction before any bulk fix.
-- [ ] **#1720/#1721** — filed by Docs (missing onboarding screenshots), already triaged by PPM into
-  FLYWHEEL — watch for progress. **New to this file 2026-09-19** (carried in carry-forward only).
-- [ ] **CXO's marker-provenance-field finding** — no observed/derived flag on the heartbeat marker,
-  found 2026-09-05. CIO's lane, not mine. Watch for the fix landing. **New to this file 2026-09-19.**
-- [ ] **Feature-guide 4-item PM click-through** — PM commitment cited 2026-08-16, PA's code-level
-  verification done 2026-08-19. **Status unknown — dropped out of carry-forward's watch list at
-  some point without an explicit resolution note.** Not re-verified this pass; flagging the gap
-  rather than assuming either "done" or "still open." Worth a direct PM check next engagement.
+*Pruned 2026-12-31 after a live `gh issue view` on each cited number.* Dropped as closed: #1493 and its six slices, #1533, #1585, #1644, #1683, #1720, #1721, #1725, #1726. Dropped as not mine and without a number: the marker-provenance finding (CIO). Dropped as superseded: the Feature Guide click-through (that guide is being replaced by the new user guide).
+
+- [ ] **#1499** (route-surface audit) and **#1522** (false-trails audit): both still open 12-31. Lead's, not mine to force.
 
 ## Blocked items
 
@@ -167,11 +118,11 @@ marked accordingly rather than silently dropped.*
 | Item | Trigger | Filed |
 |---|---|---|
 | Issue 2528 (CLOSED 2026-12-12, 3a9ad88034) | Carry only: send CXO the privacy draft line 89 (says a server-side model key is set) when the 2063 packet reaches that file | **Filed**: 2026-12-12 |
-| Issue 2474 self-hosted first account is admin. Lead ticked 10 of 11 rows 12-14. Last row left open: at the 2533 run, quote on the issue that the first account is shown as admin and that the Invites page opens for it | The 2533 run happens (xian's hand via Exec; no time named) | **Filed**: 2026-12-04 |
-| Issue 2533 clean-machine run with a second device. Owner label moved from Lead to Docs 12-14 (Lead mail 01M9VSXS53). Left: the guide section and the run itself, with xian. VM piper-clean held for it (9.4 GB). Quote the admin and Invites reads on issue 2474 in the same run | xian sets a time through Exec; Lead asked Exec 12-14 whether the run is on his card or parked | **Filed**: 2026-12-14 |
-| Issue 2609 ONE-RECORD-PER-CHANGE trial (Docs with CIO) | Sprint 5 opens, CIO and Docs agree the trial's record | **Filed**: 2026-12-10 |
+| Issue 2474 self-hosted first account is admin | CLOSED 2027-01-01 (11 of 11, run of 12-27) | **Filed**: 2026-12-04 |
+| Issue 2533 self-host team use | CLOSED 2027-01-01 (4 of 4, guide section 198b7b6d27) | **Filed**: 2026-12-14 |
+| key: announce-2609-rule. Issue 2609 trial: rule on the issue. OWED[key: announce-2609-rule; to: cio; by: 2027-01-07]: announce the rule to the seats at the 01-07 STOP fire, count baseline 01-01 to 01-07, read 01-15 with CIO | 2027-01-07 22:12 fire | **Filed**: 2026-12-10 |
 | Issue 2532 self-host release channel: tested run v0.9.0.0 to v0.9.0.1 | DONE 2026-12-25 (issue comment 8072215329, mail 01MAQ3QQJF6E5W782SHNMYPVCH). Row was stale until 12-29. Nothing owed by Docs | **Filed** 2026-12-12 |
-| key: h1-skill-note. Heading convention: drafts use one hash for sections on purpose (LinkedIn paste). Web and CXO agreed option 1, a render-time one-level shift of every body heading (CXO 01MA3542667M2F4MT2C3WTT04M, my reply 01MA3555HDAHD6667664Z9CKXS). Left: when Web says the shift is live, add one line to the publish-to-blog skill's H1-in-body note saying the page demotes at render. No converter change unless xian drops the LinkedIn reason. | Web says the render shift is live | **Filed**: 2026-12-17 |
+| key: h1-skill-note | DONE 2026-12-25 (publish-to-blog v0.28). OWED-CLOSED[key: h1-skill-note]: note landed | **Filed**: 2026-12-17 |
 | key: erase-plan-line-refs. Lead's change 2159 step 1 moves the erase plan from the erase script into a new module under services (mail 01MA4R4H2N5MK5PYZ5FVVTSZPV, review with Arch and HOST). Docs files that cite plan line numbers will point at moved lines. Left: when Lead sends the new locations after it lands, update the cites in docs I own (the privacy packet draft line refs go with the 2063 packet). Do not edit before it lands. | Lead's landing note | **Filed**: 2026-12-18 |
 
 ---

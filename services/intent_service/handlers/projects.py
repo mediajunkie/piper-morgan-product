@@ -62,29 +62,11 @@ async def persist_onboarding_projects(
             project_count=len(captured_projects),
         )
 
-        # Issue #838: Persist onboarding formality baseline to user preferences
-        # Currently warmth_level defaults to 0.8 (warm) during onboarding.
-        # When a formality selection step is added, this wiring will carry
-        # the user's chosen tier through to PersonalityProfile.
-        try:
-            from services.personality.formality import ONBOARDING_TIER_TO_WARMTH
-
-            async with AsyncSessionFactory.session_scope() as pref_session:
-                user_result = await pref_session.execute(select(User).where(User.id == user_id))
-                user = user_result.scalar_one_or_none()
-                if user:
-                    prefs = user.preferences or {}
-                    # Default onboarding warmth = 0.8 → "warm" tier → "detailed" communication
-                    prefs["communication_style"] = prefs.get("communication_style", "detailed")
-                    user.preferences = prefs
-                    await pref_session.commit()
-                    svc.logger.info(
-                        "onboarding_formality_persisted",
-                        user_id=user_id,
-                        communication_style=prefs["communication_style"],
-                    )
-        except Exception as pref_err:
-            svc.logger.warning(f"Formality persistence failed: {pref_err}")
+        # Issue 2905 (was #838): nothing is written to the person's preferences
+        # here. The old default write of communication_style "detailed" is gone;
+        # an account with no stored style reads as the default tier, and the Tone
+        # line it gets is the one "detailed" gave (pinned in
+        # tests/unit/services/personality/test_default_style_write_stops_2905.py).
 
     except Exception as e:
         svc.logger.error(f"Failed to persist onboarding projects: {e}")

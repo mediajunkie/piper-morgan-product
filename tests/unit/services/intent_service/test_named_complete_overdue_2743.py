@@ -33,10 +33,25 @@ def _past(days):
     return (_NOW - timedelta(days=days)).replace(hour=12, minute=0, second=0, microsecond=0)
 
 
+def _person_year():
+    """The year on the clock of a person with no stored zone, which is the clock the
+    product reads for these rows (``datetime_utils.DEFAULT_USER_TIMEZONE``)."""
+    from zoneinfo import ZoneInfo
+
+    from services.utils.datetime_utils import DEFAULT_USER_TIMEZONE
+
+    return datetime.now(ZoneInfo(DEFAULT_USER_TIMEZONE)).year
+
+
 def _due_words(when):
+    """The date words the product says for this row. The year rule (issue 2794) goes by
+    the PERSON's year, so the expected words must too. Left to its default, ``due_short``
+    reads the UTC year outside a turn, and for the eight hours each 31 December when UTC
+    is already in the new year and the person is not, the two differed and three tests
+    here failed (seen 2026-12-31 after 16:00 Pacific)."""
     from services.intent_service.reminder_copy import due_short
 
-    return due_short(when.date())
+    return due_short(when.date(), this_year=_person_year())
 
 
 async def _ask(handlers, store):

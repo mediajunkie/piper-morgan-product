@@ -604,7 +604,7 @@ try:
 except Exception as e:
     logger.error(f"⚠️ GitHub App mode check failed (#2342): {e}")
 
-# Web components (Jinja2 templates, config_parser, personality_enhancer) are now initialized
+# Web components (Jinja2 templates, config_parser) are now initialized
 # in WebComponentsInitializationPhase during startup and stored in app.state (Phase 4)
 
 

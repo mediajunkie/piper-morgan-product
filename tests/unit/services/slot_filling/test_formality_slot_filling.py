@@ -34,68 +34,30 @@ def manager(mock_llm):
     return SlotFillingManager(llm_service=mock_llm)
 
 
+BASELINES = (None, 0.0, 0.1, 0.33, 0.5, 0.6, 0.67, 0.7, 0.8, 1.0)
+
+# Issue 2906 (CXO 01MB28V6JC): the former "balanced" wording, for everyone.
+ONE_WORDING = {
+    "session_expired": "I lost track of what we were setting up. Could you start again?",
+    # Issue 2927 (CXO): the build word "slot-filling" left this line.
+    "session_ended": "That setup is already closed.",
+    "cancelled": "No problem, cancelled.",
+    "done": "Done!",
+}
+
+
 class TestSlotMessageHelper:
-    """Tests for _slot_message formality helper."""
+    """Issue 2906: a slot-filling message has one wording; warmth never picks words."""
 
-    def test_warm_baseline_returns_warm_text(self):
-        """Warm formality (>=0.67) returns warm variant."""
-        msg = _slot_message("cancelled", formality_baseline=0.8)
-        assert msg == "No problem at all, cancelled! Let me know if you need anything else."
+    @pytest.mark.parametrize("key", sorted(ONE_WORDING))
+    @pytest.mark.parametrize("baseline", BASELINES)
+    def test_every_baseline_gets_the_one_wording(self, key, baseline):
+        assert _slot_message(key, formality_baseline=baseline) == ONE_WORDING[key]
 
-    def test_professional_baseline_returns_professional_text(self):
-        """Professional formality (<0.33) returns professional variant."""
-        msg = _slot_message("cancelled", formality_baseline=0.1)
-        assert msg == "Cancelled."
+    def test_the_table_holds_exactly_these_messages(self):
+        from services.slot_filling.slot_filling_manager import _SLOT_MESSAGES
 
-    def test_none_baseline_returns_balanced_text(self):
-        """None formality (default) returns balanced variant."""
-        msg = _slot_message("cancelled", formality_baseline=None)
-        assert msg == "No problem, cancelled."
-
-    def test_balanced_baseline_returns_balanced_text(self):
-        """Mid-range formality (0.33-0.67) returns balanced variant."""
-        msg = _slot_message("cancelled", formality_baseline=0.5)
-        assert msg == "No problem, cancelled."
-
-    def test_session_expired_warm(self):
-        """Session expired message in warm tone."""
-        msg = _slot_message("session_expired", formality_baseline=0.9)
-        assert "still here to help" in msg
-
-    def test_session_expired_professional(self):
-        """Session expired message in professional tone."""
-        msg = _slot_message("session_expired", formality_baseline=0.1)
-        assert msg == "Session expired. Please restart the setup."
-
-    def test_session_expired_balanced(self):
-        """Session expired message matches original hardcoded text."""
-        msg = _slot_message("session_expired", formality_baseline=None)
-        assert msg == "I lost track of what we were setting up. Could you start again?"
-
-    def test_session_ended_warm(self):
-        """Session ended message in warm tone."""
-        msg = _slot_message("session_ended", formality_baseline=0.8)
-        assert "wrapped up" in msg
-
-    def test_session_ended_professional(self):
-        """Session ended message in professional tone."""
-        msg = _slot_message("session_ended", formality_baseline=0.1)
-        assert msg == "Session completed. Start a new one if needed."
-
-    def test_done_warm(self):
-        """Done message in warm tone."""
-        msg = _slot_message("done", formality_baseline=0.8)
-        assert "All done" in msg
-
-    def test_done_professional(self):
-        """Done message in professional tone."""
-        msg = _slot_message("done", formality_baseline=0.1)
-        assert msg == "Complete."
-
-    def test_done_balanced_matches_original(self):
-        """Done balanced message matches original hardcoded text."""
-        msg = _slot_message("done", formality_baseline=None)
-        assert msg == "Done!"
+        assert _SLOT_MESSAGES == ONE_WORDING
 
 
 class TestFormalityPassthrough:
@@ -134,51 +96,23 @@ class TestFormalityPassthrough:
 
 
 class TestCancelFormality:
-    """Tests that cancel messages vary by formality."""
+    """Issue 2906: the cancel message is the same at every warmth."""
 
     @pytest.mark.asyncio
-    async def test_cancel_warm_message(self, manager, mock_llm):
-        """Cancel with warm formality returns warm message."""
+    @pytest.mark.parametrize("baseline", [None, 0.1, 0.5, 0.8])
+    @pytest.mark.parametrize("words", ["Never mind", "cancel"])
+    async def test_cancel_message_is_the_same_at_every_baseline(
+        self, manager, mock_llm, baseline, words
+    ):
         mock_llm.complete.return_value = "{}"
         await manager.start_filling(
             user_id="user1",
             session_id="sess1",
             template=MEETING_TEMPLATE,
             initial_message="Schedule a meeting",
-            formality_baseline=0.8,
+            formality_baseline=baseline,
         )
 
-        response = await manager.handle_turn("user1", "sess1", "Never mind")
-        assert response.is_cancelled
-        assert "Let me know if you need anything else" in response.message
-
-    @pytest.mark.asyncio
-    async def test_cancel_professional_message(self, manager, mock_llm):
-        """Cancel with professional formality returns terse message."""
-        mock_llm.complete.return_value = "{}"
-        await manager.start_filling(
-            user_id="user1",
-            session_id="sess1",
-            template=MEETING_TEMPLATE,
-            initial_message="Schedule a meeting",
-            formality_baseline=0.1,
-        )
-
-        response = await manager.handle_turn("user1", "sess1", "cancel")
-        assert response.is_cancelled
-        assert response.message == "Cancelled."
-
-    @pytest.mark.asyncio
-    async def test_cancel_default_message_unchanged(self, manager, mock_llm):
-        """Cancel without formality returns original balanced message."""
-        mock_llm.complete.return_value = "{}"
-        await manager.start_filling(
-            user_id="user1",
-            session_id="sess1",
-            template=MEETING_TEMPLATE,
-            initial_message="Schedule a meeting",
-        )
-
-        response = await manager.handle_turn("user1", "sess1", "Never mind")
+        response = await manager.handle_turn("user1", "sess1", words)
         assert response.is_cancelled
         assert response.message == "No problem, cancelled."
