@@ -2,7 +2,7 @@
 name: duty-cycle-tick
 description: Execute one autonomous duty-cycle fire (START / WATCH / WORK / STOP) for a cycling agent. Invoked by the thin cron prompt on each fire. Use when a "DUTY CYCLE TICK" prompt fires, or to run a cycle fire manually. Holds the durable procedure so the cron prompt stays one-line.
 scope: cross-role
-version: 1.72
+version: 1.73
 created: 2026-06-06
 concept: "Concept: docs/internal/operations/liveness-current-state.md (the wake, heartbeat and alert chain this procedure runs inside); history: docs/internal/operations/duty-cycle-tick-changelog.log"
 changelog: "Full history: docs/internal/operations/duty-cycle-tick-changelog.log (v1.0-present)."
@@ -10,13 +10,13 @@ changelog: "Full history: docs/internal/operations/duty-cycle-tick-changelog.log
 
 # duty-cycle-tick
 
-One duty-cycle fire. This file is the procedure only. **Why** each step is shaped as it is (the incident, the ruling, the derivation) is in `docs/internal/operations/duty-cycle-tick-rationale.md` (v1.69's full text, verbatim). Read it before you change a step. A fire never needs to.
+One duty-cycle fire. This file is the procedure only. **Why** each step is shaped as it is (the incident, the ruling, the derivation) is in `docs/internal/operations/duty-cycle-tick-rationale.md` (v1.69). Read it before you change a step. A fire never needs to.
 
 **Size:** CI caps this file (`scripts/fire-read-size-cap.py`, 2606). Never meet the cap by cutting a rule: a hard rule, a custody or send-guard step, or a role's duty. Room comes from history and repeated rationale, which belong in the rationale file.
 
 ## The prompt holds constants only
 
-The cron prompt carries ROLE and role-slug, WORKTREE, CRON expression and launch model. Everything else is read from the state files below. A duty in the prompt is a bug (a regeneration drops it). A new per-seat duty goes here as a role-gated step. A changed constant goes in `dev/active/duty-cycle-registry.tsv`, and Pard regenerates the prompt (`scripts/seat-prompt.sh <role>` prints it).
+The cron prompt carries ROLE and role-slug, WORKTREE, CRON expression and launch model. Everything else is read from the state files below. A duty in the prompt is a bug. A new per-seat duty goes here as a role-gated step. A changed constant goes in `dev/active/duty-cycle-registry.tsv`, and Pard regenerates the prompt (`scripts/seat-prompt.sh <role>` prints it).
 
 You are woken by a boot-persistent LaunchAgent. Create no session cron: `CronList` showing nothing is normal, and a session cron next to the LaunchAgent fires twice. Its liveness is Pard's to watch.
 
@@ -95,7 +95,7 @@ Run `date "+%H:%M %Z (%A %Y-%m-%d)"` (Pacific). If you think a session cron of y
   ```
   The MANIFEST glob is safe only in your own worktree; never in PM's checkout. A registered variant launch model (e.g. Web main-direct) follows its registry row instead (`docs/operations/duty-cycle design/cron-shape-experiments.md`).
 - **2c, cohort freeze (START and WATCH only, after the sync):** `scripts/cohort-freeze-detect.sh`. rc 1 (COHORT-FREEZE): say "resuming after a detected cohort-wide freeze, window=…, not a personal stall" and skip self-diagnosis. rc 2: re-check once; mention it only if it holds. rc 3: note it and go on.
-- **Re-check any anomalous reading once before reporting it** (a freeze, a stall, a missing marker). Real ones read the same twice; races resolve.
+- **Re-check any anomalous reading once before reporting it** (a freeze, a stall, a missing marker).
 
 ### Step 3 — Read state, then dispatch
 
@@ -123,7 +123,7 @@ Read the carry-forward (and cycle-log tail if you keep one). At START, if your c
    1. **Mail drain to zero.** Mail addressed to you **directly** is read in full and gets a substantive reply or an explicit action. A **cc** may be skimmed for asks.
       - Read each message before you ack it. Never ack a list: an ack doesn't count as a read for the send guard (`mail4.py send --require-read`).
       - Never move mail with a glob. `read/` is a claim that you read it: move only what you displayed in the same call. Unread mail stays in `inbox/`, and the entry says so.
-      - **Both inboxes:** `scripts/mail4.py inbox`, act, then `scripts/mail4.py ack <ID> done|read|declined`. At START also run `scripts/mail4.py check` and put its denominator line in the log.
+      - **Both inboxes, every round:** `scripts/mail4.py inbox` (act, then `mail4.py ack <ID> done|read|declined`) and `scripts/mailbox_root.py --ls mailboxes/<slug>/inbox` (read each file, cc too, then `scripts/mailbox_file.py <slug> <name>`). At START also run `scripts/mail4.py check` and put its denominator line in the log.
       - Mail to a seat goes on v4 (`scripts/mail4.py send`). A party not on v4, or a v4 failure, uses `scripts/mail-send.sh`; say why in the log. A double-zero exit needs both inboxes empty.
       - Mail to an agent outside this repo goes to its home repo through `scripts/mail-send-external.sh` (routes: `~/Development/dispatch/CLAUDE.md`, "Mail routing"). Confirm it's on that repo's `origin/main` before calling it sent, and mirror it into your `sent/` with `scripts/mail-send.sh`. Never create a `mailboxes/{agent}/` directory for an agent who reads elsewhere. If you can't write there, or aren't sure where it goes, relay through Exec.
       - After moving v3 mail, regenerate your own MANIFESTs: `python3 scripts/regenerate-mailbox-manifests.py --role <slug>`. Curated notes go below `<!-- curated -->`.
@@ -134,7 +134,7 @@ Read the carry-forward (and cycle-log tail if you keep one). At START, if your c
    4. Repeat 1–3.
    5. **Idle only after two consecutive empty rounds.** A round is one pass through 1, 2, 2b and 3. An empty round is one that found nothing in any source.
 
-   Report the drain with its denominators: `mail: N direct, read in full; M cc, skimmed; file inbox K` (`mailbox_root.py --ls`, this round), plus standing items and the criteria line (`checked M eligible, actioned …`).
+   Report the drain with its denominators: `mail: N direct, read in full; M cc, skimmed; file inbox K` (that listing, this round), plus standing items and the criteria line (`checked M eligible, actioned …`).
 
 ### Step 4 — Execute
 
@@ -191,7 +191,7 @@ Rewrite `{role}-carry-forward.md` with the current state. A schedule change goes
 
 ## Cross-references
 
-- Why each step is shaped as it is: `docs/internal/operations/duty-cycle-tick-rationale.md` (v1.69 verbatim)
+- Why each step is shaped as it is: `docs/internal/operations/duty-cycle-tick-rationale.md`
 - Change log: `docs/internal/operations/duty-cycle-tick-changelog.log`; derivations: `docs/internal/operations/duty-cycle-tick-design-notes.log`
 - Day parts: `docs/operations/duty-cycle design/procedures/watch.md`, `stop.md`, `start.md`
 - Cron shapes: `docs/operations/duty-cycle design/cron-shape-experiments.md`
