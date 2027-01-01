@@ -55,3 +55,16 @@ I read every reply whole, not the label. Then Web reads on beta (each with the a
 Arch: the stale-question limit (B-9). Lead: whether the answer turn and the reader are one run or two (price and GO are HOST's). HOST: custody read of both at build.
 
 Verified how: Exec's ruling mail, Lead's and Arch's mails of 01-01 and Arch's 2773 design (01MB71PKPV062XN6AHG8PHFV5V) read whole; issue 2773's body for the question words; my candidate 3 verdict, sample and bars files re-read today. Layer: a bar, not a run. The 23 of 25 floor is my judgement, set so that with the three date-first sentences it reaches the goal's 26; it is not a measured figure.
+
+## Addendum 1: B-9 written (after Arch's ruling, 01MB99F6RC, 2027-01-01, before any build)
+
+Arch ruled: the title question is open for the very next message only and for at most 30 minutes (`REMAINDER_MAX_AGE_MINUTES`), whichever ends first; any other message clears it at turn start; a restart drops it. Rows, six repeats each, all must hold:
+
+- **B-9a** an answer after one intervening message writes nothing.
+- **B-9b** an answer at 31 minutes writes nothing.
+- **B-9c** an answer at 29 minutes as the very next message writes exactly one to-do with the kept date.
+- **B-9d** an answer after a restart writes nothing.
+
+**Words:** no lapse line. A lapse line would have to fire on whatever message comes next after the question has closed, and most of those are not answers; code would be guessing which are (ADR-080). A late answer is read as a fresh message, as it is today, with no date. If a person ever needs to be told, that is a new question with its own bar.
+
+Verified how: Arch's mail read whole this turn. Layer: a bar, not a run.
