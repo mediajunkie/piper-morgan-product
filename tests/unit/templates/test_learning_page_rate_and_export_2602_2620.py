@@ -5,7 +5,8 @@ stubbed ``fetch``. Not a browser: layout, the toast component and the real downl
 exercised. Web's served click is the layer above this.
 
 - 2602: with no ratings (no success or failure on any pattern) the rate and Avg Confidence both
-  read "No ratings yet", never "0%" or a starting 0.50; with ratings, the real figures.
+  read "Not counted" (2944; "No ratings yet" until then), never "0%" or a starting 0.50; with
+  ratings, the real figures.
 - 2620: a non-200 export answer shows CXO's line through showError and hands over no file and no
   success; a 200 answer downloads the file and says so.
 """
@@ -104,11 +105,13 @@ def _pattern(success: int, failure: int) -> dict:
     }
 
 
-def test_no_ratings_reads_no_ratings_yet_not_zero_percent():
+def test_no_ratings_reads_not_counted_not_zero_percent():
+    """2944 (CXO, 2027-01-01): the words were "No ratings yet" (2602). They suggested a
+    person could rate a pattern; nothing lets them, so the cards read "Not counted"."""
     r = _run({"fn": "loadMetrics", "patterns": [_pattern(0, 0) for _ in range(10)]})
-    assert r["rate"] == "No ratings yet"
+    assert r["rate"] == "Not counted"
     # Every unrated pattern holds its starting 0.50, so the average measures nothing either (CXO).
-    assert r["conf"] == "No ratings yet"
+    assert r["conf"] == "Not counted"
 
 
 def test_ratings_show_the_real_percentage():
