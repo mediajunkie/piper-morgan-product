@@ -67,6 +67,11 @@ REFUSED = [
     f'echo "{TEST_BROWSER}" | sh',
     f"echo '\"{TEST_BROWSER}\" --headless=new' | bash",
     "printf '%s' /opt/x/chromium | /bin/zsh",
+    # Still refused after the quote-aware split (CIO, 2027-01-01): what runs inside double quotes.
+    'echo "$(/opt/x/chromium --headless)"',
+    'echo "x `/opt/x/chromium` y"',
+    f'grep -E "a|b" notes.md; "{TEST_BROWSER}" --headless=new',
+    f'grep "a|b" x | "{TEST_BROWSER}"',
 ]
 
 ALLOWED = [
@@ -97,6 +102,11 @@ ALLOWED = [
     "(cd /tmp && ls)",
     "echo hello | sh",
     "git log --oneline | head -3",
+    # Arch, 2027-01-01 (01MB9T9M4K): an operator inside quotes is not a command boundary.
+    'grep -nE "runs-on|playwright|chromium|pytest" .github/workflows/e2e.yml',
+    "grep -E 'x|chromium|y' notes.md",
+    'rg "chromium;headless" docs',
+    'git log --grep "chromium && flags" --oneline',
 ]
 
 

@@ -115,6 +115,70 @@ def without_heredoc_text(cmd):
 INTO_SHELL = re.compile(r"\|\s*(?:sudo\s+)?(?:\S*/)?(?:bash|sh|zsh)(?:\s|$)")
 
 
+def segments(cmd):
+    """Split a command into simple commands on shell operators, outside quotes (Arch 01MB9T9M4K).
+
+    SPLIT alone cut inside quotes, so `grep -E "a|<browser>|b"` made a segment whose first word was
+    the browser, and a read was refused. Here: inside single quotes nothing splits. Inside double
+    quotes only what still runs splits: `$(`, a backtick, and the `)` closing a `$(` opened there.
+    A backslash outside single quotes escapes the next character. Splitting more than the shell
+    does can only refuse more, never less, so on any doubt this errs toward a split.
+    """
+    out, buf, i, q, sub = [], [], 0, None, 0
+    n = len(cmd)
+
+    def cut():
+        out.append("".join(buf))
+        buf.clear()
+
+    while i < n:
+        c = cmd[i]
+        if q == "'":
+            buf.append(c)
+            if c == "'":
+                q = None
+            i += 1
+            continue
+        if c == "\\" and i + 1 < n:
+            buf.append(cmd[i : i + 2])
+            i += 2
+            continue
+        if q == '"':
+            if cmd.startswith("$(", i):
+                cut()
+                sub += 1
+                i += 2
+                continue
+            if c == "`":
+                cut()
+                i += 1
+                continue
+            if c == ")" and sub:
+                cut()
+                sub -= 1
+                i += 1
+                continue
+            buf.append(c)
+            if c == '"':
+                q = None
+            i += 1
+            continue
+        if c in "'\"":
+            q = c
+            buf.append(c)
+            i += 1
+            continue
+        m = SPLIT.match(cmd, i)
+        if m and m.end() > i:
+            cut()
+            i = m.end()
+            continue
+        buf.append(c)
+        i += 1
+    cut()
+    return out
+
+
 def launches(cmd, names=None, depth=0, strict=False):
     """Reasons this command is refused (empty when it is fine)."""
     names = set() if names is None else names  # variables holding a browser path
@@ -125,7 +189,7 @@ def launches(cmd, names=None, depth=0, strict=False):
     strict = strict or bool(INTO_SHELL.search(cmd))
     if TELL.search(cmd):
         bad.append("tell application")
-    for seg in SPLIT.split(cmd):
+    for seg in segments(cmd):
         seg = seg.strip().lstrip("({ ").rstrip(")} ")
         try:
             toks = shlex.split(seg, posix=True)
