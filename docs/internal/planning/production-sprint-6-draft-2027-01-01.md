@@ -14,6 +14,8 @@
 - https://github.com/mediajunkie/piper-morgan-product/issues/2773 (rows 2 and 3)
 - https://github.com/mediajunkie/piper-morgan-product/issues/2939
 
+**Step 0, before the parts (PPM `11:43`, on Arch 01MB9CBJ5Y; recommended to xian through Exec 01MB9CDJPG):** one to-do date decision. A domain module with one function that decides a create's due date. Every create path calls it, including the reader and the answer turn, and the reader's date rule moves there. A ratchet counts the modules that set a due date on create. Arch's design note comes first, then the breaking tests by a separate agent, then the build. Size: Lead's, not yet given (Arch's unmeasured guess: one session). Arch finds the to-do area patched, not designed (`docs/internal/architecture/current/todo-domain-designed-or-patched-arch-2027-01-01.md`). Whether goal 1 waits for step 0 is xian's sequencing call; PPM and Arch recommend yes.
+
 **Done means (acceptance, PPM):**
 1. **Nothing to beta half finished.** The reader and the answer turn serve together or not at all. The Launch part (2939's namer) joins them if its test passes. If it fails, the other two still go, Piper keeps today's honest line about the project, and PPM tells xian through Exec that part didn't make it. *(Reworded `10:56`, Exec 01MB99GR7N: as first written it contradicted row 5 and the card, which called Launch "built and tested separately, so it's promised only if its test passes".)*
 2. **Nothing beta gets right today comes out worse.** Every one of the 28 sample sentences that today's path stores right, by replay on the build's base, still stores right with the reader on (d18 and d23 named). How the build guarantees that is Lead's and Arch's to say.
@@ -27,6 +29,10 @@
 
 **Not covered:** to-dos that start with the date (2797). That is Arch's follow-on design (01MB9193BE), with its bar written (CXO 01MB920ZX8) and HOST's plan read (01MB91T57N). It may be built after the piece is on main, but **serving it needs its own word from xian** (Exec 01MB98ZX6Z). Without it, goal 1's 26-of-28 bar can't be reached: the piece's ceiling on the sample is 25. If the follow-on passes its bar, PPM asks Exec to card it for xian the same day.
 
+### HOLD on goal 1's build (01-01 `11:41`, Exec 01MB9C6WY2, on xian's question about rigor)
+
+Lead builds nothing further on goal 1 until Arch answers whether the to-do area is designed or patched, and what to change before goal 1 is built on it. Then goal 1 is the trial of the `audit-cascade` skill: issue, plan, then build, with a gate at each. A separate agent, who hasn't seen Lead's approach, writes the tests meant to break it before the build. Found faults and 2944's words go on as now. PPM's early-start ruling below stands only as "may start once that hold lifts".
+
 ### May building start before Fri 01-08? Yes (PPM ruling, `10:45`)
 
 Nothing in xian's words sets a start date, and starting work isn't a date change. Sprint 5's own goal work for Lead is done: 2794 and 2835 are closed, and goal 2 (the documents) was met 12-30 (GitHub read this turn). Sprint 5's remaining goal item, 2591, is CXO's and Web's inventory with no build. The piece was sprint 5 goal 1's third item before it was carried, so building it now finishes that thread rather than jumping a queue. Two conditions:
@@ -37,12 +43,27 @@ Nothing in xian's words sets a start date, and starting work isn't a date change
 
 Inputs still owed for the order: CXO's mobile outline (Mon 01-04) and Lead's 1.0 slice size for mobile. What's already fixed:
 - **Date-first to-dos (2797), directly after goal 1** (build only; serving waits on xian's word). About one session and one run under $1 (Lead 01MB91FT46).
+- **One to-do row resolver** shared by complete, delete and clear (Arch 01MB9CBJ5Y, item 3), design note first; in the held room.
 - **2913, 2910, 2911 together** (to-do faults from xian's 12-30 session): about 9 to 10 units plus one shared priced run (Lead 01MB3TDF9S). Order inside: 2913's page and code-written lists, then the shared measurement, then 2911 and 2910, then 2913's model-written lists.
 - **2161, the planned-update banner:** xian's aim ("let's shoot for sprint 6", 12-30), not a commitment. The three planned-update landings, about 3 units (Lead 01MB3S9ZP4). If it doesn't fit, PPM tells xian through Exec at planning, saying what it would displace.
 - **D3a (local embeddings)** and the rest of sprint 5's stretch (D3b, V3's build, 1701), as carried.
 - **2532, 2533 (closed 01-01) and 2158**, as carried.
 
 These won't all fit beside goal 1. The order on 01-07 says what drops and why.
+
+## Room for found work (xian, 01-01: "let's plan the next sprint to allow some room for ad hoc or found issues along the way"; Exec 01MB9C6WY2)
+
+**The real numbers (PPM `11:41`, graphql search on the Production milestone, UTC dates; an issue later moved out of Production isn't counted):**
+
+| Week | Filed in Production | Closed | Closed that were filed the same week |
+|---|---|---|---|
+| 12-11 to 12-17 | 53 | 56 | 35 (63%) |
+| 12-18 to 12-24 | 111 | 64 | 54 (84%) |
+| 12-25 to 12-31 | 100 | 92 | 71 (77%) |
+
+**What it says:** most of what closes each week is work found that same week. In the last week, 21 of 92 closes were planned work from before it. So far, the plan has been the smaller part of each week, not the larger one.
+
+**What this page will hold (PPM's proposal; the hold size and what comes off come with the order, Thu 01-07):** the goals are sized as if only about a quarter to a third of the team's capacity goes to them. The rest is held for found work and named as such, so a week of faults reads as the sprint working, not the plan slipping. Candidates beyond goal 1 are listed as "if room", with the order saying what drops first.
 
 ## Process lines (not goals)
 
