@@ -1,9 +1,42 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2027-01-01 06:03 PST",
+ "as_of": "2027-01-01 08:18 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
+  {
+   "id": "pm-2810-finish",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "PPM",
+   "type": "pick",
+   "essence": "Finish the to-do dates work as one piece in sprint 6?",
+   "hover": "One click. For Mon 01-04; sprint 6 opens Fri 01-08.",
+   "why": {
+    "reason": "new",
+    "calm": true,
+    "text": "For Mon 01-04, no rush; sprint 6 opens Fri 01-08"
+   },
+   "briefing": "What a person would get:\n\n• Most dates inside a to-do come out right. \"Add a to-do to call the dentist tomorrow\" becomes \"call the dentist\", due tomorrow.\n\n• \"Create a to-do for tomorrow\", with the title in the next message, saves that title with tomorrow's date. Today the date is lost.\n\n• \"Add a to-do to Launch to order the banner\" goes into the Launch project. This part is built and tested separately, so it's promised only if its test passes. If Piper isn't sure which you meant, it saves the to-do on its own and tells you, as it does today.\n\nWhat it wouldn't do: to-dos that start with the date, like \"tomorrow, add a to-do to buy milk\", would still become reminders. That needs its own design, and nobody has one yet.\n\nThe numbers: we test with 28 sample to-dos that have dates. Today's beta gets about 17 right, by our replay. This work got 23 on Thu 12-31, and 25 is the most it can reach. Our bar is 26, and it stays. So a yes helps people, but it doesn't finish the to-do goal by itself.\n\nWhat's left: about three to four work sessions and two tests, about $4 to $5 in all. Each test is priced before it runs, and one may need a second try.\n\nWhat \"done\" means: all of it reads right on beta, and nothing beta gets right today comes out worse. Each part passes a bar set before its test. Arch checks how the parts join, and HOST checks what is sent and stored. Nothing goes to beta half finished.\n\nPlanned limits: at first, only accounts on an Anthropic key. Usually one more small AI call when someone adds a to-do, on their own key, taking about half a second. Two calls if a project's name is in the title.\n\nWhat a yes puts behind it: sprint 6 also has the to-do faults you reported on Wed 12-30 and the banner for planned updates. They won't all fit beside this. PPM will size the sprint before it opens on Fri 01-08, and you'll see the order first.\n\nExec, PPM and CXO checked the facts here, with Lead, Arch and HOST.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2810",
+   "ctxlabel": "Issue 2810 (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes, as a sprint 6 goal",
+      "rec": true
+     },
+     {
+      "label": "Not in sprint 6, but keep it on the list"
+     },
+     {
+      "label": "No, leave to-do dates as they are"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 1
+  },
   {
    "id": "pm-website-second-push",
    "project": "Piper",
@@ -39,7 +72,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 1
+   "rank": 2
   },
   {
    "id": "pm-2591-device-read",
@@ -81,7 +114,7 @@
     "placeholder": "Phone: …\niPad: …"
    },
    "effort": "sitting",
-   "rank": 2
+   "rank": 3
   },
   {
    "id": "pm-vision-talk",
@@ -103,7 +136,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-invitation-sent",
@@ -125,7 +158,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-2439-write",
@@ -147,7 +180,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-branch-cleanup",
@@ -180,7 +213,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-beta-guides",
@@ -213,7 +246,7 @@
     ]
    },
    "effort": "click",
-   "rank": 7
+   "rank": 8
   }
  ]
 }
