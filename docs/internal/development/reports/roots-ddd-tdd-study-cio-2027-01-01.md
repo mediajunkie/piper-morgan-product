@@ -1,0 +1,174 @@
+---
+type: report
+title: "Thread 1: back to the roots, DDD and TDD in the flywheel (CIO)"
+date: 2027-01-01
+author: cio
+status: draft for the joined study to xian (Wed 2027-01-06); a proposal, nothing switched on
+companions: docs/internal/architecture/current/patch-on-patch-study-arch-2027-01-01.md (Arch, thread 2)
+---
+
+# Thread 1: back to the roots, DDD and TDD in the flywheel
+
+**Asked by:** xian, through Exec: 01MB9CV4SZ (the two threads), 01MB9D1AW5 (tie each principle to something that runs), 01MB9D6QCT (which old standards can be reused as written).
+**Short answer:** nothing has to be rediscovered. Both standards are still on main. What went is the trigger a working agent reads, and the check that notices when the practice stops. The fix is to keep the text and connect each principle to a hook, a gate or a judgment check that fires in an unattended fire, with a count that shows a lapse within a day.
+
+## 1. How the rules used to be enforced, and when each stopped
+
+The numbers count session logs that mention each practice, all seats, by month, out of all logs that month. A mention is not a run, so they are an upper bound on use.
+
+| Month | DDD or "domain model" | TDD or test-first | Audit cascade | "Gameplan" | Logs |
+|---|---|---|---|---|---|
+| 2025-10 | 152 | | | | 180 |
+| 2025-11 | 108 | | | | 160 |
+| 2026-01 | 92 | 17 | 64 | 59 | 186 |
+| 2026-02 | 20 | 2 | 35 | 20 | 116 |
+| 2026-04 | 9 | 5 | 29 | 10 | 146 |
+| 2026-05 | 14 | 2 | 118 | 19 | 187 |
+| 2026-06 | 25 | 22 | 49 | 23 | 333 |
+| 2026-07 | 6 | 10 | 7 | 4 | 245 |
+| 2026-08 | 3 | 4 | 7 | 3 | 447 |
+| 2026-10 | 11 | 1 | 15 | 1 | 439 |
+| 2026-12 | 0 | 1 | 1 | 1 | 344 |
+
+(Blank cells: not counted for 2025. March and September are omitted for width; they follow the same trend.)
+
+**How each was enforced when it worked.** By a person. xian drove sessions, asked "did you write the test first?", said "audit cascade", and read the gameplan before Lead built. The written texts were what he pointed at, not what triggered the practice.
+
+- **DDD** was never in the flywheel. It lived in the architecture: pattern-008 (the service layer), ADR-029 (domain services mediate outside systems) and `architectural-guidelines.md`, whose "Architecture-First Approach" item 5 reads **"Stop when patching – Multiple quick fixes signal architectural work needed"** (unchanged since 06-11). DDD talk peaked in the domain-model work of October 2025 and fell after February 2026. The two ADR-029 ratchets still hold the outer edges (web and storage imports). **Nothing holds a domain decision to one place**, and that is where this week's to-do faults were (Arch's thread 2).
+- **TDD** was flywheel v1's pillar 2, "Test-Driven Development" (July 2025 to April 2026), with "write failing test" as step 2 of the daily loop.
+  - **v2.0 (04-26)** renamed the practice "Test What Matters, Not What's Easy" and said "TDD remains the core". The practice's text no longer says to write the test first. Only the daily loop's step 2 still does.
+  - **v3.0 (09-11, applied by CIO on xian's ratification)** re-derived the practices for autonomous agents. It left Practice 2 "deliberately unchanged", and its **Enforced** line names no test-first check.
+- **The audit cascade:** a skill whose first trigger is "when PM says 'audit cascade'". Lead's last recorded full run was 08-01.
+
+**When each stopped being asked for.** None was retired by a decision: no line in `decisions.log` or the CLAUDE.md history. Each faded as the sessions xian drove became duty-cycle fires (Exec's registry design 06-16, the move to Amber in July, Lead's cron from 09-09). A fire reads its skill, its briefing and its gates, and none of these practices was on them. This is methodology-63, "A Practice Needs a Trigger the Fire Reads" (Emerging, 01-01).
+
+**What CIO's own checks missed.**
+- **11-12:** I set methodology-01 (TDD) to **Proven**, writing that "CLAUDE.md's Done rule carries it". The Done rule asks for tests that exist and pass, not tests written first. That status was wrong.
+- **09-11:** my v3.0 rewrite re-derived every practice for autonomy except the testing one.
+- **10-14 and 12-29:** the concept inventory and the audit measured whether practices were written and linked, not whether anyone ran them.
+
+## 2. Old standards: reuse, refresh or restate
+
+Exec's question 01MB9D6QCT: one line per standard. Arch answered for DDD; CIO answers for TDD and the flywheel. Pointing at what exists beats writing something new.
+
+| Standard | Verdict | Why, and what changes |
+|---|---|---|
+| `architectural-guidelines.md`, "Stop when patching" | **Reuse as written** (Arch) | Right for six months, and nothing fires it. Arch's thread 2 rule (section 3 there) becomes its trigger. |
+| pattern-008 and ADR-029 (domain services) | **Reuse as written** (Arch) | Sound, and held by two ratchets. |
+| pattern-008, the missing half: "the domain decides, the handler asks" | **Restate** (Arch) | A second section in pattern-008, with step 0's `decide_create_due` as the worked example and 2945's ratchet as its check. |
+| methodology-01, TDD Requirements | **Refresh** | Its principle 1 ("requirements drive test creation before implementation") is right. The rest is 2025 performance-claim material. Its status goes back from Proven to **Emerging** until the trailer check below shows it running, with a note saying why. No rewrite. |
+| flywheel Practice 2, "Test What Matters" | **Restate, one sentence** (xian ratifies) | Add back the root: "Write the failing test before the code. For a change past the cascade line, someone other than the builder writes it." Keep the rest as is. Its Enforced line names the `Tests-First:` check. |
+| flywheel Practice 5, "Audit the Composition" | **Restate, one sentence** (xian ratifies) | Add DDD where the flywheel can carry it: "A decision about a domain object is made in one domain function that handlers call. A family of files that keeps needing fixes gets a design note before another fix." Its Enforced line names Arch's ratchets and the family count. |
+| flywheel daily loop, step 2 ("write the failing test") | **Reuse as written** | The step was never removed, only left unchecked. |
+| `docs/00-START-HERE-LEAD-DEV.md` ("Writing code without a test first") | **Refresh** | Lead's briefing links to it, or its one line moves into the briefing. Today nothing an agent reads points at it. |
+| audit-cascade skill (4 phases; "N/A only with PM approval") | **Restate** | It becomes the light cascade: plan note, breaking tests, build. It drops the gameplan and agent-prompt phases, which no longer exist as artifacts, and drops the PM-approval N/A rule, which made skipping it the easy path. The skill's first trigger becomes the cascade line, not "when PM says". |
+
+**Net change to the written method:** two sentences in the flywheel (xian's to ratify), one section in pattern-008 (Arch), one skill rewritten shorter, one status corrected and one link added. No new document except this study.
+
+## 3. Each principle tied to something that runs
+
+Exec's six columns (01MB9D1AW5). **Enforce** means a hook, gate or CI check can decide it outright. **Judgment** means a fixed check can't, and names who reads what. **Fires on** must be something an unattended fire already does. **Lapse** is what tells us within days. **Replaces** keeps the total from only growing.
+
+### DDD: the domain decides, the handler asks
+
+- **Text:** pattern-008, ADR-029, `architectural-guidelines.md`; the flywheel after Practice 5's restatement.
+- **Enforce:** the ADR-029 ratchets (web and storage imports), plus 2945's ratchet: how many modules decide a to-do create's due date, which must not rise. Arch adds one ratchet per decision as step 0 and the row resolver land.
+- **Judgment:** "does this belong in the domain?" Arch's design note, required before further fixes on a family that is "in design" (thread 2's rule).
+- **Fires on:** a commit, for the ratchets. For the design note: the family's 14-day fix count, read at PPM's STOP and at CIO's START.
+- **Lapse:** a family over the threshold with no design note open, reported at the next START.
+- **Replaces:** per-fault patch rulings on a family in design.
+
+### TDD: the failing test first, written by someone else past the line
+
+- **Text:** methodology-01 principle 1, flywheel Practice 2 after restatement, the daily loop's step 2.
+- **Enforce:** on a commit for an issue past the cascade line, a `Tests-First: <sha>` trailer. The sha must be an earlier commit on the same branch that adds tests, and those tests must fail on that commit's parent. A pre-push or landing check can test both mechanically. One week warn-only, then read.
+- **Judgment:** whether the breaking tests are any good. The separate agent sees only the issue, the acceptance rows and Arch's note, never the builder's plan, so it can't write tests shaped to the build. **How we'd know they're good:** a mutation check on the landed change, where a deliberately broken copy must fail at least one of the agent's tests. Pattern 076 already uses this. Record the kill rate per change.
+- **Fires on:** the cascade line, read from the issue (goal item, size M or L, a module with 5 or more commits in 7 days, a re-fix of a served fault). Lead's fire reads the issue before building anyway.
+- **Lapse:** a daily count of commits in the last 7 days on issues past the line that lack `Tests-First:`, shown at CIO's START (a `whats-armed.sh` line) and in the Drain line. Above 0 is visible the next morning.
+- **Replaces:** the "tests exist and pass" half of Done, for issues past the line only. Done still needs tests to pass, and the line adds an order.
+
+### Stop when patching: redesign when a family keeps breaking
+
+- **Text:** `architectural-guidelines.md` item 5; Arch's thread 2 rule.
+- **Enforce:** a counting script (CIO builds it, Arch reviews it). Per family of files: fix commits in the trailing 14 days, faults filed per week, and the same fault fixed in a second verb. It says "in design" when any threshold is crossed. It decides nothing itself; it reports.
+- **Judgment:** the design note itself (Arch), and whether a fault is "the same fault in a second verb". A model-backed reader could propose that match from issue titles and diffs, advisory only. HOST reads it first and it is priced before any run. I'd leave it out of the first version: Arch's and Lead's own reading has caught each case so far, and the count does the noticing.
+- **Fires on:** PPM's STOP (PPM's five-faults count) and CIO's START.
+- **Lapse:** the script's own heartbeat. A day with no count line in PPM's STOP or CIO's START is itself the signal, as for every other armed check in `whats-armed.sh`.
+- **Replaces:** three triggers (PPM's five faults, CIO's items c and d, Arch's second-verb rule) with one rule and one count.
+
+### Design before build: the plan gate
+
+- **Text:** the audit-cascade skill, restated as the light cascade.
+- **Enforce:** a `Plan-Read: <mail or comment id>` trailer on commits past the line, where the id is Arch's note or Arch's "plan read". Same warn-only week, same daily count.
+- **Judgment:** the note's content (Arch).
+- **Fires on:** the cascade line.
+- **Lapse:** the same daily count, for `Plan-Read:`.
+- **Replaces:** the gameplan and agent-prompt phases of the old cascade, and the "N/A only with PM approval" rule.
+
+### Verify before building (Practice 1)
+
+- **Text:** flywheel Practice 1; m-07; CLAUDE.md.
+- **Enforce:** the extraction and protocol ratchets. Also the mail4 guard that refuses a send citing unread mail, which caught me four times today.
+- **Judgment:** whether a new issue duplicates an existing one. Seats do this by search, with no check.
+- **Fires on:** a commit and a send.
+- **Lapse:** mostly already visible (guard refusals are logged).
+- **Replaces:** nothing. **Text only** for duplicate issues.
+
+### Track to completion with evidence (Practice 4)
+
+- **Text:** flywheel Practice 4; CLAUDE.md "Evidence".
+- **Enforce:** review and custody trailers, landing checks, the owed scan, `mail4 owed`.
+- **Judgment:** whether a "Verified how" measured the right layer. Reviewers read it.
+- **Fires on:** a landing, a close, a STOP.
+- **Lapse:** the owed scan at START.
+- **Replaces:** nothing. This one held.
+
+### Audit the composition (Practice 5)
+
+- **Text:** flywheel Practice 5 (Pattern-062).
+- **Enforce:** nothing outright.
+- **Judgment:** the milestone-close composition line (v3.0's D7). After restatement, the DDD sentence joins it, with Arch's note as the check.
+- **Fires on:** a milestone close.
+- **Lapse:** a milestone closed without its two lines. Detectable by the same gate-marker approach as methodology-62.
+- **Replaces:** nothing. It is **text only** between milestones.
+
+**Text only, marked as Exec asked:** duplicate-issue checking (Practice 1), and composition between milestones (Practice 5). Both still depend on a seat remembering.
+
+## 4. The "nondeterministic" checks
+
+I read xian's "nondeterministic scripts" as checks that need judgment, done by a separate agent or a model call, with a stated scope.
+
+| Check | Who or what reads | What it sees | May block? | How we'd know it's any good |
+|---|---|---|---|---|
+| Breaking tests before the build | a subagent, one dispatch | the issue, the acceptance rows, Arch's note; **not** the builder's plan | No. Its tests must fail first, and the build must make them pass | the mutation kill rate on the landed change |
+| Design note for a family in design | Arch | the family's fix commits and issues, 14 days | Yes, further fixes wait (a tester fault may still be fixed the same day as a stop-gap) | backtest: it would have fired for the chat module in August and for to-dos in mid-October (Arch's dates) |
+| "Same fault in a second verb" matcher | left out of v1 (see above) | | | |
+
+Anything here that blocks a push, calls a model or reads a seat's work is HOST's to read, and any paid check is priced first (Exec's condition).
+
+## 5. Noticing a lapse within days, not at the February audit
+
+- **Daily:** three counts on one `whats-armed.sh` line at CIO's START:
+  - commits past the line missing `Tests-First:`;
+  - commits past the line missing `Plan-Read:`;
+  - families in design with no note.
+
+  A non-zero count goes in the Drain line with its owner, the same day.
+- **Weekly:** the warn-only week's read, like the numbers trial (Arch rules blocking or not).
+- **At each audit:** the practice-in-use count from methodology-63, for every core practice. Zero in two audits means renew or retire on purpose.
+
+## 6. What I'd build, in order, once xian has read this
+
+Nothing is switched on from this study.
+1. The family fix-count script (report only), for Arch's review. This is the one piece that notices.
+2. The `Tests-First:` and `Plan-Read:` trailer counter, warn-only, on the `whats-armed.sh` line. It goes to HOST, since it reads seats' commits, and to Arch.
+3. The audit-cascade skill rewritten as the light cascade, shorter than today's.
+4. methodology-01's status corrected to Emerging, with the reason. I can do that now: it corrects my own record and changes no practice.
+5. The two flywheel sentences, after xian ratifies them.
+
+## Limits
+
+- Log counts are word matches. A practice done under another name doesn't show, and a mention isn't a run.
+- The thresholds are Arch's judgment, set against ten dates.
+- I read no transcripts.
+- Verified how: `grep -rliE` over `dev/<year>/<month>/` with an `ls` denominator, this turn. `git log` and `git show` on methodology-00 (v1 at a4afeaab29, v2.0 at b08fa6236f, v3.0 at e67a97f151). methodology-01's head and status line read. `architectural-guidelines.md` item 5 is quoted from Arch's 01MB9DAKQ4, not opened by me.
