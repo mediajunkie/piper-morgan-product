@@ -39,7 +39,8 @@ BASELINES = (None, 0.0, 0.1, 0.33, 0.5, 0.6, 0.67, 0.7, 0.8, 1.0)
 # Issue 2906 (CXO 01MB28V6JC): the former "balanced" wording, for everyone.
 ONE_WORDING = {
     "session_expired": "I lost track of what we were setting up. Could you start again?",
-    "session_ended": "This slot-filling session has already ended.",
+    # Issue 2927 (CXO): the build word "slot-filling" left this line.
+    "session_ended": "That setup is already closed.",
     "cancelled": "No problem, cancelled.",
     "done": "Done!",
 }

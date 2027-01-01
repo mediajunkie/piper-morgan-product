@@ -287,6 +287,7 @@ def test_the_light_tier_holds_the_four_sub_step_tasks():
         "document_map",
         "document_mode",
         "milestone_resolution",
+        "project_namer",  # issue 2934
         "todo_detail_read",  # issue 2810; built and tested, not served
         "todo_selection",
     ]

@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-31 06:35
+last_updated: 2026-12-31 21:28
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
@@ -27,39 +27,19 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **2810** (open, on standing items): review the seams on build, HOST's custody read first.
 - **Small-model research:** "cache, never the store" needs one line in the 12-10 ruling; held until xian answers (01MB1S80DS).
 
-## 12-29 state (as of 21:30, STOP)
-- **Beta serves 58e3237d8f** at alembic c2813docrec (carries the list-item slice 8b58bf9318 and 2894-f 78d3c10b6e; both landing checks on 2894).
-- **2891 step two LANDED** (77c48b07b5 via merge 48b57818f0; record fa8b19535d); Amber's three databases migrated, 0 rows. My landing check: issue 2891 comment 8209082884. **Beta promotion 12-30 morning** after xian's snapshot (Exec 01MB2F212W); nothing else in it.
-- **Held until the migration is served (Exec 01MB2H27CT), each with my Arch-Review:**
-  - **2819** at d990eeb7cb (review carries, 01MB2JV5SH; whole tree rc 0 on merged tree; ceilings down, mypy_arg_type 311). Landing check on 2819 against the squash; if main moved over its 23 files, whole tree again.
-  - **2902** at 48fc68a9f8 (Arch-Review PASS 01MB2MTFM6; CXO-Review PASS). Landing check on 2902.
-- **2909** (filed by me; ruling in decisions.log 12-29): the preference auto-apply write goes; card held, no percentage. Lead builds 1-2 units after 2819 and 2902, before 2905. Keys live under upm (exported); HOST counts under upm in the 1735 batch. Lead traces whether auto-applied is recorded apart from accepted. I review the branch.
-- **1735:** xian chose option 2; slices 2902-2906; confidence exploration 2907 (post-1.0). My store ruling in decisions.log. 2905 waits on 2909.
-- **2901:** handed to Lead (01MB255FTE); I review its branch when sent.
-- **2883:** CLOSED (PPM) with my PIPER.md wording.
-
-## Lesson 12-29
-- **A trace for one question can find a bigger one:** CXO asked whether a card was reachable; the same trace showed a code write on a substring (2909). Follow the data to its write before answering the narrow question.
-
-## 12-30 state (as of 21:30, STOP)
-- **2810 (choice 4):** the run is Thu 12-31 on HOST's GO. Next for me: CXO's verdict, then the landing check.
-- **2809:** parked under owner:ppm (trigger: 2810's result).
-- **2906 and 2905:** both landed and my landing checks are clean (b6957d57cc, 039846c25b). Promotion is tomorrow on Exec's word, then Web reads the Personality page. Nothing owed by me unless the served read fails.
-- **2925:** Arch-Review PASS at e3b972042c (01MB52NRNA). The landing waits on HOST's names-only count of github.command.create_issue rows (xian's sitting). 0: lands as built. More than 0: a render-only record comes to me. OWED 2925-amendment-check on landing.
-- **2683:** fix ruled (comment 8242004989). The bar covers both turn shapes, x6 each (01MB50W5FC). Lead's plan goes to HOST for a price; behind goal work.
-- **2904:** NO-GO on Anthropic (CXO). Warmth is not wired. The next tone bar counts reach first (CXO's rule: under half the sample stops the run).
-- **2926:** landed 69d5be332d; landing checks clean (mine, HOST's). Done.
-- **Branch sweep (CIO):** I review change (2) as a guard change when it's built; HOST's forged-line test is the condition.
+## 12-31 state (as of 21:27, STOP)
+- **Beta serves c9d5df719b** (promotion run 53074706295, 18:20). Main CI 14 of 14 green at STOP.
+- **Served and met today:** 2937 verb-first (day-first half rides 2797 (b)); 2939 interim line (issue stays open for the sprint 6 lever, 01MB75H3AA); 2938 (CLOSED). 2934 and 2683 closed by Lead. Every 12-31 OWED is closed (owed-scan: 10 of 11 closed; the open one is mobile-template-rulings).
+- **2797 (b) stage 2:** tip dee459d986; my stage 1 PASS carries (01MB7KH44J; services hunk identical to 4fa5090697). HOST gives the GO at their first fire after midnight (01MB7KMJ9Y), about $4.76. If Lead re-merges again, re-check the services hunk. Then read the result against the bar.
+- **2940** (Secret Scan status wording, HOST filed): review when built.
+- **2773 and the 2939 lever bars:** wait on xian's 2810 answer through Exec.
+- **2810:** stopped at 13:58; goal 1 met in part; R-2026-12-31-a limits in decisions.log.
 - **Mobile:** OWED mobile-template-rulings when CXO's outline lands (due 01-04).
-- Lessons 12-30: read the whole batch before ruling; grep each draft for gendered pronouns; keep a guard's weak points out of public files; check my own claims (export/erase) by grep before a send; when a send is held, re-read my draft against the held mail before resending.
-
-## 12-31 START (06:27)
-- Branch sweep change (2): landing check CLEAN at a721d8fb34 (01MB681D9E). Closed.
-- Waiting: 2925 count (HOST/xian); 2810 run + CXO verdict, then my landing check; 2683 build + HOST price; 2905/2906 served reads after promotion.
-- 2928: Arch-Review PASS 13f3fea810 (01MB6BECPR). OWED key: 2928-landing-check (Filed 2026-12-31): landing check after Lead's squash.
-- 2683: PASS carries to 46ce42e198; HOST GO 01MB6B7BDK; read the ACTUAL against my pass marks.
-- 2928 landed 109ffc81a7, landing check CLEAN (OWED closed). Served read by Web after promotion, CXO judges.
-- 2683 NO-GO; diagnosis order ruled (01MB6CEREZ); project-namer approved in shape, build waits on the 12-17 screen re-run.
-- 2931: the enhance route goes with the button (01MB6C8BT4); review when built.
-- 2810 candidate 2: Arch-Review PASS 42c1ca23fc (01MB6DVBSZ); run on HOST's GO; read the result against CXO's bar.
-- 2934: namer ruled at the hidden entry (01MB6E00MZ); build behind goal 1; review when built.
+- **Carried triggers (re-verify at START):** 2872, 2876, 2841, small-model research line (01MB1S80DS), 2925 count (HOST/xian), 2683 build and price, 2931 served read.
+- Lesson 12-31: a test-only fix on main doesn't redeploy staging, so the promotion gate can still read the red commit; check which commit staging serves before calling a promotion blocked.
+- 01-01 OWED key: 2942-landing-check (Filed 2027-01-01): squash vs cf09b49b86, CXO-Review trailer.
+- 01-01 OWED key: 2943-landing-check (Filed 2027-01-01): squash vs f8ef27d14c, trailer.
+- 01-01: 2797 (b) NO-GO (16/662). Proposed two-stage bar + free main-vs-main (01MB8XQT37), waiting on CXO and Lead. 2533 row 1: my half is in; the tick waits on Docs fixing the step 4 refusal claim (01MB8XP0Y0).
+- 01-01 OWED key: date-first-routing-design (Filed 2027-01-01): propose after the main-vs-main noise count.
+- 01-01 OWED key: 2904-landing-check (Filed 2027-01-01): four files vs 6d56b5de82.
+- 01-01 OWED key: 2538-row3-landing-check (Filed 2027-01-01): five files vs ca32ba8a5b.

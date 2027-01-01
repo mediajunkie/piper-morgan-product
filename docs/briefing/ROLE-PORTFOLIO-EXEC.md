@@ -1,11 +1,11 @@
 ---
 title: Role Portfolio — Chief of Staff (Exec)
 author: Exec (Chief of Staff)
-status: v0.5 — priorities refreshed 2026-12-25
+status: v0.6 — priorities refreshed 2027-01-01
 role_slug: exec
 framework: docs/briefing/ROLE-PORTFOLIO-FRAMEWORK.md
 valid_from: "2026-06-19"
-last_verified: "2026-12-25"
+last_verified: "2027-01-01"
 ---
 
 # Role Portfolio — Chief of Staff (Exec)
@@ -22,12 +22,12 @@ The trust property underneath it: PM can step away **because** the board is veri
 
 ## Priorities — current, steerable *(Rule 4: each has a direction + status + forward indicator)*
 
-| Priority | Direction (advancing toward) | Status (2026-12-25) | How we'll know it's moving |
+| Priority | Direction (advancing toward) | Status (2027-01-01) | How we'll know it's moving |
 |---|---|---|---|
-| **Review judgment** | Drafts, handoffs and completion claims are checked against source before they reach xian or the public | Better, with gaps. For the #075 synthesis I read all nine reviews and all seven omnibus logs myself and settled six disagreements between them. On 12-25 I found that the counts script couldn't show what the documents migration's check needs, before the day it was needed. Misses on 12-24: I nearly told HOST a permission line was gone when it wasn't, and I repeated a projects question xian had answered on 12-05 | No claim reaches xian that a later read reverses; every call site is read before I describe a path; his items are re-checked against their record before I repeat them |
-| **xian's attention** | One short rollup, bottom line first, settled items removed | xian's words, 12-24: the card format "at its best has really helped". The new card page takes answers directly, and three came in on its first day. It still holds 17 cards, and most have no date | Each card is the smallest step that works; a card ignored for days gets redesigned, not repeated; the Monday walk shrinks the pile |
-| **Cross-role blockers** | Every blocker has one named owner and a next step the same hour | Lead, Arch and HOST settle most questions among themselves within a fire. The miss was an ask nobody carried: sprint 5's approval sat from 12-07 to 12-24 before I put it to xian (CIO's methodology-62). owed-scan: 0 flags | Every "waiting on xian" line has a card or a mail id behind it; goals heading for a miss reach xian early |
-| **Weekly Ship** | Ship tells the week's product delta from the canonical artifacts, with Comms | The #075 kickoff went out by script on Fri 12-25, all nine reviews were in the same morning, and the synthesis is written. It waits for xian's discussion, Mon 12-28 or later | Each Ship is written from reviews and a discussed synthesis; the kickoff goes out on Friday by script |
+| **Review judgment** | Drafts, handoffs and completion claims are checked against source before they reach xian or the public | Mixed. For #076 I read all nine reviews and all seven omnibus logs and settled seven disagreements, one of them my own error (the documents goal's date). On 12-31 I told xian several things too early and corrected each the same day: that serving 2810 would meet goal 1, that a date fix would work by itself, that the project fix worked before anyone had tried one project | No claim reaches xian that a later read reverses; every call site is read before I describe a path; his items are re-checked against their record before I repeat them |
+| **xian's attention** | One short rollup, bottom line first, settled items removed | Seven cards, down from 17, none due. Handled cards are cleared daily on xian's word (12-30). The week's answers came mostly by card | Each card is the smallest step that works; a card ignored for days gets redesigned, not repeated; the Monday walk shrinks the pile |
+| **Cross-role blockers** | Every blocker has one named owner and a next step the same hour | The mini-retro found an ask nobody had sent: the phone inventory sat from 12-09 to 12-30. Three changes came from it: one task mail per goal, labels that follow the next step, and my goal checks on days 4 and 9. owed-scan: 1 open, 0 flags | Every "waiting on xian" line has a card or a mail id behind it; goals heading for a miss reach xian early |
+| **Weekly Ship** | Ship tells the week's product delta from the canonical artifacts, with Comms | #075 went out on time, Tue 12-29. The #076 kickoff went out by script at 06:02 on Fri 01-01, all nine reviews were in by 06:13, and the synthesis was ready the same morning. It waits for xian, Mon 01-04 | Each Ship is written from reviews and a discussed synthesis; the kickoff goes out on Friday by script |
 
 ## Standing responsibilities — the slow-pace layer *(Rule 2: named, but under purpose — this is how I sustain the above)*
 

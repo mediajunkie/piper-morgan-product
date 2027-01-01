@@ -1,0 +1,49 @@
+# Production sprint 6 (Fri 01-08 to Thu 01-21): draft
+
+**Status: DRAFT, started by PPM 01-01 `10:45`.** One goal is set by xian's word (below). The order of everything else comes to Exec by Thu 01-07 (key: sprint6-order); until then, the "Candidates" list below is unordered apart from what it says. Nothing on this page sets a board Sprint field; that waits for xian's confirmation, as in sprints 2 to 5.
+**Dates:** xian's 11-26 rule: rigid two weeks, Friday to Thursday, not moved for holidays or slips.
+**Rules carried from sprint 5:** the close doesn't move. No more than one named item behind any single unanswered decision (xian, 11-06). Goals are what the team can commit to. At most one L and two Ms of new build for Lead, beside the cohort's defects. A new tester fault goes ahead of everything, the same day.
+**Sources:** the sprint 5 page's "To sprint 6 now" section (`production-sprint-5-draft-2026-12-07.md`), where each candidate's size and rulings are recorded; Exec 01MB98ZX6Z (xian's yes, R-2027-01-01-e).
+
+## Goal 1: the to-do dates work, as one piece (xian's yes, R-2027-01-01-e)
+
+**xian's word:** "Yes, as a sprint 6 goal", Fri 01-01 10:36, on Janus's rollup. The card asked "Finish the to-do dates work as one piece in sprint 6?" (relayed by Exec 01MB98ZX6Z; Exec read the ruling entry whole). The 12-31 yes (R-2026-12-31-b) stays ended; cite only the new ID.
+
+**What it is:** 2810's reader, the answer turn for 2773's rows 2 and 3, and 2939's create namer, on the same machinery. Anthropic accounts at first, behind the provider gate. Design: Arch 01MB71PKPV (reader and answer turn), 01MB75H3AA (namer). Size (Lead 01MB8YEV4Y, an estimate): three to four sessions and two measured runs, about $4 to $5 in all.
+- https://github.com/mediajunkie/piper-morgan-product/issues/2810
+- https://github.com/mediajunkie/piper-morgan-product/issues/2773 (rows 2 and 3)
+- https://github.com/mediajunkie/piper-morgan-product/issues/2939
+
+**Done means (acceptance, PPM):**
+1. **Nothing to beta half finished.** The three parts serve together or not at all.
+2. **Nothing beta gets right today comes out worse.** Every one of the 28 sample sentences that today's path stores right, by replay on the build's base, still stores right with the reader on (d18 and d23 named). How the build guarantees that is Lead's and Arch's to say.
+3. **The reader meets its own bar** on the 25 rows it can reach (CXO writes it before the run, 01MB8YAGXZ), reported apart from the 26-of-28 goal number. The first run is on a tree that holds 2937 and 2938, so 23 of 28 is measured fresh, not carried (Exec 01MB98ZX6Z).
+4. **The answer turn meets CXO's bar** for 2773's rows 2 and 3, written before any run.
+5. **The Launch part** is promised only if its test passes. When Piper is unsure, it saves outside the project and says so, as it does today.
+6. **Reviews:** Arch's seam review at build, named apart from the bars (01MB8ZNKXC), including the rule that the reader may not remove a date (built as a refusal to today's path, 01MB90J918). HOST's custody read at build. CXO judges Web's served read.
+7. **Spend:** xian's yes is not a spend approval. Each paid run needs CXO's bar, Lead's PLANNED and HOST's GO on a fresh ledger read.
+
+**It ends** when sprint 6 ends or the piece is on beta, whichever is first.
+
+**Not covered:** to-dos that start with the date (2797). That is Arch's follow-on design (01MB9193BE), with its bar written (CXO 01MB920ZX8) and HOST's plan read (01MB91T57N). It may be built after the piece is on main, but **serving it needs its own word from xian** (Exec 01MB98ZX6Z). Without it, goal 1's 26-of-28 bar can't be reached: the piece's ceiling on the sample is 25. If the follow-on passes its bar, PPM asks Exec to card it for xian the same day.
+
+### May building start before Fri 01-08? Yes (PPM ruling, `10:45`)
+
+Nothing in xian's words sets a start date, and starting work isn't a date change. Sprint 5's own goal work for Lead is done: 2794 and 2835 are closed, and goal 2 (the documents) was met 12-30 (GitHub read this turn). Sprint 5's remaining goal item, 2591, is CXO's and Web's inventory with no build. The piece was sprint 5 goal 1's third item before it was carried, so building it now finishes that thread rather than jumping a queue. Two conditions:
+- A new tester fault still goes first, the same day.
+- No paid run without the bar, PLANNED and GO above. Nothing in this page approves spend.
+
+## Candidates (ordered by Thu 01-07; sizes on the sprint 5 page)
+
+Inputs still owed for the order: CXO's mobile outline (Mon 01-04) and Lead's 1.0 slice size for mobile. What's already fixed:
+- **Date-first to-dos (2797), directly after goal 1** (build only; serving waits on xian's word). About one session and one run under $1 (Lead 01MB91FT46).
+- **2913, 2910, 2911 together** (to-do faults from xian's 12-30 session): about 9 to 10 units plus one shared priced run (Lead 01MB3TDF9S). Order inside: 2913's page and code-written lists, then the shared measurement, then 2911 and 2910, then 2913's model-written lists.
+- **2161, the planned-update banner:** xian's aim ("let's shoot for sprint 6", 12-30), not a commitment. The three planned-update landings, about 3 units (Lead 01MB3S9ZP4). If it doesn't fit, PPM tells xian through Exec at planning, saying what it would displace.
+- **D3a (local embeddings)** and the rest of sprint 5's stretch (D3b, V3's build, 1701), as carried.
+- **2532, 2533 (closed 01-01) and 2158**, as carried.
+
+These won't all fit beside goal 1. The order on 01-07 says what drops and why.
+
+## Process lines (not goals)
+
+- **2609, the one-record-per-change trial** (Ongoing; Docs and CIO): runs 01-08 to 01-14, read on 01-15. No Sprint field.

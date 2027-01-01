@@ -30,6 +30,7 @@ BINDER_USERS = (
     "inversion_phase3_surface2_floor_probe.py",
     "inversion_router_control.py",
     "probe_milestone_resolver.py",
+    "project_namer_run_2934.py",
     "router_batch.py",
     "routing_probe_1283.py",
     "run_probe_set_v0_1.py",

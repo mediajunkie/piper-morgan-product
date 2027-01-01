@@ -1,83 +1,9 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2026-12-31 08:41 PST",
+ "as_of": "2027-01-01 10:43 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
-  {
-   "id": "pm-2928-promote-allow",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "Lead",
-   "type": "write",
-   "essence": "Allow Lead to put the date fix on beta",
-   "hover": "A minute. It's the last step before people get it.",
-   "why": {
-    "reason": "blocking",
-    "calm": false,
-    "text": "Lead is waiting on you; best this morning"
-   },
-   "briefing": "Today's date fix is ready for beta: \"by Friday\" and \"on the 30th\" will save the right date on a to-do. Every check has passed. Claude Code's automatic safety check stopped Lead from starting the update, and only you can allow it. The same command went through at 7:00 this morning; we don't know why this one was refused.\n\nNothing breaks if it waits. If you'd rather do the OpenAI test first, tell Exec. In your terminal on Amber, run: tmux attach -t lead  If a question about the update is showing, choose Yes for this one time. If not, type: Yes, you may promote the current staging build to beta now, for 2928. Run the precheck first. Then press Ctrl-b and d to leave.",
-   "brief": "Today's date fix is ready for beta: \"by Friday\" and \"on the 30th\" will save the right date on a to-do. Every check has passed. Claude Code's automatic safety check stopped Lead from starting the update, and only you can allow it. The same command went through at 7:00 this morning; we don't know why this one was refused.\n\nNothing breaks if it waits. If you'd rather do the OpenAI test first, tell Exec.",
-   "steps": [
-    {
-     "text": "In your terminal on Amber, open Lead's session.",
-     "copy": "tmux attach -t lead"
-    },
-    {
-     "text": "If a question about the beta update is showing, choose Yes, this one time only. If no question is showing, paste this to Lead and press Enter.",
-     "copy": "Yes, you may promote the current staging build to beta now, for 2928. Run the precheck first."
-    },
-    {
-     "text": "Press Ctrl-b, then d, to leave without stopping Lead. Then say 'allowed' here."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2928",
-   "ctxlabel": "The date fix (GitHub)",
-   "ask": {
-    "prompt": "Allowed?",
-    "placeholder": "allowed"
-   },
-   "effort": "minutes",
-   "rank": 1
-  },
-  {
-   "id": "pm-seat-key-one-account",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "Put the new test key into one test account: one click, one paste",
-   "hover": "About two minutes, any time. No copying the key.",
-   "why": {
-    "reason": "waiting",
-    "calm": true,
-    "text": "Any time; the old key stops on Fri 01-15"
-   },
-   "briefing": "Much shorter now. A tool the team already had puts the key in for you, so you never copy it, and there's nothing to turn off first. HOST has approved this.\n\nSign in to beta as seat-github-1; its name and password are in seat-github-1-credentials.txt in ~/.piper-shared. On the keys page (/settings/llm-keys), click Remove beside Anthropic, then Delete. Then, in your own terminal on Amber, run: cd ~/Development/piper-morgan-product && python3 -I scripts/seat_session.py --account seat-github-1 --save-key anthropic --key-file web-credential-anthropic-test-2026-12-30.txt It prints one line, and never the key. Send that line. 'validated: yes' means it worked. If it says anything else, stop there and send it anyway.",
-   "brief": "Much shorter now. A tool the team already had puts the key in for you, so you never copy it, and there's nothing to turn off first. HOST has approved this.",
-   "steps": [
-    {
-     "text": "Sign in to beta as seat-github-1. Its name and password are in seat-github-1-credentials.txt, in your ~/.piper-shared folder. On the keys page, click Remove beside Anthropic, then Delete.",
-     "url": "https://beta.pipermorgan.ai/settings/llm-keys"
-    },
-    {
-     "text": "In your own terminal on Amber, run this. It prints one line, and never the key.",
-     "copy": "cd ~/Development/piper-morgan-product && python3 -I scripts/seat_session.py --account seat-github-1 --save-key anthropic --key-file web-credential-anthropic-test-2026-12-30.txt"
-    },
-    {
-     "text": "Send that line. 'validated: yes' means it worked. If it says anything else, stop there and send it anyway."
-    }
-   ],
-   "context": "https://beta.pipermorgan.ai/settings/llm-keys",
-   "ctxlabel": "Beta's keys page (sign in)",
-   "ask": {
-    "prompt": "The line it printed",
-    "placeholder": "seat-github-1: key saved; \u2026"
-   },
-   "effort": "minutes",
-   "rank": 2
-  },
   {
    "id": "pm-website-second-push",
    "project": "Piper",
@@ -113,7 +39,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 1
   },
   {
    "id": "pm-2591-device-read",
@@ -152,10 +78,10 @@
    "ctxlabel": "Issue 2591 (GitHub)",
    "ask": {
     "prompt": "What you noticed, in your own words",
-    "placeholder": "Phone: \u2026\niPad: \u2026"
+    "placeholder": "Phone: …\niPad: …"
    },
    "effort": "sitting",
-   "rank": 4
+   "rank": 2
   },
   {
    "id": "pm-vision-talk",
@@ -177,7 +103,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 3
   },
   {
    "id": "pm-invitation-sent",
@@ -199,7 +125,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 6
+   "rank": 4
   },
   {
    "id": "pm-2439-write",
@@ -221,7 +147,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 7
+   "rank": 5
   },
   {
    "id": "pm-branch-cleanup",
@@ -254,7 +180,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 6
   }
  ]
 }

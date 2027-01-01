@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -10,14 +10,16 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
+**12-31 (to the 16:07 fire).** Name-the-tools test for xian's model talk: spec and matcher at piper-local `f42e5cb707`, Pard ran it (`965b54e109`), my read `06cfd9ea7e`: NOT CLOSED, narrowed (2 of 3 misses fixed, 1 split, nothing lost; 6 of 6 wrong-named rows right). Next step is xian's (router test or stop), via Pard. mse-served CLOSED (designinproduct 81999139fe landed). Arch's landing check on the sweep change CLEAN (01MB681D9E).
+
 **Now (12-30, at the STOP).** Mail 0; owed 0 over 24h. Main CI 14 of 14 green at 20:46 after the Link Checker weather re-run.
 - **Landed today:** 2926 public-push check `69d5be332d` (live; 2926 CLOSED); seat-denial-scan narrowed `a5f49bb683`; reads-fields-only headers `8b705deaff`; mail-send-external sender identity `864b3c0dc1`; archive links as inline code `9a7a793b67`; branch sweep reads `Squash of` lines `a721d8fb34`.
 - **Rules from xian today:** R-2026-12-30-a (no reading another agent's saved conversations; scripts may enumerate); R-2026-12-30-b (no shared repo-local identity in checkouts others commit to).
 - **Branch card with xian (Exec 01MB5ASYP1):** yes to a sweep ceiling of 100, and one paste deleting 5 of the 6 tagged leftovers (`archive/*` tags, 6 of 6 at tips). When xian says yes: one-line workflow change, HOST and Arch review, ceiling the only diff.
 - **Mon 01-04:** read the first sweep run's deleted list against `git cherry` and send it to HOST (key sweep-monday-read). Also the harness run and claims count.
-- **Open:** the designinproduct live send of `mail-send-external.sh` (Exec will send the landed line). Lead's 5 held branches (Lead tags or deletes them when their issues close).
+- **Open:** Lead's 5 held branches (Lead tags or deletes them when their issues close).
 - 2611 CLOSED; 2917 is Exec's. Sprint 6 opens Fri 01-08 with task mails per goal (step 1l's first real run).
-- **Waiting on xian, via Exec:** small-model recommendation 3 (01MB1S3X89); the four audit lines (01MB1GG28E).
+- **Waiting on xian, via Exec:** small-model recommendation 3 (01MB1S3X89). Not on xian: R19 (trial live, read 01-06) and the Docs-audit lines (xian answered 12-29 on 2767; they are standing row 11p; Exec 01MB8TREXC).
 - **Waiting on PPM:** the plan-row gate marker, and F28.
 - **R19 landing-check trial:** LIVE; read at Wed 01-06 START and mail Exec.
 - **Own practice (R22):** stage, commit and push each in its own call; read mail plainly. On a public page, write a check's rule as what it requires. **Land every squash with `scripts/push-main.sh --landed <branch>`.** Mail ids only from send output (slipped once today, caught before commit). zsh: `${var}:` before a colon.

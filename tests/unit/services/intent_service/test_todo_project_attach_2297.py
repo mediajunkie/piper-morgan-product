@@ -98,6 +98,30 @@ def projects(monkeypatch):
     return table
 
 
+def _write_then_read(monkeypatch, svc):
+    """Issue 2939 (Arch's conditions, mail 01MB77TMV86CMTW33WPXSPQRQA): records the
+    handler's write and the project read in the order they happen. Three tests below
+    used to make the project read raise if a plain create called it at all. That stood
+    in for "the project feature cannot touch a plain write". A plain create may now read
+    the person's projects, only AFTER its row is saved and only to compose the
+    not-in-a-project sentence, so the promise is asserted directly: the write's
+    arguments are the plain ones, and the read comes after the write."""
+    order = []
+    real_create = svc.todo_handlers.todo_service.create_todo
+
+    async def create(**kwargs):
+        order.append("write")
+        return await real_create(**kwargs)
+
+    async def read(user_id):
+        order.append("read")
+        return []
+
+    svc.todo_handlers.todo_service.create_todo = create
+    monkeypatch.setattr(attach, "_active_projects", read)
+    return order
+
+
 async def _run(intent, svc, user=USER, session="s1"):
     return await workflow_entries.run_create_todo_workflow(
         session, user, {"intent": intent, "intent_service": svc}
@@ -160,10 +184,11 @@ class TestWordGuard:
     in their message. Otherwise it is no arg, and create_todo is today's."""
 
     async def test_an_arg_with_a_word_not_said_makes_the_plain_todo(self, monkeypatch):
-        monkeypatch.setattr(attach, "_active_projects", AsyncMock(side_effect=AssertionError))
         msg = "add a todo: interview five current users"
         svc = _service()
+        order = _write_then_read(monkeypatch, svc)
         result = await _run(_intent(msg, {"text": TITLE, "project": "Mobile Redesign"}), svc)
+        assert order == ["write", "read"]  # issue 2939: no project read before the write
         assert "project_id" not in svc.todo_handlers._calls[0]
         assert svc.todo_handlers._calls[0]["text"] == TITLE
         assert result.message == f"I've added '{TITLE}' to your to-dos."
@@ -256,10 +281,14 @@ class TestPriorityClause:
 
 
 class TestNoArgIsUnchanged:
-    async def test_plain_create_passes_no_project_and_reads_no_projects(self, monkeypatch):
-        monkeypatch.setattr(attach, "_active_projects", AsyncMock(side_effect=AssertionError))
+    async def test_plain_create_passes_no_project_and_reads_projects_only_after_the_write(
+        self, monkeypatch
+    ):
+        """Was ``..._and_reads_no_projects`` (issue 2939 renamed it and says why above)."""
         svc = _service()
+        order = _write_then_read(monkeypatch, svc)
         result = await _run(_intent("add todo: buy oat milk", {"text": "buy oat milk"}), svc)
+        assert order == ["write", "read"]
         assert svc.todo_handlers._calls == [
             {
                 "user_id": svc.todo_handlers._calls[0]["user_id"],
@@ -381,9 +410,10 @@ class TestAListNameIsNotAProject:
     LIST_MSG = "add renew passport to my personal list"
 
     async def test_with_no_project_arg_it_is_a_plain_todo(self, monkeypatch):
-        monkeypatch.setattr(attach, "_active_projects", AsyncMock(side_effect=AssertionError))
         svc = _service()
+        order = _write_then_read(monkeypatch, svc)
         await _run(_intent(self.LIST_MSG, {"text": "renew passport"}), svc)
+        assert order == ["write", "read"]  # issue 2939: no project read before the write
         assert [c["text"] for c in svc.todo_handlers._calls] == ["renew passport"]
         assert "project_id" not in svc.todo_handlers._calls[0]
 

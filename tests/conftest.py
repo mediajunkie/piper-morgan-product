@@ -1371,3 +1371,31 @@ def _1680_consequential_audit_stub(request, monkeypatch):
         return None
 
     monkeypatch.setattr(_al.AuditLogger, "log_consequential_action", _stub)
+
+
+@pytest.fixture(autouse=True)
+def _2939_the_not_in_project_note_reads_no_database(monkeypatch):
+    """Issue 2939 (Arch's condition 5, mail 01MB77TMV86CMTW33WPXSPQRQA): a plain to-do
+    create now reads the person's active projects after its row is saved, to decide
+    whether to add the not-in-a-project sentence. Left alone, every create test that
+    does not replace the project read would reach a database through it.
+
+    This keeps that one read off a database: while ``todo_project_attach._active_projects``
+    is the real function, the note's read returns no projects. A test that replaces
+    ``_active_projects`` (a table of projects, a recorder, a raising mock) is honoured,
+    because the note then reads through whatever the test put there. Nothing else in the
+    module is touched, and a test that wants the real read can set
+    ``_projects_for_note`` back itself."""
+    try:
+        from services.intent_service import todo_project_attach as attach
+    except Exception:
+        return
+    real_read = attach._active_projects
+
+    async def _note_read(user_id):
+        current = attach._active_projects
+        if current is real_read:
+            return []
+        return await current(user_id)
+
+    monkeypatch.setattr(attach, "_projects_for_note", _note_read)

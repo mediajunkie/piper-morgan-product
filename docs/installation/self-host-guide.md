@@ -48,7 +48,7 @@ Type your provider key only at the prompt in step 5, never into a message to us.
    ```
    It asks which provider, then asks for your key with the typing hidden. The key is stored encrypted in your local database. The first time you run it, it also creates three settings in a file called `.env` (kept out of git). Keep that file. Its encryption key is the only thing that can read your stored keys. Keep it private to your own account.
 
-   Enter your key only at that prompt. Do not paste it into a command, a config file or a message. The script refuses to run without a terminal, never prints the key and never contacts the provider. It also does not check that the key looks right. If you mistype it, setup can still say it is using your saved key, and the first chat then asks you to add one. If that happens, run this step again and type the key with care. **(known issue 2538, removed from this guide when the check at the prompt is served)**
+   Enter your key only at that prompt. Do not paste it into a command, a config file or a message. The script refuses to run without a terminal, never prints the key and never contacts the provider.
 6. **Turn on owner setup, then start Piper.** Add this line to the `.env` file in the same folder (step 5 created it):
    ```bash
    PIPER_OWNER_FIRST_SIGNUP=1
@@ -70,6 +70,55 @@ Type your provider key only at the prompt in step 5, never into a message to us.
 ## Check it works
 
 Ask Piper a short question in the chat. **(checked 2026-11-20 by a seat with a real key through the chat's own call: a short reply came back with no error. Not checked in a browser)** If it answers, the key and the install are good.
+
+## Serving it to a team
+
+**For**: the person who runs a copy and wants a few other people to use it. Skip this section if the copy is only for you. By default Piper listens on your own computer and nobody else can reach it.
+
+**Read this before you invite anyone**
+
+- **You can read everything on your copy.** You hold the database, the disk and the encryption key. Everyone you invite types into your machine. You can read their chats and to-dos and use the keys they store. Piper keeps accounts apart from each other inside the app. It does not keep them apart from the person who runs it. A backup of your copy holds everyone's keys and chats, so keep it as carefully as you keep your own keys. Tell people this before they sign up. A line you can show them: *"This copy runs on [owner]'s computer. [Owner] can read what you type here and can use any key you store here."*
+- **Each person brings their own model key and their own GitHub token.** Yours is not spent for anyone else. A key a person types into your copy is stored on your machine, which means it has left their control. Say so when you invite them.
+- **Your HTTPS setting is your statement, and Piper cannot check it.** You tell Piper that HTTPS ends in front of it by setting `PIPER_HTTPS_FRONT=1` (exactly `1`, any other value means off). If the front is really plain HTTP, sign-ins cross the network in the clear.
+- **Not in this version:** Calendar (it needs your own Google client), a public internet address, and more than a small group of people you know.
+
+**What you set up**
+
+Piper stays on your computer, answering only your own machine. A front that you run serves it over HTTPS to the people you choose. The one front the team has tested is Tailscale Serve, a private-network VPN that serves HTTPS from your own machine. We tested it once, on Ubuntu 24.04. Other systems and other fronts are untested.
+
+Set Piper up and make your own account first. Your account is the owner.
+
+1. **Turn on HTTPS for your private network.** In the [Tailscale admin console](https://login.tailscale.com/admin/dns), make sure MagicDNS is on and enable HTTPS Certificates. Tailscale warns that machine names and your network's name go on a public certificate log. Pick names you are happy to have public.
+2. **Put your machine on the network.** [Install Tailscale](https://tailscale.com/download), then run `sudo tailscale up`.
+3. **Serve Piper over HTTPS to the private network only.**
+   ```bash
+   sudo tailscale serve --bg 8001
+   tailscale serve status
+   ```
+   The second command prints your HTTPS address. Use Serve only. Do not use Funnel, which opens your machine to the whole internet. Nothing in Piper's sign-up is built for strangers. To stop serving, run `sudo tailscale serve reset`.
+4. **Tell Piper about the address.** Put these two lines in `.env`, with your own address, then restart Piper:
+   ```bash
+   PIPER_BASE_URL=https://YOUR-MACHINE.YOUR-NETWORK.example
+   PIPER_HTTPS_FRONT=1
+   ```
+   With these two lines the sign-in cookies only travel over HTTPS. `PIPER_HTTPS_FRONT` counts only when it is exactly `1`. On this setup Piper does not warn you if either line is missing or wrong, so read them over before you restart.
+5. **Sign in through the HTTPS address yourself too.** With the setting on, a plain `http://localhost` sign-in will not keep its cookie.
+6. **Invite each person with their own code.** Make one at Settings, Invites. A code is a bearer credential: whoever holds it can make an account. Send each code to its person alone, never in a group message. A code works once. A person without a code cannot make an account.
+7. **What each person does.** They join your private network, open the HTTPS address and choose Create your account. Tell them before they start that they need the code and their own model key.
+
+**Who can read the traffic (for the tested option)**
+
+- Encryption ends on your machine, and the certificate is issued to and kept on your machine. Only members of your private network can reach it.
+- The VPN provider coordinates the network and can see who has joined and when. By our reading of how it works, which we have not tested, it does not see what you and your people type.
+- The machine's name and the network's name can appear in public certificate logs. Pick names you are happy to have public.
+
+**Taking someone off**
+
+The steps to remove a person from a self-hosted copy are not written yet, so don't promise anyone their data can be removed. Your own backups of the disk may still hold what that person typed.
+
+**If you change where Piper listens**
+
+The steps above leave Piper answering only your own machine. Do not set `PIPER_HOST` for them. If you do set it to a network address, Piper refuses to start unless the HTTPS setting is `1` and your address starts with `https://`, and prints one line that says what to do. This check does not run if you run Piper itself in a container. In that case your port publishing is the control: publish the port on 127.0.0.1 only.
 
 ## What your install offers
 

@@ -64,6 +64,9 @@ def _config(model, temperature=0.3, max_tokens=300):
 # that NO tier, alias or task name resolved to claude-haiku-5-5. The light tier on
 # Anthropic now names it, so the pins say exactly who reaches it.
 
+# Issue 2934 (2026-12-31): ``project_namer`` joins. Unlike the four, it has no
+# measurement behind it yet; its evidence is issue 2934's measured run against CXO's bar,
+# which must pass before the change that calls it lands.
 # Issue 2810 (2026-12-30): ``todo_detail_read`` joins. Unlike the four, it has no
 # measurement behind it yet and is NOT SERVED (the create path does not make the call
 # while ``todo_detail_read.SERVED`` is False). Its evidence is issue 2810's measured run
@@ -72,6 +75,7 @@ LIGHT_TASKS = {
     "document_map",
     "document_mode",
     "milestone_resolution",
+    "project_namer",
     "todo_detail_read",
     "todo_selection",
 }

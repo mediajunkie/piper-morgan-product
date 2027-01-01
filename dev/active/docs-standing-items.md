@@ -82,6 +82,8 @@ across every batch. Issue closed with full evidence.
   `scripts/regenerate-mailbox-manifests.py --role docs`.
 - [ ] **Omnibus log cadence**: prior day at START, `create-omnibus` skill, then activity rows.
 
+**User guide carry-over (Filed 2027-01-01)**: when the new guide replaces the Beta Feature Guide's Learning section, carry CXO's two "No ratings yet" sentences over.
+
 ## Watch surfaces (owned by others)
 
 *Pruned 2026-12-31 after a live `gh issue view` on each cited number.* Dropped as closed: #1493 and its six slices, #1533, #1585, #1644, #1683, #1720, #1721, #1725, #1726. Dropped as not mine and without a number: the marker-provenance finding (CIO). Dropped as superseded: the Feature Guide click-through (that guide is being replaced by the new user guide).
@@ -116,11 +118,11 @@ across every batch. Issue closed with full evidence.
 | Item | Trigger | Filed |
 |---|---|---|
 | Issue 2528 (CLOSED 2026-12-12, 3a9ad88034) | Carry only: send CXO the privacy draft line 89 (says a server-side model key is set) when the 2063 packet reaches that file | **Filed**: 2026-12-12 |
-| Issue 2474 self-hosted first account is admin. Lead ticked 10 of 11 rows 12-14. Last row left open: at the 2533 run, quote on the issue that the first account is shown as admin and that the Invites page opens for it | The 2533 run happens (xian's hand via Exec; no time named) | **Filed**: 2026-12-04 |
-| Issue 2533 clean-machine run with a second device. Owner label moved from Lead to Docs 12-14 (Lead mail 01M9VSXS53). Left: the guide section and the run itself, with xian. VM piper-clean held for it (9.4 GB). Quote the admin and Invites reads on issue 2474 in the same run | xian sets a time through Exec; Lead asked Exec 12-14 whether the run is on his card or parked | **Filed**: 2026-12-14 |
-| Issue 2609 ONE-RECORD-PER-CHANGE trial (Docs with CIO) | Sprint 5 opens, CIO and Docs agree the trial's record | **Filed**: 2026-12-10 |
+| Issue 2474 self-hosted first account is admin | CLOSED 2027-01-01 (11 of 11, run of 12-27) | **Filed**: 2026-12-04 |
+| Issue 2533 self-host team use | CLOSED 2027-01-01 (4 of 4, guide section 198b7b6d27) | **Filed**: 2026-12-14 |
+| key: announce-2609-rule. Issue 2609 trial: rule on the issue. OWED[key: announce-2609-rule; to: cio; by: 2027-01-07]: announce the rule to the seats at the 01-07 STOP fire, count baseline 01-01 to 01-07, read 01-15 with CIO | 2027-01-07 22:12 fire | **Filed**: 2026-12-10 |
 | Issue 2532 self-host release channel: tested run v0.9.0.0 to v0.9.0.1 | DONE 2026-12-25 (issue comment 8072215329, mail 01MAQ3QQJF6E5W782SHNMYPVCH). Row was stale until 12-29. Nothing owed by Docs | **Filed** 2026-12-12 |
-| key: h1-skill-note. Heading convention: drafts use one hash for sections on purpose (LinkedIn paste). Web and CXO agreed option 1, a render-time one-level shift of every body heading (CXO 01MA3542667M2F4MT2C3WTT04M, my reply 01MA3555HDAHD6667664Z9CKXS). Left: when Web says the shift is live, add one line to the publish-to-blog skill's H1-in-body note saying the page demotes at render. No converter change unless xian drops the LinkedIn reason. | Web says the render shift is live | **Filed**: 2026-12-17 |
+| key: h1-skill-note | DONE 2026-12-25 (publish-to-blog v0.28). OWED-CLOSED[key: h1-skill-note]: note landed | **Filed**: 2026-12-17 |
 | key: erase-plan-line-refs. Lead's change 2159 step 1 moves the erase plan from the erase script into a new module under services (mail 01MA4R4H2N5MK5PYZ5FVVTSZPV, review with Arch and HOST). Docs files that cite plan line numbers will point at moved lines. Left: when Lead sends the new locations after it lands, update the cites in docs I own (the privacy packet draft line refs go with the 2063 packet). Do not edit before it lands. | Lead's landing note | **Filed**: 2026-12-18 |
 
 ---
@@ -129,3 +131,4 @@ across every batch. Issue closed with full evidence.
 cycle fires; durable across sessions; never deleted — refresh instead of letting it drift, per
 the 2026-08-19 rewrite that prompted this note.*
 - When the user guide first edition is live: move BETA_FEATURE_GUIDE body to docs/public/user-guides/legacy-user-guides/, leave a one-line pointer, repoint docs/user-guide.md and the release runbook (ruled 12-30, Comms plan). **Filed**: 2026-12-30
+- Beta Feature Guide, Learning section: add "A percentage appears only once a rating has been counted, and 0% means every rating so far went the wrong way." once Web has seen it on beta (R-2027-01-01-c covers it; asked Web via Exec 01MB9905DACX88X15NHFG7XTVZ). **Filed**: 2027-01-01

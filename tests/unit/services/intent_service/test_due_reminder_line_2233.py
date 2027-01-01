@@ -317,3 +317,87 @@ class TestLineIsInTheSavedTurn:
         assert result.message.startswith(canned["message"] + "\n\nReminder: ")
         assert "call the vendor" in result.message
         assert saved == in_memory == result.message
+
+
+# --- issue 2936: the line stays off a single project's list (CXO, 2026-12-31) ----------
+
+
+def _project_view():
+    from services.intent_service.project_todos_read import ONE_PROJECT_VIEW_FLAG
+
+    return SimpleNamespace(
+        success=True,
+        requires_clarification=False,
+        error=None,
+        error_type=None,
+        intent_data={
+            "category": "query",
+            "action": "list_todos_query",
+            ONE_PROJECT_VIEW_FLAG: True,
+        },
+    )
+
+
+def _whole_list():
+    return SimpleNamespace(
+        success=True,
+        requires_clarification=False,
+        error=None,
+        error_type=None,
+        intent_data={"category": "query", "action": "list_todos_query"},
+    )
+
+
+class TestOneProjectsListCarriesNoLine:
+    @pytest.mark.asyncio
+    async def test_a_project_list_gets_no_line(self):
+        assert await _line("list_todos_query", [_row()], result=_project_view()) is None
+
+    @pytest.mark.asyncio
+    async def test_the_reminder_is_not_counted_as_shown_and_comes_on_the_next_whole_list(self):
+        """CXO: "A reminder not shown on a project's list is not counted as shown"."""
+        rows = [_row("call mom")]
+        assert await _line("list_todos_query", rows, result=_project_view()) is None
+        assert cc.get_or_create_context("s1", user_id=U1).surfaced_reminder_ids == set()
+        out = await _line("list_todos_query", rows, result=_whole_list())
+        assert out == render_due_reminder_line(rows, TZ)
+        assert await _line("list_todos_query", rows, result=_whole_list()) is None  # once
+
+    @pytest.mark.asyncio
+    async def test_the_due_rows_are_not_even_read_for_a_project_list(self):
+        reader = AsyncMock(return_value=[_row()])
+        with patch(
+            "services.intent_service.todo_handlers.TodoIntentHandlers.get_due_reminder_rows",
+            reader,
+        ):
+            out = await due_reminder_line(
+                action="list_todos_query", result=_project_view(), user_id=U1, session_id="s1"
+            )
+        assert out is None
+        reader.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("action", ["get_standup", "greeting", "list_todos_query"])
+    async def test_the_whole_list_the_standup_and_a_greeting_still_carry_it(self, action):
+        assert await _line(action, [_row()], result=_whole_list())
+
+    @pytest.mark.asyncio
+    async def test_a_flag_that_is_absent_false_or_on_another_shape_changes_nothing(self):
+        from services.intent_service.project_todos_read import ONE_PROJECT_VIEW_FLAG
+
+        for data in ({ONE_PROJECT_VIEW_FLAG: False}, {}, None, "not a dict"):
+            cc._conversation_contexts.clear()
+            result = SimpleNamespace(
+                success=True,
+                requires_clarification=False,
+                error=None,
+                error_type=None,
+                intent_data=data,
+            )
+            assert await _line("list_todos_query", [_row()], result=result), data
+
+    def test_the_words_of_the_line_are_unchanged(self):
+        when = datetime(2026, 12, 24, 20, 0, tzinfo=timezone.utc)
+        assert render_due_reminder_line([_row("call mom", when)], TZ) == (
+            'Reminder: "call mom" came due Dec 24.'
+        )

@@ -63,3 +63,11 @@ Lead found that on p02 and p05 the router named no project, so the reader was to
 - **A row where the router names no project is read as a router fact, not a reader fact.** It counts in the project group only for the title rule above; it is not "not reached".
 - Applies to the sealed row x07 too (Kestrel not stored: today's path's title, minus date words, with +1).
 - The reader's 4-J count (at most 12 refusals) is unchanged. With the net in, p02, p05 and u19 should each be refused 6 of 6 only if the prompt still drops the words; the prompt change is meant to stop it, and a count near 18 would say it did not.
+
+## Third addendum: the sealed file's layout (12-31, before the run)
+
+Lead's loader could not read the first layout (`## Group N.` headings and the sample's table columns are required). **The same seven rows, the same messages, the same expected titles, days and projects, only the headings and table lines changed.** One cell is written out where it was a description: x07's title, which read "as today's path stores it, minus the date words", now reads "Kestrel: book the van"; the run scores that row against today's path's title, as the second addendum says, so the cell is not what it is judged by. The first layout's hash was `d04f83d82ba1e8c4cd521e7b4faef3ad111f23f7368f51a29a5778faed5fac87`. **The file as now laid out has SHA-256 `e77b09fd0e8611d70fc1abbc1aca60c81a9a3a937e791879442e74e83cc163d3`.** The file nobody has read stays outside the repo.
+
+## Correction, 12-31 (CXO, after run 3)
+
+The verdict table above reads "4-A: 23 of 25 ... yes". That was wrong. The sample file's counts line (written before run 1) says 4-A needs at least 26 of 28 in Group 1, and the three date-first rows (d03, d10, d21) are in Group 1 and are not hedged forms, so they are misses: **candidate 2's 4-A was 23 of 28 (82%), not met, as run 1's 15 of 28 was.** The verdict (NO-GO as counted) does not change; it has one more line that fails. The project-rows line on that table is read the same way (see the run 3 verdict file).

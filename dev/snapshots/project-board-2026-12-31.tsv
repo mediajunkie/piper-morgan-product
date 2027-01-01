@@ -2467,7 +2467,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2680	OPEN	Production	PROD-INFRA - Infra & Security Hardening	Flaky in pre-push smoke: test_todo_service::test_reopen_todo failed once, passed alone, in its file twice, and on retry	owner:lead		
 2681	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Milestones ask on a GitHub connection that needs reconnecting gets a dead-end line, not the reconnect line	UX,owner:lead		COMPLETED
 2682	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	"What shipped this week" on a GitHub connection that needs reconnecting gets the generic read line, not the reconnect line	UX,owner:lead		COMPLETED
-2683	OPEN	Production	PROD-CONVO - Conversation Reliability	Sonnet 4.6 on the piper_md base names an unregistered action for 'show me the todos in the Launch project' (1 and 3 of 6 reach the project-todos read)	bug,owner:lead		
+2683	CLOSED	Production	PROD-CONVO - Conversation Reliability	Sonnet 4.6 on the piper_md base names an unregistered action for 'show me the todos in the Launch project' (1 and 3 of 6 reach the project-todos read)	bug,owner:lead		COMPLETED
 2684	CLOSED	Production	PROD-CONVO - Conversation Reliability	Routing corpus 1283: ten rows whose expected landing the classifier steadily does not give; relabel the stale ones	owner:lead		COMPLETED
 2687	CLOSED	Production	PROD-HONESTY - Failed Reads Say So	Setup asks on a GitHub connection that needs reconnecting say "connected" and "grant", not the reconnect line	UX,owner:lead		COMPLETED
 2688	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	Relationship analysis parses the model's JSON without the 2537 fence rule, so a fenced reply stores fallback metadata	owner:lead		COMPLETED
@@ -2691,11 +2691,15 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2924	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	[UX] LLM keys page: replacing a key leaves the table unchanged, so a person can't tell it was replaced	UX,owner:lead		
 2925	OPEN	Production	PROD-INFRA - Infra & Security Hardening	services/actions (ActionRegistry, GithubIssueCommand) has no caller once 2912's cuts land: rule and remove	owner:lead		
 2926	CLOSED	Ongoing	PROD-INFRA - Infra & Security Hardening	Public-push check: run the blocking version from a reviewed copy in this repo	owner:cio		COMPLETED
-2927	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Two replies use build words: 'slot-filling session' and 'project(s)'	UX,owner:lead		
-2928	OPEN	Production	PROD-CONVO - Conversation Reliability	2810a: the date reader reads 'by/due <weekday>' and 'the Nth', so 'by friday' stores a date on every path (Arch 01MB693SZ0)	owner:lead		
+2927	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	Two replies use build words: 'slot-filling session' and 'project(s)'	UX,owner:lead		COMPLETED
+2928	CLOSED	Production	PROD-CONVO - Conversation Reliability	2810a: the date reader reads 'by/due <weekday>' and 'the Nth' (Arch 01MB693SZ0); served only where the router or the reader passes those words	owner:lead		COMPLETED
 2929	OPEN	Production	PROD-CONVO - Conversation Reliability	A reminder and a to-do read 'on friday' differently on a Friday (follow-up to 2928)	UX,owner:lead		
-2930	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Personality page: 'KeyboardShortcuts is not defined' on load; the inline script runs before its script files	bug,owner:lead		
-2931	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	Personality page: 'Test Enhancement' shows a rewrite while the page says settings are not used in replies	UX,owner:lead		
+2930	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	Personality page: 'KeyboardShortcuts is not defined' on load; the inline script runs before its script files	bug,owner:lead		COMPLETED
+2931	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	Personality page: 'Test Enhancement' shows a rewrite while the page says settings are not used in replies	UX,owner:lead		COMPLETED
 2933	OPEN	Fast Follow	PROD-TRUST - Trust + Learning Continuation	1735-S1a-2: warmth shapes replies: the floor reads the saved warmth number (held from 2905 since 2904's NO-GO)	owner:ppm		
-2934	OPEN	Production	PROD-CONVO - Conversation Reliability	2426's sentence no longer gets its project from the consult in whole turns (6 of 6 on 12-17, 0 of 6 on 12-31)	bug,owner:lead		
-2936	OPEN	Production	PROD-CONVO - Conversation Reliability	A due-reminder line follows a single project's to-do list (2233's line, after 2934's read)	UX,owner:lead		
+2934	CLOSED	Production	PROD-CONVO - Conversation Reliability	2426's sentence no longer gets its project from the consult in whole turns (6 of 6 on 12-17, 0 of 6 on 12-31)	bug,owner:lead		COMPLETED
+2936	CLOSED	Production	PROD-CONVO - Conversation Reliability	A due-reminder line follows a single project's to-do list (2233's line, after 2934's read)	UX,owner:lead		COMPLETED
+2937	CLOSED	Production	PROD-CONVO - Conversation Reliability	A bare weekday or day number the router puts in a to-do's due slot is not read (router drops 'by'/'on'): 'friday, add a to-do…' stores no date	owner:lead		COMPLETED
+2938	CLOSED	Production	PROD-CONVO - Conversation Reliability	A to-do's task returned by the router under 'description' is not read as its title, so the person is asked for it again	owner:lead		COMPLETED
+2939	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do addressed to a project by name is saved outside it with the name in its title ('add a to-do to Launch to order the banner', beta 12-31)	owner:lead		
+2940	OPEN	Ongoing	PROD-INFRA - Infra & Security Hardening	Secret Scan that could not install reads as a failure on the status line; show it as not run (still closed)	sapient-trust		

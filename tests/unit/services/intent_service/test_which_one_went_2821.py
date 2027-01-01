@@ -30,6 +30,7 @@ from services.intent_service.todo_handlers import (
     format_todo_completed_conscious,
     one_row_deleted_from_shared_title,
 )
+from services.utils.datetime_utils import DEFAULT_USER_TIMEZONE
 from tests.unit.services.intent_service import test_grouped_confirm_ordinal_2735 as w
 from tests.unit.services.intent_service import test_todo_list_ordinals_2219 as h
 from tests.unit.services.intent_service.test_todo_list_ordinals_2219 import (  # noqa: F401 fixtures
@@ -45,7 +46,14 @@ LA = ZoneInfo("America/Los_Angeles")
 _WHEN = (datetime.now(timezone.utc) + timedelta(days=3)).replace(
     hour=12, minute=0, second=0, microsecond=0
 )
-_DUE = due_short(_WHEN.date())  # the date words, as the list and the question say them
+# The date words, as the list and the question say them. The year rule (issue 2794) goes
+# by the PERSON's year, and these rows belong to a person with no stored zone, whose
+# clock is ``DEFAULT_USER_TIMEZONE``. Left to its default, ``due_short`` reads the UTC
+# year outside a turn; for the eight hours each 31 December when UTC is already in the
+# new year and that person is not, the two differed and eight tests here failed (seen
+# 2026-12-31 after 16:00 Pacific).
+_PERSON_YEAR = datetime.now(ZoneInfo(DEFAULT_USER_TIMEZONE)).year
+_DUE = due_short(_WHEN.date(), this_year=_PERSON_YEAR)
 _FERRET = "quill the ferret"
 _SOLO = "mend the glimmer"
 
@@ -261,7 +269,9 @@ def _pick_services(service, store):
 @pytest.mark.parametrize("index, tag", [(1, "no due date"), (0, None)])
 async def test_a_complete_from_the_pick_names_its_line_too(service, store, rows, index, tag):
     """The pick's own complete ("complete the quill the ferret todo", then a number)."""
-    words = tag or f"due {_DUE}"
+    # This call is made outside a chat turn, so no person's day is set and the product
+    # reads the UTC year (``due_short``'s own fallback). The expected words do the same.
+    words = tag or f"due {due_short(_WHEN.date())}"
     out = await dtp._complete_bound(
         [rows[index].id],
         _FERRET,

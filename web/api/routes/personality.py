@@ -1,10 +1,13 @@
 """
 Personality Configuration API Routes
 
-Provides endpoints for managing personality preferences and response enhancement.
+Provides endpoints for managing personality preferences.
 - GET  /api/v1/personality/profile - Retrieve personality configuration
 - PUT  /api/v1/personality/profile - Update personality configuration (own row; #1791)
-- POST /api/v1/personality/enhance - Enhance response with personality
+
+Issue 2931 (CXO's ruling; Arch, mail 01MB6C8BT40G1157NTT6239KGS): POST
+/api/v1/personality/enhance is removed with the page's "Test Enhancement" button, its
+only caller. It rewrote text by settings the replies do not use and reported success.
 
 Issue #123: Phase 3 Route Organization (Part of INFR-MAINT-REFACTOR)
 Previously: Inline in web/app.py (lines 799-889)
@@ -42,7 +45,6 @@ from fastapi import APIRouter, Depends, Request
 
 from services.auth.auth_middleware import JWTClaims, get_current_user
 from web.personality_integration import (
-    PersonalityResponseEnhancer,
     PiperConfigParser,
     WebPersonalityConfig,
 )
@@ -56,7 +58,6 @@ router = APIRouter(prefix="/api/v1/personality", tags=["personality"])
 # These are initialized in WebComponentsInitializationPhase during startup
 # and stored in app.state for dependency injection (Phase 4 - INFR-MAINT-REFACTOR)
 # config_parser: PiperConfigParser (app.state.config_parser)
-# personality_enhancer: PersonalityResponseEnhancer (app.state.personality_enhancer)
 
 
 @router.get("/profile")
@@ -168,78 +169,3 @@ async def update_personality_profile(
             exc_info=True,
         )
         return internal_error("Failed to update personality profile")
-
-
-@router.post("/enhance")
-async def enhance_response(
-    request: Request,
-    current_user: JWTClaims = Depends(get_current_user),
-):
-    """Enhance a response with personality.
-
-    #1751: the request body's `user_id` key is no longer read. It used to
-    select whose personality config the enhancement ran against
-    (`data.get("user_id", "default")`), which is a client-supplied principal on
-    an endpoint that takes free-form content — the same defect as the profile
-    routes, just carried in the body instead of the path. The principal is the
-    session's; the derived id is echoed in the response so the property is
-    observable from outside (a silently-ignored key is indistinguishable from
-    an honored one at the wire).
-    """
-    user_id = str(current_user.user_id)
-    try:
-        # Get both config_parser and personality_enhancer from app state
-        config_parser = (
-            request.app.state.config_parser if hasattr(request.app.state, "config_parser") else None
-        )
-        personality_enhancer = (
-            request.app.state.personality_enhancer
-            if hasattr(request.app.state, "personality_enhancer")
-            else None
-        )
-
-        if not config_parser or not personality_enhancer:
-            return internal_error(
-                "Required services not initialized (config_parser or personality_enhancer)"
-            )
-
-        data = await request.json()
-        content = data.get("content", "")
-        confidence = data.get("confidence", 0.5)
-        # NB: data.get("user_id") is deliberately NOT read — see the docstring.
-
-        # Validate required fields
-        if not content or not isinstance(content, str):
-            return validation_error(
-                "Content is required and must be a string",
-                {
-                    "field": "content",
-                    "issue": "Required field missing or invalid type",
-                },
-            )
-
-        # Load personality config (the caller's own saved profile, or the
-        # instance-wide default if they have never saved one — #1791)
-        config, scope = await config_parser.load_personality_config_scoped(user_id)
-
-        # Enhance response
-        enhanced_content = personality_enhancer.enhance_response(content, config, confidence)
-
-        return {
-            "status": "success",
-            "data": {
-                "original_content": content,
-                "enhanced_content": enhanced_content,
-                "personality_config": config.to_dict(),
-                "confidence": confidence,
-                "user_id": user_id,
-                "scope": scope,
-            },
-        }
-    except (ValueError, TypeError) as e:
-        # Validation errors - return 422
-        return validation_error(f"Invalid enhancement request: {str(e)}", {"error": str(e)})
-    except Exception as e:
-        # Processing errors - return 500
-        logger.error(f"Error enhancing response: {e}", exc_info=True)
-        return internal_error("Failed to enhance response")
