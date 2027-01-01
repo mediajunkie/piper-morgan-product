@@ -69,3 +69,4 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - 12-31 OWED key: 2810-gate-review (Filed 2026-12-31): review the provider gate plus SERVED on, per 01MB700ZAQ; R-2026-12-31-b.
 - 12-31 OWED key: 2937-landing-check (Filed 2026-12-31): squash vs 086686fd82 (services = 3df5786185), Arch 01MB71S6JN, CXO 01MB72PW31.
 - 12-31 OWED key: 2939-landing-check (Filed 2026-12-31): squash vs ddbee85cf5, Arch 01MB79BAJS.
+- 12-31 OWED key: 2938-landing-check (Filed 2026-12-31): squash vs 25029948ae, subject names the removed assertion.
