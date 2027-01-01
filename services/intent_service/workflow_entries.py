@@ -779,6 +779,14 @@ async def _read_details_into_router_args(
     # Candidate 3 (Arch): with no project told, the reader may not lose a word of the
     # router's own title; it may only move the due words out of it. The title is read
     # before the arguments are replaced.
+    # Arch's ruling of 2027-01-01 (mail 01MB90J9184MYXAT242KQTS95Y): the reader may not
+    # remove a date. If the router gave due words and the reader's answer gives none, the
+    # reader's pieces are refused and the router's arguments stand, title and date both.
+    if _detail.due_would_be_removed(
+        intent.context.get("inversion_args"), details, handlers.ROUTER_TODO_DUE_KEYS
+    ):
+        logger.info("todo_detail_read_refused", reason=_detail.REFUSED_ROUTER_DUE_REMOVED)
+        return
     router_title = handlers._router_todo_text(intent, message)
     new_args, words_lost = _detail.apply_details(
         intent.context.get("inversion_args"),

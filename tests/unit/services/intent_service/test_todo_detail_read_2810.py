@@ -991,3 +991,150 @@ async def test_a_stored_name_that_cleans_to_nothing_sends_no_lines_and_the_check
     assert llm.complete.await_args.kwargs["prompt"] == f"Message: {message}"
     assert intent.context["inversion_args"] == {"text": "buy filters for Ada"}
     assert [e["words_lost"] for e in logs if e["event"] == "todo_detail_read_refused"] == [2]
+
+
+# --- Arch's ruling of 2027-01-01 (mail 01MB90J9184MYXAT242KQTS95Y): the reader may not
+# remove a date. It may add one where the router gave none, and replace one with its own
+# checked date. Where the router gave due words and the reader gives none, the reader's
+# pieces are refused and the turn is today's: the router's title and the router's date.
+# (``with_details`` itself still takes out the router's due keys, as the test
+# ``test_details_with_no_due_drop_the_routers_due_words_too`` above shows; the refusal
+# sits in front of it on the create path.)
+
+
+@pytest.mark.parametrize(
+    "router_args,expected",
+    [
+        ({"text": "pay rent", "due": "friday"}, True),
+        ({"text": "pay rent", "due_date": "the 30th"}, True),
+        ({"text": "pay rent", "date": "30th"}, True),
+        ({"text": "pay rent", "time": "tomorrow"}, True),
+        ({"text": "pay rent", "when": "  monday "}, True),
+        ({"text": "pay rent", "due": 30}, True),  # not a string, but something is there
+        ({"text": "pay rent"}, False),
+        ({"text": "pay rent", "due": ""}, False),
+        ({"text": "pay rent", "due": "   "}, False),
+        ({"text": "pay rent", "due": None}, False),
+        ({"text": "pay rent", "priority": "high"}, False),
+        (None, False),
+        ("due friday", False),
+        (["due"], False),
+    ],
+)
+def test_whether_the_router_gave_due_words(router_args, expected):
+    assert tdr.router_gave_due(router_args, DUE_KEYS) is expected
+
+
+@pytest.mark.parametrize(
+    "router_args,details,removed",
+    [
+        # the router gave due words, the reader gives a title and none: a removal
+        ({"text": "read the contract", "due": "friday"}, ("read the contract", None), True),
+        # the router gave none, the reader gives one: the reader adds a date
+        ({"text": "review prs today"}, ("review prs", "today"), False),
+        # both give due words and they differ: the reader's checked date replaces it
+        ({"text": "pay rent", "due": "friday"}, ("pay rent", "on the 30th"), False),
+        # both give none
+        ({"text": "call mom"}, ("call mom", None), False),
+        # details that are not usable are never a refusal of this kind
+        ({"text": "pay rent", "due": "friday"}, (None, None), False),
+    ],
+)
+def test_a_removal_is_due_words_from_the_router_and_none_from_the_reader(
+    router_args, details, removed
+):
+    title, due = details
+    assert tdr.due_would_be_removed(router_args, _details(title, due), DUE_KEYS) is removed
+
+
+def test_a_removal_is_a_removal_with_a_project_told_too():
+    details = _details("read the contract", None, project_given=True)
+    assert tdr.due_would_be_removed({"text": "x", "due": "friday"}, details, DUE_KEYS) is True
+
+
+@pytest.mark.asyncio
+async def test_the_router_gave_due_words_and_the_reader_none_so_the_turn_is_todays(monkeypatch):
+    """Arch's test 1: refused, the router's arguments unchanged, one count under the new
+    log name, and what is stored is the router's title with the router's date."""
+    message = "add a to-do to read the contract due friday"
+    router_args = {"text": "read the contract", "due": "friday"}
+    with structlog.testing.capture_logs() as logs:
+        _result, calls, prompt, _svc = await _create_turn(
+            monkeypatch,
+            message,
+            dict(router_args),
+            _reply("read the contract due friday", None),
+            stored=[],
+        )
+    assert prompt == f"Message: {message}"  # the call was made; its answer was refused
+    assert [c["text"] for c in calls] == ["read the contract"]
+    assert calls[0]["due_date"] == datetime(2027, 1, 1, tzinfo=timezone.utc)  # that Friday
+    refused = [e for e in logs if e["event"] == "todo_detail_read_refused"]
+    assert refused == [
+        {
+            "event": "todo_detail_read_refused",
+            "log_level": "info",
+            "reason": "router_due_removed",
+        }
+    ]
+    for entry in logs:
+        assert "contract" not in repr(entry) and "friday" not in repr(entry)
+
+
+@pytest.mark.asyncio
+async def test_the_refusal_leaves_the_routers_arguments_exactly_as_they_were(monkeypatch):
+    h, _calls = _handlers(monkeypatch)
+    router_args = {"text": "read the contract", "due": "friday", "priority": "high"}
+    intent = _intent("add a to-do to read the contract due friday", dict(router_args))
+    llm = _llm(_reply("read the contract due friday", None))
+    await workflow_entries._read_details_into_router_args(_service(h, llm), intent, USER)
+    assert intent.context["inversion_args"] == router_args
+
+
+@pytest.mark.asyncio
+async def test_the_router_gave_none_and_the_reader_one_so_the_readers_date_is_stored(
+    monkeypatch,
+):
+    """Arch's test 2: applied, with the reader's due words."""
+    _result, calls, _prompt, _svc = await _create_turn(
+        monkeypatch,
+        "add a to-do to review prs today",
+        {"text": "review prs today"},
+        _reply("review prs", "today"),
+        stored=[],
+    )
+    assert [c["text"] for c in calls] == ["review prs"]
+    assert calls[0]["due_date"] == datetime(2026, 12, 30, tzinfo=timezone.utc)
+
+
+@pytest.mark.asyncio
+async def test_both_give_due_words_that_differ_so_the_readers_checked_date_is_stored(
+    monkeypatch,
+):
+    """Arch's test 3: applied, with the reader's due words, not the router's."""
+    h, _calls = _handlers(monkeypatch)
+    intent = _intent(
+        "add a to-do to send the report tomorrow",
+        {"text": "send the report", "due": "friday"},
+    )
+    llm = _llm(_reply("send the report", "tomorrow"))
+    await workflow_entries._read_details_into_router_args(_service(h, llm), intent, USER)
+    assert intent.context["inversion_args"] == {"text": "send the report", "due": "tomorrow"}
+
+
+@pytest.mark.asyncio
+async def test_d23s_shape_with_a_reader_that_returns_no_due_is_refused(monkeypatch):
+    """Arch's test 4: CXO's sample row d23. The router gives the task under
+    ``description`` (issue 2938) and the day under ``due``; a reader that returns the
+    title and no due words is refused, and the router's arguments stand."""
+    h, _calls = _handlers(monkeypatch)
+    router_args = {"description": "read the contract", "due": "friday"}
+    intent = _intent("I need a to-do to read the contract due friday", dict(router_args))
+    llm = _llm(_reply("read the contract", None))
+    with structlog.testing.capture_logs() as logs:
+        await workflow_entries._read_details_into_router_args(_service(h, llm), intent, USER)
+    assert llm.complete.await_count == 1  # the reader applies now that 2938 reads the key
+    assert intent.context["inversion_args"] == router_args
+    assert [e["reason"] for e in logs if e["event"] == "todo_detail_read_refused"] == [
+        "router_due_removed"
+    ]

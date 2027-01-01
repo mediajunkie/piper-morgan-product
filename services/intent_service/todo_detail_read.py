@@ -311,6 +311,28 @@ def with_details(router_args: Any, details: TodoDetails, text_keys, due_keys) ->
 # The log's name for the refusal below (counts only; never a word).
 REFUSED_ROUTER_TITLE_WORDS = "router_title_words_lost"
 
+# The log's name for the refusal in ``apply_details`` when the reader would remove a date
+# the router gave (counts only; never a word).
+REFUSED_ROUTER_DUE_REMOVED = "router_due_removed"
+
+
+def router_gave_due(router_args: Any, due_keys) -> bool:
+    """True when any of the router's due keys holds a value that is not empty.
+
+    Only whether something is there is read, never what it says: a non-empty string, or
+    any other value that is not ``None``. The date code reads the value later, as today.
+    """
+    if not isinstance(router_args, dict):
+        return False
+    for key in due_keys:
+        value = router_args.get(key)
+        if isinstance(value, str):
+            if value.strip():
+                return True
+        elif value is not None:
+            return True
+    return False
+
 
 def router_title_words_lost(router_title: Optional[str], details: TodoDetails) -> int:
     """How many words of the router's own title are in neither the reader's title nor
@@ -354,8 +376,26 @@ def apply_details(
     return with_details(router_args, details, text_keys, due_keys), 0
 
 
+def due_would_be_removed(router_args: Any, details: TodoDetails, due_keys) -> bool:
+    """True when the router gave due words and the reader's usable answer gives none.
+
+    Arch's ruling (mail 01MB90J9184MYXAT242KQTS95Y, 2027-01-01): the reader may add a date
+    where the router gave none and may replace one with its own checked date, but it may
+    not remove one. ``with_details`` takes out every due key the router gave and puts one
+    back only when the reader gave due words, so a title with no due words would drop the
+    router's date without a word. The caller refuses the reader's pieces in that case and
+    the turn goes on with the router's arguments, title and date both, exactly as today.
+    It is a refusal and not a mix: the reader's title with the router's date would be a
+    third reading that neither produced.
+    """
+    if not details.usable or details.due:
+        return False
+    return router_gave_due(router_args, due_keys)
+
+
 __all__ = (
     "READ_TIMEOUT_SECONDS",
+    "REFUSED_ROUTER_DUE_REMOVED",
     "REFUSED_ROUTER_TITLE_WORDS",
     "SERVED",
     "TASK_TYPE",
@@ -364,8 +404,10 @@ __all__ = (
     "apply_details",
     "build_prompt",
     "checked",
+    "due_would_be_removed",
     "parse_reply",
     "read_todo_details",
+    "router_gave_due",
     "router_title_words_lost",
     "with_details",
 )
