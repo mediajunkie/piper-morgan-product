@@ -392,7 +392,13 @@ def test_name_is_not_a_title_key_until_its_own_ruling():
     from services.intent_service.todo_handlers import TodoIntentHandlers
 
     # Issue 2843: ``title`` joined on its own ruling (Arch, 2026-12-26). ``name`` has not.
-    assert tuple(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) == ("text", "task", "title")
+    # Issue 2938 extended the list: ``description`` is read last.
+    assert tuple(TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS) == (
+        "text",
+        "task",
+        "title",
+        "description",
+    )
     assert "name" not in TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS
     message = "add a todo: call mom tomorrow at 3pm"
     intent = _intent(message, {"name": "call mom", "time": "tomorrow at 3pm"})

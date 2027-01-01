@@ -144,10 +144,12 @@ def test_the_stand_down_set_is_the_create_paths_own_constant():
     # Issue 2695: ``project_name`` joined when the project reader began reading it.
     # Issue 2524 (2026-12-18): ``due`` joined when the create handler began storing it.
     # Issue 2843 (2026-12-26): ``title`` joined when the title reader began reading it.
+    # Issue 2938 (2026-12-31): ``description`` joined the same way, read last.
     assert consumed == (
         "text",
         "task",
         "title",
+        "description",
         "items",
         "targets",
         "due",
@@ -161,7 +163,8 @@ def test_the_stand_down_set_is_the_create_paths_own_constant():
     assert "consumed_keys_this_turn(" in inspect.getsource(TodoIntentHandlers._router_todo_text)
     # The keys the create path reads are the ones in the set: its title keys, its list
     # key, and the project key the attach module reads.
-    assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task", "title")
+    # Issue 2938 extended the list: ``description`` is read last.
+    assert TodoIntentHandlers.ROUTER_TODO_TEXT_KEYS == ("text", "task", "title", "description")
     items = inspect.getsource(TodoIntentHandlers._router_todo_items)
     assert "ROUTER_TODO_ITEMS_KEY" in items
     # This line failed on 2026-12-18, as it was written to: the create handler now reads

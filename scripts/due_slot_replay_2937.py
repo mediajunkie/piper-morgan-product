@@ -159,11 +159,23 @@ async def replay(root: Path, samples: List[Dict[str, Any]], today: date) -> List
     handlers.todo_service.create_todo = AsyncMock(side_effect=create_todo)
     handlers._remember_created_todo = MagicMock()
     noon = datetime(today.year, today.month, today.day, 12, 0, tzinfo=ZoneInfo(RUN_ZONE))
+    # Issue 2939 added one read of the person's projects after a plain create, for the
+    # not-in-a-project sentence. The replay has no person and must open no database, so
+    # on a tree that has that read it is answered with no projects.
+    from services.intent_service import todo_project_attach
+
+    no_projects = AsyncMock(return_value=[])
+    note_read = (
+        patch.object(todo_project_attach, "_projects_for_note", no_projects)
+        if hasattr(todo_project_attach, "_projects_for_note")
+        else patch.object(todo_project_attach, "_active_projects", no_projects)
+    )
 
     results: List[Dict[str, Any]] = []
     with (
         patch.object(tz_mod, "get_user_timezone", AsyncMock(return_value=RUN_ZONE)),
         patch.object(temporal_utils, "_anchor_now", lambda user_timezone=None: noon),
+        note_read,
     ):
         for sample in samples:
             row = {k: sample[k] for k in ("sentence", "sample", "route", "report")}
