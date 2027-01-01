@@ -82,7 +82,7 @@ across every batch. Issue closed with full evidence.
   `scripts/regenerate-mailbox-manifests.py --role docs`.
 - [ ] **Omnibus log cadence**: prior day at START, `create-omnibus` skill, then activity rows.
 
-**User guide carry-over (Filed 2027-01-01)**: when the new guide replaces the Beta Feature Guide's Learning section, carry CXO's two "No ratings yet" sentences over.
+**User guide carry-over (Filed 2027-01-01)**: when the new guide replaces the Beta Feature Guide's Learning section, carry its two current sentences over ("Not counted", no rating button), checked against beta at the time.
 
 ## Watch surfaces (owned by others)
 
@@ -131,4 +131,4 @@ across every batch. Issue closed with full evidence.
 cycle fires; durable across sessions; never deleted — refresh instead of letting it drift, per
 the 2026-08-19 rewrite that prompted this note.*
 - When the user guide first edition is live: move BETA_FEATURE_GUIDE body to docs/public/user-guides/legacy-user-guides/, leave a one-line pointer, repoint docs/user-guide.md and the release runbook (ruled 12-30, Comms plan). **Filed**: 2026-12-30
-- Beta Feature Guide, Learning section: "There is no rating button on this page." landed 01-01. When issue 2944's new words are served ("Not counted" plus one line under the cards, CXO 01MB9AKKDB9DQBMWYZVQBX81QD), rewrite both Learning sentences with CXO's words after Web quotes the served page. The percentage sentence stays out. Whether the cards leave the page is xian's (through Exec). **Filed**: 2027-01-01
+- Beta Feature Guide, Learning section: DONE 01-01, reads "Not counted" (CXO words, beta 618a9adc7a). **Filed**: 2027-01-01
