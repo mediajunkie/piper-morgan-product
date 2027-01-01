@@ -1,7 +1,7 @@
 {
  "generated_by": "Exec",
  "format": "designinproduct docs/conventions/attention-cards.md",
- "as_of": "2027-01-01 04:30 PST",
+ "as_of": "2027-01-01 06:03 PST",
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
@@ -195,7 +195,7 @@
     "calm": true,
     "text": "No date; one small edit waits on it"
    },
-   "briefing": "The four guides are the feature guide, the quickstart, the testing guide and the known issues list. Your answer on Thu 12-31 covers notes that something was removed or is no longer true. It doesn't cover new wording, so small updates to these guides now need your word each time.\n\nA yes would let Docs update them to describe what beta already does. CXO approves the words, and someone checks them against beta first. Anything about security or privacy also gets HOST's read. New guides, new pages and anything not yet on beta would still come to you.\n\nThe edit waiting now is for the feature guide, about the Learning page. CXO wrote it: \"Success Rate and Avg Confidence read 'No ratings yet' until something has been rated. A percentage appears only once a rating has been counted, and 0% means every rating so far went the wrong way.\" The edit will be checked against beta before it goes out.\n\nThe new user guide isn't part of this. You'll still read each edition first.",
+   "briefing": "The four guides are the feature guide, the quickstart, the testing guide and the known issues list. Your answer on Thu 12-31 covers notes that something was removed or is no longer true. It doesn't cover new wording, so small updates to these guides now need your word each time.\n\nA yes would let Docs update them to describe what beta already does. CXO approves the words, and someone checks them against beta first. Anything about security or privacy also gets HOST's read. New guides, new pages and anything not yet on beta would still come to you.\n\nThe edit waiting now is for the feature guide, about the Learning page. CXO wrote it: \"Success Rate and Avg Confidence read 'No ratings yet' until something has been rated. A percentage appears only once a rating has been counted, and 0% means every rating so far went the wrong way.\" Web read the page on beta today, and the first sentence is right. The second has only been checked in tests, because that account has no ratings yet.\n\nThe new user guide isn't part of this. You'll still read each edition first.",
    "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/BETA_FEATURE_GUIDE.md",
    "ctxlabel": "The feature guide today (GitHub)",
    "ask": {
