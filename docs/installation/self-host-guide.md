@@ -48,7 +48,7 @@ Type your provider key only at the prompt in step 5, never into a message to us.
    ```
    It asks which provider, then asks for your key with the typing hidden. The key is stored encrypted in your local database. The first time you run it, it also creates three settings in a file called `.env` (kept out of git). Keep that file. Its encryption key is the only thing that can read your stored keys. Keep it private to your own account.
 
-   Enter your key only at that prompt. Do not paste it into a command, a config file or a message. The script refuses to run without a terminal, never prints the key and never contacts the provider. It also does not check that the key looks right. If you mistype it, setup can still say it is using your saved key, and the first chat then asks you to add one. If that happens, run this step again and type the key with care. **(known issue 2538, removed from this guide when the check at the prompt is served)**
+   Enter your key only at that prompt. Do not paste it into a command, a config file or a message. The script refuses to run without a terminal, never prints the key and never contacts the provider.
 6. **Turn on owner setup, then start Piper.** Add this line to the `.env` file in the same folder (step 5 created it):
    ```bash
    PIPER_OWNER_FIRST_SIGNUP=1
