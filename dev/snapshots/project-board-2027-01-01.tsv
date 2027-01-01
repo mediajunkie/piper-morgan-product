@@ -2257,7 +2257,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2471	CLOSED	Production		Deploy workflow: no job has a time limit, so a hung deploy can roll out hours later (MCP deploy hung 30 minutes on 11-27)			COMPLETED
 2472	CLOSED	Production		deploy_mcp dispatch hangs in the flyctl deploy step (two runs, 11-27); no timeout bounds it	owner:pa		NOT_PLANNED
 2473	OPEN	Production	PROD-RECONNECT - Complete Connector Migration	Google: Piper uses two Cloud projects (beta's Calendar on 'Piper Morgan (Alpha)', other work on 'Piper Morgan'); consolidate on one without reopening Google verification	owner:exec		
-2474	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosted copy: the first account skips the invite code and is the admin, behind an explicit setting the hosted service refuses (Arch's owner-first ruling)	owner:docs		
+2474	CLOSED	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosted copy: the first account skips the invite code and is the admin, behind an explicit setting the hosted service refuses (Arch's owner-first ruling)	owner:docs		COMPLETED
 2475	CLOSED	Production		Integrations page: Test All fails while each card's Test passes; header counts the out-of-beta Slack; GitHub card wordy			COMPLETED
 2476	CLOSED	Production		Floor offers to create a milestone it cannot create (Anthropic, 15 of 15 at the floor layer)			COMPLETED
 2477	CLOSED	Production		On OpenAI the floor sometimes says it can't file an issue, which it can (4 to 6 of 15 at the floor layer)			COMPLETED
@@ -2312,7 +2312,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2529	CLOSED	Production	PROD-DATA - Data Boundaries, Privacy & Terms	Delete KeychainService.check_migration_status (dead after 2519; reads env model keys)	owner:lead		COMPLETED
 2531	OPEN	Production	PROD-CONVO - Conversation Reliability	Served read: 'change the status of issue N to Done' asks to close, and 'In Progress' names the fields; nothing changes without a yes	owner:web		
 2532	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosters get versioned 0.9.x releases, not main: a tagged release channel, a cadence, and a tested update step	owner:arch		
-2533	OPEN	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:docs		
+2533	CLOSED	Production	PROD-DIST - MCP Marketplace Distribution	Self-hosted beta for a small group: a supported, custody-checked way for others to reach the owner's copy (it binds to 127.0.0.1 today), and one tested second login	owner:docs		COMPLETED
 2534	OPEN	Production	PROD-DOCS - Documents/Files/Artifacts	Read long files in pieces: summaries and answers cover the whole document, not the first 3,000 characters	owner:lead		
 2535	OPEN	Dot Releases (Post-MVP)		Indexing choices beyond the default: ask until 'always', and per-document exceptions (post-1.0)	owner:ppm		
 2536	CLOSED	Production		Seven LLM task names have no model config and fall through to the top model on Anthropic (every document summary runs on Opus)	owner:lead		COMPLETED

@@ -36,10 +36,10 @@ Set Piper up and make your own account first. Your account is the owner.
    PIPER_BASE_URL=https://YOUR-MACHINE.YOUR-NETWORK.example
    PIPER_HTTPS_FRONT=1
    ```
-   If something is missing, Piper refuses to start and prints one line that says what and what to do.
+   With these two lines the sign-in cookies only travel over HTTPS. `PIPER_HTTPS_FRONT` counts only when it is exactly `1`. On this setup Piper does not warn you if either line is missing or wrong, so read them over before you restart.
 5. **Sign in through the HTTPS address yourself too.** With the setting on, a plain `http://localhost` sign-in will not keep its cookie.
 6. **Invite each person with their own code.** Make one at Settings, Invites. A code is a bearer credential: whoever holds it can make an account. Send each code to its person alone, never in a group message. A code works once. A person without a code cannot make an account.
-7. **What each person does.** They join your private network, open the HTTPS address and choose Create your account. Tell them before they start that they need the code and their own model key. Setup asks for a key that works and will not continue without one.
+7. **What each person does.** They join your private network, open the HTTPS address and choose Create your account. Tell them before they start that they need the code and their own model key.
 
 **Who can read the traffic (for the tested option)**
 
@@ -49,11 +49,11 @@ Set Piper up and make your own account first. Your account is the owner.
 
 **Taking someone off**
 
-The steps to remove a person from a self-hosted copy are not written yet, so don't promise anyone their data can be removed. If you need to, write to support@pipermorgan.ai. Your own backups of the disk may still hold what that person typed.
+The steps to remove a person from a self-hosted copy are not written yet, so don't promise anyone their data can be removed. Your own backups of the disk may still hold what that person typed.
 
-**If it will not start**
+**If you change where Piper listens**
 
-Piper prints one of three lines. Each says what it refused and what to do. This check does not run if you run Piper itself in a container. In that case your port publishing is the control: publish the port on 127.0.0.1 only.
+The steps above leave Piper answering only your own machine. Do not set `PIPER_HOST` for them. If you do set it to a network address, Piper refuses to start unless the HTTPS setting is `1` and your address starts with `https://`, and prints one line that says what to do. This check does not run if you run Piper itself in a container. In that case your port publishing is the control: publish the port on 127.0.0.1 only.
 
 ---
 
