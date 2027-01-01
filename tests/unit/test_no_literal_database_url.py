@@ -32,6 +32,10 @@ ALLOWED = {
     "unit/scripts/test_ensure_test_db.py": (
         "addresses handed to the guard as inputs; nothing connects to them"
     ),
+    "unit/scripts/test_tone_test_run_2904.py": (
+        "addresses handed to the tone-test script's local-database guard as inputs "
+        "(issue 2904); nothing connects to them"
+    ),
     "unit/scripts/test_guide_keyed_steps_run_2404.py": (
         "values in a made-up environment for a test of what a started process inherits; "
         "nothing connects to them"
