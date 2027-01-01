@@ -551,6 +551,12 @@ STORE_SITES = {
 # ── layer 2: feeders ──
 # (file, function, form, what) -> (count, why it does not fill a pinned column today)
 FEEDER_SITES = {
+    ("scripts/tone_test_run_2904.py", "", "call", "ctx.add_turn"): (
+        1,
+        "the chat conversation context's add_turn (in memory), not the standup manager's. "
+        "The tone-test script (issue 2904) seeds one earlier exchange for a sample row in "
+        "its own process, against a local database only; this call writes no row",
+    ),
     (
         "services/analysis/document_analyzer.py",
         "DocumentAnalyzer.analyze",
@@ -1027,6 +1033,7 @@ def test_the_feeders_that_must_stay_absent_are_absent():
     # standup manager (standup_conversations.turns).
     add_turn = {(k[0], k[3]) for k in found if k[3].endswith("add_turn")}
     assert add_turn == {
+        ("scripts/tone_test_run_2904.py", "ctx.add_turn"),  # issue 2904: the chat context
         ("services/intent/intent_service.py", "conv_ctx.add_turn"),
         ("services/intent_service/conversation_context.py", "conv_ctx.add_turn"),
         ("services/onboarding/portfolio_handler.py", "self.manager.add_turn"),
