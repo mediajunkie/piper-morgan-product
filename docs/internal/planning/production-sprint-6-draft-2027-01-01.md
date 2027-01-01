@@ -61,6 +61,16 @@ These won't all fit beside goal 1. The order on 01-07 says what drops and why.
 | 12-18 to 12-24 | 111 | 64 | 54 (84%) |
 | 12-25 to 12-31 | 100 | 92 | 71 (77%) |
 
+**Weighed by work, not issue count (PPM `11:47`):** code commits on main touching `services/`, `web/`, `templates/` or `alembic/` (any seat, merges excluded), keyed by the first issue number in the subject and its filing date:
+
+| Week (PT) | Code commits | On an issue filed that week | On an issue filed earlier | No number |
+|---|---|---|---|---|
+| 12-11 to 12-17 | 118 | 83 (80% of numbered) | 21 | 14 |
+| 12-18 to 12-24 | 133 | 77 (58%) | 55 | 1 |
+| 12-25 to 12-31 | 75 | 67 (89%) | 8 | 0 |
+
+Across the three weeks, 227 of 311 numbered commits (73%) went to work filed that same week. The one week with a large planned share (12-18 to 12-24) is the documents pass (D1 and D2), a goal built on purpose. Limits: a subject can name an issue other than the one worked, and "filed earlier" includes some older faults, not only planned goals.
+
 **What it says:** most of what closes each week is work found that same week. In the last week, 21 of 92 closes were planned work from before it. So far, the plan has been the smaller part of each week, not the larger one.
 
 **What this page will hold (PPM's proposal; the hold size and what comes off come with the order, Thu 01-07):** the goals are sized as if only about a quarter to a third of the team's capacity goes to them. The rest is held for found work and named as such, so a week of faults reads as the sprint working, not the plan slipping. Candidates beyond goal 1 are listed as "if room", with the order saying what drops first.
