@@ -236,3 +236,34 @@ def test_plain_filing_still_goes_to_read(oldmail):
     assert r.returncode == 0, r.stderr
     assert on_origin(oldmail, f"mailboxes/cio/read/{NEW}")
     assert not on_origin(oldmail, f"mailboxes/cio/archive-pre-v4/{NEW}")
+
+
+def test_archive_refuses_a_path_over_the_lint_limit(oldmail):
+    # 01-01: archive-pre-v4 is 9 characters longer than inbox; 23 moved paths crossed 180 and main went red.
+    from importlib import util
+
+    spec = util.spec_from_file_location("lint", SCRIPT.parent / "mailbox_filename_lint.py")
+    lint = util.module_from_spec(spec)
+    spec.loader.exec_module(lint)
+    prefix = "mailboxes/cio/archive-pre-v4/"
+    long_name = (
+        "m-"
+        + "x" * (lint.MAX_PATH_LENGTH - len(prefix) - len("m--2026-10-14.md") + 1)
+        + "-2026-10-14.md"
+    )
+    assert len(prefix + long_name) == lint.MAX_PATH_LENGTH + 1
+    assert len("mailboxes/cio/inbox/" + long_name) <= lint.MAX_PATH_LENGTH
+    seed = oldmail["tmp"] / "seed"
+    _g("pull", "-q", "origin", "main", cwd=seed)
+    (seed / "mailboxes" / "cio" / "inbox" / long_name).write_text("long\n")
+    _g("add", "mailboxes", cwd=seed)
+    _g("commit", "-qm", "long", cwd=seed)
+    _g("push", "-q", "origin", "HEAD:main", cwd=seed)
+    before = tip(oldmail)
+    r = run(oldmail, "cio", "--archive-pre-v4", RULING, OLD, long_name)
+    assert r.returncode == 1
+    assert "over the filename lint" in r.stderr
+    assert tip(oldmail) == before
+    assert on_origin(oldmail, f"mailboxes/cio/inbox/{OLD}")
+    r = run(oldmail, "cio", long_name)
+    assert r.returncode == 0, r.stderr
