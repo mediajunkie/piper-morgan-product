@@ -37,13 +37,12 @@ context-floor directive that duplicating it here is exactly the accretion to cut
 - **Mobile:** OWED mobile-template-rulings when CXO's outline lands (due 01-04).
 - **Carried triggers (re-verify at START):** 2872, 2876, 2841, small-model research line (01MB1S80DS), 2925 count (HOST/xian), 2683 build and price, 2931 served read.
 - Lesson 12-31: a test-only fix on main doesn't redeploy staging, so the promotion gate can still read the red commit; check which commit staging serves before calling a promotion blocked.
-- 01-01 OWED key: 2942-landing-check (Filed 2027-01-01): squash vs cf09b49b86, CXO-Review trailer.
-- 01-01 OWED key: 2943-landing-check (Filed 2027-01-01): squash vs f8ef27d14c, trailer.
 - 01-01: 2797 (b) NO-GO (16/662). Proposed two-stage bar + free main-vs-main (01MB8XQT37), waiting on CXO and Lead. 2533 row 1: my half is in; the tick waits on Docs fixing the step 4 refusal claim (01MB8XP0Y0).
 - 01-01 OWED key: date-first-routing-design (Filed 2027-01-01): propose after the main-vs-main noise count.
-- 01-01 OWED key: 2904-landing-check (Filed 2027-01-01): six files vs c7c55f95e3 (review 01MB9A32VB).
-- 01-01 OWED key: 2538-row3-landing-check (Filed 2027-01-01): five files vs ca32ba8a5b.
-- 01-01 OWED key: archive-baseline-landing (Filed 2027-01-01): baseline vs f007cc8bfa; Code Quality green.
 - 01-01 OWED key: 2944-words-landing-check (Filed 2027-01-01): three files vs 372bed21cf.
-- 01-01 OWED key: todo-date-module-design-note (Filed 2027-01-01): design note before Lead builds; trigger: xian sequencing call via Exec.
-- 01-01 OWED key: 2945-ratchet (Filed 2027-01-01): ratchet on row and date decision sites, by 2027-01-04.
+- 01-01 OWED key: 2945-ratchet (Filed 2027-01-01): built on side branch arch/2945-row-ratchet (562e6c4b71), review asked of HOST and Lead (01MB9FBCJQ). Land when reviewed; fix the issue body's baseline (654, not 428); decisions.log line at landing. By 2027-01-04.
+- 01-01 OWED key: step0-build-review (Filed 2027-01-01): review Lead's build after tests re-pointed per Addendum 1 (rulings 01MB9EQ0EP). Trigger: Lead's review mail.
+- 01-01: 2944 squash 701e6877ad is NOT on origin/main yet (checked in the 12:27 fire); landing check waits on Lead's landing.
+- 01-01: refactor list on main (decided-in-too-many-places-list-arch-2027-01-01.md); PPM's sprint7-shape on 01-07 uses it. CXO writes item 1 and 3 words when each has a design (01MB9E4GRK, 01MB9F8802: complete vs delete lines, 3 situations + ambiguous at 1812/2399).
+- 01-01: pre-push hook for tests-first branches is CIO's draft; HOST and Arch review (HOST's terms 01MB9ETJ6R).
+- 01-01: pattern-008 second section waits on xian's read of the joined study (Wed 01-06).
