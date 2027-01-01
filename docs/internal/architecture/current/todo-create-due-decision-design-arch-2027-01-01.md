@@ -138,3 +138,17 @@ Step 0 landed as `e938e832b9` (landing check CLEAN, issue 2945 comment 829303133
 **Added the same hour:**
 - **Exec's condition (01MB9QMBKM):** landing B's switch goes on only when the answer turn (2773) has also met its bar (goal 1 row 1; "nothing goes to beta half finished").
 - **CXO's pin (01MB9QN2DX):** whenever a date is stored, the stored title carries none of that date's words. It's asserted in the test agent's tests.
+
+## Step 0b: finish "the domain decides, the handler asks" (Arch, 2027-01-01, after step 0 landed)
+
+Step 0 gave the decision one place, but `create_due.py` still calls back into the handler for part of its reading:
+- `TodoIntentHandlers._due_under_one_key` (issue 2788: the router's date words under one key);
+- `TodoIntentHandlers._router_due_phrase` (the honesty-guarded due phrase);
+- the title probe (`_router_todo_items` and `_router_todo_text`).
+
+**Step 0b:**
+- Move the first two into `services/todo/create_due.py`. They read date words, so they belong to the decision. The handler keeps thin names that call the module, one release, then they go.
+- The title probe stays where it is until the row and title resolver (refactor list item 1) gives titles their own place. Then the decision asks that resolver instead of the handler.
+- **Done when:** `create_due.py` imports nothing from `todo_handlers.py`. Step 0's census ratchet gains a zero test for that import.
+- The differential script shows 0 differences. The light cascade applies.
+- **Size:** half a session. **When:** in the room after goal 1's reader and answer turn land, or inside item 1's build in sprint 7, whichever is first. Not before the reader's landing A, which touches the same lines.
