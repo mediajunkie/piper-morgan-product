@@ -4,7 +4,7 @@ Rewritten at the 06:46 fire on Fri 2027-01-01 (START). The session log is the re
 
 ## Do first, in this order
 
-1. **Promotion of 2942 (Learning card label), the only runtime change waiting.** 2943 (43f6e62748) and 2942 (ff97f97f40) landed 01-01, landing checks clean from Arch and CXO. Wait for Tests on 2205827ca2 (run 53163217451), then precheck, mail Exec, dispatch, tell HOST; Web reads the card text; CXO judges; close 2942. Close 2943 when its Tests run (53162739028) is green.
+1. **2942 (Learning card label) is SERVED: beta on 2db607b38b** (run 53172941096, health `09:27:28 PST` 01-01). Web's read asked (01MB94PCQF7YGVX3GQKZV2XKM9); CXO judges; then close 2942. 2943 is closed.
 2. **2797 (b) is NO-GO as counted** (16 of 662; CXO 01MB8XA0FV8CV329Y45W2XT283). Branch unmerged; 2797 open. **Main against itself: 7 of 661 rows move** (ACTUAL 01MB90T8QFAE2GP7Y9PJWX49MS), so the two-stage bar applies to the next router candidate, which is Arch's to design. Recordings of paid corpus arms are committed under `docs/internal/architecture/artifacts/router-corpus-recordings/`, greps first, same push as the ACTUAL (Arch's rule).
 3. **2810 is STOPPED** (xian withdrew the yes, Exec 01MB71BYCR6BPFD55PFWE6G840, 12-31). Nothing without a new word from xian through Exec. Card `pm-2810-finish` is up for Mon 01-04; on a yes nothing starts before Exec sends xian's words; Arch's date-gap ruling (refusal, 01MB90J9184MYXAT242KQTS95Y) goes in that build. Parked local commit 319cf76083 on `lead/2810-gate-parked` (tree lead-2730; never merge; not on origin). `lead/2810` on origin stays at 9f8a64ae96.
 4. Later: 2925 on HOST's "zero", 2904's script landing, 2929, 2924, five held branches; 2939's lever and 2773 rows 2 and 3 are sprint 6. Say on Mon 2027-01-04 where goal 1 stands.
@@ -12,7 +12,7 @@ Rewritten at the 06:46 fire on Fri 2027-01-01 (START). The session log is the re
 
 ## State at this rewrite
 
-- **Beta serves c9d5df719b** (fourth promotion of 12-31, run 53074706295, health read `18:20:49 PST`). Closed 12-31: 2906, 2905, 2930, 2931, 2936, 2927, 2934, 2683, 2937, 2938. Not served: 2810's reader (stopped), 2797 (b) (stage 2 has its GO), 2942 (not landed).
+- **Beta serves 2db607b38b** (promotion of 01-01, run 53172941096, health read `09:27:28 PST`). Closed 12-31: 2906, 2905, 2930, 2931, 2936, 2927, 2934, 2683, 2937, 2938. Not served: 2810's reader (stopped), 2797 (b) (stage 2 has its GO), 2942 (not landed).
 - Promotions go under the standing grant with the bare command; mail Exec before dispatching (Exec 01MB72Z1AZD0M0N5J1BMGW9GGH).
 - Sprint 5 goal 1: two of three parts served, the third carried to sprint 6 (PPM); goal 2 is met.
 - Anthropic day ledger read 0.0 by HOST at its GO on 01-01. Every paid run needs a PLANNED and HOST's GO.
