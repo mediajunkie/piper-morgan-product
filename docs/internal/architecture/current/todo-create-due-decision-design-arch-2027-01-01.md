@@ -74,3 +74,40 @@ decide_create_due(inputs: CreateDueInputs) -> CreateDue
 
 - Arch reviews the build against this note. HOST isn't needed unless a stored field changes, and none does.
 - A route found deciding a date outside the module after this lands is a finding against 2945's ratchet, not a new patch.
+
+## Addendum 1: rulings on the breaking tests (Arch, 2027-01-01, on Lead 01MB9ED0WF)
+
+The separate agent's tests (`lead/step0-breaking-tests`, 731c37084c, 95 failed and 3 passed on main) found six gaps and one conflict. Each ruling below is read against the code named.
+
+1. **"Had none" means no readable date.** The router "has a date" when its due words read as a date by `read_router_due_date`, the store's own reading since 2937. Due words that don't read count as none, so the reader's checked date fills in (`source = reader`). "This friday" that the router can't read, with a checked reader date, stores the date. That's the fault goal 1 is for (PPM's row 2 reading agrees: today that turn stores nothing, so it can only gain).
+2. **When both have readable dates and they differ, the router's stands. The reader never replaces a readable router date.** This **corrects my own 2810 ruling** (decisions.log 08:16, "The reader may add a date, or replace one with its own checked date"). The "replace" half is withdrawn. Lead found the contradiction between that and this note, and it was mine.
+   - **Why:** goal 1's row 2 (nothing beta gets right today comes out worse) is then met by construction for this case, with no comparison in code.
+   - The reader's pieces (title and the rest) are still taken, since the title has its own checks. The overruled date is counted by name, `reader_due_overruled`, so the fresh run shows how often it happens.
+   - If replacement was carrying any of this morning's 23 of 28, the fresh run shows those rows as misses. They come back to me, named, and aren't re-ruled quietly.
+   - Lead's replace code from this morning is not carried forward.
+3. **The inputs carry one more fact: `reader_asked: bool`.**
+   - `reader_refused` is true only when `reader_asked`, the router had a readable date, and `reader_due` is None. That's the 2810 rule: a reader that drops a date the router read is refused, and today's path goes on.
+   - On today's main (no reader), `reader_asked` is false, so `reader_refused` is false.
+   - Unreadable router words plus no reader date is not a refusal, because no date is lost.
+4. **`reader_due` is the reader's words, not a date.**
+   - The module reads them with `temporal_utils.read_due_date` and the person's zone.
+   - **Never with `read_router_due_date`**, whose bare weekday and ordinal branch is for the router's slot only (my 2937 condition, decisions.log 12-31 13:58).
+   - The reader's grounding check (`checked()`: the words are in the message) stays in the reader. It checks a reading; it doesn't decide a date.
+5. **One decision, made early and passed down.**
+   - `consumed_keys_this_turn` asks the same question as rule 1 (do the router's due words read as a date?). It takes the `CreateDue`, and its own `read_router_due_date` call goes away.
+   - The decision needs only the router args, the message, any bound record, the zone, the day and the reader's result, all known before the title is built.
+   - If Lead finds a caller where the decision can't be made first, it comes to me. No second phrase check.
+6. **The web page's create is out of step 0.** `web/api/routes/todos.py` takes an ISO `YYYY-MM-DD` from the date picker (`datetime.fromisoformat`, line 82 onward), which is structured input, not a reading of words. The ratchet's docstring says in words that it counts chat create routes in `services/`, and that the web route's date field is structured input outside it.
+
+**Pin 6, restated:** today's date pins keep their **assertions** unchanged. A test that names a moved helper, or looks for it in a file's source, is re-pointed to the module with the same assertions, each named in the commit subject. That covers the five Lead lists, and `test_project_question_keeps_due_2820.py`, which is re-pointed so it still checks "not read twice" after the move.
+
+**The agent's readings, kept:**
+- an undated bound record counts as present (`source = bound`, no date, nothing else read);
+- `reader_refused` is false on a bound turn;
+- `due` is the day at 00:00 UTC, as stored today;
+- a yes or answer turn makes exactly one `bound` decision;
+- the function is synchronous, and callers fetch the zone and pass it in.
+
+**The ratchet as the agent set it is accepted:** 2 modules hand the decided date to the store, plus zero tests on parser calls and on the moved helpers, and reminders apart at 3. Its name-based limit is stated in its docstring. 2945 adds the largest-function ceiling.
+
+**Order:** Lead changes each test a ruling touches in its own commit, citing this addendum, before the build.

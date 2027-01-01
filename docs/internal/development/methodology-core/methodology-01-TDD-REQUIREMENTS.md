@@ -2,12 +2,12 @@
 type: methodology
 title: TDD Requirements Methodology
 valid_from: "2025-09-21"
-last_updated: "2026-11-12"
+last_updated: "2027-01-01"
 ---
 
 # TDD Requirements Methodology
 
-**Status**: Proven. Set 2026-11-12 by CIO (standing item 9p) (founding practice; CLAUDE.md's Done rule carries it).
+**Status**: Emerging. Corrected 2027-01-01 by CIO from Proven (set 2026-11-12, standing item 9p). The 11-12 reason, "CLAUDE.md's Done rule carries it", was wrong: Done asks for tests that exist and pass, not tests written before the code. Test-first has had no trigger a fire reads since mid-2026 (methodology-63; study `docs/internal/development/reports/roots-ddd-tdd-study-cio-2027-01-01.md`). It returns to Proven when the `Tests-First:` check shows it running.
 **Summary**: Write each requirement as a test before building, so "done" is something you can run and watch pass rather than argue about.
 
 ## Overview
