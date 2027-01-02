@@ -137,6 +137,7 @@ OWED-CLOSED[key: push-gate-wiring-read]: Arch-Review PASS at 890ced31b4, 01MB4HS
 
 
 ### services/actions delete (2925): check the landed ADR-057 amendment
+**01-01 19:45: DONE.** Landed 90fa383bcf; my landing check is CLEAN, with the ADR-057 amendment 0 lines from the reviewed branch (2925 comment 8298074001). HOST closes. Row clears at the next rewrite.
 **Filed**: 2026-12-30
 OWED[key: 2925-amendment-check; to: lead; by: trigger: Lead's 2925 squash lands on origin/main]: Arch-Review PASS at e3b972042c (01MB52NRNA, 12-30): the amendment matches line for line and the entry is gone. Remaining: the squash equals e3b972042c file by file. ESCALATED to Exec 2027-01-01 in the 15:27 fire (01MB9S9JGG): xian's count never reached his card. Landing waits on HOST's names-only count of github.command.create_issue rows (CXO 01MB52JJTR): 0 lands as built; more than 0 adds a render-only record, which comes back to me. HOST does the landing check for the delete itself.
 - **2773 rows 2-3 (the answer turn)**: plan written ahead as create-due note Addendum 3 (01-01 15:28; Lead fyi 01MB9SATRR): date as a bound record, one checked title call, B-9, shared switch. Next: review the build. Trigger: Lead's answer-turn branch, after the reader's landing A. **Filed**: 2026-12-31
