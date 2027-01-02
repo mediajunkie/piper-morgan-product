@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 currency_claim: rewritten at every substantive fire (3x/day cadence when active)
 max_age_days: 1
 ---
@@ -9,6 +9,13 @@ max_age_days: 1
 Current state only. Earlier blocks (through 12-10 22:07) are in git history of this file and in the session logs (`dev/2026/*/*/*-cio-code-log.md`); cut on 12-11 from 87,666 bytes, as HOST and Arch are doing with theirs (2606's soft line).
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
+
+**01-01 (at the 16:07 fire).** Main 14 of 14 green. Mail 0.
+- **xian's rigor question:** my thread 1 study is on main (`docs/internal/development/reports/roots-ddd-tdd-study-cio-2027-01-01.md`). Section 1 was recounted (session logs only; the first count was about 4x high). Section 6 is the practice-in-use count. Exec joined it into `docs/internal/planning/back-to-our-roots-2027-01-01.html` for xian; I sent my fact check (01MB9FBN0C). **Waiting on xian's read (Wed 01-06):** rows 11r and 11s; nothing is switched on before then.
+- **Landed:** tests-first push exemption `f296328f33` (used twice: step 0, then reader-a); archive path limit `fa4b93eac7`; methodology-01 set to Emerging; methodology-64 (Diff the Verdicts).
+- **In review:** `cio/browser-guard-quotes-3` (683758e947), for Arch's review and HOST's Custody-Read (asked 01MB9VGRG4). Follow-up issue 2949 (row 11u) waits for that landing.
+- **Goal 1:** step 0 landed `e938e832b9` (Lead), the full light cascade in an afternoon. The reader's landing A is in tests-first. Evidence for the 01-08 trial read is in today's log.
+- **Dated:** 11t first weekly exemption count Fri 01-08; 01-04 sweep read; 01-06 R19 read and study; 01-08 trial read.
 
 **12-31 (to the 16:07 fire).** Name-the-tools test for xian's model talk: spec and matcher at piper-local `f42e5cb707`, Pard ran it (`965b54e109`), my read `06cfd9ea7e`: NOT CLOSED, narrowed (2 of 3 misses fixed, 1 split, nothing lost; 6 of 6 wrong-named rows right). Next step is xian's (router test or stop), via Pard. mse-served CLOSED (designinproduct 81999139fe landed). Arch's landing check on the sweep change CLEAN (01MB681D9E).
 
