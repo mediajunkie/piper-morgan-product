@@ -101,6 +101,9 @@ class TodoDetails:
     #: name that cleans to nothing sends no lines, so this is False and the check runs.
     project_given: bool = False
     error_class: Optional[str] = None
+    #: The name of the acceptance refusal that emptied this reading, or None. A name
+    #: only, for the count (``read_for_create``); never a word of the message.
+    refused_reason: Optional[str] = None
     refused_pieces: int = 0
     input_tokens: Optional[int] = None
     output_tokens: Optional[int] = None
@@ -434,12 +437,11 @@ async def read_for_create(
     due_lost = router_due_words_lost(handlers._router_due_phrase(one_key, message), details)
     title_lost = 0 if details.project_given else router_title_words_lost(router_title, details)
     if due_lost or title_lost:
-        logger.info(
-            "todo_detail_read_refused",
-            reason=REFUSED_ROUTER_DUE_WORDS if due_lost else REFUSED_ROUTER_TITLE_WORDS,
-            words_lost=due_lost or title_lost,
+        reason = REFUSED_ROUTER_DUE_WORDS if due_lost else REFUSED_ROUTER_TITLE_WORDS
+        logger.info("todo_detail_read_refused", reason=reason, words_lost=due_lost or title_lost)
+        return TodoDetails(
+            project_given=details.project_given, refused_pieces=1, refused_reason=reason
         )
-        return TodoDetails(project_given=details.project_given, refused_pieces=1)
     return details
 
 

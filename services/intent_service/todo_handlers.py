@@ -3475,7 +3475,7 @@ class TodoIntentHandlers:
         if not bound.get("text") and (self._router_returned_due_words(args) or reader_due):
             user_tz = await get_user_timezone(user_id)
             today = _anchor_now(user_tz).date()
-        return decide_create_due(
+        decision = decide_create_due(
             CreateDueInputs(
                 router_args=args,
                 bound=bound if bound.get("text") else None,
@@ -3486,6 +3486,21 @@ class TodoIntentHandlers:
                 person_today=today,
             )
         )
+        if reader is not None:
+            # Counts only (HOST's condition 4). The refusal's name beside the decision's
+            # source is how a measured run counts the two cases Arch named (mail
+            # 01MB9V0NHYN3A8MYAGDA4V7MVX): ``router_due_words_lost`` with ``router`` is
+            # the two readings disagreeing and the router's date standing; with
+            # ``none`` it is a hybrid prevented.
+            logger.info(
+                "todo_detail_read_outcome",
+                refusal=getattr(reader, "refused_reason", None),
+                source=decision.source,
+                stands=self._reader_stands(decision, reader),
+                reader_refused=decision.reader_refused,
+                reader_due_overruled=decision.reader_due_overruled,
+            )
+        return decision
 
     @staticmethod
     def _router_returned_due_words(args: Any) -> bool:
