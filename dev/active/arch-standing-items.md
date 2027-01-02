@@ -9,10 +9,14 @@
 ### Mobile web design (1.0 slice, scope (b)): structural rulings on CXO's outline
 **Filed**: 2026-12-30
 
+**01-01 17:00:** the three structural questions are answered ahead of time: `mobile-template-structure-arch-2027-01-01.md`, mail 01MB9T963X. OWED-CLOSED. Next: read Web's render job (layer 2) before it's switched on, when Web builds it in sprint 6's design stage (blocker: Web's build; Lead's half-session reading of chat comes first). Build is in sprint 8 (R-2027-01-01-i).
+
 xian agreed to scope (b) with a caveat: chat needs shared, higher-level templates (Exec 01MB4352B5, decisions.log). CXO's outline is due Mon 01-04 and the proposal Fri 01-08. It will mark each place that needs a structural ruling: the page frame, the message list, the input area, the card and help patterns, and progressive rendering (CXO 01MB436JX5). OWED[key: mobile-template-rulings; to: cxo; by: trigger: CXO's outline lands (due 01-04)]: rule on each marked structural point from the templates' code (`templates/layouts/app_shell.html` and its includes), not from the outline alone. asked: 01MB436JX5.
 
 ### 2809 and 2810 (router choices 2 and 4): seams ruled 12-24; review Lead's builds (owner:lead since 12-30)
 **Filed**: 2026-12-25
+
+**01-01 18:27:** 2810's landing A landed as 892b3713ae, switch off. My landing check is CLEAN (2810 comment 8296237849). Landing B waits on: the answer turn (Addendum 3) and the namer at their bars; a priced, approved run; the once-a-turn rail test; HOST's fallback conditions. Next for me: the answer turn's build review (blocker: Lead, after 2951 and 2925).
 
 **12-30 12:30:** 2809 is stopped after two candidates, both NO-GO, and parked under owner:ppm with the trigger "2810's result" (PPM 01MB45YDS1). 2810 has my Arch-Review on 17d50b1c70; its run is Thu 12-31 on HOST's GO. What's left for me: 2810's landing check after a PASS. asked: 01MB43RM6V.
 

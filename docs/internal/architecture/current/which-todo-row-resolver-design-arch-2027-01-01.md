@@ -68,6 +68,8 @@ Whether each outcome also records a new shown list is a field of the outcome, no
   - a fault is Lead's to fix against its issue.
 - The one already filed: delete has no pronoun guard (https://github.com/mediajunkie/piper-morgan-product/issues/2951, *read*: `_is_pronoun_only_target` is called on the complete paths only, and `resolve_router_targets`' partial match is `name in title`).
 
+- **CXO's condition (01MBA1VP40):** the policy table carries a words column holding today's lines per verb, for example complete's and delete's different not-found lines. It goes to CXO before step 3 rules any value. CXO writes one set of words per situation, not per verb.
+
 **6. ADR-080: code decides permission, not meaning. Staged, not in step 1.**
 - The survey names six places where code reads meaning from the message with regexes, beside or instead of the router:
   - the legacy complete's number and name;
@@ -115,6 +117,10 @@ Lead's first size in the refactor list was 2 to 3 sessions. This note's map says
 - Clear's `_candidate_pools` ignores `numbered.groups`, so clear's ordinals count only each line's first id.
 - The reading-conflict release in the pick turn skips `note_released()`, which every other release calls.
 - A done row is answered two ways: the pick-answer complete says "can't find", while E1 says "already done".
+- From 2951's build (Lead 01MBA32CH2, 01MBA33XKH):
+  - With an exclude, the pronoun guard is skipped, and "all except it" can match "it" to "kitchen" as the excluded row.
+  - The delete gate and the handler read a named target differently: `name:kitchen` is "couldn't find" at the gate, and "clean the kitchen" in the handler.
+  - The verb table gains a deliberate row: delete asks when ANY target is a pronoun, complete when ALL are.
 - `resolve_named_todo_target`'s docstring says completion never calls it, but E2 and E3 do.
 
 ## What this note doesn't decide
