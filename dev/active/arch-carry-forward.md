@@ -27,6 +27,6 @@ only. Resolved history lives in the session log (`dev/YYYY/MM/DD/`) and `decisio
 - **After DAY-CLOSED (log it at 01-02 START; the 01-01 log stays closed):**
   - discovered-work-capture v1.3 PASS at d3af5ea95e, after the REVISE; mail 01MBAEZFKCQ7YN2GNWTJVWV70Q. HOST 01MBADXFA4 and PPM 01MBADXP07 agreed with the three changes.
   - PPM's cluster check 01MBAE9EHA answered: Markdown escaping's design is the decisions.log rules of 12-28 to 12-29; no new note needed; the docs and error-text faults are not one family. Mail 01MBAEZ6WZ9CPQE64FV109V9XS.
-- **2538 close:** blocker CXO.
+- **2538:** CLOSED 01-02 04:20 (closed_at) (comment 8306691309). Row 3 isn't in v0.9.0.1; it ships in the next release.
 - **2797 (b):** NO-GO (16/662); two-stage bar and main-vs-main proposal (01MB8XQT37) wait on CXO and Lead. OWED key date-first-routing-design is closed per owed-scan; re-check at START.
 - **Carried triggers (re-verify at START):** 2872, 2876, 2841 (all open), 2940 (review when built), the small-model research line (01MB1S80DS, xian), pattern-008's second section (xian's read, Wed 01-06), the CIO pre-push hook draft (HOST and Arch review).
