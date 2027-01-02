@@ -403,17 +403,44 @@ async def test_no_row_joins_one_sides_title_to_the_other_sides_date(world):
         ("title-only", True, False),
         ("due-unread", True, False),
         ("agrees", False, False),
-        ("differs", False, True),
+        # Arch's ruling on R1's place (mail 01MB9V0NHYN3A8MYAGDA4V7MVX): the refusal is
+        # one words-only rule BEFORE the decision, so a reading that differs from a
+        # router date that read is refused there and reaches the decision with no due.
+        # It was (False, True). The "overruled" case is now counted from the log line
+        # asserted below: the refusal's name with ``source = router``.
+        ("differs", True, False),
     ],
 )
 async def test_a_dropped_reading_is_still_counted_by_name(world, reader, refused, overruled):
+    from structlog.testing import capture_logs
+
     switch_on(world.monkeypatch)
     message, args, reply = made_turn("router-reads", reader)
     attach_client(world, FakeClient(reply))
-    await enter(world, message, args)
+    with capture_logs() as lines:
+        await enter(world, message, args)
     assert rows(world) == [(ROUTER_TITLE, FRIDAY, None)]
     [decision] = world.decisions
     assert (decision.reader_refused, decision.reader_due_overruled) == (refused, overruled)
+    # One line a turn names the refusal (or None) and the decision's source together.
+    outcomes = [line for line in lines if line.get("event") == "todo_detail_read_outcome"]
+    assert [(o["refusal"], o["source"]) for o in outcomes] == [
+        (None if reader == "agrees" else "router_due_words_lost", "router")
+    ]
+
+
+async def test_a_refusal_that_prevented_a_hybrid_is_counted_with_source_none(world):
+    """The same ruling: ``router_due_words_lost`` with ``source = none`` is the hybrid
+    prevented (the router's words did not read, and the reading would have lost them)."""
+    from structlog.testing import capture_logs
+
+    switch_on(world.monkeypatch)
+    message, args, reply = made_turn("router-unread", "differs")
+    attach_client(world, FakeClient(reply))
+    with capture_logs() as lines:
+        await enter(world, message, args)
+    outcomes = [line for line in lines if line.get("event") == "todo_detail_read_outcome"]
+    assert [(o["refusal"], o["source"]) for o in outcomes] == [("router_due_words_lost", "none")]
 
 
 async def test_the_readers_words_are_read_on_the_persons_clock(world):
