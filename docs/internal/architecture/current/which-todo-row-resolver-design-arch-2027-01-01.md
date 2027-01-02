@@ -68,6 +68,8 @@ Whether each outcome also records a new shown list is a field of the outcome, no
   - a fault is Lead's to fix against its issue.
 - The one already filed: delete has no pronoun guard (https://github.com/mediajunkie/piper-morgan-product/issues/2951, *read*: `_is_pronoun_only_target` is called on the complete paths only, and `resolve_router_targets`' partial match is `name in title`).
 
+- **CXO's condition (01MBA1VP40):** the policy table carries a words column holding today's lines per verb, for example complete's and delete's different not-found lines. It goes to CXO before step 3 rules any value. CXO writes one set of words per situation, not per verb.
+
 **6. ADR-080: code decides permission, not meaning. Staged, not in step 1.**
 - The survey names six places where code reads meaning from the message with regexes, beside or instead of the router:
   - the legacy complete's number and name;
