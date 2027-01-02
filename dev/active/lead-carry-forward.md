@@ -35,6 +35,6 @@ Rewritten at the 06:46 fire on Fri 2027-01-01 (START). The session log is the re
 ## State at 19:40 PST, 2027-01-01 (newest; read this first)
 - **Landed today:** 2943, 2942, 2538 row 3, 2904's script, 2944's words, step 0 (e938e832b9), the reader's landing A switch off (892b3713ae), 2951 (f337be0654), 2925 (90fa383bcf). Closed: 2943, 2942, 2843, 2904.
 - **Beta serves 8e1cd337eb since 20:45 PST 01-01** (run 53249682878; told 01MBABFD162W5YF9C3MDWB8B1X): 2951's reply change, plus step 0, the reader (off) and 2925 unseen. No promotion is pending.
-- **Waiting on others:** 2951 is NOT yet seen served: Web's first read got the ruled no-list ask, not the guard (my expectation was wrong; 01MBABY5JF5RY6Y0S8S5J1Y2H1). It needs a second read that reaches the guard, or Arch's and CXO's word. 2944 and 2925 are CLOSED. Arch closes 2538. Step 0 held on one served dated create ("by friday" stored 2027-01-01).
+- **Waiting on others:** nothing of mine. 2951, 2944 and 2925 are CLOSED (2951 as fixed at the handler, not seen served). Arch closes 2538. Step 0 held on one served dated create.
 - **Next build, goal 1:** the answer turn (2773), Arch's Addendum 3 of the create-due note; armed record carries `due` and `this_year` only. Light cascade: the addendum is the plan, a separate agent writes the tests first. Then the namer (2939). Landing B of the reader needs all of: those two at their bars, CXO's bars on a priced run with HOST's GO, a once-a-turn test through the rail, the fallback stated and counted, Exec's answer.
 - **Side trees:** none left. 2925 is CLOSED.
