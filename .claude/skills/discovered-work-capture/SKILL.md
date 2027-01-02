@@ -2,7 +2,8 @@
 name: discovered-work-capture
 description: Capture discovered work as tracking issues immediately. Use when you notice test failures, bugs, missing features, or technical debt during development. Prevents invisible work and ensures PM can prioritize appropriately.
 scope: cross-role
-version: 1.2
+version: 1.3
+updated: 2027-01-01
 created: 2026-01-26
 concept: "Concept: docs/agent-protocols/completion-discipline.md (added 2026-10-14, sunset-or-renew inventory; Docs)"
 ---
@@ -89,6 +90,16 @@ The issue should include:
 - Where you observed it (file, line, test name)
 - How you encountered it (what were you doing?)
 - Any error messages or output
+- **How it was found: seen on a turn, or found by reading code.** A fault found only by reading code says so in the
+  body's first line, in the words PPM's plan row uses: "found by reading, not yet tried on a turn". If you can, try the
+  exact sentence on beta (HOST's usual yes covers the try) and write what came back. Until someone has, the fault does
+  not go ahead of planned work, however bad the reading looks. When it has been tried, replace the line with what the
+  turn showed.
+
+  Why (Exec, 2027-01-01, issue 2951): a code-read fault was moved to the front of sprint 6 as "a quick yes can delete
+  the wrong to-do". Its own body said "Not reproduced through a chat turn", and that line was dropped on the way up.
+  Two chat turns showed the sentences people are most likely to type were already safe. Test the exact case before
+  ranking it.
 
 ### Step 4: Link if Relevant
 
