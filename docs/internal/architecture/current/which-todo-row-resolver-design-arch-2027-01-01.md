@@ -110,6 +110,7 @@ Whether each outcome also records a new shown list is a field of the outcome, no
 
 **Re-sized (Lead 01MBA01JTX; Arch 01MBA07FDT8TAKGRD6JNR48R8F):**
 - Step 1 splits: **1a** is E1, E5 and E7 plus the harness and the widened ratchet, about 1.5. **1b** is E4, the delete gate.
+- **Step 1a owes one answer (added 01-01, from 2951's close; PPM's condition 2 in 01MBACZ2SW):** which router shapes reach E5 with a pronoun-only target. The harness drives E5 with router arguments, and 1a's write-up names the sentences that produce those arguments, or says none was found. Two served reads on 8e1cd337eb, each sentence run once on one account, reached older paths: "delete it" in a new chat reached E6's no-list kind choice, and "delete it" after a list reached `render_pick_question`'s pick, by its words. 2951's guard was not seen served.
 - E2, E3 and E6 stay in place through step 2. In step 3 each is moved with its reader replaced, or deleted if it's shown unreached (counts from beta logs by xian's hand through Exec, or from the router's grammar).
 - Step 2 is 1.5 to 2. A record in the old shape at the landing re-asks once.
 - Steps 1a, 1b and 2 total about 4 to 4.5. Step 3 counts by rulings.
