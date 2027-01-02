@@ -218,6 +218,40 @@ async def test_reading_a_pronoun_beside_a_real_name_asks_over_every_open_row():
     _assert_which_one_is_armed(chat)
 
 
+# ── a target quoted whole (Arch's review, mail 01MBA3AD0VTN1SW0825MK7MYRH) ─────────────────
+#
+# Written by the builder, before the change. Only the resolver took off outer quotes,
+# so ``"name:it"`` reached the pronoun check as one word that is not a pronoun, got past
+# the guard on BOTH verbs, and was then matched by its letters.
+
+
+@pytest.mark.parametrize("target", ['"name:it"', "'name:that'", "“name:it”", '"it"', "'that one'"])
+async def test_a_delete_target_quoted_whole_still_asks_which_one(target):
+    chat = _Chat("clean the kitchen", "thatch the shed roof", "call mom")
+
+    reply, armed = await chat.ask("delete", [target])
+
+    assert "(yes/no)" not in reply and "couldn't find" not in reply
+    assert "Which one should I delete?" in reply and armed is True
+    _assert_which_one_is_armed(chat)
+
+
+@pytest.mark.parametrize("target", ['"name:it"', "'name:that'", "“name:it”"])
+async def test_a_complete_target_quoted_whole_still_asks_which_one(target):
+    """Issue 2328's own intent: a pronoun names no row, so nothing is completed or
+    confirmed by its letters."""
+    chat = _Chat("clean the kitchen", "thatch the shed roof", "call mom")
+
+    reply, armed = await chat.ask("complete", [target])
+
+    assert "(yes/no)" not in reply and "couldn't find" not in reply
+    assert "Which one should I complete?" in reply and armed is True
+    pending = chat.armed()
+    assert pending["kind"] == DELETE_PICK_KIND and pending["verb"] == "complete"
+    assert pending["pick_ids"] == chat.ids()
+    chat.store.complete_todo.assert_not_called()
+
+
 # ── no regression ────────────────────────────────────────────────────────────
 
 
