@@ -3325,8 +3325,9 @@ class TodoIntentHandlers:
         # ``services/todo/create_due.py``. The title guard and the store go by it.
         if due is None:
             due = await self._decide_create_due(intent, original_message, user_id, reader=reader)
-        if self._reader_stands(due, reader):
-            titles = [reader.title]
+        reader_title = self._reader_title(due, reader)
+        if reader_title is not None:
+            titles = [reader_title]
         else:
             titles = self.resolve_create_titles(intent, original_message, due)
         if len(titles) >= 2:
@@ -3437,6 +3438,13 @@ class TodoIntentHandlers:
         decision's (the reader's, or none). When the router read a date the turn is
         today's, title and date both, and the reading is only counted."""
         return bool(reader is not None and reader.usable and due.source in ("reader", "none"))
+
+    @staticmethod
+    def _reader_title(due: "CreateDue", reader: Optional[Any]) -> Optional[str]:
+        """The reader's title when its reading stands (``_reader_stands``), else None."""
+        if reader is not None and TodoIntentHandlers._reader_stands(due, reader):
+            return str(reader.title)
+        return None
 
     async def _decide_create_due(
         self,

@@ -289,22 +289,22 @@ async def _dated_create_todo_ask(
     except (SQLAlchemyError, OSError):
         return None
     due, this_year = decision.due, decision.this_year
-    reader_stands = handlers._reader_stands(decision, reader)
-    if reader_stands and due is None:
+    reader_title = handlers._reader_title(decision, reader)
+    if reader_title is not None and due is None:
         # The reader's title with no date: today's undated question, with its title.
-        title = _text(reader.title)
-        bind_write_values(intent, "create_todo", text=title)
+        shown = _text(reader_title) or ""
+        bind_write_values(intent, "create_todo", text=shown)
         return WriteAsk(
             words=ConfirmWords(
-                question=f'Add "{markdown_literal(title)}" to your to-dos? (yes/no)',
-                summary=f'add "{title}" to your to-dos',
+                question=f'Add "{markdown_literal(shown)}" to your to-dos? (yes/no)',
+                summary=f'add "{shown}" to your to-dos',
             )
         )
     if due is None:
         return None
     title = _text(
-        reader.title
-        if reader_stands
+        reader_title
+        if reader_title is not None
         else (items[0] if items else "")
         or TodoIntentHandlers._router_todo_text(intent, message, decision=decision)
     )

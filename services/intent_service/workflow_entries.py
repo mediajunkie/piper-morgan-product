@@ -859,8 +859,9 @@ async def run_create_todo_workflow(
             decision = await handlers._decide_create_due(
                 intent, original, todo_user_id, reader=reader
             )
-            if handlers._reader_stands(decision, reader):
-                titles = [reader.title]
+            reader_title = handlers._reader_title(decision, reader)
+            if reader_title is not None:
+                titles = [reader_title]
             else:
                 titles = handlers.resolve_create_titles(intent, original, decision)
             if not titles:
