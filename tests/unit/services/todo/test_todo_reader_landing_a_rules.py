@@ -433,6 +433,24 @@ async def test_a_dropped_reading_is_still_counted_by_name(world, reader, refused
     ]
 
 
+async def test_due_words_that_do_not_read_keep_nothing_and_the_refusal_is_named(world):
+    """Arch's break 4, which got past every test above: the stored title is today's
+    either way (a reading whose due words do not read never stands), so only the
+    count can tell. The router's "this friday" is in the reader's due words, and they
+    are not a date, so they keep nothing: the refusal is named."""
+    from structlog.testing import capture_logs
+
+    switch_on(world.monkeypatch)
+    attach_client(world, FakeClient(reply_of("buy milk", "this friday")))
+    with capture_logs() as lines:
+        await enter(
+            world, "add a to-do: this friday buy milk", {"text": "buy milk", "due": "this friday"}
+        )
+    assert rows(world) == [("this friday buy milk", None, None)]
+    outcomes = [line for line in lines if line.get("event") == "todo_detail_read_outcome"]
+    assert [(o["refusal"], o["source"]) for o in outcomes] == [("router_due_words_lost", "none")]
+
+
 async def test_a_refusal_that_prevented_a_hybrid_is_counted_with_source_none(world):
     """The same ruling: ``router_due_words_lost`` with ``source = none`` is the hybrid
     prevented (the router's words did not read, and the reading would have lost them)."""
@@ -665,6 +683,18 @@ def test_a_reading_copied_from_the_message_is_usable(due):
 def test_a_reading_that_fails_the_check_is_refused_whole(title, due):
     """Title and due are checked together: a bad due never leaves a title behind."""
     got = reader_module().checked(SAID_BY_THE_PERSON, title, due)
+    assert (got.usable, got.title, got.due) == (False, None, None)
+
+
+def test_a_title_that_holds_the_due_words_is_refused_even_when_they_are_said_twice():
+    """Arch's break 8, which got past every test above: with the due words twice in
+    the message, the title still stands in it after one copy is taken out, so only the
+    rule itself refuses it. CXO's pin: a stored date's words are never in the title."""
+    got = reader_module().checked(
+        "add a to-do to email by monday the report by monday",
+        "email by monday the report",
+        "by monday",
+    )
     assert (got.usable, got.title, got.due) == (False, None, None)
 
 

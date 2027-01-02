@@ -151,6 +151,20 @@ async def test_r7_the_reader_is_for_one_title_from_the_router(world, message, ar
     assert client.calls == []
 
 
+async def test_several_titles_beside_a_text_still_make_no_call(world):
+    """Arch's break 3, which got past the test above: with a list only, the later
+    title check also stops the call. Here the router gave a list AND a text."""
+    switch_on(world.monkeypatch)
+    client = attach_client(world, FakeClient(reply_of("water the plants", None)))
+    await enter(
+        world,
+        "add to-dos: water the plants, buy milk",
+        {"items": ["water the plants", "buy milk"], "text": "water the plants"},
+    )
+    assert [title for title, _date, _project in rows(world)] == ["water the plants", "buy milk"]
+    assert (client.calls, client.asked_provider_for) == ([], [])
+
+
 # --- turns that never call it ----------------------------------------------------------
 
 
