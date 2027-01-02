@@ -67,6 +67,24 @@ REFUSED = [
     f'echo "{TEST_BROWSER}" | sh',
     f"echo '\"{TEST_BROWSER}\" --headless=new' | bash",
     "printf '%s' /opt/x/chromium | /bin/zsh",
+    # Still refused after the quote-aware split (CIO, 2027-01-01): what runs inside double quotes.
+    'echo "$(/opt/x/chromium --headless)"',
+    'echo "x `/opt/x/chromium` y"',
+    # Arch 01MB9V0D8B: operators inside a substitution within double quotes still split.
+    'echo "$(grep x; /opt/x/chromium --y)"',
+    'echo "`grep x; /opt/x/chromium --y`"',
+    'echo "$(grep x | /opt/x/chromium --y)"',
+    'echo "$(grep "a|b" f && /opt/x/chromium)"',
+    # HOST 01MB9V4Q4M: a read-listed command that can run its argument keeps the old split.
+    "awk 'BEGIN{system(\"/opt/x/chromium\")}'",
+    'node -e \'require("child_process").exec("/opt/x/chromium")\'',
+    "echo x | awk 'BEGIN{system(\"/opt/x/chromium\")}'",
+    # Arch 01MB9VRSAR: ANSI-C quoting misleads the quote stack, and the shell runs what follows.
+    # It is refused only because shlex then raises and the segment falls back to SPLIT. Keep the
+    # except in launches()'s first-word check falling back to SPLIT, or this opens.
+    "echo $'\\'' ; /opt/x/chromium --y",
+    f'grep -E "a|b" notes.md; "{TEST_BROWSER}" --headless=new',
+    f'grep "a|b" x | "{TEST_BROWSER}"',
 ]
 
 ALLOWED = [
@@ -97,6 +115,11 @@ ALLOWED = [
     "(cd /tmp && ls)",
     "echo hello | sh",
     "git log --oneline | head -3",
+    # Arch, 2027-01-01 (01MB9T9M4K): an operator inside quotes is not a command boundary.
+    'grep -nE "runs-on|playwright|chromium|pytest" .github/workflows/e2e.yml',
+    "grep -E 'x|chromium|y' notes.md",
+    'rg "chromium;headless" docs',
+    'git log --grep "chromium && flags" --oneline',
 ]
 
 
