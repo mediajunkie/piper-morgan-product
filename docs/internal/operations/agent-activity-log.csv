@@ -3831,3 +3831,14 @@ date,role,slug,environment,model,log_filename,notes
 2026-12-31,Chief Architect,arch,code,opus,2026-12-31-0628-arch-code-log.md,"Date-reading rulings, reviews and landing checks"
 2026-12-31,CXO,cxo,code,sonnet,2026-12-31-0631-cxo-code-log.md,"Three NO-GOs on 2810, bars set before runs, served reads judged"
 2026-12-31,CIO,cio,code,opus,2026-12-31-1007-cio-code-log.md,Name-the-tools local-model test specified and read
+2027-01-01,Docs mgr,docs,code,sonnet,2027-01-01-0412-docs-code-log.md,12-31 omnibus; 2474 and 2533 closed; self-host team guide section; Learning guide sentences under R-2027-01-01-c; 2946 filed
+2027-01-01,Chief of Staff,exec,code,opus,2027-01-01-0422-exec-code-log.md,Ship #076 synthesis; xian rulings carried; deep-dive study to xian; promotion go-aheads
+2027-01-01,Lead Dev,lead,code,fable,2027-01-01-0449-lead-code-log.md,"Nine squashes, red main fixed, three beta promotions; step 0 and reader landed; 2951 fixed"
+2027-01-01,Chief Innovation Officer,cio,code,opus,2027-01-01-0605-cio-code-log.md,methodology-63 and -64; browser guard and push-hook changes; DDD and TDD study; discovered-work-capture v1.3
+2027-01-01,Chief Architect,arch,code,opus,2027-01-01-0606-arch-code-log.md,Step 0 design and rulings; reader rulings; refactor list; 2945 ratchet; row-resolver design
+2027-01-01,Principal PM,ppm,code,opus,2027-01-01-0606-ppm-code-log.md,Sprint 6 page and order; sprint 7 shape; Learning counting plan; board upkeep
+2027-01-01,Communications,comms,code,opus,2027-01-01-0607-comms-code-log.md,Ship #076 review and outline fact-check
+2027-01-01,Chief Experience Officer,cxo,code,sonnet,2027-01-01-0607-cxo-code-log.md,"Bars, served-read verdicts, everyday-sentence set, mobile design outline"
+2027-01-01,Piper Alpha,pa,code,sonnet,2027-01-01-0613-pa-code-log.md,Ship #076 review; three promotions traced
+2027-01-01,Web,web,code,sonnet,2027-01-01-0618-web-code-log.md,Served reads on three builds; everyday-sentence baseline run; old mail archived
+2027-01-01,HOST,host,code,sonnet,2027-01-01-0626-host-code-log.md,"Custody reads, paid-run GOs, promotion rows 135 to 137"
