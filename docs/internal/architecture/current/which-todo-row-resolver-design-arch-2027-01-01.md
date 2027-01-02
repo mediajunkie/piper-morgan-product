@@ -117,6 +117,10 @@ Lead's first size in the refactor list was 2 to 3 sessions. This note's map says
 - Clear's `_candidate_pools` ignores `numbered.groups`, so clear's ordinals count only each line's first id.
 - The reading-conflict release in the pick turn skips `note_released()`, which every other release calls.
 - A done row is answered two ways: the pick-answer complete says "can't find", while E1 says "already done".
+- From 2951's build (Lead 01MBA32CH2, 01MBA33XKH):
+  - With an exclude, the pronoun guard is skipped, and "all except it" can match "it" to "kitchen" as the excluded row.
+  - The delete gate and the handler read a named target differently: `name:kitchen` is "couldn't find" at the gate, and "clean the kitchen" in the handler.
+  - The verb table gains a deliberate row: delete asks when ANY target is a pronoun, complete when ALL are.
 - `resolve_named_todo_target`'s docstring says completion never calls it, but E2 and E3 do.
 
 ## What this note doesn't decide
