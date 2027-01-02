@@ -55,7 +55,7 @@ Inputs: CXO's mobile outline (01MB9SJX2G), Lead's 1.0 slice size (01MB9TE313: ab
 | 4 | **Mobile 1.0, design stage only**: CXO's proposal (Fri 01-08), drawings of the three screens at phone and tablet widths for xian to react to (Exec's step), Lead's half-session reading of chat's page script, Arch's and HOST's read of Web's render job | 0.5 Lead session; CXO and Web | the build can't start before xian has seen the drawings |
 | if room | Reminder times join step 0's module (sprint 7 item 3) | 1 session | same module, fresh in hand |
 | if room | 2913's page and code-written lists (no paid run) | part of 9 to 10 units | visible, no run |
-| found fault, ahead of the "if room" lines | 2951: delete with only "it" as its target can confirm the wrong to-do, and a quick yes removes it. Fixed in sprint 6's found-work room with Arch's guard (PPM `17:42`, Exec 01MBA0ECGD). Its tests stay for sprint 7's refactor to pass | small | a person can lose a to-do they didn't mean |
+| found fault, ahead of the "if room" lines | 2951: delete with only "it" as its target can confirm the wrong to-do, and a quick yes removes it. Fixed in sprint 6's found-work room with Arch's guard (PPM `17:42`, Exec 01MBA0ECGD). Its tests stay for sprint 7's refactor to pass. **`17:56`:** it may go sooner, in sprint 5's found-work room after reader landing A (Exec 01MBA16NYA; Lead sets the order). Arch 01MBA11KED: fixing it first means step 1 freezes the fixed behaviour. xian: "both sound fine to me" (Exec 01MBA1P9YW) | small | a person can lose a to-do they didn't mean |
 | if room | 2948: the project consent question shows and binds the date it will store (found 01-01 building goal 1) | not sized | same road as 2797's question |
 
 **What drops, and where it goes:**
