@@ -95,6 +95,10 @@ REFUSED = [
     '/opt/x/chromium --y "--use-mock-keychain x"',
     "/opt/x/chromium --x 'a --use-mock-keychain'",
     # Issue 2950: a bare program name, or the app path quoted inside a script, in nested shells.
+    # Two programs in one script, the first unflagged (Arch 01MBA06HPV). Held not by program_end
+    # but by SPLIT cutting at the `;` inside the quotes for a command off PURE_READERS, so each
+    # program is judged alone. Keep that fallback split for non-readers.
+    "awk 'BEGIN{system(\"/opt/x/chromium --y; /opt/x/chromium --use-mock-keychain --z\")}'",
     'sh -c "awk \'BEGIN{system(\\"chromium --y\\")}\'"',
     'bash -c "node -e \'require(\\"child_process\\").exec(\\"chromium --y\\")\'"',
     'sh -c "python3 -c \'import os; os.system(\\"chromium --y\\")\'"',
