@@ -307,6 +307,10 @@ def expected(router, reader):
     title, reader_due, usable = READER[reader]
     if router == "router-reads":
         return (*TODAY[router], "router")
+    # Arch's review of the build (mail 01MB9XYYQ9DD9AK22ART3M9QE1): a reading whose own
+    # due words were not used as the date is not used at all.
+    if reader_due and DATE_OF.get(reader_due) is None:
+        usable = False
     if usable and not _router_due_words_lost(router, reader):
         date = DATE_OF[reader_due]
         return title, date, "reader" if date else "none"
@@ -521,6 +525,42 @@ async def test_r1_a_title_that_keeps_the_routers_due_words_is_taken(world):
         {"text": "buy milk", "due": "this friday"},
     )
     assert rows(world) == [("this friday buy oat milk", None, None)]
+
+
+async def test_a_reading_whose_own_due_words_do_not_read_is_not_used(world):
+    """Arch's review of the build (01MB9XYYQ9DD9AK22ART3M9QE1), his measured case. The
+    reader moved "someday" out of the title into its due words, and they are not a
+    date. Taking its title would store "buy milk" and lose a word main keeps."""
+    switch_on(world.monkeypatch)
+    attach_client(world, FakeClient(reply_of("buy milk", "someday")))
+    out = await enter(world, "add a to-do to buy milk someday", {"text": "buy milk someday"})
+    assert rows(world) == [("buy milk someday", None, None)]
+    assert out.message == "I've added 'buy milk someday' to your to-dos."
+
+
+async def test_the_same_with_a_project_told(world):
+    """The title-words check is skipped when a project is told, so this turn is held
+    by the whole-or-none rule alone."""
+    switch_on(world.monkeypatch)
+    world.projects = [("p1", "Atlas")]
+    attach_client(world, FakeClient(reply_of("buy milk", "someday")))
+    await enter(
+        world,
+        "add a to-do to buy milk someday in the Atlas project",
+        {"text": "buy milk someday", "project": "Atlas"},
+    )
+    assert rows(world) == [("buy milk someday", None, "p1")]
+
+
+async def test_the_same_on_the_consent_question(world):
+    from tests.unit.services.todo.test_todo_reader_landing_a_calls import confirm_ask
+
+    switch_on(world.monkeypatch)
+    attach_client(world, FakeClient(reply_of("buy milk", "someday")))
+    _intent, ask = await confirm_ask(
+        world, "add a to-do to buy milk someday", {"text": "buy milk someday"}
+    )
+    assert ask.words.question == 'Add "buy milk someday" to your to-dos? (yes/no)'
 
 
 async def test_r2_with_a_project_the_reader_may_leave_out_the_projects_words(world):
