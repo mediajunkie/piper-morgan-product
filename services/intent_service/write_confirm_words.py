@@ -242,6 +242,11 @@ async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
     dated = await _dated_create_todo_ask(request, handlers, items, message)
     if dated is not None:
         return dated
+    return _undated_create_todo_ask(intent, named)
+
+
+def _undated_create_todo_ask(intent: Any, named: str) -> WriteAsk:
+    """Today's undated question: it shows a title and binds it, and nothing else."""
     bind_write_values(intent, "create_todo", text=named)
     return WriteAsk(
         words=ConfirmWords(
@@ -292,14 +297,7 @@ async def _dated_create_todo_ask(
     reader_title = handlers._reader_title(decision, reader)
     if reader_title is not None and due is None:
         # The reader's title with no date: today's undated question, with its title.
-        shown = _text(reader_title) or ""
-        bind_write_values(intent, "create_todo", text=shown)
-        return WriteAsk(
-            words=ConfirmWords(
-                question=f'Add "{markdown_literal(shown)}" to your to-dos? (yes/no)',
-                summary=f'add "{shown}" to your to-dos',
-            )
-        )
+        return _undated_create_todo_ask(intent, _text(reader_title) or "")
     if due is None:
         return None
     title = _text(
