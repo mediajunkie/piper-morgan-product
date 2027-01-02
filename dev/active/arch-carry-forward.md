@@ -24,7 +24,9 @@ only. Resolved history lives in the session log (`dev/YYYY/MM/DD/`) and `decisio
 - **Which to-do (sprint 7 item 1):** design note `which-todo-row-resolver-design-arch-2027-01-01.md`. Step 1a owes the answer to which router shapes reach E5 with a pronoun target; Lead carries it into 1a's acceptance when that issue is filed. CXO rules the verb table's first row (one line when the list is on screen) when my words column reaches them.
 - **Mobile:** structure ruled (`mobile-template-structure-arch-2027-01-01.md`). Web's headless 390 px render job gets my read when Web builds it (HOST's read too).
 - **2810 landing B** waits on: the answer turn (2773, Addendum 3) and the namer at their bars; a priced, approved run; the once-a-turn rail test; HOST's two conditions. **Review 2773 Addendum 3's build when Lead sends it.**
-- **discovered-work-capture v1.3:** REVISE sent to CIO (01MBADCFH9). Three fixes: HOST's yes is per try; trace the reply's path; security faults stay out. Read the revision when it comes.
+- **After DAY-CLOSED (log it at 01-02 START; the 01-01 log stays closed):**
+  - discovered-work-capture v1.3 PASS at d3af5ea95e, after the REVISE; mail 01MBAEZFKCQ7YN2GNWTJVWV70Q. HOST 01MBADXFA4 and PPM 01MBADXP07 agreed with the three changes.
+  - PPM's cluster check 01MBAE9EHA answered: Markdown escaping's design is the decisions.log rules of 12-28 to 12-29; no new note needed; the docs and error-text faults are not one family. Mail 01MBAEZ6WZ9CPQE64FV109V9XS.
 - **2538 close:** blocker CXO.
 - **2797 (b):** NO-GO (16/662); two-stage bar and main-vs-main proposal (01MB8XQT37) wait on CXO and Lead. OWED key date-first-routing-design is closed per owed-scan; re-check at START.
 - **Carried triggers (re-verify at START):** 2872, 2876, 2841 (all open), 2940 (review when built), the small-model research line (01MB1S80DS, xian), pattern-008's second section (xian's read, Wed 01-06), the CIO pre-push hook draft (HOST and Arch review).
