@@ -87,13 +87,13 @@ The answer was some of each:
 
 So I approved removing the table, and asked for a real plan for the page. By that evening I had options to choose from, and by the next day the page said plainly that its settings aren't used yet. The first test, of a warmer tone, missed the bar we set beforehand, so that setting stays saved but unused for now.
 
-I've asked the team to answer the same question before removing anything else.
+That question is now the first step in the team's instructions for removing anything.
 
 **▸ Facts**
 - Your words, 12-29: "Before removing anything I first want to know *why* it's not used and if it's original purpose has been met by something else (existing or planned) or abandoned (intentionally or via neglect)."
 - The history: built 2025-09-11, disconnected 2025-10-01 (issue 2891, Exec's comment of 12-29). The table was empty. It left beta on 12-30, after your snapshot.
 - The plan: you chose "Three real settings, tested first" on 12-29 at 18:36 (1735). The page's new words: 2902, on beta 12-30. The tone test: 2904, missed its bar 12-30.
-- *Being added now:* the question isn't in the team's written steps for deleting code yet. Exec asked CIO on 01-01 to add it. Once it's in, you could say it's a standing step.
+- *Since the window (01-01):* CIO made your question step 0 of the team's instructions for deleting code (`.claude/skills/delete-module-safely/SKILL.md`, v1.4). Until then the team followed it from memory.
 - The same question held up one more removal. On 12-30 Arch had already ruled that a piece of unused code could go (2925), and held that ruling until you'd seen why it went unused. You said to remove the code and keep the idea on the roadmap.
 - Also this week, if you want it: five designs missed a bar set beforehand, and all five were stopped. Together they cost about $14.70 in model calls.
 - Also this week: the phone and tablet inventory sat from 12-09 because Web was named in the issue and never sent the task. Your question about the sprint brought it out. Naming someone isn't asking them.
