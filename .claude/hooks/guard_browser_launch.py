@@ -264,7 +264,13 @@ def launches(cmd, names=None, depth=0, strict=False):
 
         def is_program(tok):
             var = VAR.match(tok)
-            return bool(BROWSER.search(tok)) or bool(var and var.group(1) in names)
+            # A quoted string may hold the program and its arguments ("<b> --y"); BROWSER is
+            # anchored at the end, so test each word too (issue 2949).
+            return (
+                bool(BROWSER.search(tok))
+                or any(BROWSER.search(w) for w in tok.split())
+                or bool(var and var.group(1) in names)
+            )
 
         if word in SHELLS and "-c" in args and depth < 3:
             i = args.index("-c")
@@ -278,8 +284,12 @@ def launches(cmd, names=None, depth=0, strict=False):
             ):
                 bad.append(word)
             continue
+
+        def flagged(*toks):  # the flag as its own word, in an argument or inside a quoted token
+            return any(FLAG in t.split() for t in toks)
+
         if is_program(word):
-            if FLAG not in args:
+            if not flagged(word, *args):
                 bad.append(word)
             continue
         if not strict and word.rsplit("/", 1)[-1] in NOT_LAUNCHERS:
@@ -289,7 +299,7 @@ def launches(cmd, names=None, depth=0, strict=False):
                 if " " in a.strip() and not is_program(a):
                     bad.extend(launches(a, names, depth + 1, strict))
         named = [a for a in args if is_program(a)]
-        if named and FLAG not in args:
+        if named and not flagged(*args):
             bad.append(f"{word} ... {named[0]}")
     return bad
 

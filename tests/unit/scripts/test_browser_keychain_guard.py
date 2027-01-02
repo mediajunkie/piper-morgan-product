@@ -83,6 +83,13 @@ REFUSED = [
     # It is refused only because shlex then raises and the segment falls back to SPLIT. Keep the
     # except in launches()'s first-word check falling back to SPLIT, or this opens.
     "echo $'\\'' ; /opt/x/chromium --y",
+    # Issue 2949: the program and its arguments inside one quoted token.
+    "awk 'BEGIN{system(\"/opt/x/chromium --y\")}'",
+    "echo x | awk 'BEGIN{system(\"/opt/x/chromium --y\")}'",
+    'node -e \'require("child_process").exec("/opt/x/chromium --headless")\'',
+    "python3 -c 'import os; os.system(\"/opt/x/chromium --y\")'",
+    "perl -e 'system(\"/opt/x/chromium --y\")'",
+    'eval "/opt/x/chromium --headless"',
     f'grep -E "a|b" notes.md; "{TEST_BROWSER}" --headless=new',
     f'grep "a|b" x | "{TEST_BROWSER}"',
 ]
@@ -120,6 +127,12 @@ ALLOWED = [
     "grep -E 'x|chromium|y' notes.md",
     'rg "chromium;headless" docs',
     'git log --grep "chromium && flags" --oneline',
+    # Issue 2949: the flag inside the same quoted token still counts; data naming the program passes.
+    "awk 'BEGIN{system(\"/opt/x/chromium --use-mock-keychain --y\")}'",
+    'eval "/opt/x/chromium --use-mock-keychain --headless"',
+    'grep -n "/opt/x/chromium --headless" notes.md',
+    'git commit -m "guard: refuse /opt/x/chromium --y forms"',
+    'gh issue create --title "guard /opt/x/chromium --y"',
 ]
 
 
