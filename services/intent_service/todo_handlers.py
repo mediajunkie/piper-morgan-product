@@ -654,6 +654,17 @@ def _is_pronoun_only_target(text: Optional[str]) -> bool:
     )
 
 
+def _pronoun_only_router_target(token: Optional[str]) -> bool:
+    """Whether one router target names only a pronoun, as the resolver would read the
+    token: outer quotes off, then a ``name:`` prefix off (issue 2951, Arch's review).
+    Before, only the resolver took the quotes off, so ``"name:it"`` got past the guard
+    on complete and on delete and was then matched by its letters."""
+    text = (token or "").strip().strip("\"'“”‘’").strip()
+    if text.lower().startswith("name:"):
+        text = text[5:]
+    return _is_pronoun_only_target(text)
+
+
 def _requested_count(tokens: List[str]) -> int:
     """How many items the router's tokens ask for, before any resolution
     (issue 2046: the 2019 cap sentence is said when more than one was
@@ -1625,14 +1636,7 @@ class TodoIntentHandlers:
 
         # #2328: the router named only a pronoun ("them"). No title to look for:
         # the armed which-one pick, as the legacy handler gives it.
-        if (
-            not exclude
-            and targets
-            and all(
-                _is_pronoun_only_target(t[5:] if t.lower().startswith("name:") else t)
-                for t in targets
-            )
-        ):
+        if not exclude and targets and all(_pronoun_only_router_target(t) for t in targets):
             from services.intent_service.destructive_confirm import _shown_line_numbering
 
             _active = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
@@ -2305,14 +2309,7 @@ class TodoIntentHandlers:
         # half of what was asked and dropping the rest unsaid is the wrong side to err
         # on (complete's guard needs all of them to be pronouns). As in complete, not
         # with an exclude. A confirmed re-entry returned above, by its bound ids.
-        if (
-            targets
-            and not exclude
-            and any(
-                _is_pronoun_only_target(t[5:] if t.lower().startswith("name:") else t)
-                for t in targets
-            )
-        ):
+        if targets and not exclude and any(_pronoun_only_router_target(t) for t in targets):
             from services.intent_service.delete_todo_pick import VERB_DELETE
             from services.intent_service.destructive_confirm import _shown_line_numbering
 
