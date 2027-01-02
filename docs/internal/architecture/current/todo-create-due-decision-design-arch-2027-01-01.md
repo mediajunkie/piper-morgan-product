@@ -150,6 +150,22 @@ Step 0 landed as `e938e832b9` (landing check CLEAN, issue 2945 comment 829303133
 - CXO (01MB9READX) agrees with whole-or-none, and with the project pins.
 - PPM (01MB9QXQ8X): goal 1 keeps 2939's namer.
 
+**Rulings on the reader's breaking tests (Lead 01MB9TBNSK; `tests-first/reader-a` f5a0094d51, 197 failed and 57 passed on main):**
+- **R1, a hole in rule 1 that I missed:** the router's due words don't read, and the reader gives a title and no readable date.
+  - Rule 1 to the letter stores the reader's title with no date. So words the person typed ("this friday") end up in neither field, where main keeps them in the title (2524's rule: when no date is stored, no typed word is lost). That breaks row 2.
+  - **Ruled:** a reading is refused whole when it would leave the router's due words in neither the stored title nor a stored date.
+  - **Where:** in the reader's acceptance step, beside `router_title_words_lost`, as a named refusal `router_due_words_lost`, counted. Accepting or refusing a reading is the reader's rule. Precedence between dates is the decision's. The decision then sees no reader date and today's path goes on.
+  - **Made exact (Lead 01MB9TVQB3; Arch 01MB9V0NHY):** the check is by words alone, before the decision. The reading is refused when any word of the router's due phrase is in neither the reader's title nor its due words, and the due words count only if `read_due_date` (no zone) reads them. It's the reader checking its own words and stores nothing. It's not the router's reader, so the census holds.
+  - The overruled count is recovered by logging the refusal's name with the decision's `source` on the same turn: `source = router` is the two readings disagreeing; `source = none` is the hybrid prevented.
+- **R2, R3, R4 and R9, R6, R7, R8, R11 to R13: kept as the agent read them.** So is `checked()` refusing a title that still holds the due's words (CXO's pin, enforced inside the check).
+- **R5: one helper, two call sites.** The consent question is built before the create entry runs, so "the create entry alone calls the reader" can't hold. Point 2 above now reads: **one calling rule** (a single helper both places use), called at most once per turn, never on a bound turn, a yes or a project answer.
+- **A create with no router arguments** (the classifier's road): no call in landing A.
+- **A client that reports no provider:** treated as another provider, so not asked, and counted.
+- **Not mine:**
+  - a day word in both the title and the due ("plan the friday party by friday") is CXO's, under CXO's pin;
+  - R10, whether the project consent question shows a reader date, is CXO's words. The structural answer: it shows whatever the decision chose, or nothing, the same as today;
+  - a title made only of the project's own name passing `checked()` is HOST's custody read.
+
 ## Step 0b: finish "the domain decides, the handler asks" (Arch, 2027-01-01, after step 0 landed)
 
 Step 0 gave the decision one place, but `create_due.py` still calls back into the handler for part of its reading:
