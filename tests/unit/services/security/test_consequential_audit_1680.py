@@ -48,7 +48,7 @@ def _functions_in(path: Path) -> set:
 
 class TestRegistryIntegrity:
     def test_sixteen_sites_with_unique_keys(self):
-        assert len(CONSEQUENTIAL_SITES) == 21  # 2547: the Slack sender-only send
+        assert len(CONSEQUENTIAL_SITES) == 20  # 2547: the Slack sender-only send
         assert all(k == s.key for k, s in CONSEQUENTIAL_SITES.items())
 
     def test_every_module_and_function_exists_on_disk(self):
@@ -69,7 +69,7 @@ class TestRegistryIntegrity:
         sites = CONSEQUENTIAL_SITES
         assert {s.family for s in sites.values()} == {SLACK, GITHUB, NOTION}
         assert sum(s.family == SLACK for s in sites.values()) == 8  # 2547
-        assert sum(s.family == GITHUB for s in sites.values()) == 9
+        assert sum(s.family == GITHUB for s in sites.values()) == 8  # 2925
         assert sum(s.family == NOTION for s in sites.values()) == 4  # #2262
         assert all(s.external_message for s in sites.values())
         reversible = {k for k, s in sites.items() if not s.hard_to_reverse}
@@ -84,8 +84,8 @@ class TestRegistryIntegrity:
         assert all(s.credits_note for s in sites.values())
 
     def test_coverage_headline(self):
-        assert coverage() == (21, 21)
-        assert coverage_headline() == "21 of 21 sites instrumented"
+        assert coverage() == (20, 20)
+        assert coverage_headline() == "20 of 20 sites instrumented"
 
     def test_every_credits_note_states_its_value_and_check_date(self):
         """Owed item 3: each note opens with the value the site passes and ends with
@@ -405,9 +405,9 @@ class TestNestedSitesMarker:
     def test_inside_an_outer_block_the_inner_row_is_nested_with_the_outers_proactive(self):
         from services.security.consequential_sites import nesting_for, outer_site
 
-        with outer_site("github.command.create_issue"):
+        with outer_site("github.chat.create_issue"):
             assert nesting_for("github.domain.create_issue") == (
-                "github.command.create_issue",
+                "github.chat.create_issue",
                 False,
             )
         with outer_site("github.standup.create_issue"):
@@ -428,11 +428,11 @@ class TestNestedSitesMarker:
     def test_marker_is_unset_after_return_and_after_raise(self):
         from services.security.consequential_sites import current_outer_site, outer_site
 
-        with outer_site("github.command.create_issue"):
-            assert current_outer_site() == "github.command.create_issue"
+        with outer_site("github.chat.create_issue"):
+            assert current_outer_site() == "github.chat.create_issue"
         assert current_outer_site() is None
         with pytest.raises(RuntimeError):
-            with outer_site("github.command.create_issue"):
+            with outer_site("github.chat.create_issue"):
                 raise RuntimeError("the inner call blew up")
         assert current_outer_site() is None
 
@@ -440,8 +440,8 @@ class TestNestedSitesMarker:
         from services.security.consequential_sites import current_outer_site, outer_site
 
         with outer_site("github.standup.create_issue"):
-            with outer_site("github.command.create_issue"):
-                assert current_outer_site() == "github.command.create_issue"
+            with outer_site("github.chat.create_issue"):
+                assert current_outer_site() == "github.chat.create_issue"
             assert current_outer_site() == "github.standup.create_issue"
         assert current_outer_site() is None
 
@@ -479,7 +479,6 @@ class TestOuterSitesDoNotUnderstateTheirInnerSites:
         assert set(outers) == {
             "slack.standup.post",
             "github.standup.create_issue",
-            "github.command.create_issue",
         }, "a new outer site must declare what it wraps (and this list grows with it)"
         for key, outer in outers.items():
             for inner_key in outer.wraps:
