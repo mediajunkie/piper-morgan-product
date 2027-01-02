@@ -2,9 +2,9 @@
 name: delete-module-safely
 description: Delete a dead/fabricated module (or module family) — or a WRITE to a shared slot — without stranding importers, readers, tests, CI jobs, or docs. Use for any fix-or-delete execution, Tier-3-style dead-code removal, or retiring a superseded subsystem. Encodes the Finish-the-Unfinished sprint's deletion lessons (Families 1-3, 2026-07-18/19).
 scope: cross-role (Lead/Arch lanes primarily)
-version: 1.2
+version: 1.4
 created: 2026-07-19
-updated: 2026-09-24
+updated: 2027-01-01
 concept: "Concept: docs/internal/operations/false-trails-audit-2026-08-08.md (added 2026-10-14, sunset-or-renew inventory; CIO)"
 ---
 
@@ -15,6 +15,28 @@ Deletion is fabrication-removal, not tidying: a dead module that LOOKS live
 the removal itself trustworthy. Born from three executed deletion families
 (#1436 Tier-3, 2026-07-18/19) whose lessons repeated verbatim across days —
 and from the near-misses each one caught.
+
+## Step 0 — ask why it is unused (xian, 2026-12-29)
+Before any ruling or sweep, find out why the thing stopped being used. xian's
+words: "Before removing anything I first want to know *why* it's not used and
+if it's original purpose has been met by something else (existing or planned)
+or abandoned (intentionally or via neglect)." Write four answers, each with its
+source (an issue, a decisions.log line, a commit, a doc):
+1. **What it was for.** One line, from the record that created it, not from
+   its name.
+2. **When and how it stopped being used.** The commit, issue or ruling that
+   cut its last caller, or "no record found" if the search found none.
+3. **Where its purpose went:** met by something that exists (name it), met by
+   something planned (name the issue or plan), or abandoned.
+4. **If abandoned, was that on purpose?** A ruling or decision says so, or
+   nothing does, which means neglect.
+
+If the answer to 3 is "abandoned" and 4 is "neglect", and a person would notice
+the purpose is unmet, xian hears before the removal: mail Exec with the four
+answers and wait for xian's word. Otherwise the four answers go in the
+proposal memo (Rule 0) and in the decisions.log record (below). "Nothing
+imports it" answers none of the four. Precedents: 2891 (personality_profiles)
+and 2925, both followed from memory before this step was written.
 
 ## Rule 0 — ruling before cutting
 A module not already ruled deletable by Arch (or PM) gets a proposal memo with
@@ -139,7 +161,9 @@ moves counts in places nobody looked, so these are part of the cut, not extras:
   commit.
 
 ## The record
-- decisions.log entry: WHAT IT EXISTED FOR (one line of history), the ruling
+- decisions.log entry: WHAT IT EXISTED FOR (one line of history) and Step 0's
+  other three answers (when it stopped being used, where its purpose went, and
+  whether abandoning it was on purpose), the ruling
   reference, the evidence (importer sweep result, collection count), and any
   supersessions (an issue obviated by deletion closes as superseded with the
   paper trail — description-first per close-issue-properly).
@@ -158,6 +182,10 @@ moves counts in places nobody looked, so these are part of the cut, not extras:
 | Batch the decisions.log entry "for later" | The record rides the commit or it doesn't exist |
 
 ## Changelog
+- **v1.4** (2027-01-01, CIO, Exec's ask 01MBA0XAT9): added Step 0, xian's
+  "why is it unused?" question (decisions.log 2026-12-29 16:49), with four
+  answers and when xian hears before the removal. The record now carries the
+  answers. Followed from memory for 2891 and 2925 before it was written here.
 - **v1.3** (2026-11-06, Lead, CIO's skills-review fold, xian's 10:05 acceptance):
   added "Read every verdict whole": whole-output and exit-code reading, both
   tables for a router change, enforcement whole before a literal push. The first

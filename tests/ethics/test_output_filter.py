@@ -76,13 +76,14 @@ class TestProfileFor:
             "document_mode",
             "document_map",
             "project_namer",
+            "todo_detail_read",
         ],
     )
     def test_machine_read_json_is_structured(self, task_type):
         """#2320 (Arch 11-07 15:08): validated JSON parsed by code; Tier 1 only."""
         assert profile_for(task_type) == Profile.STRUCTURED
 
-    def test_the_structured_set_is_exactly_the_five_and_the_project_namer(self):
+    def test_the_structured_set_is_exactly_the_five_the_project_namer_and_the_todo_reader(self):
         """#2320 condition (iv) (Arch 15:28, HOST 15:27): the profile is chosen by the
         task_type string and nothing else checks it, so the STRUCTURED set is pinned.
         Adding a name means editing this test AND the registry comment's arg list.
@@ -93,7 +94,10 @@ class TestProfileFor:
         call, whose output is USER_VISIBLE.
 
         Issue 2934 (Arch's ruling, 2026-12-31): ``project_namer`` joined. One-key JSON,
-        used by code only when it equals exactly one stored project name."""
+        used by code only when it equals exactly one stored project name.
+
+        Issue 2810 (Arch's seam ruling, 2026-12-24): ``todo_detail_read`` joined. Two-key
+        JSON of the person's own words, checked by code before use."""
         from services.ethics.output_filter import _PROFILE_REGISTRY
 
         structured = {t for t, p in _PROFILE_REGISTRY.items() if p == Profile.STRUCTURED}
@@ -104,6 +108,7 @@ class TestProfileFor:
             "document_mode",
             "document_map",
             "project_namer",
+            "todo_detail_read",
         }
 
     def test_the_reduce_call_is_not_structured_and_the_comment_says_why(self):

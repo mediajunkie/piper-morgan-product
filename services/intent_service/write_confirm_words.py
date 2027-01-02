@@ -242,6 +242,11 @@ async def create_todo_write_ask(request: WriteAskRequest) -> WriteAsk:
     dated = await _dated_create_todo_ask(request, handlers, items, message)
     if dated is not None:
         return dated
+    return _undated_create_todo_ask(intent, named)
+
+
+def _undated_create_todo_ask(intent: Any, named: str) -> WriteAsk:
+    """Today's undated question: it shows a title and binds it, and nothing else."""
     bind_write_values(intent, "create_todo", text=named)
     return WriteAsk(
         words=ConfirmWords(
@@ -273,16 +278,32 @@ async def _dated_create_todo_ask(
     if handlers is None or todo_user is None:
         return None
     intent = request.intent
+    from services.intent_service import todo_detail_read as _detail
+
     try:
+        # Issue 2810: the consent question is the reader's second call site (the create
+        # entry is the first). This turn asks and stores nothing; the yes never calls
+        # it. None while the reader's switch is off.
+        reader = await _detail.read_for_create(
+            request.intent_service, intent, message, str(todo_user)
+        )
         # Asked before anything is bound, so this is the words' own decision.
-        decision = await handlers._decide_create_due(intent, message, todo_user, use_bound=False)
+        decision = await handlers._decide_create_due(
+            intent, message, todo_user, use_bound=False, reader=reader
+        )
     except (SQLAlchemyError, OSError):
         return None
     due, this_year = decision.due, decision.this_year
+    reader_title = handlers._reader_title(decision, reader)
+    if reader_title is not None and due is None:
+        # The reader's title with no date: today's undated question, with its title.
+        return _undated_create_todo_ask(intent, _text(reader_title) or "")
     if due is None:
         return None
     title = _text(
-        (items[0] if items else "")
+        reader_title
+        if reader_title is not None
+        else (items[0] if items else "")
         or TodoIntentHandlers._router_todo_text(intent, message, decision=decision)
     )
     if not title:
