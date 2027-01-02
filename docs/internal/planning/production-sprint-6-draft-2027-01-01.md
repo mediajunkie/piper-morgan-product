@@ -1,6 +1,6 @@
 # Production sprint 6 (Fri 01-08 to Thu 01-21): draft
 
-**Status: DRAFT, started by PPM 01-01 `10:45`; ordered `15:54`.** One goal is set by xian's word (below). The order of everything else is in "The order" below, sent to Exec for xian. Nothing on this page sets a board Sprint field; that waits for xian's confirmation, as in sprints 2 to 5.
+**Status: ORDER APPROVED by xian ("Yes to all three; refactors first", Fri 01-01 17:00 PT, R-2027-01-01-i, relayed by Exec 01MB9Z22ST). Sprint field set `17:15` on 2939, 2797 and 2161. 2810, 2773 and 2591 still carry Sprint 5 while their work goes on, and move to Sprint 6 at sprint 5's close, Thu 01-07 (key: sprint6-fields-carry).** Started by PPM 01-01 `10:45`; ordered `15:54`.** One goal is set by xian's word (below). The order of everything else is in "The order" below, sent to Exec for xian. Nothing on this page sets a board Sprint field; that waits for xian's confirmation, as in sprints 2 to 5.
 **Dates:** xian's 11-26 rule: rigid two weeks, Friday to Thursday, not moved for holidays or slips.
 **Rules carried from sprint 5:** the close doesn't move. No more than one named item behind any single unanswered decision (xian, 11-06). Goals are what the team can commit to. At most one L and two Ms of new build for Lead, beside the cohort's defects. A new tester fault goes ahead of everything, the same day.
 **Sources:** the sprint 5 page's "To sprint 6 now" section (`production-sprint-5-draft-2026-12-07.md`), where each candidate's size and rulings are recorded; Exec 01MB98ZX6Z (xian's yes, R-2027-01-01-e).

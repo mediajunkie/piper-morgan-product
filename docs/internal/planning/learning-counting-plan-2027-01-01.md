@@ -4,6 +4,8 @@
 
 **Why the cards show nothing:** no handled chat turn has ever recorded an outcome. The record call sits after the function's 16 returns and has since it was added on 2025-11-12. That was neglect, not a decision (Lead's trace, 01MB9AEMAZ; issue 2944).
 
+**Timing (PPM `17:15`, on xian's sprint order R-2027-01-01-i, Exec 01MB9Z22ST):** nothing here is in sprint 6. 2615 (one store for what Piper learns) is sprint 7's refactor item 5, in if there's room. The correction-log writer and the counting slice follow it: **sprint 8 if there's room beside mobile's build, else sprint 9.** Until then, the two cards read "Not counted" (2944). These are planning slots, not dates; dates are xian's.
+
 ## The answer to each of Exec's six questions
 
 1. **What counts as "it worked":** the person's act, never Piper's own report (CXO 01MB9BNA1N).
