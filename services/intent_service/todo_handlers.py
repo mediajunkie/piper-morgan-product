@@ -3433,11 +3433,21 @@ class TodoIntentHandlers:
     @staticmethod
     def _reader_stands(due: "CreateDue", reader: Optional[Any]) -> bool:
         """Issue 2810 (Addendum 2 of the create-due design note, ruling 1): the reader's
-        reading is taken WHOLE or not at all. It stands only when it is usable and the
-        router read no date; its title is then the title, and the date is the
-        decision's (the reader's, or none). When the router read a date the turn is
-        today's, title and date both, and the reading is only counted."""
-        return bool(reader is not None and reader.usable and due.source in ("reader", "none"))
+        reading is taken WHOLE or not at all. It stands only when it is usable, the
+        router read no date, and the reader's own due words, if it gave any, ARE the
+        stored date. Its title is then the title, and the date is the decision's.
+
+        - When the router read a date the turn is today's, title and date both, and
+          the reading is only counted.
+        - When the reader gave due words that were not used as the date (they did not
+          read), nothing would store them: its title left them out. The reading is not
+          used, and today's title keeps them (Arch's review of the build, mail
+          01MB9XYYQ9DD9AK22ART3M9QE1; issue 2524's rule on the reader's own words)."""
+        if reader is None or not reader.usable:
+            return False
+        if due.source == "reader":
+            return True
+        return due.source == "none" and reader.due is None
 
     @staticmethod
     def _reader_title(due: "CreateDue", reader: Optional[Any]) -> Optional[str]:
