@@ -1,44 +1,30 @@
 ---
-last_updated: 2026-12-31 21:28
+last_updated: 2027-01-01 21:30
 currency_claim: rewritten at substantive-change boundaries, verified at every START
 max_age_days: 4
 ---
 
 # Architect Carry-Forward — Resumption Substrate
 
-**Purpose**: durable handoff for the next Architect session — current state and active threads
-only. Resolved history lives in the session log (`dev/YYYY/MM/DD/`) and `decisions.log`, not here —
-per PM's 2026-06-12 ruling that the session log is the durable record, and the 2026-09-22
-context-floor directive that duplicating it here is exactly the accretion to cut.
+**Purpose**: durable handoff for the next Architect session: current state and active threads
+only. Resolved history lives in the session log (`dev/YYYY/MM/DD/`) and `decisions.log`, not here
+(PM's 2026-06-12 ruling; the 2026-09-22 context-floor directive).
 
 ---
 
-## Lessons from 12-26 and 12-27
+## Lessons from 01-01
+- **A served reply shows the words, not the handler.** Trace the words to the function that writes them before calling a fix "seen served" (2951: both safe replies came from older paths).
+- **A ratchet trip is a finding.** Fold the new function into a counted one; don't raise the ceiling (2951's helper, 43 over 42).
+- **Open the function a claim names, not just its call site.** A handler-level probe isn't evidence that a turn reaches the handler.
+- **Log a send only from its output.** A send held by unread mail isn't sent.
 
-- **Open the function a claim names, not just its call site.** Grep a string before calling it generated.
-- **A served read can pass for the wrong reason.** For a number, use an account where it's in range.
-- **A handler-level probe isn't evidence that a turn a person can say reaches the handler** (2872 and 2874).
-- **Log a send only from its output, in the same command** after the `sent` line. Twice today, a send held by unread mail was logged as sent.
-
-## Open on a trigger (gh state re-read 12-29 06:27)
-- **2872** (open, tied to 2750, PPM): bare-`clear` log ask only if that floor reply comes with a write or a done-claim, or 2750 reopens (01MAX1TYJB).
-- **2876** (open): teach the reader dates, widened by PPM to relative amounts; no trigger yet.
-- **2841** (open): needs a PLANNED with both tables.
-- **2810** (open, on standing items): review the seams on build, HOST's custody read first.
-- **Small-model research:** "cache, never the store" needs one line in the 12-10 ruling; held until xian answers (01MB1S80DS).
-
-## 12-31 state (as of 21:27, STOP)
-- **Beta serves c9d5df719b** (promotion run 53074706295, 18:20). Main CI 14 of 14 green at STOP.
-- **Served and met today:** 2937 verb-first (day-first half rides 2797 (b)); 2939 interim line (issue stays open for the sprint 6 lever, 01MB75H3AA); 2938 (CLOSED). 2934 and 2683 closed by Lead. Every 12-31 OWED is closed (owed-scan: 10 of 11 closed; the open one is mobile-template-rulings).
-- **2797 (b) stage 2:** tip dee459d986; my stage 1 PASS carries (01MB7KH44J; services hunk identical to 4fa5090697). HOST gives the GO at their first fire after midnight (01MB7KMJ9Y), about $4.76. If Lead re-merges again, re-check the services hunk. Then read the result against the bar.
-- **2940** (Secret Scan status wording, HOST filed): review when built.
-- **2773 and the 2939 lever bars:** wait on xian's 2810 answer through Exec.
-- **2810:** stopped at 13:58; goal 1 met in part; R-2026-12-31-a limits in decisions.log.
-- **Carried triggers (re-verify at START):** 2872, 2876, 2841, small-model research line (01MB1S80DS), 2925 count (HOST/xian), 2683 build and price, 2931 served read.
-- Lesson 12-31: a test-only fix on main doesn't redeploy staging, so the promotion gate can still read the red commit; check which commit staging serves before calling a promotion blocked.
-- 01-01: 2797 (b) NO-GO (16/662). Proposed two-stage bar + free main-vs-main (01MB8XQT37), waiting on CXO and Lead. 2533 row 1: my half is in; the tick waits on Docs fixing the step 4 refusal claim (01MB8XP0Y0).
-- 01-01 OWED key: date-first-routing-design (Filed 2027-01-01): propose after the main-vs-main noise count.
-- 01-01 OWED key: step0-build-review (Filed 2027-01-01): review Lead's build after tests re-pointed per Addendum 1 (rulings 01MB9EQ0EP). Trigger: Lead's review mail.
-- 01-01: refactor list on main (decided-in-too-many-places-list-arch-2027-01-01.md); PPM's sprint7-shape on 01-07 uses it. CXO writes item 1 and 3 words when each has a design (01MB9E4GRK, 01MB9F8802: complete vs delete lines, 3 situations + ambiguous at 1812/2399).
-- 01-01: pre-push hook for tests-first branches is CIO's draft; HOST and Arch review (HOST's terms 01MB9ETJ6R).
-- 01-01: pattern-008 second section waits on xian's read of the joined study (Wed 01-06).
+## 01-01 state (as of 21:30, STOP)
+- **Beta serves 8e1cd337eb** (promotion run 53249682878, 20:45). It carries step 0, reader landing A (`SERVED = False`), 2951 and the 2925 removal. Main CI 14 of 14 green at STOP, coverage ok.
+- **Closed today:** 2951 (fixed at the handler, not seen served), 2925, 2945, 2949 and 2950. My landing checks are CLEAN on step 0, landing A, 2951 and 2925. owed-scan: 20 of 20 closed.
+- **Which to-do (sprint 7 item 1):** design note `which-todo-row-resolver-design-arch-2027-01-01.md`. Step 1a owes the answer to which router shapes reach E5 with a pronoun target; Lead carries it into 1a's acceptance when that issue is filed. CXO rules the verb table's first row (one line when the list is on screen) when my words column reaches them.
+- **Mobile:** structure ruled (`mobile-template-structure-arch-2027-01-01.md`). Web's headless 390 px render job gets my read when Web builds it (HOST's read too).
+- **2810 landing B** waits on: the answer turn (2773, Addendum 3) and the namer at their bars; a priced, approved run; the once-a-turn rail test; HOST's two conditions. **Review 2773 Addendum 3's build when Lead sends it.**
+- **discovered-work-capture v1.3:** REVISE sent to CIO (01MBADCFH9). Three fixes: HOST's yes is per try; trace the reply's path; security faults stay out. Read the revision when it comes.
+- **2538 close:** blocker CXO.
+- **2797 (b):** NO-GO (16/662); two-stage bar and main-vs-main proposal (01MB8XQT37) wait on CXO and Lead. OWED key date-first-routing-design is closed per owed-scan; re-check at START.
+- **Carried triggers (re-verify at START):** 2872, 2876, 2841 (all open), 2940 (review when built), the small-model research line (01MB1S80DS, xian), pattern-008's second section (xian's read, Wed 01-06), the CIO pre-push hook draft (HOST and Arch review).
