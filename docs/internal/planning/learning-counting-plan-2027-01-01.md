@@ -4,7 +4,11 @@
 
 **Why the cards show nothing:** no handled chat turn has ever recorded an outcome. The record call sits after the function's 16 returns and has since it was added on 2025-11-12. That was neglect, not a decision (Lead's trace, 01MB9AEMAZ; issue 2944).
 
-**Timing (PPM `17:15`, on xian's sprint order R-2027-01-01-i, Exec 01MB9Z22ST):** nothing here is in sprint 6. 2615 (one store for what Piper learns) is sprint 7's refactor item 5, in if there's room. The correction-log writer and the counting slice follow it: **sprint 8 if there's room beside mobile's build, else sprint 9.** Until then, the two cards read "Not counted" (2944). These are planning slots, not dates; dates are xian's.
+**Timing (PPM `17:42`, replacing the `17:1x` line; Exec 01MBA0ECGD):** **not before sprint 9.** Its place is set in the card at sprint 7's close. Here's why:
+- Counting needs 2615's store, which was sprint 7's last refactor and only "if room". Sprint 7 now promises only "which to-do" (5 to 6 sessions).
+- Sprint 8 is mobile's build, about 6 to 7 of its 7 to 8 planned sessions.
+- At sprint 7's close it competes with refactors 2 to 4 for sprint 9, and PPM brings that choice to xian in one card (Exec's ask).
+- The two cards read "Not counted" (2944) until then. No date is set; dates are xian's.
 
 ## The answer to each of Exec's six questions
 

@@ -97,7 +97,7 @@ Whether each outcome also records a new shown list is a field of the outcome, no
    - Replay: zero differences.
 3. **Step 3, the rulings that change behaviour, one at a time:**
    - the shown-lines definition (ruling 4);
-   - each verb-policy field (ruling 5), starting with 2951;
+   - each verb-policy field (ruling 5), (2951 is fixed before step 1, in sprint 6's found-work room, per PPM 01MBA0ZGT7; its tests join the replay);
    - the survey's other faults once they're verified (below).
    - Each is its own landing, with a test that fails on main.
 
