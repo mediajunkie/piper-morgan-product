@@ -6,7 +6,7 @@ The 08-31 version had gone stale again: on 11-24 an audit found twelve issues it
 
 | Item | State | Since | Smallest answer | Asked |
 |---|---|---|---|---|
-| 2891, drop the personality_profiles table (step two) | Blocked on PM: awaiting PM's yes, through Exec | 2026-12-29 | the beta count reads 0 (xian runs the one names-only command) and his yes for the drop on Amber's piper_morgan and for the promotion; the snapshot follows when I say "ready to promote" | 01MB1ZVMBGVCFSA8401GB9269B, order agreed 01MB208GZ14JCTGKX2R1NBG3SJ |
+| (none open) | 2891's row removed 2027-01-01: the issue closed 2026-12-30 and beta's health reads alembic `d2891dropprofiles`; the row had stayed two days after it was answered | | | |
 
 ## Mine when slotted (every issue named in this file re-read 11-28 at START; closed rows removed: 2384, 2364, 2454, 2425, 2470's decline. **12-02 18:46: state of each named issue re-read with `gh`; removed 2475 and 2452 (CLOSED) and the `lead/rerun-served-base` row (both commits are on main); 2195's row rewritten; the four rows below added.** **2026-12-04 21:48 STOP: 22 rows removed or rewritten against `gh` state and the day's log (2513, 2512, 2282, 2471 CLOSED; the ceiling, the second test database and the precheck parity line landed; CXO's search-reply question became 2517); thirteen current rows lead the list.**)
 
