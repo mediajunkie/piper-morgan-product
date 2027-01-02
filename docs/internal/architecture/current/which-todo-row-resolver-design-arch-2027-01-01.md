@@ -24,6 +24,11 @@
 | E10 | the answer to one-or-all | `handle_todo_group_line_turn` |
 | E11 | an ordinal answer to a grouped delete confirm | `handle_grouped_confirm_ordinal_turn` |
 
+**Which sentences reach which entry (added 01-01 21:05, from 2951's first served read, Lead 01MBABY5JF):**
+- A bare "delete it" in a new chat, with no list shown, reached E6 on beta, not E5. The reply Web quoted is the no-list kind choice that `handle_delete_todo` arms (`arm_delete_kind_choice`, todo_handlers.py, under `last_numbered_list(...) is None`). So the 2951 guard at E5 wasn't reached.
+- Which router shapes reach E5 with a pronoun target is not traced. Lead's guess is "delete it" right after a list was shown; it is unverified, and the second served read (HOST's yes, 01MBACA956) tests it.
+- So the replay and step 1a must not assume E5's pronoun case is common. They count what reaches each entry, by route, rather than take it from the handler's tests. *Verified how:* the reply's constant found in `delete_todo_pick.py` and its one handler caller located by grep, this turn. What the router sent on Web's turn is not measured; only a beta log would show it.
+
 ## Rulings
 
 **1. One decision, two halves, in `services/todo/row_reference.py`.**
