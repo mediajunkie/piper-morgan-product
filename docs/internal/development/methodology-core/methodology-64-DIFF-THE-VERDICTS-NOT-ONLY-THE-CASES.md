@@ -10,7 +10,7 @@ last_updated: "2027-01-01"
 **Status**: Emerging. Set 2027-01-01 by CIO under self-approval.
 **Summary**: A change meant to alter one decision (or none) is checked by running the old and the new code side by side on the same inputs, including hostile ones, and comparing what each decides. The change's own test cases show what its author meant to change. They can't show what else moved.
 
-**Status note**: Emerging. Two instances on 2027-01-01, one that held and one that didn't. Graduation conditions are below.
+**Status note**: Emerging. Three instances on 2027-01-01: one held, one didn't, and one showed the method's limit. Graduation conditions are below.
 **Filed**: 2027-01-01 by CIO, from the same day's step 0 landing and CIO's own browser-guard revisions.
 **Companions**: [[methodology-47]] (Second-Order Claims Need First-Order Rigor: a fix is also a claim) · [[methodology-48]] (A Proxy Count Is Not the Quantity: passing tests are a proxy for "nothing else changed") · [[methodology-61]] (Read the Check Before the Act) · [[methodology-63]] (A Practice Needs a Trigger the Fire Reads)
 
@@ -41,6 +41,13 @@ last_updated: "2027-01-01"
 ## Why it recurs
 
 An author's cases are drawn from the case in front of them. They confirm the intended change and stop there. A change to how text is split, a date order or a guard's parse reaches inputs the author never pictured. Only the old code's verdicts on those inputs say what "unchanged" means. Reviewers reading a diff see what changed in the code, not what changed in the answers.
+
+## Its limit: the table is only as good as its hostile rows
+
+The same day gave a third instance, against the rule's own author. For the browser guard's follow-up (issue 2949), CIO ran an old-against-new table on 32 commands before sending: 5 differed, all intended, 0 looser. Arch's review added two rows, and HOST's reproduction added a third. A wider rerun then found **6 shapes the branch loosened, and CIO's 32 had included none of them**. Every one was the same kind of shape: a direct launch whose flag sat inside an unrelated quoted argument. CIO's rows tested the new rule's intended reach (a program inside a quoted argument), not the loosening direction of the same change (a flag inside a quoted argument).
+
+- The author's rows lean toward the intended change. For each thing a change makes more permissive, write at least one row that tries to use that permission somewhere it shouldn't apply.
+- A second reader writing their own rows is still the strongest part. A table the author wrote and the author ran only narrows what the reviewer has left to find.
 
 ## What is not this
 
