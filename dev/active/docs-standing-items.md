@@ -132,3 +132,4 @@ cycle fires; durable across sessions; never deleted — refresh instead of letti
 the 2026-08-19 rewrite that prompted this note.*
 - When the user guide first edition is live: move BETA_FEATURE_GUIDE body to docs/public/user-guides/legacy-user-guides/, leave a one-line pointer, repoint docs/user-guide.md and the release runbook (ruled 12-30, Comms plan). **Filed**: 2026-12-30
 - Beta Feature Guide, Learning section: DONE 01-01, reads "Not counted" (CXO words, beta 618a9adc7a). **Filed**: 2027-01-01
+- Next release notes (after v0.9.0.1): list the setup page notice from 2538 row 3 (42460c3d98) if the notes list changes. Trigger: a release is cut. From Arch 01MBB5HF1XTC2JGT6Y1Z59B3T2. **Filed**: 2027-01-02

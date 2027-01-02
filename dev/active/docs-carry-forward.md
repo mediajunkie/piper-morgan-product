@@ -8,7 +8,7 @@
 - **After Lead builds 2901:** fix the five doc references to the retired CSV/JSON (methodology-08, pattern-009, resource-map, cli-usage-guide, the cursor rule) and add the retired-planning-files check to the audit (HOST/Arch review).
 - **2897 item 2:** README capability list waits on Web's served read (asked 01MB3TDJRNB359EZWBBAQZSZPD). Words to CXO, then close.
 - **User guide:** Comms leads (outline to Exec 01-04). Publishing and upkeep are mine once Comms and Web settle it. When the first edition is live, move the old Feature Guide to legacy.
-- **2538:** served on beta 618a9adc7a 01-01, still open, close is Arch's (mailed 01MBB5CZ5KWJY5A0R7PN3FCB2X 01-02). **2946** (setup page wider than 375px) filed by me, unassigned.
+- **2538:** closed 01-02 by Arch; its row 3 notice goes in the next release notes (standing items).
 - **2609:** announce the trial rule to seats at the 01-07 22:12 fire, not before. Trial 01-08 to 01-14, read 01-15 with CIO.
 - A venv sits in this worktree (gitignored, 730 MB) for scratch installs.
 
