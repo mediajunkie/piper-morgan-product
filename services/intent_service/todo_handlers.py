@@ -2296,6 +2296,38 @@ class TodoIntentHandlers:
             )
             return _delete_summary(done_texts, failed, left, noun), False
 
+        # Issue 2951: a target that is only a pronoun ("it", "that one") names no
+        # title. Looked up as one, the partial match binds any row whose title holds
+        # the letters ("it" is in "kitchen"), and the person is asked to confirm
+        # deleting a to-do they never meant. So it never reaches the resolver: the
+        # armed which-one pick, as complete asks it (issue 2328), in delete's words.
+        # ANY pronoun-only target asks, also beside a real name: for a delete, binding
+        # half of what was asked and dropping the rest unsaid is the wrong side to err
+        # on (complete's guard needs all of them to be pronouns). As in complete, not
+        # with an exclude. A confirmed re-entry returned above, by its bound ids.
+        if (
+            targets
+            and not exclude
+            and any(
+                _is_pronoun_only_target(t[5:] if t.lower().startswith("name:") else t)
+                for t in targets
+            )
+        ):
+            from services.intent_service.delete_todo_pick import VERB_DELETE
+            from services.intent_service.destructive_confirm import _shown_line_numbering
+
+            _active = await self.todo_service.list_todos(user_id=user_id, include_completed=False)
+            if _active:
+                return self._pronoun_target_pick(
+                    list(_active),
+                    _shown_line_numbering(session_id, principal or user_id, _active),
+                    intent.original_message or ctx.get("original_message") or "",
+                    session_id,
+                    principal or user_id,
+                    offer_service,
+                    verb=VERB_DELETE,
+                )
+
         # ── candidate sets: what names/"all" index, and what ordinals may index ──
         # Issue 2823: a name is looked up among every open to-do, as in complete
         # (issue 2822). ``all`` is unchanged; a position reads every open to-do
@@ -2909,22 +2941,27 @@ class TodoIntentHandlers:
         session_id: Optional[str],
         principal: Any,
         offer_service: Any,
+        verb: Optional[str] = None,
     ) -> Tuple[str, bool]:
         """#2328: a completion whose only target is a pronoun. With the numbered list
         still on screen and every line open, CXO's armed question alone, armed over
         those lines (the numbers the person saw). Otherwise the #2318 no-list armed
-        pick (it shows the list and arms it). Completes nothing. ``(reply, armed)``."""
+        pick (it shows the list and arms it). Completes nothing. ``(reply, armed)``.
+
+        Issue 2951: delete asks the same question, in delete's words (``verb``).
+        It deletes nothing and arms no delete confirm."""
         from services.intent_service.delete_todo_pick import (
             VERB_COMPLETE,
             arm_shown_lines_pick,
             shown_rows_question,
         )
 
+        verb = verb or VERB_COMPLETE
         noun = conversation_noun(message, "todos")
         if shown_lines and all(shown_lines):
-            question = shown_rows_question(VERB_COMPLETE)
+            question = shown_rows_question(verb)
             if arm_shown_lines_pick(
-                VERB_COMPLETE,
+                verb,
                 question,
                 message,
                 session_id,
@@ -2941,7 +2978,7 @@ class TodoIntentHandlers:
         return self._no_list_ordinal_pick(
             todos,
             noun,
-            VERB_COMPLETE,
+            verb,
             "",
             message,
             session_id,
