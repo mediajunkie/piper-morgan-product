@@ -101,7 +101,7 @@ Whether each outcome also records a new shown list is a field of the outcome, no
    - the survey's other faults once they're verified (below).
    - Each is its own landing, with a test that fails on main.
 
-**Re-sized (Lead 01MBA01JTX; Arch reply of 2027-01-01, see decisions.log):**
+**Re-sized (Lead 01MBA01JTX; Arch 01MBA07FDT8TAKGRD6JNR48R8F):**
 - Step 1 splits: **1a** is E1, E5 and E7 plus the harness and the widened ratchet, about 1.5. **1b** is E4, the delete gate.
 - E2, E3 and E6 stay in place through step 2. In step 3 each is moved with its reader replaced, or deleted if it's shown unreached (counts from beta logs by xian's hand through Exec, or from the router's grammar).
 - Step 2 is 1.5 to 2. A record in the old shape at the landing re-asks once.
