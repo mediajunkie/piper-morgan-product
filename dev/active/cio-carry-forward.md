@@ -10,6 +10,12 @@ Current state only. Earlier blocks (through 12-10 22:07) are in git history of t
 
 **Standing (xian 12-19 via Exec 01MA8DG2JN):** a sprint goal heading for a miss goes to Exec the same hour (goal, why, what would change it). Goal 6 read 12-19 (after the 16:07 fire): on track; the Mon 12-21 after count is its last box.
 
+**01-01 (at the 22:07 STOP).** Main 14 of 14 green; mail 0; owed 0.
+- **Landed since 16:07:** browser guard quote-aware 07964a2ed1; 2949 01bffc4baa (closed); 2950 55c0590d9a (closed, Tests green at 84c7b46599); delete-module-safely v1.4 eec30cfc16 (Arch PASS); discovered-work-capture v1.3 d3af5ea95e (Arch PASS 01MBAEZFKC; per-try HOST yes, name the path, security faults stay under rule 9). m-64 has three instances and its limit section.
+- **Row 11u closed.** Rows 11r and 11s wait on xian's read of the study (Wed 01-06). 11t: first weekly tests-first exemption count to HOST on Fri 01-08 (2 uses so far; Lead's 2951 tests-first may add one).
+- **Next dated:** Mon 01-04 sweep read against `git cherry` to HOST, the harness run, the claims count; Wed 01-06 R19 read to Exec, and the study; Fri 01-08 trial read; 2609 baseline to 01-07, read 01-15; next audit 2027-02-23.
+- **Own practice, new today:** a phrase copied from another seat's mail into a skill or rule is my claim: check its source. Old-against-new verdict tables get reader-written hostile rows.
+
 **01-01 (at the 16:07 fire).** Main 14 of 14 green. Mail 0.
 - **xian's rigor question:** my thread 1 study is on main (`docs/internal/development/reports/roots-ddd-tdd-study-cio-2027-01-01.md`). Section 1 was recounted (session logs only; the first count was about 4x high). Section 6 is the practice-in-use count. Exec joined it into `docs/internal/planning/back-to-our-roots-2027-01-01.html` for xian; I sent my fact check (01MB9FBN0C). **Waiting on xian's read (Wed 01-06):** rows 11r and 11s; nothing is switched on before then.
 - **Landed:** tests-first push exemption `f296328f33` (used twice: step 0, then reader-a); archive path limit `fa4b93eac7`; methodology-01 set to Emerging; methodology-64 (Diff the Verdicts).
