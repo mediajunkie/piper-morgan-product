@@ -79,6 +79,10 @@ REFUSED = [
     "awk 'BEGIN{system(\"/opt/x/chromium\")}'",
     'node -e \'require("child_process").exec("/opt/x/chromium")\'',
     "echo x | awk 'BEGIN{system(\"/opt/x/chromium\")}'",
+    # Arch 01MB9VRSAR: ANSI-C quoting misleads the quote stack, and the shell runs what follows.
+    # It is refused only because shlex then raises and the segment falls back to SPLIT. Keep the
+    # except in launches()'s first-word check falling back to SPLIT, or this opens.
+    "echo $'\\'' ; /opt/x/chromium --y",
     f'grep -E "a|b" notes.md; "{TEST_BROWSER}" --headless=new',
     f'grep "a|b" x | "{TEST_BROWSER}"',
 ]
