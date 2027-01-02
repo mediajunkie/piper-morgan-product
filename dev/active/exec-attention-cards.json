@@ -71,6 +71,39 @@
    "rank": 2
   },
   {
+   "id": "pm-learning-counting-plan",
+   "project": "Piper",
+   "poc": "Exec",
+   "owner": "PPM",
+   "type": "pick",
+   "essence": "The plan for real counting on the Learning page",
+   "hover": "One choice. No date; nothing waits on it this sprint.",
+   "why": {
+    "reason": "chosen",
+    "calm": true,
+    "text": "No date; you asked for this plan on Fri 01-01"
+   },
+   "briefing": "You asked for a plan to wire the counting back in. It never worked: the code that records a result sat where no message could reach it.\n\nWhat would count: only what the person does. If they edit, undo or say \"no, I meant\", that counts as corrected. Saying nothing counts as not rated, never as a success. Piper never marks its own work.\n\nWhat it's for: when you've corrected the same thing several times, Piper asks whether to stop doing it that way. You say yes or no, and it never changes anything silently.\n\nWhen: after Piper has one place to keep what it learns, which is the last of sprint 7's refactors and only goes in if there's room. Counting follows in sprint 8 if there's room beside the phone screens, or sprint 9. If that refactor slips, counting slips with it. Until then the page says \"Not counted\". The counting itself is small, about half a session, with no AI cost.\n\nThe faster choice is a yes or no button on replies now. But it would collect numbers before anything uses them, which is how this page went wrong before. PPM, CXO and Exec would wait and build it properly.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/learning-counting-plan-2027-01-01.md",
+   "ctxlabel": "PPM's plan (GitHub)",
+   "ask": {
+    "options": [
+     {
+      "label": "Yes, build it with the rest of learning",
+      "rec": true
+     },
+     {
+      "label": "Add a yes or no button on replies sooner"
+     },
+     {
+      "label": "Take the two cards off the page until then"
+     }
+    ]
+   },
+   "effort": "click",
+   "rank": 3
+  },
+  {
    "id": "pm-website-second-push",
    "project": "Piper",
    "poc": "Exec",
@@ -105,7 +138,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 3
+   "rank": 4
   },
   {
    "id": "pm-2591-device-read",
@@ -147,7 +180,7 @@
     "placeholder": "Phone: …\niPad: …"
    },
    "effort": "sitting",
-   "rank": 4
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -169,7 +202,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 6
   },
   {
    "id": "pm-invitation-sent",
@@ -191,7 +224,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 6
+   "rank": 7
   },
   {
    "id": "pm-2439-write",
@@ -213,7 +246,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 7
+   "rank": 8
   },
   {
    "id": "pm-branch-cleanup",
@@ -246,7 +279,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 8
+   "rank": 9
   }
  ]
 }
