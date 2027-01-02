@@ -13,6 +13,27 @@ BROWSER = re.compile(
     r"|chrome|chromium|chromium-browser|google-chrome(?:-stable)?|chrome-headless-shell)$"
 )
 APP = re.compile(r"chrom(e|ium)", re.IGNORECASE)
+# Inside a quoted script a program sits among punctuation (`system("<b>`), and an app path
+# holds spaces, so neither is a whole token (issue 2950). WORD cuts script punctuation;
+# APP_PATH finds the app's program path anywhere in a token.
+WORD = re.compile(r"[^\s\"'`(){};|&<>\\]+")
+APP_PATH = re.compile(
+    r"Contents/MacOS/(?:Google Chrome(?: for Testing| Canary| Beta| Dev)?|Chromium)"
+    r"(?=[\s\"'`\\);]|$)"
+)
+
+
+def program_end(tok):
+    """Where the first browser program in `tok` ends, or None if it names none."""
+    ends = [m.end() for m in WORD.finditer(tok) if BROWSER.search(m.group())]
+    ends += [m.end() for m in APP_PATH.finditer(tok)]
+    starts = [m.start() for m in WORD.finditer(tok) if BROWSER.search(m.group())]
+    starts += [m.start() for m in APP_PATH.finditer(tok)]
+    if not starts:
+        return None
+    return ends[starts.index(min(starts))]
+
+
 # `$(`, `(`, `)` and backticks are separators too, so a program inside them is read (Arch).
 SPLIT = re.compile(r"&&|\|\||;|\n|\||\$\(|\(|\)|`|(?<![>&\d])&(?![>&])")
 TELL = re.compile(r"tell\s+application\s+\\?[\"'][^\"']*chrom", re.IGNORECASE)
@@ -265,10 +286,10 @@ def launches(cmd, names=None, depth=0, strict=False):
         def is_program(tok):
             var = VAR.match(tok)
             # A quoted string may hold the program and its arguments ("<b> --y"); BROWSER is
-            # anchored at the end, so test each word too (issue 2949).
+            # anchored at the end, so find it inside the token too (issues 2949, 2950).
             return (
                 bool(BROWSER.search(tok))
-                or any(BROWSER.search(w) for w in tok.split())
+                or program_end(tok) is not None
                 or bool(var and var.group(1) in names)
             )
 
@@ -291,9 +312,8 @@ def launches(cmd, names=None, depth=0, strict=False):
             argument: the shell hands "note --use-mock-keychain" to the browser as one value."""
             if FLAG in args:
                 return True
-            words = tok.split()
-            at = next((i for i, w in enumerate(words) if BROWSER.search(w)), None)
-            return at is not None and FLAG in words[at + 1 :]
+            end = program_end(tok)
+            return end is not None and FLAG in tok[end:].split()
 
         if is_program(word):
             if not flagged(word):

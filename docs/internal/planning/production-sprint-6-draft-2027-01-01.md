@@ -55,6 +55,7 @@ Inputs: CXO's mobile outline (01MB9SJX2G), Lead's 1.0 slice size (01MB9TE313: ab
 | 4 | **Mobile 1.0, design stage only**: CXO's proposal (Fri 01-08), drawings of the three screens at phone and tablet widths for xian to react to (Exec's step), Lead's half-session reading of chat's page script, Arch's and HOST's read of Web's render job | 0.5 Lead session; CXO and Web | the build can't start before xian has seen the drawings |
 | if room | Reminder times join step 0's module (sprint 7 item 3) | 1 session | same module, fresh in hand |
 | if room | 2913's page and code-written lists (no paid run) | part of 9 to 10 units | visible, no run |
+| found fault, ahead of the "if room" lines | 2951: delete with only "it" as its target can confirm the wrong to-do, and a quick yes removes it. Fixed in sprint 6's found-work room with Arch's guard (PPM `17:42`, Exec 01MBA0ECGD). Its tests stay for sprint 7's refactor to pass | small | a person can lose a to-do they didn't mean |
 | if room | 2948: the project consent question shows and binds the date it will store (found 01-01 building goal 1) | not sized | same road as 2797's question |
 
 **What drops, and where it goes:**
@@ -107,14 +108,14 @@ xian: "I suggest we may want to plan for sprint 7 to be dedicated to other analo
 
 | Order | Refactor | What people feel | Arch's size (estimate) |
 |---|---|---|---|
-| 1 | Which to-do: one row resolver (42 functions in 6 files) | "done" or "delete" hits the wrong to-do | 2 to 3 sessions |
+| 1 | Which to-do: one row resolver (42 functions in 6 files; Arch's note found 11 entry points in 9 files, `docs/internal/architecture/current/which-todo-row-resolver-design-arch-2027-01-01.md`). 2951 is its first behaviour ruling | "done" or "delete" hits the wrong to-do | **5 to 6 sessions** (Lead 01MBA01JTX; Arch 01MBA07FDT split step 1: 1a about 1.5, then 1b the delete gate, then 2; frozen steps about 4 to 4.5; step 3 counted by rulings). Was 2 to 3 |
 | 2 | Follow-up questions and confirms: one lifetime and release rule (35 files, 4 confirm modules) | rare, but the answer writes: the highest harm per fault (CXO 01MB9E4GRK: the questions' words and releases are worded in 35 places; Arch's note lists them and CXO writes one set with the rule) | 2 sessions after a note |
 | 3 | Reminder times: join step 0's module (3 writers; 21 reminder fixes in 14 days) | "on friday" read two ways (2929) | 1 session; rides in sprint 6 if step 0 leaves room |
 | 4 | Which project: one resolver (17 functions in 8 files). Cases: 2910, 2939, 2947 (everyday row 14) and 1932's resolve half (row 15). Arch corrected "builds with 2915": 2915 is to-dos | a to-do lands outside its project (2910, 2939) | 1 session |
 | 5 | 2615, one store for what Piper learns | nothing until V2 uses it | 1 session plus a migration; if room |
 | — | The chat path's remaining mass (2580) | broad | large; only if room |
 
-**Firmed `15:54`:** items 1 to 4, with 2911 beside item 1 and 2615 if room. Sprint 8 is mobile's build. Learning counting goes beside it only if room, else sprint 9. **PPM's read:** about 6 to 8 sessions (7 to 9 with 2615), which is most of a sprint's planned share once found work is held. So sprint 7 is mostly this, with the same found-work room as sprint 6 and no new feature goal. Each item runs the light cascade: Arch's note, breaking tests by a separate agent, then the build. Each item's note recounts before the build, because name patterns can over- or under-count. Learning counting needs item 1, so it follows item 1 and 2615, provisionally sprint 8. **This is xian's suggestion made concrete, not a ruling;** his yes on the sprint 7 shape goes through Exec.
+**Re-sized `17:29`:** item 1 alone is about 5 to 6 of the sprint's 7 to 8 planned sessions (Lead 01MBA01JTX). So sprint 7 promises **item 1 only**. Items 2 to 4 are "if room", in that order, with 2911 beside item 1 if room. Item 3 (reminder times) may still ride in sprint 6's room. This changes what sprint 7 holds, not xian's yes to "refactors first"; Exec is told. **Firmed `15:54`:** items 1 to 4, with 2911 beside item 1 and 2615 if room. Sprint 8 is mobile's build. Learning counting goes beside it only if room, else sprint 9. **PPM's read:** about 6 to 8 sessions (7 to 9 with 2615), which is most of a sprint's planned share once found work is held. So sprint 7 is mostly this, with the same found-work room as sprint 6 and no new feature goal. Each item runs the light cascade: Arch's note, breaking tests by a separate agent, then the build. Each item's note recounts before the build, because name patterns can over- or under-count. Learning counting needs item 1, so it follows item 1 and 2615, provisionally sprint 8. **This is xian's suggestion made concrete, not a ruling;** his yes on the sprint 7 shape goes through Exec.
 
 ## Process lines (not goals)
 

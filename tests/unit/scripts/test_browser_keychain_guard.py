@@ -94,6 +94,17 @@ REFUSED = [
     '/opt/x/chromium --y "note --use-mock-keychain"',
     '/opt/x/chromium --y "--use-mock-keychain x"',
     "/opt/x/chromium --x 'a --use-mock-keychain'",
+    # Issue 2950: a bare program name, or the app path quoted inside a script, in nested shells.
+    # Two programs in one script, the first unflagged (Arch 01MBA06HPV). Held not by program_end
+    # but by SPLIT cutting at the `;` inside the quotes for a command off PURE_READERS, so each
+    # program is judged alone. Keep that fallback split for non-readers.
+    "awk 'BEGIN{system(\"/opt/x/chromium --y; /opt/x/chromium --use-mock-keychain --z\")}'",
+    'sh -c "awk \'BEGIN{system(\\"chromium --y\\")}\'"',
+    'bash -c "node -e \'require(\\"child_process\\").exec(\\"chromium --y\\")\'"',
+    'sh -c "python3 -c \'import os; os.system(\\"chromium --y\\")\'"',
+    'bash -c \'sh -c "awk \\\\"BEGIN{system(\\\\\\"chromium --y\\\\\\")}\\\\""\'',
+    'awk \'BEGIN{system("\\"/A/Contents/MacOS/Google Chrome for Testing\\" --y")}\'',
+    'sh -c \'node -e \'"\'"\'require("child_process").exec("\\"/A/Contents/MacOS/Google Chrome for Testing\\" --y")\'"\'"\'\'',
     'awk \'BEGIN{system("/opt/x/chromium --y")}\' "note --use-mock-keychain"',
     f'grep -E "a|b" notes.md; "{TEST_BROWSER}" --headless=new',
     f'grep "a|b" x | "{TEST_BROWSER}"',
@@ -139,6 +150,9 @@ ALLOWED = [
     'git commit -m "guard: refuse /opt/x/chromium --y forms"',
     'gh issue create --title "guard /opt/x/chromium --y"',
     '/opt/x/chromium --y "--use-mock-keychain"',
+    'sh -c "awk \'BEGIN{system(\\"chromium --use-mock-keychain --y\\")}\'"',
+    'awk \'BEGIN{system("\\"/A/Contents/MacOS/Google Chrome for Testing\\" --use-mock-keychain --y")}\'',
+    "sh -c \"grep -n 'chromium --y' notes.md\"",
 ]
 
 
