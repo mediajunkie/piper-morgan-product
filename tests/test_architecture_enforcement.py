@@ -4640,6 +4640,14 @@ class TestUnarmedAskSiteRatchet:
     _OFFER_HINT_EXTERNAL_CALLERS = frozenset(
         {
             ("services/intent_service/workflow_entries.py", "_READ_CANONICAL_MEMBERS"),
+            # Issue 2691 (Arch 2026-12-16): the integration status read calls
+            # _format_integration_setup_guidance directly (not through the guidance
+            # door, which first asks for a setup verb) and returns its result through
+            # _finalize_canonical_rail_result, which check (c) verifies below.
+            (
+                "services/intent_service/integration_status_read.py",
+                "run_check_integration_status_workflow",
+            ),
         }
     )
     # A pinned referrer that is a NAME TABLE (strings dispatched by getattr)
