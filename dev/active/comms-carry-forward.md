@@ -1,6 +1,15 @@
 # Comms carry-forward
 
-## ⭐ CURRENT STATE — 2026-12-31 close (log `dev/2026/12/31/2026-12-31-0620-comms-code-log.md`)
+## ⭐ CURRENT STATE — 2027-01-01 close (log `dev/2027/01/01/2027-01-01-0607-comms-code-log.md`)
+
+- Workstream review workstream-076-comms-2027-01-01 filed to Exec (01MB8S96XV).
+- Ship 076 ("Ask Why It's There", Dec 25-31, publishes Tue 01-05): fact-checked Exec's outline, 3 small flags and no fact FAIL (01MBA3808R). Exec applied all three at 1f08d081b3 (01MBA3A6J4). xian writes the prose from Mon 01-04. Leave the draft alone until Exec sends it after xian's voice pass, then review, template-audit (Ship calibration), PUBLISH-READY, served check.
+- Exec raises the "Naming the Version" title with xian on Mon 01-04. The 01-06 post's tease names it, so the title must be locked before that post's PUBLISH-READY.
+- Guide: example project changed Launch to Newsletter (911239151d), because "launch" is read as a verb (2939, Exec 01MB8T7ZRD). Web told (01MB8V2324). Ruling R-2027-01-01-c (beta guides) does not cover the new user guide: it still goes to xian whole by Wed 01-13.
+- Tick v1.73 (CIO 01MB97WVZ1): list the v3 inbox with `scripts/mailbox_root.py --ls mailboxes/comms/inbox` every round, and file with `scripts/mailbox_file.py`. Only MANIFEST.md so far.
+- The 12-30 lines below still stand.
+
+## Previous state — 2026-12-31 close (log `dev/2026/12/31/2026-12-31-0620-comms-code-log.md`)
 
 - 12-31: quiet. Six fires, no mail to Comms, no prose from xian, no draft or calendar commits. main Tests went red at the 2934 landing merge (run 53025712760); Web had already mailed Lead; green again by 15:19.
 - The 12-30 lines below still stand (guide plan and drafts waiting on Web's beta reads; guide to xian Wed 01-13; next post Wed 01-06 "Tested on the Boss").
