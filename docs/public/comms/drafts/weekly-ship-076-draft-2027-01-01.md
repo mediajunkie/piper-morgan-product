@@ -18,7 +18,7 @@ caption: ''
 **▸ Facts** (sprint 5's goals, from the week review)
 - **Met 12-30:** documents, the first two parts. Every upload and saved reply has one record (2553), and deleting a file removes everything tied to it (2554).
 - **Two of three parts done:** the to-do faults testers hit. "What can you do?" (2798) and due dates in the list (2794) were done just before the week began. The third part, dates and titles in new to-dos (2773, 2810), goes to sprint 6 as one piece. You said yes to shipping part of it, then took the yes back because work remained.
-- **Half done:** narrower permissions for the agents are in place (2611, closed 12-30). The phone and tablet inventory was done 12-30 (2591). You judged its bar too low and asked for a real design process.
+- **Half done:** narrower permissions for the agents are in place (2611, closed 12-30). The phone and tablet inventory was done 12-30 (12-30 omnibus log; the epic, 2591, and the settings part, 2592, stay open). You judged its bar too low and asked for a real design process.
 - #075 listed these as four goals. The last two are one goal on the sprint page.
 
 # 🚀 Shipped this week
@@ -44,12 +44,12 @@ caption: ''
 - The week's faults were mostly your own, found by using Piper for your own to-dos.
 - Lead with what a person can do now.
 
-**▸ Draft** (each line rests on a read of the live app, as the agents recorded it)
+**▸ Draft** (each line rests on a read of the live app, as the agents recorded it, except the 17 of 28, which is a replay of sample requests)
 
 Here's what a person can do at the end of this week that they couldn't the week before:
 
 - **Ask for one project's to-dos by name.** "Show me the todos in the One Job project" now shows that list right away, whether you have one project or several.
-- **Say a date the way people do.** "By Friday," "due the 14th," and "on the 30th" all work in a new to-do. In our test of 28 dated requests, about 17 now come out right, up from 9.
+- **Say a date the way people do.** "By Friday," "due the 14th," and "on the 30th" all work in a new to-do. When we replayed 28 dated requests, 17 came out right, up from 9.
 - **Trust what Piper says it did.** It no longer says it cleared an item it didn't touch. "Clear my to-do X" asks about X, not the whole list.
 - **Not get a guessed reminder.** "Remind me in 2-3 hours" used to save a reminder for 9 AM the next day. Now Piper saves nothing and tells you which words it couldn't read.
 - **Delete a document and have it gone,** along with its record and its search entries.
@@ -90,7 +90,7 @@ So I approved removing the table, and asked for a real plan for the page. By tha
 That question is now the first step in the team's instructions for removing anything.
 
 **▸ Facts**
-- Your words, 12-29: "Before removing anything I first want to know *why* it's not used and if it's original purpose has been met by something else (existing or planned) or abandoned (intentionally or via neglect)."
+- Your words, 12-29: "Before removing anything I first want to know *why* it's not used and if it's original purpose has been met by something else (existing or planned) or abandoned (intentionally or via neglect)." (Quoted exactly from our chat. If you quote yourself, "it's" should be "its".)
 - The history: built 2025-09-11, disconnected 2025-10-01 (issue 2891, Exec's comment of 12-29). The table was empty. It left beta on 12-30, after your snapshot.
 - The plan: you chose "Three real settings, tested first" on 12-29 at 18:36 (1735). The page's new words: 2902, on beta 12-30. The tone test: 2904, missed its bar 12-30.
 - *Since the window (01-01):* CIO made your question step 0 of the team's instructions for deleting code (`.claude/skills/delete-module-safely/SKILL.md`, v1.4). Until then the team followed it from memory.
@@ -133,7 +133,7 @@ That question is now the first step in the team's instructions for removing anyt
 - Designing for phones and tablets properly, starting with the process and then drawings. Sign-in, create account and chat come first.
 - Sprint 6's first goal: finish to-do dates as one piece.
 - The turn in the new year: design and test first, and fewer patches on patches. You called it your New Year's resolution.
-- Editorial: "Tested on the Boss" (Wed 01-06) and "Naming the Version" (Thu 01-07, a working title).
+- Editorial: "Tested on the Boss" (Wed 01-06) and "Naming the Version" (Thu 01-07). Its title needs settling before "Tested on the Boss" goes out Wed 01-06, because that post teases it.
 
 **▸ Facts**
 - *Since the window (01-01):*
