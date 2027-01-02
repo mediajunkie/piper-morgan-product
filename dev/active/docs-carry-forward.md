@@ -1,6 +1,6 @@
 # Docs Carry-Forward
 
-**Updated 2027-01-01 13:12 fire.** Older blocks are in the session logs.
+**Updated 2027-01-01 22:12 STOP.** Older blocks are in the session logs.
 
 ## NOW
 - **Publishing:** "Tested on the Boss" (insight) Wed 01-06. Pre-flight 3 will STOP on the Wednesday: pass category `insight`, log it as xian's one-off move, remind Medium and LinkedIn. Waits on a Comms PUBLISH-READY. Then Thu 01-07 Naming the Version, Sat 01-09 A Bar Set Before the Run, Sat 01-16 Nobody Could See the Words We Wrote.
@@ -8,7 +8,7 @@
 - **After Lead builds 2901:** fix the five doc references to the retired CSV/JSON (methodology-08, pattern-009, resource-map, cli-usage-guide, the cursor rule) and add the retired-planning-files check to the audit (HOST/Arch review).
 - **2897 item 2:** README capability list waits on Web's served read (asked 01MB3TDJRNB359EZWBBAQZSZPD). Words to CXO, then close.
 - **User guide:** Comms leads (outline to Exec 01-04). Publishing and upkeep are mine once Comms and Web settle it. When the first edition is live, move the old Feature Guide to legacy.
-- **2538:** row 3 read done and CXO judged it (main, local). Close is Arch's after promotion. **2946** (setup page wider than 375px) filed by me, unassigned.
+- **2538:** served on beta 618a9adc7a 01-01, still open, close is Arch's. **2946** (setup page wider than 375px) filed by me, unassigned.
 - **2609:** announce the trial rule to seats at the 01-07 22:12 fire, not before. Trial 01-08 to 01-14, read 01-15 with CIO.
 - A venv sits in this worktree (gitignored, 730 MB) for scratch installs.
 
