@@ -212,7 +212,6 @@ async def test_every_sites_row_renders_the_registry_phrase_and_no_label(
         ("github.chat.update_issue", "38", "Updated issue #38"),
         ("github.domain.update_issue", "38", "Updated issue #38"),
         ("github.chat.create_issue", "owner/repo", "Created an issue in owner/repo"),
-        ("github.command.create_issue", "owner/repo", "Created an issue in owner/repo"),
         ("github.domain.create_issue", "owner/repo", "Created an issue in owner/repo"),
         (
             "github.standup.create_issue",
@@ -243,7 +242,6 @@ async def test_resource_slot_renders_from_the_stored_resource(
         ("github.chat.update_issue", "Updated that issue", "update that issue"),
         ("github.domain.update_issue", "Updated that issue", "update that issue"),
         ("github.chat.create_issue", "Created an issue", "create an issue"),
-        ("github.command.create_issue", "Created an issue", "create an issue"),
         ("github.domain.create_issue", "Created an issue", "create an issue"),
         (
             "github.standup.create_issue",
@@ -296,7 +294,7 @@ def test_the_sql_key_set_is_the_predicates():
         "slack.response.sender_only",
     }
     assert _VISIBLE == tuple(k for k in _SITE_KEYS if k not in hidden)
-    assert set(_VISIBLE) == admitted and len(admitted) == 17
+    assert set(_VISIBLE) == admitted and len(admitted) == 16  # 2925
 
 
 def test_the_statement_filters_groups_and_counts_in_sql_with_no_limit():

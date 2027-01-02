@@ -412,45 +412,6 @@ class TestSocketSlashReplySite:
         )  # and the handler did not raise into the socket loop
 
 
-# ── GithubIssueCommand.execute ───────────────────────────────────────────────────
-
-
-class TestGithubIssueCommandSite:
-    async def _run(self, **create_kw):
-        from services.actions.commands.github_issue_command import GithubIssueCommand
-
-        svc = MagicMock()
-        svc.create_issue = AsyncMock(**create_kw)
-        parent, audit = _recorder(svc.create_issue)
-        cmd = GithubIssueCommand(
-            {"title": "T", "repo": "o/r"}, {"github_service": svc, "user_id": _USER}
-        )
-        with patch.object(al.audit_logger, "log_consequential_action", audit):
-            result = await cmd.execute()
-        return parent, audit, result
-
-    async def test_success(self):
-        parent, audit, result = await self._run(return_value={"number": 9, "html_url": "u"})
-        (kw,) = _assert_rows(
-            parent, audit, site="github.command.create_issue", statuses=["success"]
-        )
-        assert kw["details"] == {"issue_number": 9} and kw["resource_id"] == "o/r"
-        assert result["status"] == "success"
-
-    async def test_refused_is_failed_and_envelope_unchanged(self):
-        parent, audit, result = await self._run(side_effect=GitHubWriteRefused("no"))
-        _assert_rows(parent, audit, site="github.command.create_issue", statuses=["failed"])
-        assert result["status"] == "error"
-
-    async def test_timeout_is_unconfirmed(self):
-        parent, audit, result = await self._run(side_effect=TimeoutError("slow"))
-        (kw,) = _assert_rows(
-            parent, audit, site="github.command.create_issue", statuses=["unconfirmed"]
-        )
-        assert kw["details"]["write_unconfirmed"] == "raised_without_verifiable_result"
-        assert result["status"] == "error"
-
-
 # ── GitHubDomainService ──────────────────────────────────────────────────────────
 
 

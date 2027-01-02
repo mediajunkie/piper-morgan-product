@@ -30,3 +30,11 @@ Rewritten at the 06:46 fire on Fri 2027-01-01 (START). The session log is the re
 - lead-2914: `land-2942` at 69f60beb39 (to push). lead-2797b: `lead/2797b-date-first-example` at dee459d986, clean.
 - lead-2730: `lead/2810` at 9f8a64ae96 and the parked gate commit. lead-counts: `lead/2904`. lead-2696: `lead/2809-seam2` (parked). lead-2732, lead-census: landed work only.
 - Scratch: /private/tmp/claude-501/s/864106691684/scratchpad/m0101 (today) and m1231 (a reboot may clear them).
+
+
+## State at 19:40 PST, 2027-01-01 (newest; read this first)
+- **Landed today:** 2943, 2942, 2538 row 3, 2904's script, 2944's words, step 0 (e938e832b9), the reader's landing A switch off (892b3713ae), 2951 (f337be0654), 2925 (90fa383bcf). Closed: 2943, 2942, 2843, 2904.
+- **Beta serves 618a9adc7a** (2538 row 3 and 2944's words). **A promotion is ASKED of Exec (01MBA7Q2ZQGRHRAJPAD52E8PVF) and NOT dispatched:** wait for Exec's answer, one fire at most, then precheck READY read whole, inbox, the bare dispatch command alone, clock in a separate call; tell HOST at dispatch and when served. It carries 2951's reply change; step 0, the reader (off) and 2925 ride with nothing visible. No migration.
+- **Waiting on others:** landing checks for 2951 and 2925 (Arch, HOST); HOST's check closes 2925. CXO's verdict on the Learning page closes 2944. After the promotion: Web's read of "delete it" for CXO closes 2951.
+- **Next build, goal 1:** the answer turn (2773), Arch's Addendum 3 of the create-due note; armed record carries `due` and `this_year` only. Light cascade: the addendum is the plan, a separate agent writes the tests first. Then the namer (2939). Landing B of the reader needs all of: those two at their bars, CXO's bars on a priced run with HOST's GO, a once-a-turn test through the rail, the fallback stated and counted, Exec's answer.
+- **Side trees left:** lead-2951 and lead-tf; remove each after its landing checks.
