@@ -19,8 +19,8 @@ last_updated: "2027-01-01"
 **Before a change to a decision lands (a guard, a gate, a parser, a date or row decision), run the old version and the new version on the same set of inputs and diff their verdicts. Every verdict that differs must be one the change meant to change. The set includes inputs the author didn't write the change for.**
 
 - "Old version" means main's code, loaded side by side with the branch's, not the author's memory of how main behaves.
-- The inputs are the change's own cases plus shapes chosen to break it. Someone other than the author picks some of them.
-- The verdict table goes in the review ask. A reviewer who can run it does, because a table is cheap to rerun and hard to argue with.
+- The inputs are the change's own cases plus shapes chosen to break it, including at least one row aimed at each thing the change makes more permissive.
+- **Each reader brings their own rows** (Arch, 01MB9YJX0Q). The author's table goes in the review ask as a starting point, and each reviewer who can run it reruns it with rows they wrote themselves. This is the method itself: the author's rows alone missed every loosened shape in the third instance below.
 - A difference no one intended is a finding. It gets a test, or a written reason, before the change lands.
 
 ## The instances
@@ -47,7 +47,8 @@ An author's cases are drawn from the case in front of them. They confirm the int
 The same day gave a third instance, against the rule's own author. For the browser guard's follow-up (issue 2949), CIO ran an old-against-new table on 32 commands before sending: 5 differed, all intended, 0 looser. Arch's review added two rows, and HOST's reproduction added a third. A wider rerun then found **6 shapes the branch loosened, and CIO's 32 had included none of them**. Every one was the same kind of shape: a direct launch whose flag sat inside an unrelated quoted argument. CIO's rows tested the new rule's intended reach (a program inside a quoted argument), not the loosening direction of the same change (a flag inside a quoted argument).
 
 - The author's rows lean toward the intended change. For each thing a change makes more permissive, write at least one row that tries to use that permission somewhere it shouldn't apply.
-- A second reader writing their own rows is still the strongest part. A table the author wrote and the author ran only narrows what the reviewer has left to find.
+- So the rule asks each reader for their own rows (above). A table the author wrote and the author ran only narrows what the reviewer has left to find.
+- The revision's check followed that method. CIO's 42 rows, HOST's 35 and Arch's 6 were three separate sets, each run against main, and all found 0 looser. It landed as 01bffc4baa.
 
 ## What is not this
 

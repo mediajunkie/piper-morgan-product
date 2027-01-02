@@ -264,7 +264,13 @@ def launches(cmd, names=None, depth=0, strict=False):
 
         def is_program(tok):
             var = VAR.match(tok)
-            return bool(BROWSER.search(tok)) or bool(var and var.group(1) in names)
+            # A quoted string may hold the program and its arguments ("<b> --y"); BROWSER is
+            # anchored at the end, so test each word too (issue 2949).
+            return (
+                bool(BROWSER.search(tok))
+                or any(BROWSER.search(w) for w in tok.split())
+                or bool(var and var.group(1) in names)
+            )
 
         if word in SHELLS and "-c" in args and depth < 3:
             i = args.index("-c")
@@ -278,8 +284,19 @@ def launches(cmd, names=None, depth=0, strict=False):
             ):
                 bad.append(word)
             continue
+
+        def flagged(tok):
+            """The flag where the program sees it (Arch 01MB9XRSQS): as its own argument, or as
+            a word after the program inside this same quoted token. Never inside another
+            argument: the shell hands "note --use-mock-keychain" to the browser as one value."""
+            if FLAG in args:
+                return True
+            words = tok.split()
+            at = next((i for i, w in enumerate(words) if BROWSER.search(w)), None)
+            return at is not None and FLAG in words[at + 1 :]
+
         if is_program(word):
-            if FLAG not in args:
+            if not flagged(word):
                 bad.append(word)
             continue
         if not strict and word.rsplit("/", 1)[-1] in NOT_LAUNCHERS:
@@ -289,7 +306,8 @@ def launches(cmd, names=None, depth=0, strict=False):
                 if " " in a.strip() and not is_program(a):
                     bad.extend(launches(a, names, depth + 1, strict))
         named = [a for a in args if is_program(a)]
-        if named and FLAG not in args:
+        named = [a for a in named if not flagged(a)]
+        if named:
             bad.append(f"{word} ... {named[0]}")
     return bad
 

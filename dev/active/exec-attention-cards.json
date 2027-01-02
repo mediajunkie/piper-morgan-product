@@ -5,39 +5,6 @@
  "board": "https://claude.ai/artifact/719UZ4h1NELjEwWZbDCceT",
  "cards": [
   {
-   "id": "pm-sprint6-order",
-   "project": "Piper",
-   "poc": "Exec",
-   "owner": "PPM",
-   "type": "pick",
-   "essence": "Sprint 6's order, and the two sprints after it",
-   "hover": "One choice. Sprint 6 opens Fri 01-08.",
-   "why": {
-    "reason": "due",
-    "calm": true,
-    "text": "By Thu 01-07; sprint 6 opens the next day"
-   },
-   "briefing": "PPM has ordered sprint 6 (Fri 01-08 to Thu 01-21) and leaves most of the team's time free for faults found along the way, as you asked.\n\nSprint 6, in order: (1) finish the to-do dates work; (2) to-dos that start with the date, built but not on beta until you say so; (3) the banner that warns people about a planned update; (4) mobile, design only. You'd see drawings of sign-in, create account and chat before anything is built.\n\nSprint 7 (from Fri 01-22): the refactors you suggested. Each gives one decision one home, as we just did for dates: which to-do you mean, how follow-up questions work, reminder times, and which project.\n\nSprint 8 (from Fri 02-05): build mobile for those three screens. Lead thinks it will take most of a sprint.\n\nYour choice is whether mobile's build comes after the refactors or ahead of most of them. PPM and Exec would put the refactors first: most of each week now goes to faults found that week, and the refactors should cut those. The cost is that phones wait about two weeks longer.\n\nReal counting on the Learning page would come in sprint 8 if there's room, or sprint 9. Sizes are estimates.",
-   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/production-sprint-6-draft-2027-01-01.md",
-   "ctxlabel": "The sprint 6 plan (GitHub)",
-   "ask": {
-    "options": [
-     {
-      "label": "Yes to all three; refactors first",
-      "rec": true
-     },
-     {
-      "label": "Yes, but build mobile in sprint 7, ahead of most refactors"
-     },
-     {
-      "label": "Yes to sprint 6 only; decide the rest later"
-     }
-    ]
-   },
-   "effort": "click",
-   "rank": 1
-  },
-  {
    "project": "Piper",
    "poc": "Exec",
    "owner": "CIO",
@@ -68,7 +35,7 @@
      }
     ]
    },
-   "rank": 2
+   "rank": 1
   },
   {
    "project": "Piper",
@@ -101,48 +68,40 @@
      }
     ]
    },
-   "rank": 3
+   "rank": 2
   },
   {
-   "id": "pm-2925-count",
+   "id": "pm-learning-counting-plan",
    "project": "Piper",
    "poc": "Exec",
-   "owner": "HOST",
-   "type": "write",
-   "essence": "One count from beta, so unused code can go (2925)",
-   "hover": "Three short pastes, about a minute. It only counts rows.",
+   "owner": "PPM",
+   "type": "pick",
+   "essence": "The plan for real counting on the Learning page",
+   "hover": "One choice. No date; nothing waits on it this sprint.",
    "why": {
-    "reason": "waiting",
+    "reason": "chosen",
     "calm": true,
-    "text": "No date. Lead's clean-up has waited on it since Wed 12-30"
+    "text": "No date; you asked for this plan on Fri 01-01"
    },
-   "briefing": "On Wed 12-30 you said to remove an unused piece of code and keep its idea on the roadmap. Lead's change is built and reviewed. One thing is left to check: whether beta's activity record has any entries made by that code. If it has none, Lead removes the code as built. If it has some, Lead keeps just enough to go on showing them.\n\nThis only counts rows. Nothing is changed. The number goes only to HOST.",
-   "brief": "On Wed 12-30 you said to remove an unused piece of code and keep its idea on the roadmap. Lead's change is built and reviewed. One thing is left to check: whether beta's activity record has any entries made by that code. If it has none, Lead removes the code as built. If it has some, Lead keeps just enough to go on showing them.\n\nThis only counts rows. Nothing is changed. The number goes only to HOST.",
-   "steps": [
-    {
-     "text": "In a terminal on Amber, connect to beta's database. Wait for the piper_morgan=# prompt.",
-     "copy": "FLY_NO_UPDATE_CHECK=1 fly postgres connect -a piper-morgan-db -d piper_morgan"
-    },
-    {
-     "text": "Paste the count. It prints one number.",
-     "copy": "SELECT count(*) AS rows_for_removed_key FROM audit_logs WHERE lower(event_type::text) = 'consequential' AND action = 'github.command.create_issue';"
-    },
-    {
-     "text": "Leave the database.",
-     "copy": "\\q"
-    },
-    {
-     "text": "Type the number below. If it printed an error, type that one line. Leave out the connection lines at the top, because they have an address."
-    }
-   ],
-   "context": "https://github.com/mediajunkie/piper-morgan-product/issues/2925",
-   "ctxlabel": "Issue 2925 (GitHub)",
+   "briefing": "You asked for a plan to wire the counting back in. It never worked: the code that records a result sat where no message could reach it.\n\nWhat would count: only what the person does. If they edit, undo or say \"no, I meant\", that counts as corrected. Saying nothing counts as not rated, never as a success. Piper never marks its own work.\n\nWhat it's for: when you've corrected the same thing several times, Piper asks whether to stop doing it that way. You say yes or no, and it never changes anything silently.\n\nWhen: after Piper has one place to keep what it learns, which is the last of sprint 7's refactors and only goes in if there's room. Counting follows in sprint 8 if there's room beside the phone screens, or sprint 9. If that refactor slips, counting slips with it. Until then the page says \"Not counted\". The counting itself is small, about half a session, with no AI cost.\n\nThe faster choice is a yes or no button on replies now. But it would collect numbers before anything uses them, which is how this page went wrong before. PPM, CXO and Exec would wait and build it properly.",
+   "context": "https://github.com/mediajunkie/piper-morgan-product/blob/main/docs/internal/planning/learning-counting-plan-2027-01-01.md",
+   "ctxlabel": "PPM's plan (GitHub)",
    "ask": {
-    "prompt": "The number it printed",
-    "placeholder": "…"
+    "options": [
+     {
+      "label": "Yes, build it with the rest of learning",
+      "rec": true
+     },
+     {
+      "label": "Add a yes or no button on replies sooner"
+     },
+     {
+      "label": "Take the two cards off the page until then"
+     }
+    ]
    },
-   "effort": "minutes",
-   "rank": 4
+   "effort": "click",
+   "rank": 3
   },
   {
    "id": "pm-website-second-push",
@@ -179,7 +138,7 @@
     "placeholder": "pushed; none"
    },
    "effort": "minutes",
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "pm-2591-device-read",
@@ -221,7 +180,7 @@
     "placeholder": "Phone: …\niPad: …"
    },
    "effort": "sitting",
-   "rank": 6
+   "rank": 5
   },
   {
    "id": "pm-vision-talk",
@@ -243,7 +202,7 @@
     "discuss": "Exec"
    },
    "effort": "minutes",
-   "rank": 7
+   "rank": 6
   },
   {
    "id": "pm-invitation-sent",
@@ -265,7 +224,7 @@
     "done": "Sent"
    },
    "effort": "click",
-   "rank": 8
+   "rank": 7
   },
   {
    "id": "pm-2439-write",
@@ -287,7 +246,7 @@
     "done": "My entry is written"
    },
    "effort": "writing",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "pm-branch-cleanup",
@@ -320,7 +279,7 @@
     "placeholder": "yes; deleted"
    },
    "effort": "minutes",
-   "rank": 10
+   "rank": 9
   }
  ]
 }

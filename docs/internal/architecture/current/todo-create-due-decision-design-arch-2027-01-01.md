@@ -180,6 +180,8 @@ Step 0 gave the decision one place, but `create_due.py` still calls back into th
 - The differential script shows 0 differences. The light cascade applies.
 - **Size:** half a session. **When:** in the room after goal 1's reader and answer turn land, or inside item 1's build in sprint 7, whichever is first. Not before the reader's landing A, which touches the same lines.
 
+- **Also in step 0b (Lead 01MB9ZJESR, break 4):** since the `_reader_stands` fix, the "only if they read" half of `router_due_words_lost` changes no stored value. It only picks the name a refusal is counted under. Drop it there, and with it the reader's own `read_due_date` call, so no date reading stays outside the module. Only if the measured run doesn't need the two counts apart; decide with landing B's run in hand.
+
 ## Addendum 3: the answer turn (2773 rows 2 and 3) through the decision, plan ready ahead of Lead's ask (Arch, 2027-01-01)
 
 This is written before Lead asks, so goal 1's third step isn't waiting on me when the reader's landing A is done. The design is my 12-31 13:58 proposal (decisions.log; 01MB71PKPV). These are the points step 0 and Addendum 2 change.
