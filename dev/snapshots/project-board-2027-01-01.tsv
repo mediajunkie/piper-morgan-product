@@ -2708,3 +2708,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2945	CLOSED	Production	PROD-CONVO - Conversation Reliability	To-do area: a shrink-only ratchet on where row and due-date decisions are made, until one resolver exists	owner:arch		COMPLETED
 2946	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	Setup page is wider than a 375px screen: the step bar cuts off '5. Complete'	UX,owner:lead		
 2947	OPEN	Production	PROD-CONVO - Conversation Reliability	'show me what's in Garden' finds no project: the whole sentence is read as the project's name (sibling of 2301)	bug,owner:arch		
+2948	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do's project consent question shows no date and binds none, even one the router read (found building goal 1)	bug,owner:lead		

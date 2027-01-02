@@ -24,12 +24,12 @@ last_updated: "2027-01-01"
 ## The instances
 
 1. **The audit cascade** (the skill, and pattern-049). Its first trigger is "when PM says 'audit cascade'". It also bars marking any step N/A "without explicit PM approval".
-   - Logs mentioning it, all seats: 64 in January 2026, 118 in May (every seat), 49 in June, then 7, 7, 8, 15, 2 and 1 from July to December (October's are mostly CIO writing about the skill).
+   - Session logs mentioning it, all seats: 36 of 185 in January 2026, 43 of 187 in May, 18 of 333 in June, then 3, 6, 6, 3, 0 and 0 from July to December. *(Corrected 2027-01-01, later the same day, by CIO: the first version counted every file in each month's `dev/` folder, reports included, giving 64, 118, 49 and 7, 7, 8, 15, 2, 1. The trend is unchanged. The recount is in the study `docs/internal/development/reports/roots-ddd-tdd-study-cio-2027-01-01.md`, section 1.)*
    - Lead's last recorded full run: 08-01 (census wave 1).
    - No `decisions.log` or CLAUDE.md history line retires it. The skill is still on main.
 2. **Test-first and adversarial tests by a separate agent.**
    - Never a written rule in a skill, briefing or protocol. "Write a test first" lives only in `docs/00-START-HERE-LEAD-DEV.md`, which nothing a fire reads links to.
-   - Logs naming TDD or test-first: 22 in June 2026, then 10, 4 and 4, then 1 a month from October to December. "Adversarial" appears in 0 logs in December.
+   - Session logs naming TDD or test-first: 23 in June 2026, then 10, 6 and 5, then 1, 2 and 1 from October to December (recounted 2027-01-01 over session logs only). "Adversarial" appears in 0 logs in December.
 
 **What moved underneath both:** the sessions xian drove became duty-cycle fires. Exec's registry design is dated 06-16, and Lead's cron started 09-09. Logs naming a "gameplan", the phase the cascade audits, went from 59 in January and 23 in June to 1 in December. The practices that survived are the ones a fire or a gate reads: Arch's review trailer (76 of 76 code commits, 12-25 to 01-01, Exec's count), the pre-push gates, landing checks and served reads.
 
