@@ -91,15 +91,21 @@ The issue should include:
 - How you encountered it (what were you doing?)
 - Any error messages or output
 - **How it was found: seen on a turn, or found by reading code.** A fault found only by reading code says so in the
-  body's first line, in the words PPM's plan row uses: "found by reading, not yet tried on a turn". If you can, try the
-  exact sentence on beta (HOST's usual yes covers the try) and write what came back. Until someone has, the fault does
-  not go ahead of planned work, however bad the reading looks. When it has been tried, replace the line with what the
-  turn showed.
+  body's first line, in the words PPM's plan row uses: "found by reading, not yet tried on a turn". To try it, ask HOST
+  for a yes first (name the sentences, the account and any writes): each try needs its own yes. Then try the exact
+  sentence on beta and write what came back. Until someone has, the fault does not go ahead of planned work, however
+  bad the reading looks. When it has been tried, replace the line with what the turn showed.
+  - **Say which code answered.** Trace the reply's words to the function that writes them, or write "path not known".
+    A safe reply from another path means that sentence doesn't reach the fault. It doesn't mean the fault is fixed or
+    absent.
+  - **Not for a security or custody fault.** Those go to HOST and Arch under CLAUDE.md hard rule 9 and are ranked
+    there. Trying one on beta can itself be the harm.
 
   Why (Exec, 2027-01-01, issue 2951): a code-read fault was moved to the front of sprint 6 as "a quick yes can delete
   the wrong to-do". Its own body said "Not reproduced through a chat turn", and that line was dropped on the way up.
-  Two chat turns showed the sentences people are most likely to type were already safe. Test the exact case before
-  ranking it.
+  Two chat turns showed the sentences people are most likely to type were already safe, and neither reached the
+  code the fault was about; Lead and Arch traced the words to another function (Arch, 01MBADCFH9). Test the exact
+  case, and know which code answered, before ranking it.
 
 ### Step 4: Link if Relevant
 
