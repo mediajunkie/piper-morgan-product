@@ -2689,7 +2689,7 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2921	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Personality page on a small phone: help bubbles run off the screen at 360 px; option rows under 44 px (epic 2591)	UX,owner:lead		
 2922	OPEN	Production	PROD-DESIGN - Design, UX & Product Features	[UX] Create-account page on a phone: the step bar is wider than the screen and the page scrolls sideways (epic 2591)	UX,owner:lead		
 2924	OPEN	Production	PROD-TRUST - Trust + Learning Continuation	[UX] LLM keys page: replacing a key leaves the table unchanged, so a person can't tell it was replaced	UX,owner:lead		
-2925	OPEN	Production	PROD-INFRA - Infra & Security Hardening	services/actions (ActionRegistry, GithubIssueCommand) has no caller once 2912's cuts land: rule and remove	owner:lead		
+2925	CLOSED	Production	PROD-INFRA - Infra & Security Hardening	services/actions (ActionRegistry, GithubIssueCommand) has no caller once 2912's cuts land: rule and remove	owner:lead		COMPLETED
 2926	CLOSED	Ongoing	PROD-INFRA - Infra & Security Hardening	Public-push check: run the blocking version from a reviewed copy in this repo	owner:cio		COMPLETED
 2927	CLOSED	Production	PROD-TRUST - Trust + Learning Continuation	Two replies use build words: 'slot-filling session' and 'project(s)'	UX,owner:lead		COMPLETED
 2928	CLOSED	Production	PROD-CONVO - Conversation Reliability	2810a: the date reader reads 'by/due <weekday>' and 'the Nth' (Arch 01MB693SZ0); served only where the router or the reader passes those words	owner:lead		COMPLETED
@@ -2710,4 +2710,4 @@ issue	state	milestone	sprint	title	labels	blocked_by	state_reason
 2947	OPEN	Production	PROD-CONVO - Conversation Reliability	'show me what's in Garden' finds no project: the whole sentence is read as the project's name (sibling of 2301)	bug,owner:arch		
 2948	OPEN	Production	PROD-CONVO - Conversation Reliability	A to-do's project consent question shows no date and binds none, even one the router read (found building goal 1)	bug,owner:lead		
 2951	OPEN	Production	PROD-CONVO - Conversation Reliability	Delete with a pronoun-only router target has no which-one guard; a partial title match can name the wrong row	bug,owner:arch		
-2950	OPEN	Ongoing	PROD-INFRA - Infra & Security Hardening	guard-browser-launch: a further narrowing pass (after 2949)	owner:cio		
+2950	CLOSED	Ongoing	PROD-INFRA - Infra & Security Hardening	guard-browser-launch: a further narrowing pass (after 2949)	owner:cio		COMPLETED
