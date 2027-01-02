@@ -97,11 +97,17 @@ Whether each outcome also records a new shown list is a field of the outcome, no
    - Replay: zero differences.
 3. **Step 3, the rulings that change behaviour, one at a time:**
    - the shown-lines definition (ruling 4);
-   - each verb-policy field (ruling 5), starting with 2951;
+   - each verb-policy field (ruling 5), (2951 is fixed before step 1, in sprint 6's found-work room, per PPM 01MBA0ZGT7; its tests join the replay);
    - the survey's other faults once they're verified (below).
    - Each is its own landing, with a test that fails on main.
 
-Lead's size in the refactor list was 2 to 3 sessions. This note's map says three large pieces were missing from that count, so **Lead should re-size before sprint 7's plan is fixed.** I'd expect 3 to 4.
+**Re-sized (Lead 01MBA01JTX; Arch 01MBA07FDT8TAKGRD6JNR48R8F):**
+- Step 1 splits: **1a** is E1, E5 and E7 plus the harness and the widened ratchet, about 1.5. **1b** is E4, the delete gate.
+- E2, E3 and E6 stay in place through step 2. In step 3 each is moved with its reader replaced, or deleted if it's shown unreached (counts from beta logs by xian's hand through Exec, or from the router's grammar).
+- Step 2 is 1.5 to 2. A record in the old shape at the landing re-asks once.
+- Steps 1a, 1b and 2 total about 4 to 4.5. Step 3 counts by rulings.
+
+Lead's first size in the refactor list was 2 to 3 sessions. This note's map says three large pieces were missing from that count, so **Lead should re-size before sprint 7's plan is fixed.** I'd expect 3 to 4.
 
 ## The survey's other faults, not yet verified (step 1's tests verify them before anything is filed)
 
