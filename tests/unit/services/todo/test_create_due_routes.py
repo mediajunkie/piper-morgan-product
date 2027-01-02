@@ -378,6 +378,11 @@ async def test_a_project_question_that_bound_no_date_stores_none_after_it(world)
 # reading of words, so it is outside this count. A count of 2 here says nothing about it.
 # LIMIT: the census goes by function name, so a create under a new name, or a due date
 # passed by position, would slip past.
+# NOT A LOOPHOLE (Arch, mail 01MB9V0NHYN3A8MYAGDA4V7MVX): the census forbids the ROUTER's
+# reader (``read_router_due_date``) outside the module. The to-do reader's acceptance step
+# (``todo_detail_read.router_due_words_lost``) calls ``read_due_date`` on its OWN due
+# words, with no zone, to accept or refuse a reading. It stores nothing and decides no
+# date, and the decision gives those same words the same reading.
 
 SERVICES = Path(__file__).resolve().parents[4] / "services"
 THE_MODULE = "todo/create_due.py"
